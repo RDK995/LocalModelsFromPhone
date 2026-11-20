@@ -35,8 +35,12 @@ let sim: SimulatedPage | undefined;
 /** FR245: the saved browser data (localStorage and sessionStorage entries) of the scenario, kept across closing and opening the simulated page. */
 let savedData: { local: [string, string][]; session: [string, string][] } = { local: [], session: [] };
 
+/** FR258: the messages of the browser pop-ups (alert, confirm, prompt) the scenario's page showed, in order; kept across closing and opening the page. */
+let shownAlerts: string[] = [];
+
 Before(async () => {
-  await closeSimulatedPage(); // the previous scenario's simulated page (FR166), if any, is removed before this one starts
+  await closeSimulatedPage();
+  shownAlerts = []; // every scenario starts with no pop-ups shown // the previous scenario's simulated page (FR166), if any, is removed before this one starts
   savedData = { local: [], session: [] }; // every scenario starts with no saved browser data
   page = undefined;
   call = undefined;
@@ -346,6 +350,17 @@ Then("the page contains the text {string}", step, (text: string) => {
   assert.ok(pageText.includes(text), `${stepText}: the page text does not contain it (first 300 characters: ${JSON.stringify(pageText.slice(0, 300))})`);
 });
 
+Then("an alert popped up with the text {string}", step, (text: string) => {
+  const stepText = `an alert popped up with the text "${text}"`;
+  const collapse = (value: string): string => value.replace(/\s+/g, " ").trim();
+  assert.ok(shownAlerts.length > 0, `${stepText}: no alert was shown`);
+  assert.ok(shownAlerts.some((m) => collapse(m) === collapse(text)), `${stepText}: the alerts shown were ${JSON.stringify(shownAlerts)}`);
+});
+
+Then("no alert popped up", step, () => {
+  assert.ok(shownAlerts.length === 0, `no alert popped up: the alerts shown were ${JSON.stringify(shownAlerts)}`);
+});
+
 // ---------------------------------------------------------------- JSON files and function calls (FR165)
 
 /** The parsed JSON of a file. A missing file, a directory, or text that is not plain JSON fails the step by assertion. */
@@ -508,6 +523,25 @@ async function loadAsProjectFile(specifier: string): Promise<ModuleLike> {
   return (await import(specifier)) as ModuleLike;
 }
 
+/** FR258: replaces the page's alert, confirm and prompt with recorders (confirm answers yes, prompt answers its default or ""). */
+function recordPopups(): void {
+  const shown = (message: unknown): void => {
+    shownAlerts.push(String(message ?? ""));
+  };
+  const recorders = {
+    alert: (message?: unknown): void => shown(message),
+    confirm: (message?: unknown): boolean => {
+      shown(message);
+      return true;
+    },
+    prompt: (message?: unknown, defaultValue?: unknown): string => {
+      shown(message);
+      return defaultValue === undefined || defaultValue === null ? "" : String(defaultValue);
+    },
+  };
+  for (const target of [windowNow() as unknown as Record<string, unknown>, globalThis as unknown as Record<string, unknown>]) Object.assign(target, recorders);
+}
+
 /** Registers the project's happy-dom as the simulated page and records it in sim. Returns the page, or a plain error when happy-dom is missing or unusable. */
 async function registerSimulatedPage(stepText: string): Promise<Recorded<SimulatedPage>> {
   let registered: { register: () => void; unregister: () => Promise<void> } | undefined;
@@ -522,6 +556,7 @@ async function registerSimulatedPage(stepText: string): Promise<Recorded<Simulat
   // the page must exist before react-dom loads: it looks for a browser when it starts
   globalRegistrator.register();
   restoreSavedData();
+  recordPopups();
   sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };
   return { value: sim };
 }

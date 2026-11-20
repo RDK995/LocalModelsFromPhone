@@ -1,0 +1,13 @@
+Standing constraints for every M63zzzzzzv task (owner rules; breaking one is a failed attempt):
+- Work from /Users/ryankenny/Projects/CodingHarnessv2 on branch m63zzzzzzv-alert-check-steps. Do not commit and do not switch branches; the orchestrator commits. Never push. Never touch main/master.
+- Red, Green, Refactor: write the new test first, see it fail, then make it pass.
+- Focused tests only, run from server/ (`cd server && bun test <files>`), each run in the FOREGROUND with a timeout, never backgrounded, at most about 8 files per run. Never run the whole suite. No shell polling loops (no while/until, no sleep-and-check).
+- Existing test assertions (expect lines) are unchanged. If you believe an existing expect line must change, STOP and return BLOCKED naming file:line, old and new expect.
+- The owner's real server 127.0.0.1:7789 is read-only (GET only, never restart com.harness.server, never launchctl). 127.0.0.1:7799 is the test server. Never start the e2e fix-loop driver. No live e2e run.
+- Never git stash, reset --hard, checkout -- <path>, restore, clean. Leave other untracked/modified files in the tree alone (many pre-existing .harness/evidence changes are not yours).
+- Never copy tokens into any file, log or message.
+- `cd server && bun run typecheck` must exit 0 when you finish. Always also run `cd server && bun test src/jobs/planReplay.test.ts` and `cd server && bun test src/jobs/redReplay.test.ts` once at the end and report their counts.
+- Do not change any known-good reply under .harness/e2e/known-good/ or any fixture under server/fixtures/.
+- Another worker may be editing a different file in this tree at the same time (T1 edits checkMenu.ts / ken-menu.steps.ts / checkMenuAlert.test.ts; T2 edits settledCommandScenarios.ts / planAcceptAlertTextArg.test.ts). Touch only your Files Allowed To Change. If a test or typecheck failure is clearly in a file outside your list, re-run once; if it persists, report it under Unresolved issues rather than editing that file.
+- Do not change any prompt text, model reply schema, existing check-menu phrase or meaning, check name, attempt or turn cap. KNOWN_REPAIRS (server/src/jobs/knownRepairs.ts) unchanged. acceptPlanReply unchanged.
+- Do not add dependencies to server/package.json.

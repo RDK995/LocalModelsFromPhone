@@ -292,6 +292,20 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
     example: 'the page has no element "input" with the attribute "placeholder"',
     blanks: ["tag", "attribute"],
   },
+  {
+    keyword: "Then",
+    phrase: "an alert popped up with the text {string}",
+    meaning: "A browser pop-up (window.alert, confirm or prompt) showed this text (spaces collapsed); this is not about an element on the page.",
+    example: 'an alert popped up with the text "Hello World"',
+    blanks: ["text"],
+  },
+  {
+    keyword: "Then",
+    phrase: "no alert popped up",
+    meaning: "No browser pop-up (window.alert, confirm or prompt) was shown; this is not about an element on the page.",
+    example: "no alert popped up",
+    blanks: [],
+  },
 ];
 
 /** FR167: the Python check menu (behave parse patterns with quoted named fields); its step definitions are server/check-menu/python/ken_menu_steps.py. */
