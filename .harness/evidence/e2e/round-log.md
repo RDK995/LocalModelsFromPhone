@@ -2554,3 +2554,102 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-18T06:48:42.586Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The test run stopped on the third of four jobs, the one that makes the submit button show a message. The work itself was fine, but a check written for the second job said the screen must have no button handler yet, and the third job had to add one, so that old check could never pass again. The planning step allowed a check that a later job was always going to break, and the fix is to have the planner refuse that kind of check when it is written.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: When the planner writes checks for a feature, it will now turn down any check saying a file must not contain something if a later job is going to change that file. If such a check still gets through, the later job will pause and ask for a re-plan instead of offering a retry that can only fail the same way. This should stop the submit-button job from getting stuck on an old check from the job before it, and the same test runs again once the fix is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 15
+- Round: 10
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-18T07-20-01-363Z-d7u0uc
+- Run folder: .harness/evidence/e2e/replay-2026-11-18T07-20-01-363Z-d7u0uc/
+- Code commit: 1ddb24a97ee94ddb896a5d9504dff1ba45ec6fd7
+- Result: pass
+- Duration: 11.4 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-18T07:20:13.177Z
+
+## Run 103
+- Round: 10
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-18T07-20-13-307Z-uuydaz
+- Run folder: .harness/evidence/e2e/2026-11-18T07-20-13-307Z-uuydaz/
+- Code commit: 1ddb24a97ee94ddb896a5d9504dff1ba45ec6fd7
+- Result: pass
+- Runner's reason: PASS e2e-front-end-screen (feature 89f78b35-8148-45c5-bf3b-bed50d75c101): the feature is done with all 3 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-18T07:59:52.128Z
+
+## Replay 16
+- Round: 10
+- Feature: e2e-word-count
+- Run id: replay-2026-11-18T07-59-52-151Z-oyhct4
+- Run folder: .harness/evidence/e2e/replay-2026-11-18T07-59-52-151Z-oyhct4/
+- Code commit: 1ddb24a97ee94ddb896a5d9504dff1ba45ec6fd7
+- Result: pass
+- Duration: 7.9 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-18T08:00:00.436Z
+
+## Run 104
+- Round: 10
+- Feature: e2e-word-count
+- Run id: 2026-11-18T08-00-01-049Z-sjusmv
+- Run folder: .harness/evidence/e2e/2026-11-18T08-00-01-049Z-sjusmv/
+- Code commit: 1ddb24a97ee94ddb896a5d9504dff1ba45ec6fd7
+- Result: fail
+- Runner's reason: FAIL e2e-word-count (feature 1d78092c-8bea-4f79-9ec5-9ec6d8039b4f): the feature is done but job ad859644-225c-43dc-b65b-d02c890e58b7 is already_done
+- Diagnosis: .harness/evidence/e2e/2026-11-18T08-00-01-049Z-sjusmv/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-18T08:38:45.533Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The word-count run actually worked: the tool was built and every feature check passed. The middle job had nothing left to do, because the first job had already written its tests, so the server correctly marked it as already done. The test runner only counts plainly approved jobs as good, so it wrongly called the whole run a failure. The fix is to teach the runner that already done is also a good ending.
+- Loop ended (last entry only): round limit 10 reached, 2026-11-18T08:39:43.263Z
+
+## Replay 17
+- Round: 0
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-20T07-13-17-896Z-s92akv
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T07-13-17-896Z-s92akv/
+- Code commit: 0b06edee3c0c626304f2e8901d156363d480a2dc
+- Result: pass
+- Duration: 11.5 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T07:13:29.820Z
+
+## Run 105
+- Round: 0
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-20T07-13-30-430Z-6uslbh
+- Run folder: .harness/evidence/e2e/2026-11-20T07-13-30-430Z-6uslbh/
+- Code commit: 0b06edee3c0c626304f2e8901d156363d480a2dc
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 5e71f43d-970e-468f-b995-a770190806e6): job 63d72f79-6340-4a8f-bf1d-02591449a3c9 became stuck: The approved check "Alert shows the input value after clicking submit" failed twice at the same step "Then the element "#alert-message" has the text "Hello World"" with the same message "AssertionError [ERR_ASSERTION]: the element "#alert-message" has the text "Hello World": the page has no element matching "#alert-message""; it cannot be passed by changing the code.; the feature became paused: Job 3 (Implement alert functionality) is stuck: The approved check "Alert shows the input value after clicking submit" failed twice at the same step "Then the element "#alert-message" has the text "Hello World"" with the same message "AssertionError [ERR_ASSERTION]: the element "#alert-message" has the text "Hello World": the page has no element matching "#alert-message""; it cannot be passed by changing the code.
+- Diagnosis: .harness/evidence/e2e/2026-11-20T07-13-30-430Z-6uslbh/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzv
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The test of the screen with a text box got stuck on its last part: pressing the button should show a pop-up with the typed text. The ready-made checks had no way to look for a pop-up, so the check looked for a message written on the page instead, and the correctly built screen could never pass. The fix adds a ready-made pop-up check that records every pop-up the screen shows, and stops a piece of check text from being mistaken for a file name. It is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-20T07:51:53.232Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The first two parts of the screen were built, but the third part, showing a pop-up with the typed text when the button is pressed, got stuck. Its check looked for a message written on the page, while the request asked for a browser pop-up, so the built screen could never pass. The cause is that the list of ready-made checks has no way to check a pop-up, so the planning model invented an on-page message instead. The fix is to add a ready-made pop-up check that records any pop-up the screen shows.

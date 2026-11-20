@@ -5636,6 +5636,37 @@ FR134–FR138.)
   later must also be handled by this route (a test lists every `waiting_for` value and checks the route handles each).
   (3) **Stop.** Uses the existing stop route (FR73); work so far is kept. Shown when the server allows stop for that state.
   (4) After either button the page shows the new state and the job log records the choice, as in the prototype.
+- [FR258] **The TypeScript check menu can check a browser pop-up: a new Then step `an alert popped up with the text {string}` (and `no alert popped up`) records every `window.alert` / `confirm` / `prompt` message the simulated page shows, and plan acceptance no longer adds a step's text argument (such as `window.alert`) to a task's file list** (added
+  2026-11-20, fix loop round 1 (FR137 steps 3 and 4): run 2026-11-20T07-13-30-430Z-6uslbh, diagnosis
+  `.harness/evidence/e2e/2026-11-20T07-13-30-430Z-6uslbh/diagnosis.md`, both parts of the proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR163 (the check menu, append-only) and FR177 / FR204 (2) (files a scenario checks).)
+  In plain words: run 2026-11-20T07-13-30-430Z-6uslbh of the test feature (e2e-front-end-screen) went stuck on job 3 of 3 "Implement alert
+  functionality". The request asked for a `window.alert` pop-up showing the typed text. The check menu has no step for a pop-up, so
+  the scenario writer made up an on-page stand-in: `Then the element "#alert-message" has the text "Hello World"`. The worker built
+  the pop-up the request asked for, the check failed twice the same way ("the page has no element matching "#alert-message""), and
+  the job went stuck (`task_locked_check_same_failure`). Real server idle (not a stall). Separately, plan acceptance recorded
+  `plan_files_added: window.alert added to task 1`: the text argument of `the file {string} contains {string}` was taken as a file
+  because "window.alert" has a dot ending (collectFilePaths in server/src/jobs/settledCommandScenarios.ts considers every argument).
+  (1) **Pop-up check steps.** Append two Then entries to TYPESCRIPT_MENU (server/src/jobs/checkMenu.ts): `an alert popped up with the
+  text {string}` (blank "text") and `no alert popped up` (no blank), each with a meaning that says it checks a browser pop-up
+  (`window.alert`, `confirm` or `prompt`), not an element on the page. In server/check-menu/typescript/ken-menu.steps.ts, when the
+  simulated page is set up (registerSimulatedPage, used by openComponent and openPage), `window.alert`, `window.confirm` and
+  `window.prompt` are replaced by recorders that keep each message in order (confirm answers true, prompt answers its default value
+  or the empty string); the record is cleared at the start of each scenario. The first step passes when one recorded message equals
+  the text, spaces collapsed and ends trimmed, and otherwise fails with a message listing the recorded messages (or saying none was
+  shown); the second passes only when none was shown. No existing phrase, meaning or step changes (the menu is append-only). The
+  scenario review's browser-objection set-aside (FR163 / interactionDeps) still applies: the new steps need no real browser, so a
+  check made of open / type / click steps plus a pop-up step is still set aside as browser-free.
+  (2) **A text argument is not a file.** For a menu step (TypeScript or Python menu entry), only the arguments in a "path" or
+  "pypath" blank are considered file paths when finding the files a scenario checks (scenarioFilePaths / checkedFilePaths, used by
+  placeScenariosWhereTheirFilesAre and giveNewScenariosTheirCheckedFiles); text, selector, value and other blanks are not. Library
+  steps and new_step text keep today's detection.
+  (3) **Tests.** A component that calls `window.alert(value)` on submit: after typing "Hello World" and clicking submit, `an alert
+  popped up with the text "Hello World"` passes, a different text fails with a message listing "Hello World", and `no alert popped
+  up` fails; a component that shows nothing passes `no alert popped up`; the record does not carry over between scenarios. Plan
+  acceptance on this run's job 3 scenarios (`the file "src/Screen.tsx" contains "window.alert"`) adds no `window.alert` to any task's
+  files; a path blank still adds its file.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7641,6 +7672,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
     model told no answer was given, and event `carried_on_without_answer`, and is 409 `wrong_state` for any other state or a
     missing waiter; a test covering every `waiting_for` value passes; Stop uses the existing stop route; server and mobile typecheck
     and the focused tests pass with counts recorded.
+257. **AC257** - Pop-up check and text-is-not-a-file (FR258): the TypeScript menu ends with `an alert popped up with the text
+    {string}` and `no alert popped up`, whose meanings say they check a browser pop-up; a component calling `window.alert(value)` on
+    submit passes the first with the typed text, fails it with another text (the message lists the recorded alerts) and fails `no
+    alert popped up`; the record is cleared per scenario; a check of open / type / click plus a pop-up step is still set aside as
+    browser-free at scenario review; plan acceptance adds no file for a menu step's text argument (this run's `window.alert` case)
+    and a path blank still adds its file; existing tests' assertions and the known-good replies unchanged; this run's fixtures
+    committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -9960,6 +9998,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude in writing (shown to the owner in plain words in the write-up): auto-allow applies to every project with no
   setting; failed installs keep today's path; old allow/refuse routes stay; Carry on treats a package or library step as refused and
   a task question as unanswered (the model chooses); Carry on is not offered for the before-building "answers" and "approval" waits.
+- **2026-11-20 - The check menu can now check a browser pop-up, and a check's text is no longer mistaken for a file (FR258, AC257).** Fix loop round 1 (FR137 steps 3 and 4):
+  run 2026-11-20T07-13-30-430Z-6uslbh, diagnosis `.harness/evidence/e2e/2026-11-20T07-13-30-430Z-6uslbh/diagnosis.md`, both parts of the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test went stuck on its alert job: the request asked for a pop-up, but the menu has no way to check a
+  pop-up, so the check looked for a message written on the page, which the built screen never had.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): both parts as one milestone; the pop-up recorder covers alert, confirm and prompt
+  (confirm answers yes, prompt its default) with only alert-text and no-alert steps on the menu; the file-list fix uses the menu's
+  own blank types (only "path" / "pypath" arguments are files) rather than a new name filter, and leaves library steps unchanged.
+  Planned as M63zzzzzzv, before M64.
 ## Open Questions
 
 None

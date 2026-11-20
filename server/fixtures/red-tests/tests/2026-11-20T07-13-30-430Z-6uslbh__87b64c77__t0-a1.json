@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-20T07-13-30-430Z-6uslbh__87b64c77__t0-a1",
+  "run_id": "2026-11-20T07-13-30-430Z-6uslbh",
+  "job_id": "87b64c77-e07b-48d4-97bc-7a565b709eec",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T07:34:09.541Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/Screen.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport { Screen } from \"./Screen\";\n\ndescribe(\"Screen\", () => {\n  test(\"renders a header and a text input\", () => {\n    render(<Screen title=\"My Screen\" />);\n    expect(screen.getByRole(\"heading\", { name: \"My Screen\" })).toBeTruthy();\n    expect(screen.getByRole(\"textbox\")).toBeTruthy();\n  });\n});\n",
+  "task_files": [
+    "src/Screen.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-87b64c77-e07b-48d4-97bc-7a565b709eec.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}
