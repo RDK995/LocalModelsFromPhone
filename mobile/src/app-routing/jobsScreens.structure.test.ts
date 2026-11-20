@@ -277,3 +277,32 @@ describe("job/[id].tsx task question card (FR256)", () => {
     expect(s.indexOf("const [pickedOption, setPickedOption]")).toBeLessThan(s.indexOf("if (deletedMessage !== null) {"));
   });
 });
+
+describe("job/[id].tsx can't-show card (FR257)", () => {
+  const s = src("app/job/[id].tsx");
+  it("renders every card testID, guarded by the cantShowWait result", () => {
+    expect(s).toMatch(/const cantShow = cantShowWait\(job\);/);
+    expect(s.includes("{cantShow !== null && (")).toBe(true);
+    for (const id of ["job-cant-show", "job-cant-show-text", "job-cant-show-since", "job-cant-show-waiting-for", "job-cant-show-carry-on", "job-cant-show-stop"]) {
+      expect(s.includes(`testID="${id}"`)).toBe(true);
+    }
+    expect(s.includes("{cantShow.text}")).toBe(true);
+    expect(s.includes("formatUpdatedAt(cantShow.waitingSince)")).toBe(true);
+    expect(s.includes("{cantShow.waitingFor}")).toBe(true);
+  });
+  it("guards Carry on by canCarryOn and sends it through runConfirmable and carryOn", () => {
+    const at = s.indexOf('testID="job-cant-show-carry-on"');
+    const block = s.slice(at - 500, at);
+    expect(block.includes("{cantShow.canCarryOn && (")).toBe(true);
+    expect(block.includes("runConfirmable((c) => carryOn(clientRef.current, job.id, c))")).toBe(true);
+  });
+  it("guards Stop by canStop and calls stop", () => {
+    const at = s.indexOf('testID="job-cant-show-stop"');
+    const block = s.slice(at - 500, at);
+    expect(block.includes("{cantShow.canStop && (")).toBe(true);
+    expect(block.includes("apply(await stop(clientRef.current, job.id))")).toBe(true);
+  });
+  it("keeps the task question, library step and stop testIDs", () => {
+    for (const id of ["job-task-question", "job-library-step", "job-stop"]) expect(s.includes(`testID="${id}"`)).toBe(true);
+  });
+});

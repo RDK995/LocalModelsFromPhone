@@ -34,6 +34,8 @@ import {
   allowLibraryStep,
   allowPackage,
   autoAddedPackages,
+  cantShowWait,
+  carryOn,
   answerFromTap,
   answerFromText,
   approve,
@@ -308,6 +310,7 @@ export default function JobScreen() {
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
   const taskQ = pendingTaskQuestion(job);
+  const cantShow = cantShowWait(job);
   const autoAdded = autoAddedPackages(job);
   const libStep = pendingLibraryStep(job);
   const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
@@ -822,6 +825,38 @@ export default function JobScreen() {
             >
               <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
             </TouchableOpacity>
+          </View>
+        )}
+
+        {cantShow !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-cant-show">
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-cant-show-text">
+              {cantShow.text}
+            </Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-cant-show-since">
+              Waiting since {formatUpdatedAt(cantShow.waitingSince)}
+            </Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-cant-show-waiting-for">
+              Waiting for: {cantShow.waitingFor}
+            </Text>
+            {cantShow.canCarryOn && (
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                onPress={() => runConfirmable((c) => carryOn(clientRef.current, job.id, c))}
+                testID="job-cant-show-carry-on"
+              >
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Carry on</Text>
+              </TouchableOpacity>
+            )}
+            {cantShow.canStop && (
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                onPress={async () => apply(await stop(clientRef.current, job.id))}
+                testID="job-cant-show-stop"
+              >
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Stop</Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
 
