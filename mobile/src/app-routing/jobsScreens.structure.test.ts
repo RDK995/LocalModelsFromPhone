@@ -240,4 +240,40 @@ describe("job/[id].tsx task question card (FR256)", () => {
   it("keeps the package card", () => {
     for (const id of ["job-package", "job-package-allow", "job-package-refuse"]) expect(s.includes(`testID="${id}"`)).toBe(true);
   });
+  it("AC2: the Send onPress goes through runConfirmable and sendTaskAnswer with the picked option", () => {
+    const start = s.indexOf("job-task-question-option-");
+    const end = s.indexOf('testID="job-task-question-send"');
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const block = s.slice(start, end);
+    expect(block.includes("runConfirmable(async (c) =>")).toBe(true);
+    expect(block.includes("sendTaskAnswer(clientRef.current, job.id, pickedOption, c)")).toBe(true);
+  });
+  it("AC2: runConfirmable confirm path matches the package card's and the package Allow still uses it", () => {
+    expect(s.includes('Alert.alert("Are you sure?", result.message')).toBe(true);
+    expect(s.match(/void call\(true\)\.then\(/g)?.length).toBe(1);
+    const start = s.indexOf("const runConfirmable");
+    const end = s.indexOf("const handleThrowAway");
+    expect(start).toBeGreaterThan(-1);
+    expect(s.slice(start, end).includes('Alert.alert("Are you sure?", result.message')).toBe(true);
+    expect(s.slice(start, end).includes("void call(true).then(")).toBe(true);
+    expect(s.includes("runConfirmable((c) => allowPackage(clientRef.current, job.id, c))")).toBe(true);
+  });
+  it("AC4: showFailure shows the message and the reloaded job, and runConfirmable uses it for the first and confirmed failure", () => {
+    const start = s.indexOf("const showFailure");
+    expect(start).toBeGreaterThan(-1);
+    const body = s.slice(start, s.indexOf("};", start));
+    expect(body.includes("setActionError(r.message)")).toBe(true);
+    expect(body.includes("setJob(r.job)")).toBe(true);
+    const runStart = s.indexOf("const runConfirmable");
+    const runEnd = s.indexOf("const handleThrowAway");
+    expect(runStart).toBeGreaterThan(-1);
+    const run = s.slice(runStart, runEnd);
+    expect((run.match(/showFailure\(/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+  it("AC1: the picked option resets when a new question arrives, and the hooks come before the first early return", () => {
+    expect(s.includes("const questionAskedAt = job?.task_question?.at;")).toBe(true);
+    expect(s).toMatch(/useEffect\(\(\) => \{\s*setPickedOption\(null\);\s*\}, \[questionAskedAt\]\);/);
+    expect(s.indexOf("const [pickedOption, setPickedOption]")).toBeLessThan(s.indexOf("if (deletedMessage !== null) {"));
+  });
 });
