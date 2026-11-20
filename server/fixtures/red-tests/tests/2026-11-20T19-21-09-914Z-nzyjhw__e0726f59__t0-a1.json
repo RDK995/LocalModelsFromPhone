@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-20T19-21-09-914Z-nzyjhw__e0726f59__t0-a1",
+  "run_id": "2026-11-20T19-21-09-914Z-nzyjhw",
+  "job_id": "e0726f59-0215-40c4-b587-ff3007c4b50d",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T19:49:47.933Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"UI Layout contains required elements\", () => {\n  const { getByRole, getByText } = render(<App />);\n  // Header with the Home heading\n  const heading = getByRole(\"heading\", { level: 1 });\n  expect(getByText(\"Home\").contains(heading) || heading.textContent === \"Home\").toBeTruthy();\n  // A text input and a submit button\n  const input = getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n  const submit = getByRole(\"button\");\n  expect(submit).toBeTruthy();\n});\n\ntest(\"Header contains heading\", () => {\n  const { getByRole } = render(<App />);\n  const header = document.querySelector(\"header\");\n  expect(header).toBeTruthy();\n  const heading = getByRole(\"heading\", { level: 1 });\n  expect(heading.textContent).toBe(\"Home\");\n});\n\ntest(\"Input is text type\", () => {\n  const { getByRole } = render(<App />);\n  const input = getByRole(\"textbox\");\n  expect(input.getAttribute(\"type\")).toBe(\"text\");\n});",
+  "task_files": [
+    "src/App.tsx",
+    "package.json",
+    "App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-e0726f59-0215-40c4-b587-ff3007c4b50d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

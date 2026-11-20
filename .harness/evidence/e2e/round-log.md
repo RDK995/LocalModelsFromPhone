@@ -2694,3 +2694,99 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Step: plan-fix attempt 1: finished
 - Loop ended (last entry only): The proposed fix would make the server turn down two kinds of check when they are written: a check that looks at a command's result when no command was run, and a check that clicks, types or reads the screen before the screen is opened. Three existing tests feed the server exactly those kinds of check and expect them to be accepted, so what those tests check would have to change, and that needs the owner's OK. Two tests in server/src/jobs/checkMenuMoveGroup.test.ts use 'the command succeeded' with no command run and expect the proposal to pass; test (3) in server/src/http/scenarioReviewMenuInteraction.test.ts uses 'the element ... has the text ...' with no open step and expects exactly 2 review calls. Found by running the related tests against a throwaway copy with a probe that only logged when the new rules would fire (no code in the repository was changed). A narrower fix would avoid these tests: refuse only 'the command output contains' with no command run, and only move a later open step to the front rather than refusing a check that has no open step at all. That fix would still have stopped this run's failure, but it leaves out part of the proposed fix, so it needs the owner's choice too., 2026-11-20T09:33:15.454Z
 - Loop ended (last entry only): milestone M63zzzzzzw is blocked, 2026-11-20T15:23:51.452Z
+- Loop ended (last entry only): milestone M63zzzzzzw is blocked, 2026-11-20T17:50:24.637Z
+
+## Replay 19
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-20T18-08-40-816Z-p7pupx
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T18-08-40-816Z-p7pupx/
+- Code commit: 4a953c949b804bc8ceae9ec67eeb258c5c1c3e9f
+- Result: pass
+- Duration: 10.7 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T18:08:51.928Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Run 107
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-20T18-08-52-055Z-gi42ou
+- Run folder: .harness/evidence/e2e/2026-11-20T18-08-52-055Z-gi42ou/
+- Code commit: 4a953c949b804bc8ceae9ec67eeb258c5c1c3e9f
+- Result: pass
+- Runner's reason: PASS e2e-front-end-screen (feature ccd6941a-b797-4f87-a4a8-c96db361f72a): the feature is done with all 3 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-20T18:54:54.865Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Replay 20
+- Round: 2
+- Feature: e2e-word-count
+- Run id: replay-2026-11-20T18-54-54-886Z-9tm1or
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T18-54-54-886Z-9tm1or/
+- Code commit: 4a953c949b804bc8ceae9ec67eeb258c5c1c3e9f
+- Result: pass
+- Duration: 8.0 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T18:55:03.274Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Run 108
+- Round: 2
+- Feature: e2e-word-count
+- Run id: 2026-11-20T18-55-03-886Z-td93en
+- Run folder: .harness/evidence/e2e/2026-11-20T18-55-03-886Z-td93en/
+- Code commit: 4a953c949b804bc8ceae9ec67eeb258c5c1c3e9f
+- Result: pass
+- Runner's reason: PASS e2e-word-count (feature d655331d-0140-4c80-8c2b-8cd7c2a474c0): the feature is done with all 1 planned jobs approved
+- Diagnosis: -
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-20T19:20:57.654Z
+- Re-check: yes (FR226: fresh run of a feature that passed before, after 5 loop fixes)
+
+## Replay 21
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: replay-2026-11-20T19-20-57-676Z-k40z9n
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T19-20-57-676Z-k40z9n/
+- Code commit: 4a953c949b804bc8ceae9ec67eeb258c5c1c3e9f
+- Result: pass
+- Duration: 11.3 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T19:21:09.307Z
+
+## Run 109
+- Round: 2
+- Feature: e2e-front-end-screen
+- Run id: 2026-11-20T19-21-09-914Z-nzyjhw
+- Run folder: .harness/evidence/e2e/2026-11-20T19-21-09-914Z-nzyjhw/
+- Code commit: 4a953c949b804bc8ceae9ec67eeb258c5c1c3e9f
+- Result: fail
+- Runner's reason: FAIL e2e-front-end-screen (feature 149c0645-1bbd-4f74-8356-805288c5f91e): the feature is done but job 6bdb09c2-7340-4d56-bde8-1e109615b48e is already_done
+- Diagnosis: .harness/evidence/e2e/2026-11-20T19-21-09-914Z-nzyjhw/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzx
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The front-end screen test actually finished the whole screen and all three final checks passed, but it was still marked as failed. One of its three jobs had already been covered by the first job, so the app ended it without making changes, which is a normal ending; the test only counted fully signed-off jobs as good. The fix teaches the test to accept a job ended that way, after checking the app really made no changes for it and that every final check passed. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-20T20:10:54.484Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The app actually finished the whole screen, and all three final checks passed. The test run still marked it as failed. One of the three jobs turned out to be already covered by the first job's work, so the app skipped it without making changes, which is a normal ending. The test runner only counts fully signed-off jobs as good, so it treated that skipped job as a failure, and the runner's pass rule needs to accept it.

@@ -1,0 +1,137 @@
+{
+  "id": "2026-11-20T19-21-09-914Z-nzyjhw__e0726f59__plan-1",
+  "run_id": "2026-11-20T19-21-09-914Z-nzyjhw",
+  "job_id": "e0726f59-0215-40c4-b587-ff3007c4b50d",
+  "step": "plan",
+  "at": "2026-11-20T19:48:36.245Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Implement the App component with a header (containing an h1 with text 'Home'), a text input, and a submit button, and add tests for the UI layout, header heading, and input type.\",\n      \"files\": [\n        \"src/App.tsx\",\n        \"src/App.test.tsx\"\n      ],\n      \"scenarios\": [\n        \"UI Layout contains required elements\",\n        \"Header contains heading\",\n        \"Input is text type\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "UI Layout contains required elements",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "input"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Header contains heading",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "Home"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Input is text type",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "UI Layout contains required elements",
+      "Header contains heading",
+      "Input is text type"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-e0726f59-0215-40c4-b587-ff3007c4b50d.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

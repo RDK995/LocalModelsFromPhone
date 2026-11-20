@@ -5713,6 +5713,33 @@ FR134–FR138.)
   step; moved and reported when the open step comes later; this run's job 2 scenario refused; the console step passes, fails listing the
   messages, and is cleared per scenario; this run's impossible failure output stops the task after its first attempt with no question asked.
   Existing tests: only the edits in the owner's OK below; no other existing test changes. OWNER OK, recorded for this milestone only: the two tests in server/src/jobs/checkMenuMoveGroup.test.ts that use 'the command succeeded' with no command run, may have their SAMPLE scenario text tidied by adding the missing 'When I run the project command ...' step so the sample is a possible check; and (owner's second answer word for word "Allow the one swap (Recommended)", after the previous plan-fix stop saved as fix-plan.stop2.json) test (4) in server/src/http/scenarioReviewMenuInteraction.test.ts, whose second-half sample check 'The files are listed' reads the screen with no open step, may have that one screen-reading step swapped for a step that does not use the screen (for example 'the file ... exists'); test (3) in that file needs no change. Server/src/jobs/checkMenuSelectorBlank.test.ts must keep passing unchanged by running the new rule after the existing value checks; what each test asserts (pass/fail expectation, review-call counts, other assertions) must stay unchanged.
+- [FR260] **The end-to-end runner counts a job that ended as already done by earlier work as a good ending, when the server's own record says so and the feature's last check run passed every check** (added
+  2026-11-20, fix loop round 3 (FR137 steps 3 and 4): run 2026-11-20T19-21-09-914Z-nzyjhw, diagnosis
+  `.harness/evidence/e2e/2026-11-20T19-21-09-914Z-nzyjhw/diagnosis.md`, the proposed fix (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR137 / FR136's pass rule in the runner's finish step; FR216's already-done ending itself is unchanged.)
+  In plain words: run 2026-11-20T19-21-09-914Z-nzyjhw of the test feature (e2e-front-end-screen) finished the feature: it reached "done" and
+  its last feature check run (after job 3) passed 3 of 3 checks. Job 2 "Input State" ended already done by earlier work (FR216): its only new
+  scenario already passed and the check run after job 1 had passed the same check, so the server recorded an `already_done` event, made no
+  commit, asked no sign-off, and moved on. The runner's finish step (server/scripts/e2e-runner.ts `finish()`) only accepts feature job
+  outcome "approved", so it failed the run with "the feature is done but job 6bdb09c2… is already_done". Real server idle; not a stall.
+  (1) **Already done is accepted, checked against the server.** In finish(), a feature job entry whose outcome is "already_done" is accepted
+  as well as "approved". For such an entry the runner reads the job (GET /v1/jobs/<id>, as today) and requires: the job's events include an
+  `already_done` event; the job made no commit of its own (its sign_off is empty, as the server leaves it for an already-done job, and it has no owner "approve" decision); and the job's state is
+  "approved" (the state the server gives an already-done job). If any of these is missing the run fails with a plain reason naming the job
+  and what was missing.
+  (2) **The pass stays strict elsewhere.** When at least one entry is "already_done": at least one entry must be "approved", and the
+  feature's latest check run (the check_runs entry with the highest after_job) must exist and show every check passing; otherwise the run
+  fails with a plain reason. Skipped jobs, a planned/made job count mismatch, and the outcomes stuck, not_agreed, thrown_away or none still
+  fail exactly as today. When no entry is "already_done", finish() behaves exactly as today (same checks, same pass reason text).
+  (3) **Visible in the result.** When the run passes with already-done jobs, the pass reason names them, e.g. "the feature is done with all
+  3 planned jobs ended: 2 approved, 1 already done by earlier work (job <id>), and the last check run passed 3 of 3", and report.md's
+  Summary carries that reason. The helped-answers rule (FR225) still turns any pass into a fail as today.
+  (4) **Tests.** A new focused runner test (new file, fake server like the existing runner tests): a done feature with outcomes
+  [approved, already_done, approved] whose already-done job has the event and no commit and whose last check run is 3 of 3 passes, and its
+  reason names the already-done job; the same feature with a failing last check run fails; an already_done entry whose job has no
+  already_done event fails; a feature whose only entries are already_done fails. Existing tests: none changes; their assertions (including
+  the exact pass reason "the feature is done with all 1 planned jobs approved") must keep passing unchanged.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7733,6 +7760,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     "impossible check" message makes the job stuck after that attempt with no task question or split; existing tests' assertions unchanged
     (only the owner-allowed sample edits) and the known-good replies unchanged; this run's fixtures committed; server typecheck and the
     focused tests pass with counts recorded.
+259. **AC259** - Runner accepts already-done jobs (FR260): the runner's finish step passes a done feature whose job outcomes are approved
+    and already_done when each already-done job has an already_done event, no commit of its own and state approved, at least one job is
+    approved and the latest check run passes every check, and names the already-done jobs in the pass reason and report summary; it fails
+    when the last check run has a failing check, when the event is missing, or when no job is approved; stuck, not agreed, thrown away and
+    skipped jobs still fail; with no already-done job the behaviour and pass reason are unchanged; existing tests' assertions unchanged;
+    this run's fixtures committed; server typecheck and the focused runner tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -10073,6 +10106,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   logged line often carries more words than the typed value); the stop-at-once list is the four "before this step" messages the menu step
   files print. Checked at planning: no known-good reply and no saved fixture scenario is refused by the new rules.
   Planned as M63zzzzzzw, before M64.
+- **2026-11-20 - The test runner now counts a job that the app skipped because earlier work had already done it as a good ending (FR260, AC259).** Fix loop round 3 (FR137 steps 3 and 4):
+  run 2026-11-20T19-21-09-914Z-nzyjhw, diagnosis `.harness/evidence/e2e/2026-11-20T19-21-09-914Z-nzyjhw/diagnosis.md`, the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the front-end screen test finished the whole feature with all three final checks passing, but one job had already been covered by
+  the first job's work, so the app ended it without changes; the runner only counted signed-off jobs as good and failed the run.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): the extra strictness (at least one approved job, last check run all passing) applies
+  only when an already-done job is present, so runs without one behave and read exactly as before; the already-done job is checked against
+  the server's own record (event, no commit, state approved). The optional planner hardening in the diagnosis is not planned.
+  Planned as M63zzzzzzx, before M64.
 ## Open Questions
 
 None

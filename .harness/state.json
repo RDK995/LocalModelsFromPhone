@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzw",
+  "current_milestone": "M63zzzzzzx",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -260,7 +260,8 @@
     "FR256": "M63zzzzzzs",
     "FR257": "M63zzzzzzt",
     "FR258": "M63zzzzzzv",
-    "FR259": "M63zzzzzzw"
+    "FR259": "M63zzzzzzw",
+    "FR260": "M63zzzzzzx"
   },
   "milestones": {
     "M1": {
@@ -75814,6 +75815,73 @@
       ],
       "complexity_signals": [],
       "escalation": null
+    },
+    "M63zzzzzzx": {
+      "id": "M63zzzzzzx",
+      "title": "The end-to-end runner counts a job that ended as already done by earlier work as a good ending, checked against the server's record and the feature's last check run",
+      "outcome": "FR260 (AC259). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-20T19-21-09-914Z-nzyjhw, diagnosis `.harness/evidence/e2e/2026-11-20T19-21-09-914Z-nzyjhw/diagnosis.md`, the proposed fix as this one milestone (fix_kind \"code\"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"). FR150's standing rule applies. The feature reached done with its last check run 3 of 3 passing, but job 2 ended already done by earlier work (FR216) and the runner's finish step (server/scripts/e2e-runner.ts finish()) only accepts outcome \"approved\", so the run was marked FAIL. After this milestone an already-done job verified against the server's record is accepted, the pass stays strict elsewhere, and the already-done jobs are named in the pass reason.",
+      "architecture": "C16",
+      "requirements": [
+        "FR260"
+      ],
+      "traces": "FR260, AC259, FR216, FR137, FR136, FR225, FR150",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzx-AC1",
+          "text": "Already done accepted when the server's record agrees: in the runner's finish(), a feature job entry with outcome \"already_done\" is accepted when its job (GET /v1/jobs/<id>) has an already_done event, an empty sign_off, no \"approve\" decision and state \"approved\"; an entry whose job lacks the already_done event (or has a sign-off) fails the run with a plain reason naming the job and what is missing (AC259, FR260 (1)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzx-AC2",
+          "text": "Strict elsewhere: when any entry is already_done, at least one entry must be approved and the feature's latest check run (highest after_job) must exist and pass every check, else the run fails with a plain reason; skipped jobs, a job-count mismatch and outcomes stuck / not_agreed / thrown_away / none still fail as today; with no already_done entry finish() behaves exactly as today with the same pass reason text (AC259, FR260 (2)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzx-AC3",
+          "text": "Visible: a pass with already-done jobs has a reason naming each already-done job and the last check run's pass count (for example \"... 2 approved, 1 already done by earlier work (job <id>), and the last check run passed 3 of 3\"), and report.md's Summary carries it; the FR225 helped-answers rule still turns a pass into a fail (AC259, FR260 (3)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzx-AC4",
+          "text": "Tests: a new focused runner test file (fake server, like the existing runner tests) covers [approved, already_done, approved] with a 3 of 3 last check run passing and naming the already-done job; the same feature with a failing last check run failing; an already_done entry whose job has no already_done event failing; a feature with only already_done entries failing (AC259, FR260 (4)).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzx-AC5",
+          "text": "Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including the exact reason \"the feature is done with all 1 planned jobs approved\"); no prompt, reply schema, server route or FR216 behaviour changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused runner test groups pass with counts recorded (AC259).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [
+        "cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-stand-in.test.ts scripts/e2e-runner-warnings.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner-offlimits.test.ts",
+        "cd server && bun test scripts/e2e-runner-busy.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner-job-question-text.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-runner-resume-holders.test.ts scripts/e2e-runner-features.test.ts",
+        "cd server && bun test <the new already-done runner test file>",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Planned 2026-11-20 from fix loop round 3 (FR137 steps 3 and 4), run 2026-11-20T19-21-09-914Z-nzyjhw, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); the whole proposed fix as one milestone (one or two tasks: finish() change, then the new test file).",
+        "Existing test assertions: none to change. Any existing test changing, or any expect line changing, is a stop for the owner.",
+        "Interpretation (recorded): the extra strictness (one approved job, last check run all passing) applies only when an already-done job is present, so existing runs and their pass reason are unchanged; \"no commit of its own\" is read as an empty sign_off and no owner approve decision (the server's FR216 ending sets neither); the diagnosis's optional planner hardening is not planned.",
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+      ],
+      "depends_on": [
+        "M63zzzzzzw"
+      ],
+      "complexity_signals": []
     },
     "M64": {
       "id": "M64",
