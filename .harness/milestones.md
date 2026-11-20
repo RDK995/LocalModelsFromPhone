@@ -4406,7 +4406,7 @@ Reviewer runs, foreground, at most ~5 files per call:
 
 ## M63zzzzzzs — The phone shows a job's multiple-choice question with one button per option and sends the owner's answer
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4434,7 +4434,25 @@ C1, C2
 
 ### Evidence
 
+Tasks (routing; every rung recorded):
+
+```
+T1 — client answerTaskQuestion, pendingTaskQuestion, label   Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS — d3b8e47d
+T2 — job page task-question card, confirm, refresh on 409/400 Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — 0a1c0da3
+                                                              (verifier flagged coverage only: page wiring checked by source read; orchestrator read the diff, accepted; gap closed by T3)
+T3 — structure tests for confirm flow, failure refresh, reset Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS — 9e7407e7
+```
+
+- M63zzzzzzs-AC1: T2 card in mobile/src/app/job/[id].tsx guarded by pendingTaskQuestion; T1 jobsScreen.test.ts pendingTaskQuestion tests; T2/T3 jobsScreens.structure.test.ts (testIDs, Send disabled until picked, reset on new question) — .harness/evidence/M63zzzzzzs-T2-verifier.log, -T3-verifier.log
+- M63zzzzzzs-AC2: T1 client.test.ts answerTaskQuestion POST /v1/jobs/j1/task-question {choice} / {choice, confirm:true}; jobsScreen.test.ts needsConfirm mapping; jobProgress.test.ts answered line shows option text; T3 structure: Send via runConfirmable (same confirm retry as package Allow) — .harness/evidence/M63zzzzzzs-T1-verifier.log, -T3-verifier.log
+- M63zzzzzzs-AC3: T1 jobsScreen.test.ts toJobRows/toJobView give "Waiting for you: a question" for waiting_for task_question — .harness/evidence/M63zzzzzzs-T1-verifier.log
+- M63zzzzzzs-AC4: T2 jobsScreen.test.ts sendTaskAnswer 409 wrong_state / 400 invalid_request give the server's message and the reloaded job; T3 structure: failure sets error and job — .harness/evidence/M63zzzzzzs-T2-verifier.log, -T3-verifier.log
+- M63zzzzzzs-AC5: server/shared diff from Baseline empty; 0 removed lines in *.test.ts diff; typecheck exit 0; focused 214 pass 0 fail — .harness/evidence/M63zzzzzzs-validation.log
+
 ### Validation
+
+- `cd mobile && bun test src/api/client.test.ts src/ui/jobsScreen.test.ts src/ui/jobProgress.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts && bun run typecheck` — at 9e7407e7: 214 pass, 0 fail, 1260 expect() across 5 files; tsc exit 0 (.harness/evidence/M63zzzzzzs-validation.log)
+- `git diff --stat 07be303b HEAD -- server shared` — empty
 
 ### Review
 
@@ -4446,6 +4464,9 @@ C1, C2
 
 - Planned 2026-11-19 from the owner's manual test (FR256). 5 criteria; no complexity signals.
 - An option that means stopping the job behaves as the server already handles it (FR256 (2), M63zzzzzzh); nothing new on the phone for it.
+- Archiving at pickup: milestones.md 5001 lines; M63zzzzzzq detail moved verbatim to .harness/archive/M63zzzzzzq.md (5001 -> 4943, 58 lines = 70 - 12 stub). Stays above 400: older entries are stubs; M63zzzzzzr is most recently settled, M64 BLOCKED.
+- The card is checked by source-text structure tests (the page's existing pattern) plus unit tests of its helpers; no rendered-screen test.
+- Asked time on the card uses formatUpdatedAt from mobile/src/ui/conversationList.ts.
 
 ## M63zzzzzzt — A job waiting for a package, a library step or a task question can be carried on without an answer through POST /v1/jobs/{id}/carry-on, and every waiting value is covered by it
 
