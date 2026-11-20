@@ -136,3 +136,12 @@ describe("task question answered (FR256)", () => {
     expect(lines.some((l) => l.text.includes("Tailwind v3"))).toBe(true);
   });
 });
+
+describe("carried on without an answer (FR257)", () => {
+  it("the event line says the owner carried on without an answer", () => {
+    const lines = jobCommentary(
+      job({ events: [{ at: "2026-10-25T10:08:00.000Z", kind: "carried_on_without_answer", detail: "package" }] })
+    );
+    expect(lines.some((l) => l.text.includes("You carried on without an answer"))).toBe(true);
+  });
+});

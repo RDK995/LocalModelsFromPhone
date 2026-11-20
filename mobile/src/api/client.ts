@@ -624,6 +624,11 @@ export class APIClient {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/task-question`, "answer task question", confirm ? { choice, confirm: true } : { choice });
   }
 
+  /** FR257: carry on without an answer when the job is waiting on something the phone cannot show. */
+  carryOnJob(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/carry-on`, "carry on job", confirm ? { confirm: true } : {});
+  }
+
   /** FR84: allow the library-step replacement the worker asked for. */
   allowLibraryStep(id: string, confirm?: boolean): Promise<JobView> {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/library-step/allow`, "allow library step", confirm ? { confirm: true } : {});

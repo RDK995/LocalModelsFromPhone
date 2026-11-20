@@ -422,6 +422,14 @@ export function allowPackage(
   return act(() => client.allowPackage(jobId, confirm));
 }
 
+export function carryOn(
+  client: Pick<APIClient, "carryOnJob">,
+  jobId: string,
+  confirm?: boolean
+): Promise<ActionResult> {
+  return act(() => client.carryOnJob(jobId, confirm));
+}
+
 export function refusePackage(
   client: Pick<APIClient, "refusePackage">,
   jobId: string,
@@ -538,6 +546,39 @@ export function jobActions(job: JobView): JobActions {
   const holding = s === "stopped" || s === "interrupted";
   const review = s === "stuck" || s === "ready_for_sign_off";
   return { stop: s === "running", resume: holding, throwAway: holding || review, sendBack: review };
+}
+
+export const CANT_SHOW_WAIT_TEXT =
+  "This job is waiting for an answer, but this version of the app doesn't know how to show it.";
+
+/** FR257: the safety-net card for a job waiting on something no other card shows. */
+export interface CantShowWait {
+  text: string;
+  waitingSince: string;
+  waitingFor: string;
+  canCarryOn: boolean;
+  canStop: boolean;
+}
+
+export function cantShowWait(job: JobView): CantShowWait | null {
+  if (job.state !== "waiting_for_you") return null;
+  if (
+    pendingQuestions(job).length > 0 ||
+    pendingProposal(job) !== null ||
+    pendingPackage(job) !== null ||
+    pendingLibraryStep(job) !== null ||
+    pendingTaskQuestion(job) !== null
+  ) {
+    return null;
+  }
+  const waitingFor = String(job.waiting_for ?? "");
+  return {
+    text: CANT_SHOW_WAIT_TEXT,
+    waitingSince: job.updated_at,
+    waitingFor,
+    canCarryOn: waitingFor !== "answers" && waitingFor !== "approval",
+    canStop: jobActions(job).stop,
+  };
 }
 
 export const STUCK_FEATURE_LINE =

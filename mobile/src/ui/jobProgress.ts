@@ -113,6 +113,7 @@ function eventText(kind: string, detail: string | undefined): string {
     case "task_question_answered": return withDetail("Your answer about the failing task was sent", detail);
     case "worker_reply_cut_off": return "The AI's reply was cut off, so it is trying again";
     case "loop_guard": return "The AI was going round in circles, so it was stopped for this task";
+    case "carried_on_without_answer": return withDetail("You carried on without an answer", detail);
     case "package_requested": return withDetail("The AI asked to add a package", detail);
     case "package_allowed": return withDetail("You allowed the package", detail);
     case "package_auto_allowed": return withDetail("The package was added automatically", detail);

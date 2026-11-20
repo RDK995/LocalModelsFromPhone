@@ -25,6 +25,9 @@ import {
   libraryStepCode,
   pendingLibraryStep,
   autoAddedPackages,
+  cantShowWait,
+  CANT_SHOW_WAIT_TEXT,
+  carryOn,
   pendingPackage,
   refuseLibraryStep,
   refusePackage,
@@ -935,5 +938,79 @@ describe("library step replacement requests (FR84)", () => {
     const lj = job({ waiting_for: "library_step", package_requests: [pkgReq()], library_step_requests: [libReq()] });
     expect(pendingPackage(lj)).toBeNull();
     expect(pendingLibraryStep(lj)).not.toBeNull();
+  });
+});
+
+describe("can't-show card and carry on (FR257)", () => {
+  const waiting = (waiting_for: string | null, over: Partial<JobView> = {}) =>
+    job({ state: "waiting_for_you", waiting_for: waiting_for as JobView["waiting_for"], updated_at: "2026-02-02T02:02:02.000Z", ...over });
+  const prop = (decision: JobView["proposals"][number]["decision"]) => ({
+    n: 1, at: "x", feature: "f", decision,
+    plain_text: { text: "t", steps: [{ keyword: "Given", text: "a page", new: false }] },
+  });
+
+  it("shows the card for an unknown value, raw, and can carry on", () => {
+    expect(cantShowWait(waiting("something_new"))).toEqual({
+      text: CANT_SHOW_WAIT_TEXT,
+      waitingSince: "2026-02-02T02:02:02.000Z",
+      waitingFor: "something_new",
+      canCarryOn: true,
+      canStop: false,
+    });
+    expect(CANT_SHOW_WAIT_TEXT).toBe("This job is waiting for an answer, but this version of the app doesn't know how to show it.");
+  });
+  it("a null waiting_for gives an empty waitingFor", () => {
+    expect(cantShowWait(waiting(null))?.waitingFor).toBe("");
+  });
+  it("package: card with no request or a decided one; none when undecided", () => {
+    expect(cantShowWait(waiting("package"))).not.toBeNull();
+    expect(cantShowWait(waiting("package", { package_requests: [pkgReq({ decision: { kind: "allow", at: "x" } })] }))).not.toBeNull();
+    expect(cantShowWait(waiting("package", { package_requests: [pkgReq()] }))).toBeNull();
+  });
+  it("library_step: card with no request or a decided one; none when undecided", () => {
+    expect(cantShowWait(waiting("library_step"))).not.toBeNull();
+    expect(cantShowWait(waiting("library_step", { library_step_requests: [libReq({ decision: { kind: "allow", at: "x" } })] }))).not.toBeNull();
+    expect(cantShowWait(waiting("library_step", { library_step_requests: [libReq()] }))).toBeNull();
+  });
+  it("task_question: card when missing or decided; none when undecided", () => {
+    const tq = (decision: unknown) => ({ at: "x", task: 0, question: "Q?", options: ["a", "b"], decision }) as unknown as JobView["task_question"];
+    expect(cantShowWait(waiting("task_question"))).not.toBeNull();
+    expect(cantShowWait(waiting("task_question", { task_question: tq({ kind: "answered", at: "x", choice: 0 }) }))).not.toBeNull();
+    expect(cantShowWait(waiting("task_question", { task_question: tq(null) }))).toBeNull();
+  });
+  it("answers: card (cannot carry on) with no pending questions; none with a pending one", () => {
+    expect(cantShowWait(waiting("answers"))).toMatchObject({ canCarryOn: false, waitingFor: "answers" });
+    const withQ = waiting("answers", { questions: [{ text: "Which?", options: [{ label: "A", suggested: false }] }] as unknown as JobView["questions"] });
+    expect(cantShowWait(withQ)).toBeNull();
+  });
+  it("approval: card (cannot carry on) with no pending proposal; none with one", () => {
+    expect(cantShowWait(waiting("approval"))).toMatchObject({ canCarryOn: false });
+    expect(cantShowWait(waiting("approval", { proposals: [prop(null)] }))).toBeNull();
+  });
+  it("is null when the job is not waiting for you", () => {
+    expect(cantShowWait(job({ state: "running", waiting_for: "something_new" as JobView["waiting_for"] }))).toBeNull();
+  });
+  it("canStop follows actions.stop", () => {
+    const acts = (stop: boolean) => ({ stop, resume: false, throw_away: false, send_back: false }) as unknown as JobView["actions"];
+    expect(cantShowWait(waiting("x", { actions: acts(true) }))?.canStop).toBe(true);
+    expect(cantShowWait(waiting("x", { actions: acts(false) }))?.canStop).toBe(false);
+  });
+
+  it("carryOn returns the job on success", async () => {
+    const j = job({ state: "running" });
+    const seen: unknown[] = [];
+    const client = { carryOnJob: async (id: string, c?: boolean) => { seen.push([id, c]); return j; } };
+    expect(await carryOn(client, "j1", true)).toEqual({ ok: true, job: j });
+    expect(seen).toEqual([["j1", true]]);
+  });
+  it("carryOn asks for confirmation on confirmation_required", async () => {
+    const err = new ServerError("confirmation_required");
+    const r = await carryOn({ carryOnJob: async () => { throw err; } }, "j1");
+    expect(r).toEqual({ ok: false, needsConfirm: true, message: describeError(err) });
+  });
+  it("carryOn turns a 409 wrong_state into the server's message", async () => {
+    const err = new ServerError("wrong_state", "Nothing to carry on.");
+    const r = await carryOn({ carryOnJob: async () => { throw err; } }, "j1");
+    expect(r).toEqual({ ok: false, message: describeError(err) });
   });
 });
