@@ -291,7 +291,7 @@ export interface JobCheckView {
   output: string;
 }
 
-/** FR70: a dependency the worker asked for, as it appears in JobView.package_requests (oldest first; "auto_allowed" is FR255's valid request allowed at once; the pending one (test-only pause) is last with decision null). */
+/** FR70: a dependency the worker asked for, as it appears in JobView.package_requests (oldest first; "auto_allowed" is FR255's valid request allowed at once; "no_answer" is FR257's owner carrying on without answering; the pending one (test-only pause) is last with decision null). */
 export interface JobPackageRequest {
   n: number;
   at: string;
@@ -301,11 +301,11 @@ export interface JobPackageRequest {
   package: string;
   version: string;
   reason: string;
-  decision: { kind: "allow" | "refuse" | "unanswered" | "auto_allowed"; at: string } | null;
+  decision: { kind: "allow" | "refuse" | "unanswered" | "auto_allowed" | "no_answer"; at: string } | null;
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }
 
-/** FR84: a request to replace a library step's definition, as it appears in JobView.library_step_requests (oldest first; the pending one is last with decision null). */
+/** FR84: a request to replace a library step's definition, as it appears in JobView.library_step_requests (oldest first; "no_answer" is FR257's owner carrying on without answering; the pending one is last with decision null). */
 export interface JobLibraryStepRequest {
   n: number;
   at: string;
@@ -317,7 +317,7 @@ export interface JobLibraryStepRequest {
   reason: string;
   old_code: string;
   new_code: string;
-  decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered"; at: string; reason?: string } | null;
+  decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered" | "no_answer"; at: string; reason?: string } | null;
 }
 
 /** FR71: why a job became stuck, as JobView.stuck. */
@@ -330,13 +330,13 @@ export interface JobStuckView {
   steps_tried: string[];
 }
 
-/** FR71: the multiple-choice question about a task that keeps failing, as JobView.task_question. */
+/** FR71: the multiple-choice question about a task that keeps failing, as JobView.task_question ("no_answer" is FR257's owner carrying on without answering). */
 export interface JobTaskQuestion {
   at: string;
   task: number;
   question: string;
   options: string[];
-  decision: { kind: "chosen"; at: string; choice: number; option: string } | { kind: "unanswered"; at: string } | null;
+  decision: { kind: "chosen"; at: string; choice: number; option: string } | { kind: "unanswered"; at: string } | { kind: "no_answer"; at: string } | null;
 }
 
 /** FR72: 200 answer of GET /v1/jobs/{id}/sign-off. */

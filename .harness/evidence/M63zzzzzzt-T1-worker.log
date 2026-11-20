@@ -1,0 +1,8 @@
+# M63zzzzzzt-T1 worker validation
+Commit: 47e713e132dc7d302e87b6e8eaf6e54bf82fb9c2
+
+## server: bun run typecheck (exit 0)
+$ tsc --noEmit
+
+## mobile: bun run typecheck (exit 0)
+$ tsc --noEmit

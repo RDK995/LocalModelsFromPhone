@@ -135,7 +135,7 @@ export interface JobPlan {
   tasks: PlannedTask[];
 }
 
-/** A dependency the worker asked for (FR70) and the answer ("auto_allowed", FR255: a valid request the server allowed at once); the pending one (test-only pause) is the last with decision null. */
+/** A dependency the worker asked for (FR70) and the answer ("auto_allowed", FR255: a valid request the server allowed at once; "no_answer", FR257: the owner carried on without answering); the pending one (test-only pause) is the last with decision null. */
 export interface PackageRequest {
   n: number;
   at: string;
@@ -146,12 +146,12 @@ export interface PackageRequest {
   version: string;
   reason: string;
   /** "unanswered": the server restarted while the job waited for the answer (FR75). */
-  decision: { kind: "allow" | "refuse" | "unanswered" | "auto_allowed"; at: string } | null;
+  decision: { kind: "allow" | "refuse" | "unanswered" | "auto_allowed" | "no_answer"; at: string } | null;
   /** The approved install, once it ran in the worktree. */
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }
 
-/** FR84: a request to replace a library step's definition while writing step definitions, and the owner's answer; the pending one is last with decision null. */
+/** FR84: a request to replace a library step's definition while writing step definitions, and the owner's answer ("no_answer", FR257: the owner carried on without answering); the pending one is last with decision null. */
 export interface LibraryStepRequest {
   n: number;
   at: string;
@@ -165,7 +165,7 @@ export interface LibraryStepRequest {
   old_code: string;
   new_code: string;
   /** "refused_by_code": the job had already sent 2 requests to the owner, or the owner allowed it but the old definition could not then be found (both reached or would count as owner requests); "unanswered": the server restarted while waiting (FR75). Requests the server refuses by itself are in library_step_refusals, not here. */
-  decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered"; at: string; reason?: string } | null;
+  decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered" | "no_answer"; at: string; reason?: string } | null;
 }
 
 /** FR84 (amended 2026-10-24): a library-step request the server refused by itself; it uses no FR67 attempt and does not count toward the 2 per job. */
@@ -182,7 +182,7 @@ export interface LibraryStepRefusal {
   refusal: string;
 }
 
-/** FR71: the multiple-choice question asked when a task keeps failing; the owner answers with an option index. */
+/** FR71: the multiple-choice question asked when a task keeps failing; the owner answers with an option index, or carries on without answering ("no_answer", FR257). */
 export interface TaskQuestion {
   at: string;
   /** Index into plan.tasks of the task that keeps failing. */
@@ -190,7 +190,7 @@ export interface TaskQuestion {
   question: string;
   options: string[];
   /** "unanswered": the server restarted while the job waited for the answer (FR75). */
-  decision: { kind: "chosen"; at: string; choice: number; option: string } | { kind: "unanswered"; at: string } | null;
+  decision: { kind: "chosen"; at: string; choice: number; option: string } | { kind: "unanswered"; at: string } | { kind: "no_answer"; at: string } | null;
 }
 
 /** FR71: a task the planner split into smaller tasks; `into` replaced `original` at `task` in plan.tasks. */
@@ -241,12 +241,16 @@ export interface LockedCheckSendBack {
 /** A job check: one of the task checks, or an approved package install (FR70). */
 export type JobCheck = CheckRecord | (Omit<CheckRecord, "check"> & { check: "package_install" | "lockfile_sync" });
 
+/** FR257: every value the route `POST /v1/jobs/{id}/carry-on` must handle. */
+export const WAITING_FOR_VALUES = ["answers", "approval", "package", "library_step", "task_question"] as const;
+export type WaitingFor = (typeof WAITING_FOR_VALUES)[number];
+
 export interface Job {
   id: string;
   project: string;
   request: string;
   state: JobState;
-  waiting_for: "answers" | "approval" | "package" | "library_step" | "task_question" | null;
+  waiting_for: WaitingFor | null;
   created_at: string;
   updated_at: string;
   questions: Question[];
