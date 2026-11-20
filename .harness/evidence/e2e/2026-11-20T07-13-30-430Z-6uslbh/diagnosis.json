@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The first two parts of the screen were built, but the third part, showing a pop-up with the typed text when the button is pressed, got stuck. Its check looked for a message written on the page, while the request asked for a browser pop-up, so the built screen could never pass. The cause is that the list of ready-made checks has no way to check a pop-up, so the planning model invented an on-page message instead. The fix is to add a ready-made pop-up check that records any pop-up the screen shows."
+}
