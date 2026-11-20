@@ -4435,7 +4435,7 @@ Packets: .harness/tasks/M63zzzzzzu-T1.md, .harness/tasks/M63zzzzzzu-T2.md. Logs:
 
 ## M63zzzzzzv — The TypeScript check menu can check a browser pop-up (an alert popped up with the text ..., no alert popped up), and a check step's text argument such as window.alert is no longer added to a task's file list
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4449,12 +4449,14 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzzv.md` — RECORDED: C16, C9 observed; 6 of 125 files attributed; 0 edges; 3 claim mismatches (C9 via uncommitted e2e-runner-package.test.ts not claimed; ken-menu.steps.ts outside C16 Location server/src/jobs/; 120 untracked entries outside the commit range)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzv-AC1**: Pop-up steps on the menu: TYPESCRIPT_MENU ends with `an alert popped up with the text {string}` (blanks ["text"]) and `no alert popped up` (blanks []), whose meanings say they check a browser pop-up (window.alert, confirm or prompt) and not an element on the page; every earlier entry is unchanged and in the same order; the menu step file defines both steps exactly once (AC257, FR258 (1)).
-- [ ] **M63zzzzzzv-AC2**: Pop-up steps work on the simulated page: through the menu step file run by the check runner, a component that calls window.alert(value) on submit, after `I type "Hello World" into ...` and `I click ...`, passes `an alert popped up with the text "Hello World"`, fails it with another text with a message listing "Hello World", and fails `no alert popped up`; a component that shows nothing passes `no alert popped up` and fails the text step with a message saying no alert was shown; confirm and prompt are recorded too; the record does not carry over to the next scenario; a check of open / type / click plus a pop-up step is still set aside as browser-free at scenario review (AC257, FR258 (1), (3)).
-- [ ] **M63zzzzzzv-AC3**: A text argument is not a file: for a menu step only "path" / "pypath" blank arguments are file paths in scenarioFilePaths / checkedFilePaths; acceptPlanReply on this run's job 3 plan reply with its approved scenarios (`the file "src/Screen.tsx" contains "window.alert"`) records no plan_files_added for window.alert and no task lists it; a scenario whose path blank names a missing file still has it added; library steps and new_step text keep today's detection (AC257, FR258 (2), (3)).
-- [ ] **M63zzzzzzv-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, existing menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC257).
+- [x] **M63zzzzzzv-AC1**: Pop-up steps on the menu: TYPESCRIPT_MENU ends with `an alert popped up with the text {string}` (blanks ["text"]) and `no alert popped up` (blanks []), whose meanings say they check a browser pop-up (window.alert, confirm or prompt) and not an element on the page; every earlier entry is unchanged and in the same order; the menu step file defines both steps exactly once (AC257, FR258 (1)).
+- [x] **M63zzzzzzv-AC2**: Pop-up steps work on the simulated page: through the menu step file run by the check runner, a component that calls window.alert(value) on submit, after `I type "Hello World" into ...` and `I click ...`, passes `an alert popped up with the text "Hello World"`, fails it with another text with a message listing "Hello World", and fails `no alert popped up`; a component that shows nothing passes `no alert popped up` and fails the text step with a message saying no alert was shown; confirm and prompt are recorded too; the record does not carry over to the next scenario; a check of open / type / click plus a pop-up step is still set aside as browser-free at scenario review (AC257, FR258 (1), (3)).
+- [x] **M63zzzzzzv-AC3**: A text argument is not a file: for a menu step only "path" / "pypath" blank arguments are file paths in scenarioFilePaths / checkedFilePaths; acceptPlanReply on this run's job 3 plan reply with its approved scenarios (`the file "src/Screen.tsx" contains "window.alert"`) records no plan_files_added for window.alert and no task lists it; a scenario whose path blank names a missing file still has it added; library steps and new_step text keep today's detection (AC257, FR258 (2), (3)).
+- [x] **M63zzzzzzv-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, existing menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC257).
 
 ### Baseline
 
@@ -4476,6 +4478,8 @@ C16
 
 ### Review
 
+- Cycle 1 (whole milestone, diff 9e9bfb43..e221a226): PASS — tier Mid, model sonnet (MID_TASK_IN_DIFF: T1, T2 Mid/sonnet). AC1-AC4 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (misplaced trailing comment on the Before line in ken-menu.steps.ts, cosmetic). Reviewer re-ran the 5 validation groups: 31, 22, 44, 177 pass; typecheck exit 0. Log `.harness/evidence/M63zzzzzzv-review.log`.
+
 ### Review Cycles
 
 0
@@ -4489,7 +4493,7 @@ C16
 - Archived M63zzzzzzt to `.harness/archive/M63zzzzzzt.md` at the open of this phase (milestones.md 4952 -> 4899 lines: 65-line section replaced by a 12-line stub; archive 64 lines = section minus its trailing blank). The file stays over 400 lines: the rest are archived stubs plus M63zzzzzzu (protected, most recently settled), this milestone (active) and M64 (BLOCKED).
 - T1 and T2 ran concurrently on disjoint files; each verifier was told the other's file set.
 - Pre-existing untracked files outside .harness (e.g. server/src/jobs/orkerTurn.ts dated 2026-11-10, server/scripts/e2e-runner-package.test.ts dated 2026-11-07) left alone; not this milestone's.
-
+- Review OPTIONAL (cycle 1): the Before line in server/check-menu/typescript/ken-menu.steps.ts carries a misplaced trailing comment (cosmetic, not fixed).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
