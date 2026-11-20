@@ -1,0 +1,28 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuConsole.test.ts:
+114 | });
+115 | 
+116 | describe("the menu entry (FR259 (2))", () => {
+117 |   it("sits just before the two pop-up entries, which stay last, and the step file defines it once", () => {
+118 |     const third = TYPESCRIPT_MENU[TYPESCRIPT_MENU.length - 3];
+119 |     expect([third?.keyword, third?.phrase, third?.blanks]).toEqual(["Then", "the console logged {string}", ["text"]]);
+                                                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    "Then",
+-   "the console logged {string}",
++   "an alert popped up with the text {string}",
+    [
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuConsole.test.ts:119:60)
+(fail) the menu entry (FR259 (2)) > sits just before the two pop-up entries, which stay last, and the step file defines it once [0.34ms]
+
+ 7 pass
+ 1 fail
+ 18 expect() calls
+Ran 8 tests across 1 file. [2.15s]

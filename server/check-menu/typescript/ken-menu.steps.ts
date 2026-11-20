@@ -38,8 +38,15 @@ let savedData: { local: [string, string][]; session: [string, string][] } = { lo
 /** FR258: the messages of the browser pop-ups (alert, confirm, prompt) the scenario's page showed, in order; kept across closing and opening the page. */
 let shownAlerts: string[] = [];
 
+/** FR259 (2): the messages the scenario's page wrote with console.log / info / warn / error, in order, each as its arguments joined by single spaces. */
+let loggedMessages: string[] = [];
+/** The real console functions put aside while the page's console calls are recorded; each console object is wrapped once. */
+const consoleOriginals = new Map<Record<string, unknown>, Record<string, unknown>>();
+
 Before(async () => {
   await closeSimulatedPage();
+  restoreConsole();
+  loggedMessages = [];
   shownAlerts = []; // every scenario starts with no pop-ups shown // the previous scenario's simulated page (FR166), if any, is removed before this one starts
   savedData = { local: [], session: [] }; // every scenario starts with no saved browser data
   page = undefined;
@@ -48,6 +55,12 @@ Before(async () => {
   files = undefined;
   ran = undefined;
 });
+
+/** Puts the real console functions back (a hook of its own after each scenario would add a step to cucumber's summary counts, so this runs when the next scenario starts and when the run ends). */
+function restoreConsole(): void {
+  for (const [target, originals] of consoleOriginals) Object.assign(target, originals);
+  consoleOriginals.clear();
+}
 
 const here = (path: string): string => join(process.cwd(), path);
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -361,6 +374,13 @@ Then("no alert popped up", step, () => {
   assert.ok(shownAlerts.length === 0, `no alert popped up: the alerts shown were ${JSON.stringify(shownAlerts)}`);
 });
 
+Then("the console logged {string}", step, (text: string) => {
+  const stepText = `the console logged "${text}"`;
+  const collapse = (value: string): string => value.replace(/\s+/g, " ").trim();
+  assert.ok(loggedMessages.length > 0, `${stepText}: nothing was logged to the console`);
+  assert.ok(loggedMessages.some((m) => collapse(m).includes(collapse(text))), `${stepText}: the console messages were ${JSON.stringify(loggedMessages)}`);
+});
+
 // ---------------------------------------------------------------- JSON files and function calls (FR165)
 
 /** The parsed JSON of a file. A missing file, a directory, or text that is not plain JSON fails the step by assertion. */
@@ -513,6 +533,7 @@ AfterStep(async ({ pickle, pickleStep, result }) => {
 });
 
 AfterAll(async () => {
+  restoreConsole();
   await closeSimulatedPage();
 });
 
@@ -542,6 +563,37 @@ function recordPopups(): void {
   for (const target of [windowNow() as unknown as Record<string, unknown>, globalThis as unknown as Record<string, unknown>]) Object.assign(target, recorders);
 }
 
+/** FR259 (2): records what the page writes with console.log / info / warn / error (on the global console and the simulated window's), still passing each call on. */
+function recordConsole(): void {
+  const asText = (value: unknown): string => {
+    if (typeof value === "string") return value;
+    if (typeof value === "object" && value !== null) {
+      try {
+        return JSON.stringify(value) ?? String(value);
+      } catch {
+        return String(value);
+      }
+    }
+    return String(value);
+  };
+  const targets = [(globalThis as unknown as { console?: unknown }).console, (windowNow() as unknown as { console?: unknown } | undefined)?.console];
+  for (const target of targets) {
+    if (typeof target !== "object" || target === null || consoleOriginals.has(target as Record<string, unknown>)) continue;
+    const console_ = target as Record<string, unknown>;
+    const originals: Record<string, unknown> = {};
+    for (const level of ["log", "info", "warn", "error"]) {
+      const original = console_[level];
+      if (typeof original !== "function") continue;
+      originals[level] = original;
+      console_[level] = (...args: unknown[]): unknown => {
+        loggedMessages.push(args.map(asText).join(" "));
+        return (original as (...a: unknown[]) => unknown).apply(console_, args);
+      };
+    }
+    consoleOriginals.set(console_, originals);
+  }
+}
+
 /** Registers the project's happy-dom as the simulated page and records it in sim. Returns the page, or a plain error when happy-dom is missing or unusable. */
 async function registerSimulatedPage(stepText: string): Promise<Recorded<SimulatedPage>> {
   let registered: { register: () => void; unregister: () => Promise<void> } | undefined;
@@ -557,6 +609,7 @@ async function registerSimulatedPage(stepText: string): Promise<Recorded<Simulat
   globalRegistrator.register();
   restoreSavedData();
   recordPopups();
+  recordConsole();
   sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };
   return { value: sim };
 }

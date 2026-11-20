@@ -294,6 +294,14 @@ export const TYPESCRIPT_MENU: readonly MenuEntry[] = [
   },
   {
     keyword: "Then",
+    phrase: "the console logged {string}",
+    meaning:
+      "The opened page's own code wrote a message containing this text (spaces collapsed) with console.log, console.info, console.warn or console.error; this is not the output of a command and not about an element on the page.",
+    example: 'the console logged "Test Value 123"',
+    blanks: ["text"],
+  },
+  {
+    keyword: "Then",
     phrase: "an alert popped up with the text {string}",
     meaning: "A browser pop-up (window.alert, confirm or prompt) showed this text (spaces collapsed); this is not about an element on the page.",
     example: 'an alert popped up with the text "Hello World"',
