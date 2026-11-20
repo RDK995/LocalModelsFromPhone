@@ -1,0 +1,76 @@
+# verifier log M63zzzzzzy-T1
+commit: 62cfc53ee4be1b606f7dffc8c4edbd0866d2f7b8 (M63zzzzzzy planned: a click step's address must be a real CSS selector; a locked non-CSS one is an impossible check (FR261, AC260))
+date: 2026-11-20T23:45:12Z
+== command 1: cd server && bun test src/jobs/checkMenuCssSelector.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuAbsentAttr.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuConsole.test.ts
+bun test v1.4.0 (1381054db)
+
+ 44 pass
+ 0 fail
+ 216 expect() calls
+Ran 44 tests across 7 files. [4.79s]
+EXIT_STATUS=0
+== command 2: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+== command 3: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 298, 253 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 105 of 109, fake turned down 6 of 6, unlabelled accepted 69 of 96, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [321.00ms]
+EXIT_STATUS=0
+== command 4 (red check, copy in /tmp/m63zzzzzzy-t1-red.15XyT8, HEAD checkMenu.ts + new cssSelector.ts + new test; repo untouched): bun test src/jobs/checkMenuCssSelector.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuCssSelector.test.ts:
+41 |       const rule = nonCssSelectorReason(value);
+42 |       expect(rule).toBeDefined();
+43 |       expect(rule!.startsWith("is not a CSS selector")).toBe(true);
+44 |       expect(rule).toContain(pseudo);
+45 |       expect(rule).toContain("I click the button with the text {string}");
+46 |       expect(checkBlank("selector", value, commands)).toBe(rule);
+                                                           ^
+error: expect(received).toBe(expected)
+
+Expected: "is not a CSS selector (:contains is not CSS); use a plain CSS selector such as \"input[type=text]\". To click a button by its text use `I click the button with the text {string}`"
+Received: undefined
+
+      at <anonymous> (/private/tmp/m63zzzzzzy-t1-red.15XyT8/server/src/jobs/checkMenuCssSelector.test.ts:46:55)
+(fail) the CSS selector rule (FR261) > refuses non-CSS selectors, naming the pseudo and the button-text step [0.57ms]
+65 |   const fixture = loadPlanReplyFixtures(join(import.meta.dir, "../../fixtures/plan-replies/replies")).find((f) => f.id.startsWith("2026-11-20T22-50-04-409Z-1ba3r7__95e1145b__plan-1"));
+66 |   test("is refused, naming the scenario, the step and the value", () => {
+67 |     if (fixture === undefined) throw new Error("fixture missing");
+68 |     const scenarios = fixture.context.approved_scenarios as { name: string }[];
+69 |     const r = checkMenuProposal({ feature: "Delete", scenarios }, { menu: TYPESCRIPT_MENU, library: [], commands });
+70 |     expect(r.ok).toBe(false);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/private/tmp/m63zzzzzzy-t1-red.15XyT8/server/src/jobs/checkMenuCssSelector.test.ts:70:18)
+(fail) run 1ba3r7's job 3 proposal > is refused, naming the scenario, the step and the value [1.47ms]
+
+ 2 pass
+ 2 fail
+ 35 expect() calls
+Ran 4 tests across 1 file. [205.00ms]
+EXIT_STATUS=1

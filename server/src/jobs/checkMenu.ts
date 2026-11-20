@@ -8,6 +8,7 @@
 
 import { readFileSync } from "fs";
 import { join } from "path";
+import { nonCssSelectorReason } from "./cssSelector";
 import { NPM_NAME } from "./packageInstall";
 import { checkProposal, MAX_SCENARIOS, patternRegex, placeholderCount, type LibraryEntry, type Proposal, type Step } from "./scenarios";
 
@@ -618,9 +619,10 @@ export function checkBlank(type: MenuBlank, value: string, commands: MenuCommand
         ? undefined
         : "is not a function name; use a Python name of letters, digits or \"_\", not starting with a digit (at most 64), such as \"greet\"";
     case "selector":
-      return value.trim() !== "" && value.length <= 200 && !/[\n\r]/.test(value)
-        ? undefined
-        : "is not a CSS selector; use one line of at most 200 characters, such as \"input[type=text]\"";
+      if (value.trim() === "" || value.length > 200 || /[\n\r]/.test(value)) {
+        return "is not a CSS selector; use one line of at most 200 characters, such as \"input[type=text]\"";
+      }
+      return nonCssSelectorReason(value);
   }
 }
 
