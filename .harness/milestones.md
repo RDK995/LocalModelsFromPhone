@@ -4505,7 +4505,7 @@ Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this mile
 
 ## M63zzzzzzx — The end-to-end runner counts a job that ended as already done by earlier work as a good ending, checked against the server's record and the feature's last check run
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4519,13 +4519,15 @@ C16
 
 ### As-Built
 
+`.harness/as-built/M63zzzzzzx.md` — RECORDED — 3/130 files attributed; component C9; 1 edge; 2 claim mismatches (C16 claimed but not in diff; C9 present but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzx-AC1**: Already done accepted when the server's record agrees: in the runner's finish(), a feature job entry with outcome "already_done" is accepted when its job (GET /v1/jobs/<id>) has an already_done event, an empty sign_off, no "approve" decision and state "approved"; an entry whose job lacks the already_done event (or has a sign-off) fails the run with a plain reason naming the job and what is missing (AC259, FR260 (1)).
-- [ ] **M63zzzzzzx-AC2**: Strict elsewhere: when any entry is already_done, at least one entry must be approved and the feature's latest check run (highest after_job) must exist and pass every check, else the run fails with a plain reason; skipped jobs, a job-count mismatch and outcomes stuck / not_agreed / thrown_away / none still fail as today; with no already_done entry finish() behaves exactly as today with the same pass reason text (AC259, FR260 (2)).
-- [ ] **M63zzzzzzx-AC3**: Visible: a pass with already-done jobs has a reason naming each already-done job and the last check run's pass count (for example "... 2 approved, 1 already done by earlier work (job <id>), and the last check run passed 3 of 3"), and report.md's Summary carries it; the FR225 helped-answers rule still turns a pass into a fail (AC259, FR260 (3)).
-- [ ] **M63zzzzzzx-AC4**: Tests: a new focused runner test file (fake server, like the existing runner tests) covers [approved, already_done, approved] with a 3 of 3 last check run passing and naming the already-done job; the same feature with a failing last check run failing; an already_done entry whose job has no already_done event failing; a feature with only already_done entries failing (AC259, FR260 (4)).
-- [ ] **M63zzzzzzx-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including the exact reason "the feature is done with all 1 planned jobs approved"); no prompt, reply schema, server route or FR216 behaviour changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused runner test groups pass with counts recorded (AC259).
+- [x] **M63zzzzzzx-AC1**: Already done accepted when the server's record agrees: in the runner's finish(), a feature job entry with outcome "already_done" is accepted when its job (GET /v1/jobs/<id>) has an already_done event, an empty sign_off, no "approve" decision and state "approved"; an entry whose job lacks the already_done event (or has a sign-off) fails the run with a plain reason naming the job and what is missing (AC259, FR260 (1)).
+- [x] **M63zzzzzzx-AC2**: Strict elsewhere: when any entry is already_done, at least one entry must be approved and the feature's latest check run (highest after_job) must exist and pass every check, else the run fails with a plain reason; skipped jobs, a job-count mismatch and outcomes stuck / not_agreed / thrown_away / none still fail as today; with no already_done entry finish() behaves exactly as today with the same pass reason text (AC259, FR260 (2)).
+- [x] **M63zzzzzzx-AC3**: Visible: a pass with already-done jobs has a reason naming each already-done job and the last check run's pass count (for example "... 2 approved, 1 already done by earlier work (job <id>), and the last check run passed 3 of 3"), and report.md's Summary carries it; the FR225 helped-answers rule still turns a pass into a fail (AC259, FR260 (3)).
+- [x] **M63zzzzzzx-AC4**: Tests: a new focused runner test file (fake server, like the existing runner tests) covers [approved, already_done, approved] with a 3 of 3 last check run passing and naming the already-done job; the same feature with a failing last check run failing; an already_done entry whose job has no already_done event failing; a feature with only already_done entries failing (AC259, FR260 (4)).
+- [x] **M63zzzzzzx-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including the exact reason "the feature is done with all 1 planned jobs approved"); no prompt, reply schema, server route or FR216 behaviour changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused runner test groups pass with counts recorded (AC259).
 
 ### Baseline
 
@@ -4546,6 +4548,8 @@ C16
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (reason IMPLEMENTATION_DIFF_MID_ONLY), diff 54105996..cc7e7e35; AC1-AC5 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (untested finish() paths, already in Follow-ups); log `.harness/evidence/M63zzzzzzx-review.log`. Reviewer did not itself re-check the 2 e2e-runner-busy.test.ts failures at Baseline (verifier did).
 
 ### Review Cycles
 
