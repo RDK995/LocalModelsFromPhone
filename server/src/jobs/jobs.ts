@@ -4,7 +4,7 @@
  * task M38-T3 and plugs into `proposeScenarios`.
  */
 
-import { lockedFailureOf } from "./lockedFailure";
+import { impossibleCheckOf, lockedFailureOf } from "./lockedFailure";
 import { planNoTestFileStopReason } from "./planNoTestFileStop";
 import { meansStop } from "./meansStop";
 import { carriableTaskOptions } from "./taskQuestionOptions";
@@ -3381,6 +3381,20 @@ export class JobService {
         ctx.scenarioTasks.set(name, tasks);
         if (tasks.size >= SAME_SCENARIO_TASKS) {
           this.stuckWithView(job, ctx, task, `The scenario "${name}" failed in ${tasks.size} different tasks.`, stuck);
+          return false;
+        }
+      }
+      // FR259 (3): in a menu job an approved scenario failed at a step whose message says the check itself cannot run: no change to the
+      // code can pass it, so the job becomes stuck after this one attempt (before the red send-back rules, dispute, cap, retries, split, question).
+      if (result.check === "scenarios" && this.isMenuJob(job)) {
+        const impossible = scenariosOf(result, task.scenarios).length > 0 ? impossibleCheckOf(result.output) : null;
+        if (impossible) {
+          const name = scenariosOf(result, task.scenarios)[0]!;
+          const reason = `The approved check "${name}" failed at step "${impossible.step}" with "${impossible.message}": this check cannot run in this order, so it cannot be passed by changing the code.`;
+          job.events.push({ at: now(), kind: "task_locked_check_impossible", detail: `task ${index + 1}: ${reason}` });
+          job.updated_at = now();
+          this.save(job);
+          this.stuckWithView(job, ctx, task, reason, stuck);
           return false;
         }
       }

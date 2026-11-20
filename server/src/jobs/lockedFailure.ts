@@ -25,3 +25,17 @@ export function lockedFailureOf(output: string): LockedFailure | null {
   }
   return null;
 }
+
+/** M63zzzzzzw-T3 (FR259 (3)): what the menu step files say when the check itself cannot run in this order (TypeScript and Python). */
+export const IMPOSSIBLE_CHECK_FRAGMENTS = [
+  "no project command was run before this step",
+  "nothing was opened before this step",
+  "no component was rendered and no page was read before this step",
+  "no function was called before this step",
+] as const;
+
+/** The failing step and message when lockedFailureOf parses and the message says the check cannot run in this order, else null. */
+export function impossibleCheckOf(output: string): LockedFailure | null {
+  const failure = lockedFailureOf(output);
+  return failure && IMPOSSIBLE_CHECK_FRAGMENTS.some((fragment) => failure.message.includes(fragment)) ? failure : null;
+}
