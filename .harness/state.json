@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzs",
+  "current_milestone": "M63zzzzzzt",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -75156,44 +75156,117 @@
         "FR257"
       ],
       "traces": "FR257, AC256, FR70, FR71, FR84, FR73",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "47e713e132dc7d302e87b6e8eaf6e54bf82fb9c2 on m63zzzzzzt-carry-on-route",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzzzzt-AC1",
           "text": "Through HTTP, `POST /v1/jobs/{id}/carry-on` on a job waiting for a package records the pending request's decision `{ kind: \"no_answer\", at }`, adds event `carried_on_without_answer` with detail \"package\", resumes the job (state no longer `waiting_for_you`) and the model's next message says the owner gave no answer and the package was not added; the same for a library step (treated as refused, model told no answer was given) and a task question (model told the owner gave no answer and to choose the way it judges best) (FR257 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 31b7abeb jobsCarryOn.test.ts AC1 package / library-step / task-question tests through HTTP: 200, running, waiting_for null, decision no_answer with at, event carried_on_without_answer detail package|library_step|task_question, model request contains the no-answer text ('not added' / 'not replaced' / 'Choose the way you judge best.', not 'The owner chose:') \u2014 .harness/evidence/M63zzzzzzt-T2-verifier.log",
+            "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
+          ]
         },
         {
           "id": "M63zzzzzzt-AC2",
           "text": "The route answers 409 `wrong_state` with a plain reason for a job not `waiting_for_you`, a job waiting for \"answers\" or \"approval\", a job whose pending item is already decided, and a job with no live in-memory waiter (for example after a restart); an unknown job id gets the same not-found reply as the other answer routes (FR257 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 jobsCarryOn.test.ts AC2: 409 wrong_state with non-empty reason for not waiting_for_you (carry-on twice), answered then carry-on, answers, approval, no live waiter (copied waiting record, no waiter); unknown id same 404 and error code as task-question route \u2014 .harness/evidence/M63zzzzzzt-T2-verifier.log",
+            "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
+          ]
         },
         {
           "id": "M63zzzzzzt-AC3",
           "text": "A test takes the full list of `waiting_for` values from one source the type is built from and checks the route for each: \"answers\" and \"approval\" are 409, every other value resumes, so a value added later without handling fails the test (FR257 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 4982ccf8 WAITING_FOR_VALUES const + WaitingFor type in server/src/jobs/jobStore.ts, Job.waiting_for built from it; T2 jobsCarryOn.test.ts AC3 table satisfies Record<WaitingFor,...>, keys equal WAITING_FOR_VALUES, loops every value: answers/approval 409, others resume; carryOn exhaustive switch with never default \u2014 .harness/evidence/M63zzzzzzt-T1-verifier.log, -T2-verifier.log",
+            "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
+          ]
         },
         {
           "id": "M63zzzzzzt-AC4",
           "text": "`no_answer` is a decision kind of package requests, library-step requests and task questions in server/src/jobs/jobStore.ts and shared/api.ts; existing test assertions unchanged; server and mobile typecheck pass and the focused tests pass with counts recorded (AC256, server half).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 no_answer in PackageRequest, LibraryStepRequest, TaskQuestion decisions in jobStore.ts and shared/api.ts; no tracked test file changed (verifier git diff); focused 34 pass 0 fail 369 expect() across 5 files, server and mobile tsc exit 0 \u2014 .harness/evidence/M63zzzzzzt-T2-verifier.log",
+            "Resume re-verification 31b7abeb \u2014 .harness/evidence/M63zzzzzzt-reverify.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "WAITING_FOR_VALUES one source for Job.waiting_for; no_answer decision kind in jobStore.ts and shared/api.ts",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "type-only change with stated shape; typecheck is the oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "server and mobile tsc exit 0; only jobStore.ts and shared/api.ts changed"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzt-T1.md",
+            ".harness/evidence/M63zzzzzzt-T1-worker.log",
+            ".harness/evidence/M63zzzzzzt-T1-verifier.log",
+            ".harness/evidence/M63zzzzzzt-reverify.log"
+          ],
+          "commit": "4982ccf8"
+        },
+        {
+          "id": "T2",
+          "title": "POST /v1/jobs/{id}/carry-on: carryOn service method, no-answer model texts, route, jobsCarryOn.test.ts (AC1-AC3)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new service method + route following the answer methods, three model-message branches, HTTP tests driving three paused states"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "34 pass 0 fail across 5 files, both typechecks exit 0; verifier noted 'already answered' branch unreached by tests (409 still asserted) and package test finds first matching request after carry-on"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzt-T2.md",
+            ".harness/evidence/M63zzzzzzt-T2-worker.log",
+            ".harness/evidence/M63zzzzzzt-T2-verifier.log",
+            ".harness/evidence/M63zzzzzzt-reverify.log"
+          ],
+          "commit": "31b7abeb"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test src/http/jobsCarryOn.test.ts src/http/jobsPackages.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLadder.test.ts src/http/jobsContainerTextQuestion.test.ts && bun run typecheck && cd ../mobile && bun run typecheck \u2014 34 pass 0 fail 369 expect() across 5 files, both tsc exit 0 at 4982ccf8 + T2 tree (= 31b7abeb) (.harness/evidence/M63zzzzzzt-T2-verifier.log)",
+        "Re-verified 2026-11-20 by a fresh verifier on resume at 31b7abeb: same command exit 0, 34 pass 0 fail 369 expect() across 5 files, server and mobile tsc exit 0, only jobsCarryOn.test.ts added among test files (.harness/evidence/M63zzzzzzt-reverify.log)."
+      ],
       "follow_ups": [
         "Planned 2026-11-19 (FR257). Split at planning into M63zzzzzzt (route) and M63zzzzzzu (phone card) on the outcome; this part owns FR257 in state, M63zzzzzzu traces it. AC256 is dealt between them: route, 409 and every-value test here; card, Carry on / Stop buttons and the phone checks in M63zzzzzzu.",
-        "Interpretation (recorded at planning): the route uses the same guards as the existing answer routes (refused during a feature call; past-reply confirmation as they do). The \"no answer\" messages to the model are fixed server text, not a change to any existing prompt step."
+        "Interpretation (recorded at planning): the route uses the same guards as the existing answer routes (refused during a feature call; past-reply confirmation as they do). The \"no answer\" messages to the model are fixed server text, not a change to any existing prompt step.",
+        "Orchestrator 2026-11-20: archived M63zzzzzzr to .harness/archive/M63zzzzzzr.md (milestones.md 4970 -> 4912 lines; the file stays long because of 360+ archived stubs).",
+        "carryOn's 'already answered' branch (waiter present, pending decided) is not reached by any test: the answer methods change state and remove the waiter together, so the not-waiting_for_you check fires first. AC2's 409 is asserted for an answered job.",
+        "T2 worker wrote the implementation before the test (no red run recorded).",
+        "Resume re-verification noted: the task-question ladder's handling of NO_ANSWER_OPTION (neither stop nor widen) has no direct test; it is covered only indirectly by the AC1 task-question test needing the next attempt to run.",
+        "Untracked files outside .harness/ that predate this milestone (server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, reports/, research_notes/, server/fixtures/) were left untouched; not this milestone's work."
       ],
       "depends_on": [
         "M63zzzzzzs"
