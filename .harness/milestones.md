@@ -4392,57 +4392,7 @@ FR258 (AC257). Fix loop round 1's fix (FR137 steps 3 and 4). Run 2026-11-20T07-1
 
 Owns: FR258. Traces to: FR258, AC257, FR163, FR177, FR204, FR137, FR150. Depends on: M63zzzzzzu.
 
-### Architecture
-
-C16
-
-### As-Built
-
-`.harness/as-built/M63zzzzzzv.md` — RECORDED: C16, C9 observed; 6 of 125 files attributed; 0 edges; 3 claim mismatches (C9 via uncommitted e2e-runner-package.test.ts not claimed; ken-menu.steps.ts outside C16 Location server/src/jobs/; 120 untracked entries outside the commit range)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzv-AC1**: Pop-up steps on the menu: TYPESCRIPT_MENU ends with `an alert popped up with the text {string}` (blanks ["text"]) and `no alert popped up` (blanks []), whose meanings say they check a browser pop-up (window.alert, confirm or prompt) and not an element on the page; every earlier entry is unchanged and in the same order; the menu step file defines both steps exactly once (AC257, FR258 (1)).
-- [x] **M63zzzzzzv-AC2**: Pop-up steps work on the simulated page: through the menu step file run by the check runner, a component that calls window.alert(value) on submit, after `I type "Hello World" into ...` and `I click ...`, passes `an alert popped up with the text "Hello World"`, fails it with another text with a message listing "Hello World", and fails `no alert popped up`; a component that shows nothing passes `no alert popped up` and fails the text step with a message saying no alert was shown; confirm and prompt are recorded too; the record does not carry over to the next scenario; a check of open / type / click plus a pop-up step is still set aside as browser-free at scenario review (AC257, FR258 (1), (3)).
-- [x] **M63zzzzzzv-AC3**: A text argument is not a file: for a menu step only "path" / "pypath" blank arguments are file paths in scenarioFilePaths / checkedFilePaths; acceptPlanReply on this run's job 3 plan reply with its approved scenarios (`the file "src/Screen.tsx" contains "window.alert"`) records no plan_files_added for window.alert and no task lists it; a scenario whose path blank names a missing file still has it added; library steps and new_step text keep today's detection (AC257, FR258 (2), (3)).
-- [x] **M63zzzzzzv-AC4**: Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, existing menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC257).
-
-### Baseline
-
-9e9bfb43bbdb470850c0ab338e77d0be428387c2 on m63zzzzzzv-alert-check-steps
-
-### Evidence
-
-- T1 — pop-up check steps (AC1, AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit ccc610a5. server/src/jobs/checkMenu.ts (two Then entries appended only), server/check-menu/typescript/ken-menu.steps.ts (recordPopups() from registerSimulatedPage; record cleared in Before), new server/src/jobs/checkMenuAlert.test.ts (cases a-h through the check runner; set-aside via usesInteractionSteps / isMenuInteractionScenario). Verifier: 31 pass 0 fail (checkMenuAlert, checkMenu, checkMenuPlainPageMenu, checkMenuStorage); 22 pass (jobsCheckMenu, scenarioReviewUnanswerableObjection, interactionDeps, interactionDepsPlainPage); planReplay 5 pass; redReplay 11 pass; typecheck exit 0. Log `.harness/evidence/M63zzzzzzv-T1-verifier.log`.
-- T2 — text argument is not a file (AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 298f170c. server/src/jobs/settledCommandScenarios.ts (collectFilePaths: menu step arguments are files only in a path / pypath blank), new server/src/jobs/planAcceptAlertTextArg.test.ts (scenarioFilePaths / checkedFilePaths; acceptPlanReply on fixture 2026-11-20T07-13-30-430Z-6uslbh__63d72f79__plan-1.json adds no window.alert; missing path-blank src/Missing.tsx still added; library step and new_step unchanged). Verifier: 44 pass 0 fail (5 files); gateCorpus + planReplay + redReplay 177 pass; planReplay 5; redReplay 11; typecheck exit 0. Log `.harness/evidence/M63zzzzzzv-T2-verifier.log`.
-- AC4: `git diff 9e9bfb43 -- '*.test.ts'` empty (both verifiers); the run's 8 fixtures are tracked (committed at planning); no fixture, known-good reply, KNOWN_REPAIRS, prompt or existing menu phrase changed.
-
-### Validation
-
-- `cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuAlert.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenuStorage.test.ts`
-- `cd server && bun test src/http/jobsCheckMenu.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/jobs/interactionDeps.test.ts src/jobs/interactionDepsPlainPage.test.ts`
-- `cd server && bun test src/jobs/planAcceptAlertTextArg.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts`
-- `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
-- `cd server && bun run typecheck`
-
-### Review
-
-- Cycle 1 (whole milestone, diff 9e9bfb43..e221a226): PASS — tier Mid, model sonnet (MID_TASK_IN_DIFF: T1, T2 Mid/sonnet). AC1-AC4 all PASS. Findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (misplaced trailing comment on the Before line in ken-menu.steps.ts, cosmetic). Reviewer re-ran the 5 validation groups: 31, 22, 44, 177 pass; typecheck exit 0. Log `.harness/evidence/M63zzzzzzv-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-20 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-20T07-13-30-430Z-6uslbh, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both proposed parts (pop-up check steps, text argument not a file) plus regression tests as one milestone. 4 criteria; no complexity signals.
-- Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.
-- Interpretation (recorded): the file-list fix uses the menu's own blank types (only "path" / "pypath" arguments are files) instead of the diagnosis's looks-like-a-path filter, which is narrower and keeps library steps as they are; confirm answers true and prompt its default so a component using them keeps running. New test file name src/jobs/checkMenuAlert.test.ts is a suggestion; the orchestrator may pick another.
-- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
-- Archived M63zzzzzzt to `.harness/archive/M63zzzzzzt.md` at the open of this phase (milestones.md 4952 -> 4899 lines: 65-line section replaced by a 12-line stub; archive 64 lines = section minus its trailing blank). The file stays over 400 lines: the rest are archived stubs plus M63zzzzzzu (protected, most recently settled), this milestone (active) and M64 (BLOCKED).
-- T1 and T2 ran concurrently on disjoint files; each verifier was told the other's file set.
-- Pre-existing untracked files outside .harness (e.g. server/src/jobs/orkerTurn.ts dated 2026-11-10, server/scripts/e2e-runner-package.test.ts dated 2026-11-07) left alone; not this milestone's.
-- Review OPTIONAL (cycle 1): the Before line in server/check-menu/typescript/ken-menu.steps.ts carries a misplaced trailing comment (cosmetic, not fixed).
+Detail: `.harness/archive/M63zzzzzzv.md`
 
 ## M63zzzzzzw — A check that can never pass is turned down when it is written (a command-result step with no command run, a screen step with no page opened; a later open step is moved first), the TypeScript menu gains `the console logged {string}`, and a locked check that says it is impossible stops the task at once
 
@@ -4555,7 +4505,7 @@ Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this mile
 
 ## M63zzzzzzx — The end-to-end runner counts a job that ended as already done by earlier work as a good ending, checked against the server's record and the feature's last check run
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4583,11 +4533,15 @@ C16
 
 ### Evidence
 
+- T1 — runner finish() accepts verified already_done jobs + new test file (AC1-AC5)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 546f868d. Packet `.harness/tasks/M63zzzzzzx-T1.md`; worker log `.harness/evidence/M63zzzzzzx-T1-worker.log`; verifier log `.harness/evidence/M63zzzzzzx-T1-verifier.log`. server/scripts/e2e-runner.ts: helper alreadyDoneProblem + finish() (already_done entry needs already_done event, no sign_off, no approve decision, state approved; then at least one approved and latest check run passed === total > 0; pass reason "the feature is done with N approved, M already done by earlier work (job <id>...), and the last check run passed P of T"; no-already_done path and reason unchanged). New server/scripts/e2e-runner-already-done.test.ts cases (a)-(e). Red: all 5 failed before the change (generic "job j2 is already_done"). Verifier: new file 5 pass/0 fail exit 0; runner group 1 (8 files) 54 pass/0 fail exit 0; runner group 2 (8 files) 27 pass/2 fail exit 1; planReplay+redReplay 16 pass/0 fail; typecheck exit 0; `git diff 54105996 --stat -- '*.test.ts'` empty; Tests Weakened NO.
+- Group 2's 2 failures (scripts/e2e-runner-busy.test.ts, both M63zk-AC4 cases: feature paused at the checks fix-up "Pick steps only from the check menu list") are pre-existing: the verifier ran the same file in a detached worktree at Baseline 54105996 and got the same 2 failures with the same message; the failure path returns before finish() (finish() is only called when feature.state is done). Accepted as not caused by this milestone; see Follow-ups.
+- Untracked server/scripts/e2e-runner-package.test.ts (mtime 2026-11-07) predates this milestone; not committed, not attributed.
+
 ### Validation
 
 - `cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-stand-in.test.ts scripts/e2e-runner-warnings.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner-offlimits.test.ts`
 - `cd server && bun test scripts/e2e-runner-busy.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner-job-question-text.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-runner-resume-holders.test.ts scripts/e2e-runner-features.test.ts`
-- `cd server && bun test <the new already-done runner test file>`
+- `cd server && bun test scripts/e2e-runner-already-done.test.ts`
 - `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
 
@@ -4603,6 +4557,8 @@ C16
 - Existing test assertions: none to change. Any existing test changing, or any expect line changing, is a stop for the owner.
 - Interpretation (recorded): the extra strictness (one approved job, last check run all passing) applies only when an already-done job is present, so existing runs and their pass reason are unchanged; "no commit of its own" is read as an empty sign_off and no owner approve decision (the server's FR216 ending sets neither); the diagnosis's optional planner hardening is not planned.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- scripts/e2e-runner-busy.test.ts: 2 of 4 tests (M63zk-AC4 pair) fail at Baseline 54105996 and after, the fake feature pausing at the checks fix-up ("Pick steps only from the check menu list in the request"); likely from the M63zzzzzzw check-menu rules; not in this milestone's scope — needs its own look. The e2e-busy-dead case also failed at baseline in the verifier's worktree run.
+- Not tested by the new file (code paths present): already_done entry with an approve decision, with state not approved, no check run at all, total 0, two or more already-done ids in the reason.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

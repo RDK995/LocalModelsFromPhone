@@ -75825,7 +75825,7 @@
         "FR260"
       ],
       "traces": "FR260, AC259, FR216, FR137, FR136, FR225, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "54105996f41760548b30d53f4129f39dea4897b4 on m63zzzzzzx-already-done-accepted",
@@ -75862,7 +75862,33 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "runner finish() accepts verified already_done jobs + new test file (AC1-AC5)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pass-rule change in runner finish() plus new fake-server test file"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: new file 5/0, runner group1 54/0, group2 27/2 (2 busy-test failures pre-existing at baseline, verified in worktree), planReplay+redReplay 16/0, typecheck exit 0; no tracked test changed"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzx-T1.md",
+            ".harness/evidence/M63zzzzzzx-T1-worker.log",
+            ".harness/evidence/M63zzzzzzx-T1-verifier.log"
+          ],
+          "commit": "546f868d"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
