@@ -75597,66 +75597,75 @@
         "FR259"
       ],
       "traces": "FR259, AC258, FR163, FR172, FR236, FR246, FR258, FR137, FR150",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzw.md",
+        "result": "RECORDED: C16 observed (C4 context, C9 via uncommitted e2e-runner-package.test.ts outside commit range); 10 of 11 files attributed; 1 edge; 1 claim mismatch (C9 not claimed)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzw-AC1",
           "text": "Command-result step needs a command: on the TypeScript and the Python menu, a scenario with `the command output contains ...`, `the command succeeded` or `the command failed` and no earlier `I run the project command ...` is refused by checkMenuProposal with a reason naming the scenario and step and saying to add 'When I run the project command ...' first or check the page; the same scenario with a run step first passes; the FR236 test-runner rule and its reason are unchanged (AC258, FR259 (1)(a)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 566bdbe3",
-            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log",
+            "review cycle 1 PASS (sonnet), 5727235a"
           ]
         },
         {
           "id": "M63zzzzzzw-AC2",
           "text": "Screen step needs an open page: a scenario whose screen step (type, click, click the button with the text, field has the value, element has the text, an alert popped up with the text, no alert popped up, the console logged) comes with no open step at all is refused with a reason naming the step and saying to open the component or page first; when the When group has a later open step, the first open step is moved to the front of When (other steps keep their order), the proposal passes, and the move is in `moved` and shown in the checks_menu_steps_moved event with its own plain line, while today's group-move line is unchanged; this run's job 2 scenario (type, click, open, then `the command output contains \"Test Value 123\"`) is refused (AC258, FR259 (1)(b)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 566bdbe3",
-            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log",
+            "review cycle 1 PASS (sonnet), 5727235a"
           ]
         },
         {
           "id": "M63zzzzzzw-AC3",
           "text": "The new rules run after every existing rule, including the per-blank value checks, so a proposal those already refuse keeps today's reason. OWNER OK, recorded for this milestone only: the two tests in server/src/jobs/checkMenuMoveGroup.test.ts that use 'the command succeeded' with no command run, may have their SAMPLE scenario text tidied by adding the missing 'When I run the project command ...' step so the sample is a possible check; and (owner's second answer word for word \"Allow the one swap (Recommended)\", after the previous plan-fix stop saved as fix-plan.stop2.json) test (4) in server/src/http/scenarioReviewMenuInteraction.test.ts, whose second-half sample check 'The files are listed' reads the screen with no open step, may have that one screen-reading step swapped for a step that does not use the screen (for example 'the file ... exists'); test (3) in that file needs no change. Server/src/jobs/checkMenuSelectorBlank.test.ts must keep passing unchanged by running the new rule after the existing value checks; what each test asserts (pass/fail expectation, review-call counts, other assertions) must stay unchanged. Also (owner, 2026-11-20 17:50Z stop, \"Allow the one-line change (Recommended)\"): checkMenuMoveGroup.test.ts test 1 line 27 may expect the added run step as well; nothing else in that test changes.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 566bdbe3",
-            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log",
+            "review cycle 1 PASS (sonnet), 5727235a"
           ]
         },
         {
           "id": "M63zzzzzzw-AC4",
           "text": "Console step: TYPESCRIPT_MENU has `the console logged {string}` (blanks [\"text\"]) immediately before the two pop-up entries, which stay last (owner decision 2026-11-20), whose meaning says it checks what the opened page's code wrote with console.log / info / warn / error and not a command's output; every earlier entry unchanged and in order; the step file defines it once; through the check runner a component that logs the typed value on submit passes it, another text fails with a message listing the logged messages, a silent component fails saying nothing was logged, the record does not carry over to the next scenario and the real console still gets the calls; a check of open / type / click plus this step is set aside as browser-free at scenario review (AC258, FR259 (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 33c20519",
-            ".harness/evidence/M63zzzzzzw-T2-verifier.log"
+            ".harness/evidence/M63zzzzzzw-T2-verifier.log",
+            "review cycle 1 PASS (sonnet), 5727235a"
           ]
         },
         {
           "id": "M63zzzzzzw-AC5",
           "text": "Impossible check stops at once: in a menu job, a task attempt that ends with an approved scenario failing at a step whose message contains \"no project command was run before this step\", \"nothing was opened before this step\", \"no component was rendered and no page was read before this step\" or \"no function was called before this step\" makes the job stuck after that one attempt with an event and a plain reason naming the scenario, step and message; no task question is asked, no split is asked for, no further attempt runs; a test drives this with this run's failure output; other failures, FR246 (3) included, keep today's path (AC258, FR259 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 e68bbf84",
             ".harness/evidence/M63zzzzzzw-T3-verifier.log",
-            "T1b jobsImpossibleCheck.test.ts set-up"
+            "T1b jobsImpossibleCheck.test.ts set-up",
+            "review cycle 1 PASS (sonnet), 5727235a"
           ]
         },
         {
           "id": "M63zzzzzzw-AC6",
           "text": "Git diff of existing test files from Baseline changes no expect line and touches only the sample-text edits allowed in the owner OK (M63zzzzzzw-AC3); no prompt, reply schema, existing menu phrase or meaning, check name or cap changed; KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC258).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63zzzzzzw-T1b-verifier.log",
             ".harness/evidence/M63zzzzzzw-T3-verifier.log",
-            ".harness/evidence/M63zzzzzzw-T2-verifier.log"
+            ".harness/evidence/M63zzzzzzw-T2-verifier.log",
+            "review cycle 1 PASS (sonnet), 5727235a"
           ]
         }
       ],
@@ -75752,7 +75761,29 @@
           "commit": "566bdbe3"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "d8ee9f2f..5727235a",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASK_IN_DIFF",
+          "detail": "T1 Mid/sonnet; T2 Mid/sonnet then T2b Cheap/haiku; T3 Mid/sonnet",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzw-AC1": "PASS",
+            "M63zzzzzzw-AC2": "PASS",
+            "M63zzzzzzw-AC3": "PASS",
+            "M63zzzzzzw-AC4": "PASS",
+            "M63zzzzzzw-AC5": "PASS",
+            "M63zzzzzzw-AC6": "PASS"
+          },
+          "note": "reviewer re-ran the 6 validation groups: 93, 101, 38, 7, 32, 177 pass; typecheck exit 0; full suite not run (owner focused-tests rule); no review log saved. Python (behave) output parsing by lockedFailureOf not checked (already a recorded follow-up)."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuTestRunnerOutput.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuAlert.test.ts",
