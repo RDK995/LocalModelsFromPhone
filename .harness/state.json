@@ -75450,44 +75450,102 @@
         "FR258"
       ],
       "traces": "FR258, AC257, FR163, FR177, FR204, FR137, FR150",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "9e9bfb43bbdb470850c0ab338e77d0be428387c2 on m63zzzzzzv-alert-check-steps",
       "as_built": null,
       "criteria": [
         {
           "id": "M63zzzzzzv-AC1",
           "text": "Pop-up steps on the menu: TYPESCRIPT_MENU ends with `an alert popped up with the text {string}` (blanks [\"text\"]) and `no alert popped up` (blanks []), whose meanings say they check a browser pop-up (window.alert, confirm or prompt) and not an element on the page; every earlier entry is unchanged and in the same order; the menu step file defines both steps exactly once (AC257, FR258 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 ccc610a5 server/src/jobs/checkMenu.ts (two entries appended, diff hunk @@ -292,6 +292,20 @@ adds only) + server/check-menu/typescript/ken-menu.steps.ts; test server/src/jobs/checkMenuAlert.test.ts 'ends with the two pop-up entries, each defined once in the step file'"
+          ]
         },
         {
           "id": "M63zzzzzzv-AC2",
           "text": "Pop-up steps work on the simulated page: through the menu step file run by the check runner, a component that calls window.alert(value) on submit, after `I type \"Hello World\" into ...` and `I click ...`, passes `an alert popped up with the text \"Hello World\"`, fails it with another text with a message listing \"Hello World\", and fails `no alert popped up`; a component that shows nothing passes `no alert popped up` and fails the text step with a message saying no alert was shown; confirm and prompt are recorded too; the record does not carry over to the next scenario; a check of open / type / click plus a pop-up step is still set aside as browser-free at scenario review (AC257, FR258 (1), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 ccc610a5 ken-menu.steps.ts recordPopups() from registerSimulatedPage, shownAlerts cleared in Before; checkMenuAlert.test.ts cases (a)-(f) through the check runner (pass/wrong text lists Hello World/no-alert fails/silent page/confirm+prompt/record per scenario) and (h) usesInteractionSteps + isMenuInteractionScenario true for open/type/click + pop-up step"
+          ]
         },
         {
           "id": "M63zzzzzzv-AC3",
           "text": "A text argument is not a file: for a menu step only \"path\" / \"pypath\" blank arguments are file paths in scenarioFilePaths / checkedFilePaths; acceptPlanReply on this run's job 3 plan reply with its approved scenarios (`the file \"src/Screen.tsx\" contains \"window.alert\"`) records no plan_files_added for window.alert and no task lists it; a scenario whose path blank names a missing file still has it added; library steps and new_step text keep today's detection (AC257, FR258 (2), (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 298f170c server/src/jobs/settledCommandScenarios.ts collectFilePaths menu blank check; server/src/jobs/planAcceptAlertTextArg.test.ts (scenarioFilePaths/checkedFilePaths, acceptPlanReply on fixtures/plan-replies/replies/2026-11-20T07-13-30-430Z-6uslbh__63d72f79__plan-1.json: no window.alert; src/Missing.tsx path blank still added; library step and new_step unchanged)"
+          ]
         },
         {
           "id": "M63zzzzzzv-AC4",
           "text": "Git diff of existing test files from Baseline changes no expect line; no prompt, reply schema, existing menu phrase or meaning, check name or cap changed, KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC257).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff 9e9bfb43 -- '*.test.ts' empty (both verifiers); 8 6uslbh fixtures tracked; typecheck exit 0; counts in .harness/evidence/M63zzzzzzv-T1-verifier.log and -T2-verifier.log; reviewer reruns the milestone validation"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "TypeScript menu pop-up check steps + simulated-page recorders + runner-driven tests (AC1, AC2)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new step behaviour in the simulated-page step file, check-runner test oracle clear"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: 31 pass/0 fail (4 menu files), 22 pass (4 set-aside files), planReplay 5, redReplay 11, typecheck exit 0; no tracked test file changed"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzv-T1.md",
+            ".harness/evidence/M63zzzzzzv-T1-verifier.log"
+          ],
+          "commit": "ccc610a5"
+        },
+        {
+          "id": "T2",
+          "title": "collectFilePaths: only path/pypath blank arguments of a menu step are files; acceptPlanReply on 6uslbh job 63d72f79 fixture (AC3)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "behaviour change in file detection used by plan acceptance, real fixture as oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: 44 pass/0 fail (5 files), gateCorpus+planReplay+redReplay 177 pass, planReplay 5, redReplay 11, typecheck exit 0; no fixture or tracked test changed"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzv-T2.md",
+            ".harness/evidence/M63zzzzzzv-T2-worker.log",
+            ".harness/evidence/M63zzzzzzv-T2-verifier.log"
+          ],
+          "commit": "298f170c"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
         "cd server && bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuAlert.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenuStorage.test.ts",
         "cd server && bun test src/http/jobsCheckMenu.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/jobs/interactionDeps.test.ts src/jobs/interactionDepsPlainPage.test.ts",
-        "cd server && bun test src/jobs/settledCommandScenarios.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts",
+        "cd server && bun test src/jobs/planAcceptAlertTextArg.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/planAcceptNewScenarioFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts",
         "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
         "cd server && bun run typecheck"
       ],
@@ -75495,7 +75553,10 @@
         "Planned 2026-11-20 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-20T07-13-30-430Z-6uslbh, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); both proposed parts (pop-up check steps, text argument not a file) plus regression tests as one milestone. 4 criteria; no complexity signals.",
         "Existing test assertions: none to change (checked at planning; see Outcome). Any existing expect line changing is a stop for the owner.",
         "Interpretation (recorded): the file-list fix uses the menu's own blank types (only \"path\" / \"pypath\" arguments are files) instead of the diagnosis's looks-like-a-path filter, which is narrower and keeps library steps as they are; confirm answers true and prompt its default so a component using them keeps running. New test file name src/jobs/checkMenuAlert.test.ts is a suggestion; the orchestrator may pick another.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Archived M63zzzzzzt to .harness/archive/M63zzzzzzt.md at the open of this phase (milestones.md 4952 -> 4899 lines: 65-line section replaced by 12-line stub; archive 64 lines = section minus trailing blank). File stays over 400 lines: the rest are archived stubs plus M63zzzzzzu (protected), M63zzzzzzv (active), M64 (BLOCKED).",
+        "Routing: T1 Mid attempt 3 PASS (ccc610a5); T2 Mid attempt 3 PASS (298f170c). T1 and T2 ran concurrently on disjoint files; each verifier was told the other's file set.",
+        "Pre-existing untracked files outside .harness (e.g. server/src/jobs/orkerTurn.ts dated 2026-11-10, server/scripts/e2e-runner-package.test.ts dated 2026-11-07) left alone; not this milestone's."
       ],
       "depends_on": [
         "M63zzzzzzu"
