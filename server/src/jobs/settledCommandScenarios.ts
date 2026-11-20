@@ -1,4 +1,5 @@
 import type { ProposedScenario, Step } from "./scenarios";
+import { PYTHON_MENU, TYPESCRIPT_MENU } from "./checkMenu";
 
 /**
  * M63zzj (FR156 part 2): a scenario labelled new whose When runs one of the project's own commands (typecheck, build or lint) and
@@ -68,6 +69,16 @@ const PACKAGE_LISTED_PHRASE = "package.json lists the package {string}";
 const SCOPED_PACKAGE_NAME = /^@[a-z0-9-~][a-z0-9-._~]*\/[a-z0-9-~][a-z0-9-._~]*$/;
 const FILE_EXTENSION = /\.[A-Za-z][A-Za-z0-9]*$/;
 
+/** M63zzzzzzv: whether the menu entries with this phrase exist (null for a library step). */
+function menuBlanks(phrase: string): string[][] | null {
+  const found = [...TYPESCRIPT_MENU, ...PYTHON_MENU].filter((e) => e.phrase === phrase);
+  return found.length === 0 ? null : found.map((e) => e.blanks);
+}
+/** M63zzzzzzv: whether argument `i` is a path blank on any menu entry with this phrase. */
+function pathBlankAt(phrase: string, i: number): boolean {
+  return (menuBlanks(phrase) ?? []).some((b) => b[i] === "path" || b[i] === "pypath");
+}
+
 /** The file-path detection shared by givenFilePaths and scenarioFilePaths: appends each new path found in `steps` to `out`. */
 function collectFilePaths(steps: readonly Step[], out: string[]): void {
   const consider = (word: string) => {
@@ -78,7 +89,13 @@ function collectFilePaths(steps: readonly Step[], out: string[]): void {
   for (const step of steps) {
     if (!("new_step" in step) && step.phrase === PACKAGE_LISTED_PHRASE) continue;
     for (const m of stepText(step).matchAll(/"([^"]*)"|'([^']*)'|“([^”]*)”/g)) consider(m[1] ?? m[2] ?? m[3] ?? "");
-    if (!("new_step" in step)) for (const arg of step.args) consider(String(arg));
+    if (!("new_step" in step)) {
+      // M63zzzzzzv (FR258 (2)): on a menu step only a "path" / "pypath" argument is a file; a text argument such as "window.alert" is not.
+      const blanks = menuBlanks(step.phrase);
+      step.args.forEach((arg, i) => {
+        if (blanks === null || pathBlankAt(step.phrase, i)) consider(String(arg));
+      });
+    }
   }
 }
 
