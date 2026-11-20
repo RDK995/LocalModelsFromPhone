@@ -412,6 +412,16 @@ export function buildJobRoutes(
       }),
     },
     {
+      // FR257 (2): carry a waiting job on without an answer (a package, a library step or a task question).
+      // 409 wrong_state for any other wait, a decided item or no live wait.
+      method: "POST",
+      path: "/v1/jobs/{id}/carry-on",
+      handler: needsJobModel(async (req, params) => {
+        const confirm = await readConfirm(req);
+        return decide(() => service.carryOn(params.id, confirm));
+      }),
+    },
+    {
       method: "POST",
       path: "/v1/jobs/{id}/sign-off/approve",
       handler: async (_req, params) => {

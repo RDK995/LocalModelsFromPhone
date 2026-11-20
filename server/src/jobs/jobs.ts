@@ -19,7 +19,7 @@ import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_REFACTOR_TURNS
 import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
-import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion, type WaitingFor } from "./jobStore";
 import { htmlOnlyTaskFile, setTsconfigDom, setTsconfigForReact, typecheckAsksForDom } from "./reactTsconfig";
 import { interactionDepsArgv, interactionDepsLabel, browserPartOf, handoffAnswersNameUiFramework, holdsRenderStep, isMenuInteractionScenario, removedStillExpected, isRenderStepScenario, listsInteractionDeps, usesInteractionSteps } from "./interactionDeps";
 import { DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, RTL_CLEANUP_PRELOAD_FILE, jestDomInstallArgv, jestDomLabel, listsJestDom, setDomTestPreload, setJestDomPreload, setJestDomTypes, setPlaywrightSpecsIgnored, setRtlCleanupPreload, testSetupAfterReset, testSetupPlan, type TestSetupPlan } from "./domTestPreload";
@@ -179,6 +179,8 @@ const SAME_SCENARIO_TASKS = 3;
 /** FR71: the options used when the model gives no usable task question. */
 export const FALLBACK_TASK_OPTIONS = ["Try once more", "Stop the job"];
 const STOP_OPTION = "Stop the job";
+/** FR257 (2): what a task-question wait resolves with when the owner carries on without answering; it is neither stop nor the widen option. */
+export const NO_ANSWER_OPTION = "(no answer)";
 /** FR247 (3): the fixed question's one option besides STOP_OPTION. */
 const WIDEN_EARLIER_CHECK_OPTION = "Widen the earlier job's text check so it allows the new text";
 const TASK_QUESTION_SCHEMA: Record<string, unknown> = {
@@ -1697,6 +1699,93 @@ export class JobService {
     return this.store.load(id);
   }
 
+  /**
+   * FR257 (2): the owner carries a waiting job on without answering: a package request, a library-step replacement request or a task
+   * question gets the decision "no_answer" and the paused work resumes. "answers" and "approval" have their own screens.
+   * @throws {JobError} wrong_state (409); null when there is no such job
+   */
+  carryOn(id: string, confirm?: unknown): Job | null {
+    const stored = this.store.load(id);
+    if (!stored) return null;
+    if (stored.state !== "waiting_for_you" || stored.waiting_for === null) {
+      throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for anything it can carry on without.`);
+    }
+    const waitingFor: WaitingFor = stored.waiting_for;
+    let waiter: { job: Job; resolve: (option: string) => void } | { job: Job; resolve: () => void } | undefined;
+    let pending: { decision?: unknown } | undefined | null;
+    let release: () => void;
+    let setDecision: (at: string) => void;
+    switch (waitingFor) {
+      case "answers":
+      case "approval":
+        throw new JobError("wrong_state", "The questions and the plan approval have their own screens; they cannot be carried on without an answer.");
+      case "package": {
+        const w = this.packageWaiters.get(id);
+        const p = w ? w.job.package_requests[w.job.package_requests.length - 1] : undefined;
+        waiter = w;
+        pending = p;
+        setDecision = (at) => {
+          p!.decision = { kind: "no_answer", at };
+        };
+        release = () => {
+          this.packageWaiters.delete(id);
+          w!.resolve();
+        };
+        break;
+      }
+      case "library_step": {
+        const w = this.libraryStepWaiters.get(id);
+        const p = w ? w.job.library_step_requests[w.job.library_step_requests.length - 1] : undefined;
+        waiter = w;
+        pending = p;
+        setDecision = (at) => {
+          p!.decision = { kind: "no_answer", at };
+        };
+        release = () => {
+          this.libraryStepWaiters.delete(id);
+          w!.resolve();
+        };
+        break;
+      }
+      case "task_question": {
+        const w = this.questionWaiters.get(id);
+        const p = w?.job.task_question;
+        waiter = w;
+        pending = p;
+        setDecision = (at) => {
+          p!.decision = { kind: "no_answer", at };
+        };
+        release = () => {
+          this.questionWaiters.delete(id);
+          w!.resolve(NO_ANSWER_OPTION);
+        };
+        break;
+      }
+      default: {
+        const unhandled: never = waitingFor;
+        throw new JobError("wrong_state", `The job is waiting for ${String(unhandled)}, which cannot be carried on without an answer.`);
+      }
+    }
+    if (!waiter || !pending) {
+      throw new JobError("wrong_state", "There is no live wait to carry on (for example after a server restart).");
+    }
+    if (pending.decision) {
+      throw new JobError("wrong_state", "That question was already answered.");
+    }
+    const job = waiter.job;
+    this.refuseWhileFeatureCall();
+    this.confirmPastReply(confirm);
+    const at = now();
+    setDecision(at);
+    job.state = "running";
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: "carried_on_without_answer", detail: waitingFor });
+    this.save(job);
+    release();
+    return this.store.load(id);
+  }
+
   /** Resolves when everything queued for the job so far has finished (for tests and shutdown). */
   idle(id: string): Promise<unknown> {
     return this.chains.get(id) ?? Promise.resolve();
@@ -2246,7 +2335,9 @@ export class JobService {
                   ? `The owner allowed replacing the library step "${asked.request.step}". Its replacement is now in ${asked.request.where} in place of the old definition; do not define that step again in your files. Reply with your step files.`
                   : kept !== null
                     ? `The library step "${asked.request.step}" could not be replaced: ${kept} Keep the library definition and reply with your step files without replacing it.`
-                    : `The owner refused replacing the library step "${asked.request.step}". Keep the library definition and reply with your step files without replacing it.`;
+                    : answered.decision?.kind === "no_answer"
+                      ? `The owner gave no answer about replacing the library step "${asked.request.step}", so it was not replaced. Keep the library definition and reply with your step files without replacing it.`
+                      : `The owner refused replacing the library step "${asked.request.step}". Keep the library definition and reply with your step files without replacing it.`;
             } else {
               const entry: LibraryStepRequest = {
                 n: job.library_step_requests.length + 1,
@@ -4222,7 +4313,11 @@ export class JobService {
       (previous
         ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${failureOutputForModel(previous.output, task.files)}` : ""}`
         : "") +
-      (attempt.chosen ? `\n\nThe owner chose: ${attempt.chosen}` : "") +
+      (attempt.chosen === NO_ANSWER_OPTION
+        ? `\n\nThe owner gave no answer to the question about this task. Choose the way you judge best.`
+        : attempt.chosen
+          ? `\n\nThe owner chose: ${attempt.chosen}`
+          : "") +
       (restored.specs.length > 0 ? `\n\nAlready installed for this job: ${restored.specs.join(", ")}. Do not ask for them again.` : "");
     const contentsOf = (files: string[]) =>
       files.map((f) => {
@@ -4502,6 +4597,8 @@ export class JobService {
                 for (const f of setUp.files) carriedInstallFiles.add(f);
                 feedback += setUp.feedback;
               }
+            } else if (answered.decision?.kind === "no_answer") {
+              feedback = `The owner gave no answer about ${answered.registry} package ${spec}, so it was not added. Continue the task without it.`;
             } else {
               feedback = `The owner refused ${answered.registry} package ${spec}. Continue the task without it.`;
             }
