@@ -218,3 +218,26 @@ describe("job/[id].tsx automatically added packages (FR255)", () => {
     expect(s.slice(at - 200, at).includes("pkg !== null")).toBe(false);
   });
 });
+
+describe("job/[id].tsx task question card (FR256)", () => {
+  const s = src("app/job/[id].tsx");
+  it("renders every card testID, guarded by the pendingTaskQuestion result", () => {
+    expect(s).toMatch(/const taskQ = pendingTaskQuestion\(job\);/);
+    expect(s.includes("{taskQ !== null && (")).toBe(true);
+    for (const id of ["job-task-question", "job-task-question-heading", "job-task-question-text", "job-task-question-asked", "job-task-question-send"]) {
+      expect(s.includes(`testID="${id}"`)).toBe(true);
+    }
+    expect(s.includes("testID={`job-task-question-option-${i}`}")).toBe(true);
+    expect(s.includes("accessibilityState={{ selected")).toBe(true);
+  });
+  it("disables Send until an option is picked and sends the picked index through sendTaskAnswer", () => {
+    const at = s.indexOf('testID="job-task-question-send"');
+    const block = s.slice(at - 500, at);
+    expect(block).toMatch(/disabled=\{pickedOption === null\}/);
+    expect(s).toMatch(/sendTaskAnswer\(clientRef\.current, job\.id, pickedOption, c\)/);
+    expect(s).toMatch(/const \[pickedOption, setPickedOption\] = useState<number \| null>\(null\);/);
+  });
+  it("keeps the package card", () => {
+    for (const id of ["job-package", "job-package-allow", "job-package-refuse"]) expect(s.includes(`testID="${id}"`)).toBe(true);
+  });
+});

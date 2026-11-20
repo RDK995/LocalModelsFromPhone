@@ -1,0 +1,11 @@
+== commit: d3b8e47df595af48d03ec1b505b0c407f96add71
+== command: cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/ui/jobProgress.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 120 pass
+ 0 fail
+ 923 expect() calls
+Ran 120 tests across 4 files. [32.00ms]
+== test exit: 0
+$ tsc --noEmit
+== typecheck exit: 0

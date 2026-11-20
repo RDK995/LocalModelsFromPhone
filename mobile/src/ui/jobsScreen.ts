@@ -18,6 +18,7 @@ import type {
 import type { APIClient } from "@/api/client";
 import { ServerError } from "@/api/client";
 import { describeError } from "@/api/errorMessages";
+import { loadJob } from "./jobDelete";
 
 export const JOB_STATE_LABELS: Record<JobState, string> = {
   clarifying: "Clarifying",
@@ -452,6 +453,27 @@ export function answerTaskQuestion(
   confirm?: boolean
 ): Promise<ActionResult> {
   return act(() => client.answerTaskQuestion(jobId, choice, confirm));
+}
+
+/** FR256: a send that failed for a reason other than "reply being written"; `job` is the reloaded job when the reload worked. */
+export type TaskAnswerResult = ActionResult | { ok: false; message: string; job?: JobView };
+
+/** Sends the choice; on a plain failure re-loads the job so the card matches the server, keeping the send's own message. */
+export async function sendTaskAnswer(
+  client: Pick<APIClient, "answerTaskQuestion" | "getJob">,
+  jobId: string,
+  choice: number,
+  confirm?: boolean
+): Promise<TaskAnswerResult> {
+  const result = await answerTaskQuestion(client, jobId, choice, confirm);
+  if (result.ok || "needsConfirm" in result) return result;
+  try {
+    const loaded = await loadJob(client, jobId);
+    if (loaded.kind === "job") return { ok: false, message: result.message, job: loaded.job };
+  } catch {
+    // the reload failing must not hide the send's message
+  }
+  return { ok: false, message: result.message };
 }
 
 /** FR84: a pending request to replace a library step's code. */

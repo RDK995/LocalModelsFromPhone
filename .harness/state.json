@@ -75042,6 +75042,45 @@
             ".harness/evidence/M63zzzzzzs-T1-worker.log",
             ".harness/evidence/M63zzzzzzs-T1-verifier.log"
           ]
+        },
+        {
+          "id": "T2",
+          "title": "FR256 (1),(2),(4) job page task-question card: options, Send disabled until picked, past-reply confirmation, sendTaskAnswer refresh-on-error helper",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "screen card with local picked-option state, confirm flow and refresh-on-error in a long page"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "120 pass 0 fail (jobsScreen, jobsScreens.structure, jobQuestionFlow.structure, jobProgress), mobile typecheck exit 0; test diffs add-only. Verifier FAIL on coverage only (page confirm retry / failure refresh / picked reset checked by source read, not by a test); orchestrator read the [id].tsx diff in full and accepted: logic unit-tested in sendTaskAnswer, wiring matches the packet; the structure gap is closed by T3."
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzs-T2.md",
+            ".harness/evidence/M63zzzzzzs-T2-worker.log",
+            ".harness/evidence/M63zzzzzzs-T2-verifier.log"
+          ]
+        },
+        {
+          "id": "T3",
+          "title": "structure tests: task-question Send goes through runConfirmable (same confirm handling as the package card); a failure carrying a reloaded job is shown with setJob; picked option resets on a new question",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "test-only additions whose assertions the packet states"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzs-T3.md"
+          ]
         }
       ],
       "reviews": [],

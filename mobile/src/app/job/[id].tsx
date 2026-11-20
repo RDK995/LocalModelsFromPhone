@@ -27,6 +27,7 @@ import type { FeatureView, JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
 import { SectionLabel, StepRow } from "@/ui/CheckStepsText";
 import { earlierTryOf } from "@/ui/featurePlan";
+import { formatUpdatedAt } from "@/ui/conversationList";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -53,6 +54,8 @@ import {
   pendingQuestions,
   refuseLibraryStep,
   refusePackage,
+  pendingTaskQuestion,
+  sendTaskAnswer,
   reject,
   resultMark,
   resume,
@@ -65,7 +68,7 @@ import {
   throwAwayPrompt,
   toJobView,
   toSignOffView,
-  type ActionResult,
+  type TaskAnswerResult,
   type Result,
 } from "@/ui/jobsScreen";
 import {
@@ -125,6 +128,11 @@ export default function JobScreen() {
   progressOpenRef.current = progressOpen;
   const [deletedMessage, setDeletedMessage] = useState<string | null>(null);
   const [live, setLive] = useState<LiveWindowState>(EMPTY_LIVE_WINDOW);
+  const [pickedOption, setPickedOption] = useState<number | null>(null);
+  const questionAskedAt = job?.task_question?.at;
+  useEffect(() => {
+    setPickedOption(null);
+  }, [questionAskedAt]);
 
   useFocusEffect(
     useCallback(() => {
@@ -299,6 +307,7 @@ export default function JobScreen() {
 
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
+  const taskQ = pendingTaskQuestion(job);
   const autoAdded = autoAddedPackages(job);
   const libStep = pendingLibraryStep(job);
   const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
@@ -308,7 +317,12 @@ export default function JobScreen() {
   const signOffModel = signOff !== null ? toSignOffView(signOff) : null;
 
   /** Runs an action; if the Mac says a reply is being written, asks again and retries with confirm. */
-  const runConfirmable = async (call: (confirm?: boolean) => Promise<ActionResult>) => {
+  const runConfirmable = async (call: (confirm?: boolean) => Promise<TaskAnswerResult>) => {
+    /** A failed send may carry the reloaded job (task question); show it with the message. */
+    const showFailure = (r: Exclude<TaskAnswerResult, { ok: true }>) => {
+      setActionError(r.message);
+      if ("job" in r && r.job !== undefined) setJob(r.job);
+    };
     const result = await call();
     if (!result.ok && "needsConfirm" in result) {
       Alert.alert("Are you sure?", result.message, [
@@ -318,7 +332,8 @@ export default function JobScreen() {
           onPress: () => {
             void call(true).then((r) => {
               if (r.ok) apply(r);
-              else setActionError(r.message);
+              else if ("needsConfirm" in r) setActionError(r.message);
+              else showFailure(r);
             });
           },
         },
@@ -326,7 +341,7 @@ export default function JobScreen() {
       return;
     }
     if (result.ok) apply(result);
-    else setActionError(result.message);
+    else showFailure(result);
   };
 
   const handleThrowAway = () => {
@@ -718,6 +733,50 @@ export default function JobScreen() {
               testID="job-package-refuse"
             >
               <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {taskQ !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-task-question">
+            <Text style={[styles.heading, font, { color: look.text }]} testID="job-task-question-heading">
+              Question about task {taskQ.taskNumber}
+            </Text>
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-task-question-text">
+              {taskQ.question}
+            </Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-task-question-asked">
+              Asked {formatUpdatedAt(taskQ.askedAt)}
+            </Text>
+            {taskQ.options.map((option, i) => (
+              <TouchableOpacity
+                key={i}
+                style={[
+                  styles.choice,
+                  { borderColor: pickedOption === i ? look.accent : look.segmentBorder },
+                  pickedOption === i && { backgroundColor: look.inputBackground },
+                ]}
+                onPress={() => setPickedOption(i)}
+                accessibilityState={{ selected: pickedOption === i }}
+                testID={`job-task-question-option-${i}`}
+              >
+                <Text style={[styles.line, font, { color: pickedOption === i ? look.accent : look.text }]}>{option}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }, pickedOption === null && styles.dimmed]}
+              onPress={() => {
+                if (pickedOption === null) return;
+                void runConfirmable(async (c) => {
+                  const r = await sendTaskAnswer(clientRef.current, job.id, pickedOption, c);
+                  if (r.ok || !("needsConfirm" in r)) setPickedOption(null);
+                  return r;
+                });
+              }}
+              disabled={pickedOption === null}
+              testID="job-task-question-send"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send</Text>
             </TouchableOpacity>
           </View>
         )}

@@ -16,6 +16,7 @@ import {
   allowLibraryStep,
   allowPackage,
   answerTaskQuestion,
+  sendTaskAnswer,
   pendingTaskQuestion,
   approveSignOff,
   confirmThrowAway,
@@ -724,6 +725,43 @@ describe("task question (FR256)", () => {
     expect("needsConfirm" in r).toBe(false);
     expect(r).toEqual({ ok: false, message: describeError(err) });
     expect((r as { message: string }).message).toContain("The job is running");
+  });
+  it("sendTaskAnswer returns the new job on success and does not reload", async () => {
+    const j = waitingQ();
+    let gets = 0;
+    const client = { answerTaskQuestion: async () => j, getJob: async () => { gets++; return j; } };
+    expect(await sendTaskAnswer(client, "j1", 1)).toEqual({ ok: true, job: j });
+    expect(gets).toBe(0);
+  });
+  it("sendTaskAnswer returns needsConfirm unchanged without reloading", async () => {
+    const err = new ServerError("confirmation_required");
+    let gets = 0;
+    const client = { answerTaskQuestion: async () => { throw err; }, getJob: async () => { gets++; return waitingQ(); } };
+    expect(await sendTaskAnswer(client, "j1", 0)).toEqual({ ok: false, needsConfirm: true, message: describeError(err) });
+    expect(gets).toBe(0);
+  });
+  it("sendTaskAnswer on a 409 wrong_state gives the server's message and the reloaded job", async () => {
+    const err = new ServerError("wrong_state", "The job is running; it is not waiting for a question.");
+    const fresh = job({ state: "running" });
+    const client = { answerTaskQuestion: async () => { throw err; }, getJob: async () => fresh };
+    const r = await sendTaskAnswer(client, "j1", 0);
+    expect(r).toEqual({ ok: false, message: describeError(err), job: fresh });
+    expect((r as { message: string }).message).toContain("The job is running");
+  });
+  it("sendTaskAnswer on a 400 invalid_request gives the server's message and the reloaded job", async () => {
+    const err = new ServerError("invalid_request", "That option does not exist.");
+    const fresh = waitingQ();
+    const client = { answerTaskQuestion: async () => { throw err; }, getJob: async () => fresh };
+    expect(await sendTaskAnswer(client, "j1", 9)).toEqual({ ok: false, message: describeError(err), job: fresh });
+  });
+  it("sendTaskAnswer keeps the send's message when the reload fails or the job is deleted", async () => {
+    const err = new ServerError("wrong_state", "Not waiting.");
+    const failing = { answerTaskQuestion: async () => { throw err; }, getJob: async () => { throw new Error("offline"); } };
+    expect(await sendTaskAnswer(failing, "j1", 0)).toEqual({ ok: false, message: describeError(err) });
+    const gone = { answerTaskQuestion: async () => { throw err; }, getJob: async () => { throw new ServerError("job_deleted"); } };
+    expect(await sendTaskAnswer(gone, "j1", 0)).toEqual({ ok: false, message: describeError(err) });
+    const marked = { answerTaskQuestion: async () => { throw err; }, getJob: async () => job({ deleted_at: "2026-01-01T00:00:00.000Z" }) };
+    expect(await sendTaskAnswer(marked, "j1", 0)).toEqual({ ok: false, message: describeError(err) });
   });
   it("the list and the job view say 'Waiting for you: a question' for a task question, and plain 'Waiting for you' otherwise", () => {
     const now = new Date("2026-01-01T00:20:00.000Z");
