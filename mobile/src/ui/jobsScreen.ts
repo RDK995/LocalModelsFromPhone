@@ -33,6 +33,12 @@ export const JOB_STATE_LABELS: Record<JobState, string> = {
   thrown_away: "Thrown away",
 };
 
+/** FR256: a job waiting for the owner's answer to a task question says so in its own words. */
+function stateLabelFor(job: JobView): string {
+  if (job.state === "waiting_for_you" && job.waiting_for === "task_question") return "Waiting for you: a question";
+  return JOB_STATE_LABELS[job.state];
+}
+
 export const STAGE_LABELS: Record<string, string> = {
   checking: "Checking the project",
   planning: "Planning",
@@ -73,7 +79,7 @@ export function toJobRows(jobs: JobView[]): JobRow[] {
     id: j.id,
     project: j.project,
     request: j.request,
-    stateLabel: JOB_STATE_LABELS[j.state],
+    stateLabel: stateLabelFor(j),
   }));
 }
 
@@ -145,7 +151,7 @@ export function toJobView(job: JobView, now: Date): JobViewModel {
   const name = last ? (CHECK_LABELS[last.check] ?? last.check) : "";
   const end = GOING.includes(job.state) ? now.getTime() : Date.parse(job.updated_at);
   return {
-    stateLabel: JOB_STATE_LABELS[job.state],
+    stateLabel: stateLabelFor(job),
     stageLabel: job.stage === null ? null : (STAGE_LABELS[job.stage] ?? job.stage),
     taskLine:
       job.current_task !== null && job.plan !== null
@@ -421,6 +427,31 @@ export function refusePackage(
   confirm?: boolean
 ): Promise<ActionResult> {
   return act(() => client.refusePackage(jobId, confirm));
+}
+
+/** FR256: the task question the worker asked, still waiting for the owner's choice. */
+export interface PendingTaskQuestion {
+  taskNumber: number;
+  question: string;
+  askedAt: string;
+  options: string[];
+}
+
+export function pendingTaskQuestion(job: JobView): PendingTaskQuestion | null {
+  if (job.state !== "waiting_for_you" || job.waiting_for !== "task_question") return null;
+  const q = job.task_question;
+  if (!q || q.decision !== null) return null;
+  return { taskNumber: q.task + 1, question: q.question, askedAt: q.at, options: q.options };
+}
+
+/** FR256: send the owner's chosen option (its index) for the task question. */
+export function answerTaskQuestion(
+  client: Pick<APIClient, "answerTaskQuestion">,
+  jobId: string,
+  choice: number,
+  confirm?: boolean
+): Promise<ActionResult> {
+  return act(() => client.answerTaskQuestion(jobId, choice, confirm));
 }
 
 /** FR84: a pending request to replace a library step's code. */

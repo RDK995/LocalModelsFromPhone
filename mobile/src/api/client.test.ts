@@ -3038,6 +3038,15 @@ describe("APIClient job calls (FR65, FR66, FR74)", () => {
     expect(b.seen.body).toEqual({ confirm: true });
   });
 
+  it("FR256: answerTaskQuestion POSTs the choice to the task-question path, with confirm only when given", async () => {
+    const a = await run((c) => c.answerTaskQuestion("j1", 2), job);
+    expect(a.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/task-question`, method: "POST" });
+    expect(a.seen.body).toEqual({ choice: 2 });
+    const b = await run((c) => c.answerTaskQuestion("j1", 2, true), job);
+    expect(b.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/task-question`, method: "POST" });
+    expect(b.seen.body).toEqual({ choice: 2, confirm: true });
+  });
+
   it("M51zo-AC2: allowLibraryStep and refuseLibraryStep POST to their paths with optional confirm", async () => {
     const a = await run((c) => c.allowLibraryStep("j1"), job);
     expect(a.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/library-step/allow`, method: "POST" });

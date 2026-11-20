@@ -619,6 +619,11 @@ export class APIClient {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/package/refuse`, "refuse package", confirm ? { confirm: true } : {});
   }
 
+  /** FR71, FR256: the owner's choice (an option index) for the task question the worker asked. */
+  answerTaskQuestion(id: string, choice: number, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/task-question`, "answer task question", confirm ? { choice, confirm: true } : { choice });
+  }
+
   /** FR84: allow the library-step replacement the worker asked for. */
   allowLibraryStep(id: string, confirm?: boolean): Promise<JobView> {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/library-step/allow`, "allow library step", confirm ? { confirm: true } : {});

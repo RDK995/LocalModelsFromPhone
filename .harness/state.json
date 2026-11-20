@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzr",
+  "current_milestone": "M63zzzzzzs",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -74981,10 +74981,10 @@
         "FR256"
       ],
       "traces": "FR256, AC255, FR71",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "07be303b4f8ad8f21745778016b3f0d4fa6894b2 on m63zzzzzzs-phone-task-question",
       "as_built": null,
       "criteria": [
         {
@@ -75018,7 +75018,32 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "FR256 (1)-(3) phone logic: client answerTaskQuestion, pendingTaskQuestion, answerTaskQuestion action, 'Waiting for you: a question' label, log-line test",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small pure helpers and one client method with stated input/output beside the package helpers"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "172 pass 0 fail (client, jobsScreen, jobProgress), mobile typecheck exit 0; test diffs add-only; jobProgress.ts unchanged"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzs-T1.md",
+            ".harness/evidence/M63zzzzzzs-T1-worker.log",
+            ".harness/evidence/M63zzzzzzs-T1-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

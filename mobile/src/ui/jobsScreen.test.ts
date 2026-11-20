@@ -15,6 +15,8 @@ import {
 import {
   allowLibraryStep,
   allowPackage,
+  answerTaskQuestion,
+  pendingTaskQuestion,
   approveSignOff,
   confirmThrowAway,
   jobActions,
@@ -665,6 +667,71 @@ describe("package requests", () => {
     const err = new ServerError("wrong_state");
     const r = await allowPackage({ allowPackage: async () => { throw err; } }, "j1");
     expect(r).toEqual({ ok: false, message: describeError(err) });
+  });
+});
+
+describe("task question (FR256)", () => {
+  const taskQ = (over: Partial<NonNullable<JobView["task_question"]>> = {}) => ({
+    at: "2026-01-01T00:05:00.000Z",
+    task: 0,
+    question: "Which CSS framework?",
+    options: ["Tailwind v3", "Plain CSS"],
+    decision: null,
+    ...over,
+  });
+  const waitingQ = (over: Partial<JobView> = {}) =>
+    job({ state: "waiting_for_you", waiting_for: "task_question", task_question: taskQ(), ...over });
+
+  it("pendingTaskQuestion gives the card data for a waiting, undecided question, with the task numbered from 1", () => {
+    expect(pendingTaskQuestion(waitingQ())).toEqual({
+      taskNumber: 1,
+      question: "Which CSS framework?",
+      askedAt: "2026-01-01T00:05:00.000Z",
+      options: ["Tailwind v3", "Plain CSS"],
+    });
+    expect(pendingTaskQuestion(waitingQ({ task_question: taskQ({ task: 2 }) }))?.taskNumber).toBe(3);
+  });
+  it("pendingTaskQuestion is null once the question is decided, chosen or unanswered", () => {
+    const chosen = { kind: "chosen" as const, at: "x", choice: 0, option: "Tailwind v3" };
+    expect(pendingTaskQuestion(waitingQ({ task_question: taskQ({ decision: chosen }) }))).toBeNull();
+    expect(pendingTaskQuestion(waitingQ({ task_question: taskQ({ decision: { kind: "unanswered", at: "x" } }) }))).toBeNull();
+  });
+  it("pendingTaskQuestion is null when waiting for something else, or when there is no question", () => {
+    expect(pendingTaskQuestion(waitingQ({ waiting_for: "package" }))).toBeNull();
+    expect(pendingTaskQuestion(waitingQ({ state: "running" }))).toBeNull();
+    expect(pendingTaskQuestion(job({ state: "waiting_for_you", waiting_for: "task_question" }))).toBeNull();
+    expect(pendingTaskQuestion(waitingQ({ task_question: null }))).toBeNull();
+  });
+  it("answerTaskQuestion passes the choice and confirm to the client and returns the job", async () => {
+    const calls: unknown[][] = [];
+    const j = waitingQ();
+    const client = {
+      answerTaskQuestion: async (...args: unknown[]) => { calls.push(args); return j; },
+    };
+    expect(await answerTaskQuestion(client, "j1", 1)).toEqual({ ok: true, job: j });
+    expect(await answerTaskQuestion(client, "j1", 0, true)).toEqual({ ok: true, job: j });
+    expect(calls).toEqual([["j1", 1, undefined], ["j1", 0, true]]);
+  });
+  it("answerTaskQuestion maps confirmation_required to needsConfirm", async () => {
+    const err = new ServerError("confirmation_required");
+    const r = await answerTaskQuestion({ answerTaskQuestion: async () => { throw err; } }, "j1", 0);
+    expect(r).toEqual({ ok: false, needsConfirm: true, message: describeError(err) });
+  });
+  it("answerTaskQuestion maps a wrong_state refusal to a plain message with the server's words", async () => {
+    const err = new ServerError("wrong_state", "The job is running; it is not waiting for a question.");
+    const r = await answerTaskQuestion({ answerTaskQuestion: async () => { throw err; } }, "j1", 0);
+    expect(r.ok).toBe(false);
+    expect("needsConfirm" in r).toBe(false);
+    expect(r).toEqual({ ok: false, message: describeError(err) });
+    expect((r as { message: string }).message).toContain("The job is running");
+  });
+  it("the list and the job view say 'Waiting for you: a question' for a task question, and plain 'Waiting for you' otherwise", () => {
+    const now = new Date("2026-01-01T00:20:00.000Z");
+    const pkg = job({ state: "waiting_for_you", waiting_for: "package" });
+    expect(toJobRows([waitingQ()])[0]!.stateLabel).toBe("Waiting for you: a question");
+    expect(toJobRows([pkg])[0]!.stateLabel).toBe("Waiting for you");
+    expect(toJobView(waitingQ(), now).stateLabel).toBe("Waiting for you: a question");
+    expect(toJobView(pkg, now).stateLabel).toBe("Waiting for you");
   });
 });
 

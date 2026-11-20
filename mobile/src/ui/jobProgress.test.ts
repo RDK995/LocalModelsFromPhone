@@ -127,3 +127,12 @@ describe("automatically added packages (FR255)", () => {
     expect(texts.some((t) => t.includes("left unanswered"))).toBe(false);
   });
 });
+
+describe("task question answered (FR256)", () => {
+  it("the answered event line names the chosen option in its detail", () => {
+    const lines = jobCommentary(
+      job({ events: [{ at: "2026-10-25T10:07:00.000Z", kind: "task_question_answered", detail: "task 2: Tailwind v3" }] })
+    );
+    expect(lines.some((l) => l.text.includes("Tailwind v3"))).toBe(true);
+  });
+});
