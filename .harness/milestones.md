@@ -4446,7 +4446,7 @@ C16
 
 ## M63zzzzzzw — A check that can never pass is turned down when it is written (a command-result step with no command run, a screen step with no page opened; a later open step is moved first), the TypeScript menu gains `the console logged {string}`, and a locked check that says it is impossible stops the task at once
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4476,8 +4476,8 @@ d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks
 ### Evidence
 
 - T3 — impossible check stops at once (AC5)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit e68bbf84. server/src/jobs/lockedFailure.ts (IMPOSSIBLE_CHECK_FRAGMENTS + impossibleCheckOf, lockedFailureOf unchanged), server/src/jobs/jobs.ts (menu-job stop after the attempt is recorded, before FR223 dispute / fixed rules / off-limits / cap / retries / split / question; event task_locked_check_impossible; stuckWithView), new server/src/http/jobsImpossibleCheck.test.ts. Verifier: `bun test src/http/jobsImpossibleCheck.test.ts src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts` 15 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; `git diff d8ee9f2f -- '*.test.ts'` empty. Log .harness/evidence/M63zzzzzzw-T3-verifier.log.
-- T2 — console step (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see below) — not committed; work left uncommitted in the tree.
-- T1 — write-time refusal rules (AC1-AC3)   not started (blocked before routing).
+- T2 — console step (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see below) → owner decision → T2b Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit 33c20519. Entry `the console logged {string}` sits just before the two pop-up entries; checkMenuAlert.test.ts untouched. Verifier: group `checkMenuConsole checkMenuAlert checkMenu checkMenuPlainPageMenu checkMenuStorage checkMenuInteraction` 49 pass 0 fail; `interactionDeps interactionDepsPlainPage scenarioReviewUnanswerableObjection jobsCheckMenu` 22 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; tracked-test diff from HEAD empty. Log .harness/evidence/M63zzzzzzw-T2-verifier.log.
+- T1 — write-time refusal rules (AC1-AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see second Blocked below) — not committed; work left uncommitted in the tree.
 
 Blocked (2026-11-20, unattended run):
 
@@ -4498,6 +4498,25 @@ Recommended decision:
 Allow that one-line change in checkMenuAlert.test.ts (slice(-2) -> slice(-3, -1), expected entries unchanged), recorded for this milestone only. Then the next implementation phase verifies and commits T2, runs T1, and returns at REVIEW.
 
 - Owner decision 2026-11-20 (asked in the top session after the loop stopped at 15:23Z on this BLOCKED; answer word for word: "Put it before the pop-ups (Recommended)"): the console step `the console logged {string}` is placed in TYPESCRIPT_MENU immediately BEFORE the two pop-up entries (`an alert popped up with the text {string}`, `no alert popped up`), which stay the last two entries, instead of being appended at the end. Every other entry unchanged and in order. No existing test file changes for this (checkMenuAlert.test.ts:148 slice(-2) keeps passing unchanged); only the new checkMenuConsole.test.ts case (a) expects the console step third from the end. T2 uncommitted work in the tree is kept: move the entry, adjust the new test, verify, commit; then run T1. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.
+
+
+Blocked again (2026-11-20, unattended run, T1):
+
+Problem:
+The new rule "a command-result check needs a command run before it" (FR259 (1)(a)) cannot be added while keeping one existing test's assertions, even with the owner-OK sample edit. server/src/jobs/checkMenuMoveGroup.test.ts test 1 ("a Then step under When goes to the end of Then, order kept, and the move is reported", lines 19-31) uses `the command succeeded` with no run step, so it is now refused. The owner OK lets its SAMPLE gain a 'When I run the project command ...' step, but every place that step can go breaks an expect line: in When it breaks line 27 (`sc.when` must equal ["I read the project's package.json"]); in Given or Then it is itself a misplaced When step, gets moved, and breaks line 29 (`r.moved` must equal exactly the one move) and line 28 (`then` order). Test 2 of that file (lines 33-46) is fixable inside the OK (put the run step in its When group, which it does not assert).
+
+Requirement/milestone affected:
+M63zzzzzzw-AC1, -AC3, -AC6 (FR259 (1)(a), (4), AC258).
+
+Attempts made:
+1. T1 (write-time rules), Mid/sonnet attempt 3: rules built in checkMenuProposal as the last pass (command-result rule both menus, screen-step rule with open-first move, MenuStepMove kind "open-first", movedStepsDetail byte-identical for group moves), new checkMenuImpossibleOrder.test.ts 13 pass, scenarioReviewMenuInteraction.test.ts test (4) swap done (6/6 pass), checkMenuSelectorBlank.test.ts unchanged and passing, gateCorpus/planReplay/redReplay 177 pass, typecheck exit 0. Fails: checkMenuMoveGroup.test.ts tests 1 and 2 (not yet tidied), jobsImpossibleCheck.test.ts (a). Worker returned BLOCKED. Log .harness/evidence/M63zzzzzzw-T1-worker.log.
+2. Orchestrator check: read checkMenuMoveGroup.test.ts lines 1-50; walked every position for the run step in test 1 against lines 27-29 (above); none keeps all three. Nothing in the repository resolves it: the rule as FR259 words it must refuse this sample, and the only other route (exempting `the command succeeded`) contradicts FR259 (1)(a).
+
+Remaining issue:
+Owner decision on test 1 only. Also open, not an owner matter: jobsImpossibleCheck.test.ts (a) (this milestone's own new file) builds its impossible failure from a scenario that is now refused at write time; its set-up must reach the same locked failure another way (assertions kept). T1's work is left UNCOMMITTED in the tree (server/src/jobs/checkMenu.ts, new server/src/jobs/checkMenuImpossibleOrder.test.ts, server/src/http/scenarioReviewMenuInteraction.test.ts one sample line); not verified, not committed. The worker did not write the new test first (Red step skipped); the next attempt must show the new tests failing against the pre-T1 code.
+
+Recommended decision:
+Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this milestone only: the sample's When becomes [I read the project's package.json, I run the project command "bun run typecheck", the command succeeded] and line 27 expects ["I read the project's package.json", "I run the project command {string}"]; lines 28-30 unchanged. Then the next implementation phase tidies test 2 inside the existing OK, fixes jobsImpossibleCheck.test.ts set-up, verifies and commits T1, and returns at REVIEW.
 
 ### Validation
 
@@ -4524,6 +4543,7 @@ Allow that one-line change in checkMenuAlert.test.ts (slice(-2) -> slice(-3, -1)
 - For T1 (next phase): T3's new test server/src/http/jobsImpossibleCheck.test.ts gets its impossible failure from a real scenario ("I look at the project files" then `the command output contains "Test Value 123"`, no run step), which T1's rule (a) will refuse at write time; T1 must change that new test's set-up (a new file of this milestone, not an existing test) so it still reaches the same failure output, e.g. a scenarios-check output stub, keeping its assertions.
 - T2 interpretation (recorded, from the worker): the real console functions are put back at the start of the next scenario and at the end of the run, not in an After hook, because an extra After hook adds two steps to cucumber's summary and breaks checkMenu.test.ts:219 (`steps (4 passed, 2 failed)`); the record is still cleared per scenario. To be verified with T2.
 - impossibleCheckOf uses lockedFailureOf, which parses cucumber output; whether Python (behave) failure output is parsed was not checked (same scope as FR246 (3)).
+- T2 note: checkMenuConsole.test.ts case (a) checks only the last three menu entries; that every other entry is unchanged rests on `git diff d8ee9f2f -- server/src/jobs/checkMenu.ts` (one added entry). The real console is restored at the start of the next scenario and in AfterAll (recorded interpretation); no test asserts the restore.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
