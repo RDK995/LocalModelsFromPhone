@@ -75597,7 +75597,7 @@
         "FR259"
       ],
       "traces": "FR259, AC258, FR163, FR172, FR236, FR246, FR258, FR137, FR150",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks",
@@ -75623,7 +75623,7 @@
         },
         {
           "id": "M63zzzzzzw-AC4",
-          "text": "Console step: TYPESCRIPT_MENU ends with `the console logged {string}` (blanks [\"text\"]), whose meaning says it checks what the opened page's code wrote with console.log / info / warn / error and not a command's output; every earlier entry unchanged and in order; the step file defines it once; through the check runner a component that logs the typed value on submit passes it, another text fails with a message listing the logged messages, a silent component fails saying nothing was logged, the record does not carry over to the next scenario and the real console still gets the calls; a check of open / type / click plus this step is set aside as browser-free at scenario review (AC258, FR259 (2)).",
+          "text": "Console step: TYPESCRIPT_MENU has `the console logged {string}` (blanks [\"text\"]) immediately before the two pop-up entries, which stay last (owner decision 2026-11-20), whose meaning says it checks what the opened page's code wrote with console.log / info / warn / error and not a command's output; every earlier entry unchanged and in order; the step file defines it once; through the check runner a component that logs the typed value on submit passes it, another text fails with a message listing the logged messages, a silent component fails saying nothing was logged, the record does not carry over to the next scenario and the real console still gets the calls; a check of open / type / click plus this step is set aside as browser-free at scenario review (AC258, FR259 (2)).",
           "status": "PENDING",
           "evidence": []
         },
@@ -75682,7 +75682,7 @@
               "note": "implementation done, 48 pass/1 fail: existing checkMenuAlert.test.ts:148 asserts TYPESCRIPT_MENU.slice(-2) is the pop-up pair; append-only console entry contradicts it; owner OK does not cover it; work left uncommitted"
             }
           ],
-          "status": "BLOCKED",
+          "status": "PENDING",
           "evidence": [
             ".harness/tasks/M63zzzzzzw-T2.md",
             ".harness/evidence/M63zzzzzzw-T2-worker.log"
@@ -75709,7 +75709,8 @@
         "For T1 (next phase): T3's new test server/src/http/jobsImpossibleCheck.test.ts gets its impossible failure from a real scenario (\"I look at the project files\" then `the command output contains \"Test Value 123\"`, no run step), which T1's rule (a) will refuse at write time; T1 must change that new test's set-up (a new file of this milestone, not an existing test) so it still reaches the same failure output, e.g. a scenarios-check output stub, keeping its assertions.",
         "T2 interpretation (recorded, from the worker): the real console functions are put back at the start of the next scenario and at the end of the run, not in an After hook, because an extra After hook adds two steps to cucumber's summary and breaks checkMenu.test.ts:219 (`steps (4 passed, 2 failed)`); the record is still cleared per scenario. To be verified with T2.",
         "impossibleCheckOf uses lockedFailureOf, which parses cucumber output; whether Python (behave) failure output is parsed was not checked (same scope as FR246 (3)).",
-        "T1 (write-time refusal of impossible step orders + open step moved first, AC1-AC3) not started; planned Mid/sonnet ORDINARY_IMPLEMENTATION, to run after T2 is accepted (both edit checkMenu.ts)."
+        "T1 (write-time refusal of impossible step orders + open step moved first, AC1-AC3) not started; planned Mid/sonnet ORDINARY_IMPLEMENTATION, to run after T2 is accepted (both edit checkMenu.ts).",
+        "Owner decision 2026-11-20 (asked in the top session after the loop stopped at 15:23Z on this BLOCKED; answer word for word: \"Put it before the pop-ups (Recommended)\"): the console step `the console logged {string}` is placed in TYPESCRIPT_MENU immediately BEFORE the two pop-up entries (`an alert popped up with the text {string}`, `no alert popped up`), which stay the last two entries, instead of being appended at the end. Every other entry unchanged and in order. No existing test file changes for this (checkMenuAlert.test.ts:148 slice(-2) keeps passing unchanged); only the new checkMenuConsole.test.ts case (a) expects the console step third from the end. T2 uncommitted work in the tree is kept: move the entry, adjust the new test, verify, commit; then run T1. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS."
       ],
       "depends_on": [
         "M63zzzzzzv"
