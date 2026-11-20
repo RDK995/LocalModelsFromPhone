@@ -4446,7 +4446,7 @@ C16
 
 ## M63zzzzzzw — A check that can never pass is turned down when it is written (a command-result step with no command run, a screen step with no page opened; a later open step is moved first), the TypeScript menu gains `the console logged {string}`, and a locked check that says it is impossible stops the task at once
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4477,7 +4477,7 @@ d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks
 
 - T3 — impossible check stops at once (AC5)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit e68bbf84. server/src/jobs/lockedFailure.ts (IMPOSSIBLE_CHECK_FRAGMENTS + impossibleCheckOf, lockedFailureOf unchanged), server/src/jobs/jobs.ts (menu-job stop after the attempt is recorded, before FR223 dispute / fixed rules / off-limits / cap / retries / split / question; event task_locked_check_impossible; stuckWithView), new server/src/http/jobsImpossibleCheck.test.ts. Verifier: `bun test src/http/jobsImpossibleCheck.test.ts src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts` 15 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; `git diff d8ee9f2f -- '*.test.ts'` empty. Log .harness/evidence/M63zzzzzzw-T3-verifier.log.
 - T2 — console step (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see below) → owner decision → T2b Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — commit 33c20519. Entry `the console logged {string}` sits just before the two pop-up entries; checkMenuAlert.test.ts untouched. Verifier: group `checkMenuConsole checkMenuAlert checkMenu checkMenuPlainPageMenu checkMenuStorage checkMenuInteraction` 49 pass 0 fail; `interactionDeps interactionDepsPlainPage scenarioReviewUnanswerableObjection jobsCheckMenu` 22 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; tracked-test diff from HEAD empty. Log .harness/evidence/M63zzzzzzw-T2-verifier.log.
-- T1 — write-time refusal rules (AC1-AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see second Blocked below) — not committed; work left uncommitted in the tree.
+- T1 — write-time refusal rules (AC1-AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see second Blocked below) → owner decision → T1b Mid (ORDINARY_IMPLEMENTATION, fresh invocation; the earlier stop was an owner matter, not a coding failure), attempt 3, PASS — commit 566bdbe3. server/src/jobs/checkMenu.ts (last rule pass in checkMenuProposal after the per-blank value loop; MenuStepMove optional kind "open-first"; movedStepsDetail group-only string byte-identical), new server/src/jobs/checkMenuImpossibleOrder.test.ts (13 cases), owner-OK test edits only: checkMenuMoveGroup.test.ts test 1 sample + line 27 expected list, test 2 sample; scenarioReviewMenuInteraction.test.ts test (4) one sample line; jobsImpossibleCheck.test.ts (this milestone's file) set-up only, its 19 expect lines identical to 39391151. Red: new file at 39391151 4 pass 9 fail (.harness/evidence/M63zzzzzzw-T1b-red.log). Verifier: 8-file jobs group 120 pass 0 fail; 7-file http group 35 pass 0 fail; gateCorpus/planReplay/redReplay 177 pass 0 fail; typecheck exit 0; checkMenuSelectorBlank.test.ts unchanged; jobs.ts/featurePlan.ts unchanged (open-first move alone already emits checks_menu_steps_moved). Log .harness/evidence/M63zzzzzzw-T1b-verifier.log.
 
 Blocked (2026-11-20, unattended run):
 
@@ -4526,6 +4526,7 @@ Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this mile
 - `cd server && bun test src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenuStorage.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts src/jobs/checkMenuPython.test.ts`
 - `cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPythonCheckMenu.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/jobs/interactionDeps.test.ts src/jobs/interactionDepsPlainPage.test.ts`
 - `cd server && bun test src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts`
+- `cd server && bun test src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenuConsole.test.ts src/http/jobsImpossibleCheck.test.ts src/http/featurePlanEmptyCheck.test.ts`
 - `cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
 
@@ -4546,6 +4547,7 @@ Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this mile
 - T2 interpretation (recorded, from the worker): the real console functions are put back at the start of the next scenario and at the end of the run, not in an After hook, because an extra After hook adds two steps to cucumber's summary and breaks checkMenu.test.ts:219 (`steps (4 passed, 2 failed)`); the record is still cleared per scenario. To be verified with T2.
 - impossibleCheckOf uses lockedFailureOf, which parses cucumber output; whether Python (behave) failure output is parsed was not checked (same scope as FR246 (3)).
 - T2 note: checkMenuConsole.test.ts case (a) checks only the last three menu entries; that every other entry is unchanged rests on `git diff d8ee9f2f -- server/src/jobs/checkMenu.ts` (one added entry). The real console is restored at the start of the next scenario and in AfterAll (recorded interpretation); no test asserts the restore.
+- T1b note: jobsImpossibleCheck.test.ts case (a) now reaches the impossible failure by giving the scenario a run step and having the scripted first worker attempt rewrite the job worktree's ken-menu.steps.ts so the run step records nothing (forgetRunsIn); set-up only, expect lines identical to 39391151. Case (c) of checkMenuImpossibleOrder.test.ts and the group-move-alone case are guards that pass at 39391151 by design.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

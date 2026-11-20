@@ -75597,7 +75597,7 @@
         "FR259"
       ],
       "traces": "FR259, AC258, FR163, FR172, FR236, FR246, FR258, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks",
@@ -75607,37 +75607,57 @@
           "id": "M63zzzzzzw-AC1",
           "text": "Command-result step needs a command: on the TypeScript and the Python menu, a scenario with `the command output contains ...`, `the command succeeded` or `the command failed` and no earlier `I run the project command ...` is refused by checkMenuProposal with a reason naming the scenario and step and saying to add 'When I run the project command ...' first or check the page; the same scenario with a run step first passes; the FR236 test-runner rule and its reason are unchanged (AC258, FR259 (1)(a)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 566bdbe3",
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzw-AC2",
           "text": "Screen step needs an open page: a scenario whose screen step (type, click, click the button with the text, field has the value, element has the text, an alert popped up with the text, no alert popped up, the console logged) comes with no open step at all is refused with a reason naming the step and saying to open the component or page first; when the When group has a later open step, the first open step is moved to the front of When (other steps keep their order), the proposal passes, and the move is in `moved` and shown in the checks_menu_steps_moved event with its own plain line, while today's group-move line is unchanged; this run's job 2 scenario (type, click, open, then `the command output contains \"Test Value 123\"`) is refused (AC258, FR259 (1)(b)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 566bdbe3",
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzw-AC3",
           "text": "The new rules run after every existing rule, including the per-blank value checks, so a proposal those already refuse keeps today's reason. OWNER OK, recorded for this milestone only: the two tests in server/src/jobs/checkMenuMoveGroup.test.ts that use 'the command succeeded' with no command run, may have their SAMPLE scenario text tidied by adding the missing 'When I run the project command ...' step so the sample is a possible check; and (owner's second answer word for word \"Allow the one swap (Recommended)\", after the previous plan-fix stop saved as fix-plan.stop2.json) test (4) in server/src/http/scenarioReviewMenuInteraction.test.ts, whose second-half sample check 'The files are listed' reads the screen with no open step, may have that one screen-reading step swapped for a step that does not use the screen (for example 'the file ... exists'); test (3) in that file needs no change. Server/src/jobs/checkMenuSelectorBlank.test.ts must keep passing unchanged by running the new rule after the existing value checks; what each test asserts (pass/fail expectation, review-call counts, other assertions) must stay unchanged. Also (owner, 2026-11-20 17:50Z stop, \"Allow the one-line change (Recommended)\"): checkMenuMoveGroup.test.ts test 1 line 27 may expect the added run step as well; nothing else in that test changes.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 566bdbe3",
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzw-AC4",
           "text": "Console step: TYPESCRIPT_MENU has `the console logged {string}` (blanks [\"text\"]) immediately before the two pop-up entries, which stay last (owner decision 2026-11-20), whose meaning says it checks what the opened page's code wrote with console.log / info / warn / error and not a command's output; every earlier entry unchanged and in order; the step file defines it once; through the check runner a component that logs the typed value on submit passes it, another text fails with a message listing the logged messages, a silent component fails saying nothing was logged, the record does not carry over to the next scenario and the real console still gets the calls; a check of open / type / click plus this step is set aside as browser-free at scenario review (AC258, FR259 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 33c20519",
+            ".harness/evidence/M63zzzzzzw-T2-verifier.log"
+          ]
         },
         {
           "id": "M63zzzzzzw-AC5",
           "text": "Impossible check stops at once: in a menu job, a task attempt that ends with an approved scenario failing at a step whose message contains \"no project command was run before this step\", \"nothing was opened before this step\", \"no component was rendered and no page was read before this step\" or \"no function was called before this step\" makes the job stuck after that one attempt with an event and a plain reason naming the scenario, step and message; no task question is asked, no split is asked for, no further attempt runs; a test drives this with this run's failure output; other failures, FR246 (3) included, keep today's path (AC258, FR259 (3)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 e68bbf84",
+            ".harness/evidence/M63zzzzzzw-T3-verifier.log",
+            "T1b jobsImpossibleCheck.test.ts set-up"
+          ]
         },
         {
           "id": "M63zzzzzzw-AC6",
           "text": "Git diff of existing test files from Baseline changes no expect line and touches only the sample-text edits allowed in the owner OK (M63zzzzzzw-AC3); no prompt, reply schema, existing menu phrase or meaning, check name or cap changed; KNOWN_REPAIRS unchanged and no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC258).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log",
+            ".harness/evidence/M63zzzzzzw-T3-verifier.log",
+            ".harness/evidence/M63zzzzzzw-T2-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -75713,14 +75733,23 @@
               "tier": "Mid",
               "result": "BLOCKED",
               "note": "rules built; checkMenuMoveGroup.test.ts test 1 cannot keep lines 27-29 with any run-step placement (owner OK covers sample text only); jobsImpossibleCheck.test.ts (a) set-up unresolved; Red step skipped; work left uncommitted"
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "T1b (packet .harness/tasks/M63zzzzzzw-T1b.md, fresh Mid/sonnet invocation after owner decision; previous attempt BLOCKED on owner matter, not a coding failure): owner-OK test edits in checkMenuMoveGroup.test.ts (test 1 sample + line 27, test 2 sample), jobsImpossibleCheck.test.ts set-up only (19 expect lines identical); red at 39391151 4 pass/9 fail; verifier: 120 pass (8 files), 35 pass (7 files), gateCorpus/planReplay/redReplay 177 pass, typecheck exit 0"
             }
           ],
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/tasks/M63zzzzzzw-T1.md",
-            ".harness/evidence/M63zzzzzzw-T1-worker.log"
+            ".harness/evidence/M63zzzzzzw-T1-worker.log",
+            ".harness/tasks/M63zzzzzzw-T1b.md",
+            ".harness/evidence/M63zzzzzzw-T1b-red.log",
+            ".harness/evidence/M63zzzzzzw-T1b-verifier.log"
           ],
-          "commit": null
+          "commit": "566bdbe3"
         }
       ],
       "reviews": [],
@@ -75730,6 +75759,7 @@
         "cd server && bun test src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenuStorage.test.ts src/jobs/checkMenuBooleanAttrProposal.test.ts src/jobs/checkMenuAbsentAttrProposal.test.ts src/jobs/checkMenuPython.test.ts",
         "cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPythonCheckMenu.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts src/jobs/interactionDeps.test.ts src/jobs/interactionDepsPlainPage.test.ts",
         "cd server && bun test src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts",
+        "cd server && bun test src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenuConsole.test.ts src/http/jobsImpossibleCheck.test.ts src/http/featurePlanEmptyCheck.test.ts",
         "cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
         "cd server && bun run typecheck"
       ],
@@ -75745,13 +75775,14 @@
         "T1 (write-time refusal of impossible step orders + open step moved first, AC1-AC3) not started; planned Mid/sonnet ORDINARY_IMPLEMENTATION, to run after T2 is accepted (both edit checkMenu.ts).",
         "Owner decision 2026-11-20 (asked in the top session after the loop stopped at 15:23Z on this BLOCKED; answer word for word: \"Put it before the pop-ups (Recommended)\"): the console step `the console logged {string}` is placed in TYPESCRIPT_MENU immediately BEFORE the two pop-up entries (`an alert popped up with the text {string}`, `no alert popped up`), which stay the last two entries, instead of being appended at the end. Every other entry unchanged and in order. No existing test file changes for this (checkMenuAlert.test.ts:148 slice(-2) keeps passing unchanged); only the new checkMenuConsole.test.ts case (a) expects the console step third from the end. T2 uncommitted work in the tree is kept: move the entry, adjust the new test, verify, commit; then run T1. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.",
         "T2 note: checkMenuConsole.test.ts case (a) checks only the last three menu entries; that every other entry is unchanged rests on `git diff d8ee9f2f -- server/src/jobs/checkMenu.ts` (one added entry). The real console is restored at the start of the next scenario and in AfterAll (recorded interpretation), and no test asserts the restore.",
-        "Owner decision 2026-11-20 (asked in the top session after the loop stopped at 17:50Z on this BLOCKED; answer word for word: \"Allow the one-line change (Recommended)\"): for this milestone only, server/src/jobs/checkMenuMoveGroup.test.ts test 1 may have its sample When become [I read the project's package.json, I run the project command \"bun run typecheck\", the command succeeded] and line 27's expected list become [\"I read the project's package.json\", \"I run the project command {string}\"]; lines 28-30 and every other expect line unchanged. Test 2 of that file is tidied inside the existing AC3 OK (run step added to its When group, no expect line change). jobsImpossibleCheck.test.ts (a) (this milestone's own new file) gets a set-up that reaches the same locked failure without a write-time-refused scenario, assertions kept. No other existing test change is allowed. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS."
+        "Owner decision 2026-11-20 (asked in the top session after the loop stopped at 17:50Z on this BLOCKED; answer word for word: \"Allow the one-line change (Recommended)\"): for this milestone only, server/src/jobs/checkMenuMoveGroup.test.ts test 1 may have its sample When become [I read the project's package.json, I run the project command \"bun run typecheck\", the command succeeded] and line 27's expected list become [\"I read the project's package.json\", \"I run the project command {string}\"]; lines 28-30 and every other expect line unchanged. Test 2 of that file is tidied inside the existing AC3 OK (run step added to its When group, no expect line change). jobsImpossibleCheck.test.ts (a) (this milestone's own new file) gets a set-up that reaches the same locked failure without a write-time-refused scenario, assertions kept. No other existing test change is allowed. BLOCKED RESOLVED; Status BLOCKED -> IN_PROGRESS.",
+        "T1b note: jobsImpossibleCheck.test.ts case (a) now reaches the impossible failure by giving the scenario a run step and having the scripted first worker attempt rewrite the job worktree's ken-menu.steps.ts so the run step records nothing (forgetRunsIn); set-up only, expect lines identical to 39391151. Case (c) of checkMenuImpossibleOrder.test.ts and the group-move-alone case are guards that pass at 39391151 by design."
       ],
       "depends_on": [
         "M63zzzzzzv"
       ],
       "complexity_signals": [],
-      "escalation": "Problem:\nThe new rule \"a command-result check needs a command run before it\" (FR259 (1)(a)) cannot be added while keeping one existing test's assertions, even with the owner-OK sample edit. server/src/jobs/checkMenuMoveGroup.test.ts test 1 (\"a Then step under When goes to the end of Then, order kept, and the move is reported\", lines 19-31) uses `the command succeeded` with no run step, so it is now refused. The owner OK lets its SAMPLE gain a 'When I run the project command ...' step, but every place that step can go breaks an expect line: in When it breaks line 27 (`sc.when` must equal [\"I read the project's package.json\"]); in Given or Then it is itself a misplaced When step, gets moved, and breaks line 29 (`r.moved` must equal exactly the one move) and line 28 (`then` order). Test 2 of that file (lines 33-46) is fixable inside the OK (put the run step in its When group, which it does not assert).\n\nRequirement/milestone affected:\nM63zzzzzzw-AC1, -AC3, -AC6 (FR259 (1)(a), (4), AC258).\n\nAttempts made:\n1. T1 (write-time rules), Mid/sonnet attempt 3: rules built in checkMenuProposal as the last pass (command-result rule both menus, screen-step rule with open-first move, MenuStepMove kind \"open-first\", movedStepsDetail byte-identical for group moves), new checkMenuImpossibleOrder.test.ts 13 pass, scenarioReviewMenuInteraction.test.ts test (4) swap done (6/6 pass), checkMenuSelectorBlank.test.ts unchanged and passing, gateCorpus/planReplay/redReplay 177 pass, typecheck exit 0. Fails: checkMenuMoveGroup.test.ts tests 1 and 2 (not yet tidied), jobsImpossibleCheck.test.ts (a). Worker returned BLOCKED. Log .harness/evidence/M63zzzzzzw-T1-worker.log.\n2. Orchestrator check: read checkMenuMoveGroup.test.ts lines 1-50; walked every position for the run step in test 1 against lines 27-29 (above); none keeps all three. Nothing in the repository resolves it: the rule as FR259 words it must refuse this sample, and the only other route (exempting `the command succeeded`) contradicts FR259 (1)(a).\n\nRemaining issue:\nOwner decision on test 1 only. Also open, not an owner matter: jobsImpossibleCheck.test.ts (a) (this milestone's own new file) builds its impossible failure from a scenario that is now refused at write time; its set-up must reach the same locked failure another way (assertions kept). T1's work is left UNCOMMITTED in the tree (server/src/jobs/checkMenu.ts, new server/src/jobs/checkMenuImpossibleOrder.test.ts, server/src/http/scenarioReviewMenuInteraction.test.ts one sample line); not verified, not committed. The worker did not write the new test first (Red step skipped); the next attempt must show the new tests failing against the pre-T1 code.\n\nRecommended decision:\nAllow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this milestone only: the sample's When becomes [I read the project's package.json, I run the project command \"bun run typecheck\", the command succeeded] and line 27 expects [\"I read the project's package.json\", \"I run the project command {string}\"]; lines 28-30 unchanged. Then the next implementation phase tidies test 2 inside the existing OK, fixes jobsImpossibleCheck.test.ts set-up, verifies and commits T1, and returns at REVIEW."
+      "escalation": null
     },
     "M64": {
       "id": "M64",
