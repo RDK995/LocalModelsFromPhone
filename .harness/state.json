@@ -75597,10 +75597,10 @@
         "FR259"
       ],
       "traces": "FR259, AC258, FR163, FR172, FR236, FR246, FR258, FR137, FR150",
-      "status": "TODO",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks",
       "as_built": null,
       "criteria": [
         {
@@ -75640,7 +75640,56 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T3",
+          "title": "impossible locked check stops the job after one attempt (AC5)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one early exit in the task ladder next to FR246 (3), HTTP test to copy"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: 15 pass/0 fail (3 files), planReplay 5, redReplay 11, typecheck exit 0; no tracked test file changed"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzw-T3.md",
+            ".harness/evidence/M63zzzzzzw-T3-verifier.log"
+          ],
+          "commit": "e68bbf84"
+        },
+        {
+          "id": "T2",
+          "title": "console check step on the TypeScript menu (AC4)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new step behaviour in the simulated-page step file, check-runner oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "BLOCKED",
+              "note": "implementation done, 48 pass/1 fail: existing checkMenuAlert.test.ts:148 asserts TYPESCRIPT_MENU.slice(-2) is the pop-up pair; append-only console entry contradicts it; owner OK does not cover it; work left uncommitted"
+            }
+          ],
+          "status": "BLOCKED",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzw-T2.md",
+            ".harness/evidence/M63zzzzzzw-T2-worker.log"
+          ],
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -75655,12 +75704,18 @@
         "Planned 2026-11-20 from fix loop round 1 (FR137 steps 3 and 4), run 2026-11-20T08-09-54-946Z-h2jqf4, diagnosis fix_kind \"code\"; agreement: FR137 standing OK (owner, 2026-11-06: \"Fully on its own (Recommended)\"); owner chose the full fix (\"Full fix, tidy 3 tests (Recommended)\", then \"Allow the one swap (Recommended)\"); all three proposed parts as one milestone (sizing allows: three tasks, (1) and (2) share checkMenu.ts so run in order, (3) is jobs.ts). 6 criteria; no complexity signals.",
         "Existing test assertions: none to change; only the sample-text edits in the owner OK (AC3). Any other existing test changing, or any expect line changing, is a stop for the owner.",
         "Interpretation (recorded): only the first open step is moved, to the front of When; the console step passes on \"contains\" (a logged line often carries more words than the typed value); the stop-at-once list is the four \"before this step\" messages the TypeScript and Python menu step files print; the new rules skip library phrases; the M51s check-proof test was not probed at planning (needs saved evidence) and must pass in validation. New test file names are the orchestrator's choice.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Archived M63zzzzzzu to `.harness/archive/M63zzzzzzu.md` at the open of this phase (milestones.md 4964 -> 4913 lines: 63-line section incl. trailing blank replaced by a 12-line stub; archive 62 lines). Still over 400 lines: archived stubs plus M63zzzzzzv (most recently settled), this milestone and M64 (BLOCKED).",
+        "For T1 (next phase): T3's new test server/src/http/jobsImpossibleCheck.test.ts gets its impossible failure from a real scenario (\"I look at the project files\" then `the command output contains \"Test Value 123\"`, no run step), which T1's rule (a) will refuse at write time; T1 must change that new test's set-up (a new file of this milestone, not an existing test) so it still reaches the same failure output, e.g. a scenarios-check output stub, keeping its assertions.",
+        "T2 interpretation (recorded, from the worker): the real console functions are put back at the start of the next scenario and at the end of the run, not in an After hook, because an extra After hook adds two steps to cucumber's summary and breaks checkMenu.test.ts:219 (`steps (4 passed, 2 failed)`); the record is still cleared per scenario. To be verified with T2.",
+        "impossibleCheckOf uses lockedFailureOf, which parses cucumber output; whether Python (behave) failure output is parsed was not checked (same scope as FR246 (3)).",
+        "T1 (write-time refusal of impossible step orders + open step moved first, AC1-AC3) not started; planned Mid/sonnet ORDINARY_IMPLEMENTATION, to run after T2 is accepted (both edit checkMenu.ts)."
       ],
       "depends_on": [
         "M63zzzzzzv"
       ],
-      "complexity_signals": []
+      "complexity_signals": [],
+      "escalation": "Problem:\nThe new console step (part 2) cannot be added without changing one existing test's assertion, and the owner's OK for this milestone does not cover that test. server/src/jobs/checkMenuAlert.test.ts:148-152 (M63zzzzzzv, \"ends with the two pop-up entries, each defined once in the step file\") asserts `TYPESCRIPT_MENU.slice(-2)` equals [`an alert popped up with the text {string}`, `no alert popped up`]. M63zzzzzzw-AC4 / FR259 (2) require TYPESCRIPT_MENU to END with `the console logged {string}`, appended after them (the menu is append-only, so it cannot go anywhere else). Both cannot hold: after the append, `slice(-2)` is [`no alert popped up`, `the console logged {string}`]. Nothing in the repository resolves it (TYPESCRIPT_MENU is a plain array; no other ordering exists).\n\nRequirement/milestone affected:\nM63zzzzzzw-AC4 and M63zzzzzzw-AC6 (FR259 (2), AC258); the owner OK recorded in M63zzzzzzw-AC3 names only checkMenuMoveGroup.test.ts and scenarioReviewMenuInteraction.test.ts test (4).\n\nAttempts made:\n1. T2 (console step), Mid/sonnet attempt 3: implementation done (menu entry appended, recorder in ken-menu.steps.ts, new checkMenuConsole.test.ts cases a-g pass, typecheck exit 0); run of the packet's first test group: 48 pass, 1 fail, the one fail being checkMenuAlert.test.ts:149 as above. Worker returned BLOCKED rather than edit the existing test (log .harness/evidence/M63zzzzzzw-T2-worker.log).\n2. Orchestrator check: read checkMenuAlert.test.ts:146-156 and grepped every test that indexes TYPESCRIPT_MENU from the end; only this assertion pins the menu's tail (checkMenu.test.ts checks the first 14 entries and length >= 14, both still pass).\n\nRemaining issue:\nOne expect line in checkMenuAlert.test.ts needs to say \"the two pop-up entries come just before the end\" instead of \"at the end\", e.g. `TYPESCRIPT_MENU.slice(-2)` -> `TYPESCRIPT_MENU.slice(-3, -1)` on line 148, with the expected list unchanged. T2's implementation is left UNCOMMITTED in the working tree (server/src/jobs/checkMenu.ts, server/check-menu/typescript/ken-menu.steps.ts, new server/src/jobs/checkMenuConsole.test.ts) so it need not be redone; it is not verified or committed. T1 (the write-time refusal rules, AC1-AC3) has not run.\n\nRecommended decision:\nAllow that one-line change in checkMenuAlert.test.ts (slice(-2) -> slice(-3, -1), expected entries unchanged), recorded for this milestone only. Then the next implementation phase verifies and commits T2, runs T1, and returns at REVIEW."
     },
     "M64": {
       "id": "M64",

@@ -4380,58 +4380,7 @@ FR257 (phone half of AC256). Second part of the planning split of FR257 (see M63
 
 Owns: none (traces only). Traces to: FR257, AC256, FR73. Depends on: M63zzzzzzt.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-- .harness/as-built/M63zzzzzzu.md — RECORDED: C1, C2 observed (C4 context for carry-on edge); 8 of 8 files attributed; 2 edges; 1 claim mismatch (C1 Location mobile/app/ vs mobile/src/app/)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzu-AC1**: A job that is `waiting_for_you` with a `waiting_for` value the phone does not know, or with "package", "library_step" or "task_question" whose pending item is missing or already decided, shows the can't-show card with the text "This job is waiting for an answer, but this version of the app doesn't know how to show it.", the time it started waiting and the raw `waiting_for` value; it does not show when the package, library-step or question card renders (FR257 (1)).
-- [x] **M63zzzzzzu-AC2**: Carry on is shown for every `waiting_for` value except "answers" and "approval" and posts to `POST /v1/jobs/{id}/carry-on` through the app server client; afterwards the page shows the job's new state and the job log shows the `carried_on_without_answer` line (FR257 (2), (4)).
-- [x] **M63zzzzzzu-AC3**: Stop uses the existing stop route (the client's `stopJob`), is shown when the server allows stop for that state, and afterwards the page shows the new state and the log records the stop (FR257 (3), (4)).
-- [x] **M63zzzzzzu-AC4**: No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC256, phone half).
-
-### Baseline
-
-f7f993c42bee569a4fdd67764a978e90da7193d6 on m63zzzzzzu-cant-show-card
-
-### Evidence
-
-Tasks:
-```
-T1 — carryOnJob client call, cantShowWait helper, carryOn action, log line   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — db9cee1f
-T2 — job page can't-show card, Carry on, Stop                                Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — c8ae8e48
-```
-Packets: .harness/tasks/M63zzzzzzu-T1.md, .harness/tasks/M63zzzzzzu-T2.md. Logs: .harness/evidence/M63zzzzzzu-T1-worker.log, -T1-verifier.log, -T2-worker.log, -T2-verifier.log.
-
-- AC1: `cantShowWait` in mobile/src/ui/jobsScreen.ts; tests mobile/src/ui/jobsScreen.test.ts:953-996 (unknown value with exact text, updated_at and raw value; package / library_step / task_question missing or decided show it, undecided do not; answers / approval with nothing pending; not waiting). Page card testIDs `job-cant-show`, `-text`, `-since`, `-waiting-for` in mobile/src/app/job/[id].tsx, structure test mobile/src/app-routing/jobsScreens.structure.test.ts:283.
-- AC2: `carryOnJob` in mobile/src/api/client.ts, mobile/src/api/clientJobCarryOn.test.ts:17 (POST /v1/jobs/<id>/carry-on, `{}` / `{"confirm":true}`, 409 wrong_state); `carryOn` action jobsScreen.test.ts:999-1011; canCarryOn false for answers / approval jobsScreen.test.ts:982-987; Carry on button through `runConfirmable` (applies the new job) jobsScreens.structure.test.ts:293; log line "You carried on without an answer" mobile/src/ui/jobProgress.test.ts:140.
-- AC3: canStop = `jobActions(job).stop` jobsScreen.test.ts:995-996; `job-cant-show-stop` guarded by canStop calling `apply(await stop(clientRef.current, job.id))` as the existing Stop, structure test in the FR257 describe; existing "You stopped the job" log line. See Follow-ups: the server never allows Stop on a waiting job today.
-- AC4: `git diff f7f993c4 c8ae8e48 -- server shared` is 0 lines; verifiers report test diffs additions only (T1 adds three import names); mobile tsc exit 0; focused counts under Validation.
-
-### Validation
-
-`cd mobile && bun test src/api/clientJobCarryOn.test.ts src/ui/jobsScreen.test.ts src/ui/jobProgress.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts && bun run typecheck`, plus `git diff f7f993c4 HEAD -- server shared` must be empty — the reviewer runs it once. Per-task verifier runs: T1 exit 0, 103 pass 0 fail (3 files), tsc exit 0; T2 exit 0, 131 pass 0 fail (3 files), tsc exit 0. Focused subset only, per owner instruction.
-
-### Review
-
-- Cycle 1 (whole milestone, f7f993c4..8d51c600): PASS, tier Mid, model sonnet (MID_TASK_IN_DIFF: T1, T2 Mid/sonnet). Per-criterion AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran 5 focused mobile test files: 144 pass, 0 fail, 993 expect() calls; mobile tsc clean; server/shared diff empty. Full suite not run (owner focused-tests rule).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-11-19 (FR257 phone half). 4 criteria; no complexity signals.
-- Interpretation (recorded at planning): "shown when the server allows stop for that state" uses the phone's existing rule for when Stop is offered on a waiting job; no new server field.
-- Stop on the can't-show card: the server allows Stop only for a running job (server/src/jobs/jobActions.ts `stop` case, FR73), so `actions.stop` is false for every `waiting_for_you` job and the card's Stop button does not show today; it appears only if the server starts allowing it. In practice the card offers Carry on (plus the page's existing Cancel). A server change to allow stopping a waiting job is out of scope here (AC4) — owner's call.
-- Waiting time on the card uses `job.updated_at` (JobView has no separate waiting-since field); interpretation recorded at implementation.
-- Archiving: milestones.md is ~4880 lines after archiving M63zzzzzzs; the rest is archive stubs plus M64 onward (BLOCKED/TODO, not archivable).
+Detail: `.harness/archive/M63zzzzzzu.md`
 
 ## M63zzzzzzv — The TypeScript check menu can check a browser pop-up (an alert popped up with the text ..., no alert popped up), and a check step's text argument such as window.alert is no longer added to a task's file list
 
@@ -4497,7 +4446,7 @@ C16
 
 ## M63zzzzzzw — A check that can never pass is turned down when it is written (a command-result step with no command run, a screen step with no page opened; a later open step is moved first), the TypeScript menu gains `the console logged {string}`, and a locked check that says it is impossible stops the task at once
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -4522,7 +4471,31 @@ C16
 
 ### Baseline
 
+d8ee9f2f1d4235346108220d8abbce66a1ab8c98 on m63zzzzzzw-impossible-checks
+
 ### Evidence
+
+- T3 — impossible check stops at once (AC5)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit e68bbf84. server/src/jobs/lockedFailure.ts (IMPOSSIBLE_CHECK_FRAGMENTS + impossibleCheckOf, lockedFailureOf unchanged), server/src/jobs/jobs.ts (menu-job stop after the attempt is recorded, before FR223 dispute / fixed rules / off-limits / cap / retries / split / question; event task_locked_check_impossible; stuckWithView), new server/src/http/jobsImpossibleCheck.test.ts. Verifier: `bun test src/http/jobsImpossibleCheck.test.ts src/http/jobsLockedSameFailure.test.ts src/jobs/lockedFailure.test.ts` 15 pass 0 fail; planReplay 5 pass; redReplay 11 pass; typecheck exit 0; `git diff d8ee9f2f -- '*.test.ts'` empty. Log .harness/evidence/M63zzzzzzw-T3-verifier.log.
+- T2 — console step (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, BLOCKED (existing test conflict, see below) — not committed; work left uncommitted in the tree.
+- T1 — write-time refusal rules (AC1-AC3)   not started (blocked before routing).
+
+Blocked (2026-11-20, unattended run):
+
+Problem:
+The new console step (part 2) cannot be added without changing one existing test's assertion, and the owner's OK for this milestone does not cover that test. server/src/jobs/checkMenuAlert.test.ts:148-152 (M63zzzzzzv, "ends with the two pop-up entries, each defined once in the step file") asserts `TYPESCRIPT_MENU.slice(-2)` equals [`an alert popped up with the text {string}`, `no alert popped up`]. M63zzzzzzw-AC4 / FR259 (2) require TYPESCRIPT_MENU to END with `the console logged {string}`, appended after them (the menu is append-only, so it cannot go anywhere else). Both cannot hold: after the append, `slice(-2)` is [`no alert popped up`, `the console logged {string}`]. Nothing in the repository resolves it (TYPESCRIPT_MENU is a plain array; no other ordering exists).
+
+Requirement/milestone affected:
+M63zzzzzzw-AC4 and M63zzzzzzw-AC6 (FR259 (2), AC258); the owner OK recorded in M63zzzzzzw-AC3 names only checkMenuMoveGroup.test.ts and scenarioReviewMenuInteraction.test.ts test (4).
+
+Attempts made:
+1. T2 (console step), Mid/sonnet attempt 3: implementation done (menu entry appended, recorder in ken-menu.steps.ts, new checkMenuConsole.test.ts cases a-g pass, typecheck exit 0); run of the packet's first test group: 48 pass, 1 fail, the one fail being checkMenuAlert.test.ts:149 as above. Worker returned BLOCKED rather than edit the existing test (log .harness/evidence/M63zzzzzzw-T2-worker.log).
+2. Orchestrator check: read checkMenuAlert.test.ts:146-156 and grepped every test that indexes TYPESCRIPT_MENU from the end; only this assertion pins the menu's tail (checkMenu.test.ts checks the first 14 entries and length >= 14, both still pass).
+
+Remaining issue:
+One expect line in checkMenuAlert.test.ts needs to say "the two pop-up entries come just before the end" instead of "at the end", e.g. `TYPESCRIPT_MENU.slice(-2)` -> `TYPESCRIPT_MENU.slice(-3, -1)` on line 148, with the expected list unchanged. T2's implementation is left UNCOMMITTED in the working tree (server/src/jobs/checkMenu.ts, server/check-menu/typescript/ken-menu.steps.ts, new server/src/jobs/checkMenuConsole.test.ts) so it need not be redone; it is not verified or committed. T1 (the write-time refusal rules, AC1-AC3) has not run.
+
+Recommended decision:
+Allow that one-line change in checkMenuAlert.test.ts (slice(-2) -> slice(-3, -1), expected entries unchanged), recorded for this milestone only. Then the next implementation phase verifies and commits T2, runs T1, and returns at REVIEW.
 
 ### Validation
 
@@ -4545,6 +4518,10 @@ C16
 - Existing test assertions: none to change; only the sample-text edits in the owner OK (AC3). Any other existing test changing, or any expect line changing, is a stop for the owner.
 - Interpretation (recorded): only the first open step is moved, to the front of When; the console step passes on "contains" (a logged line often carries more words than the typed value); the stop-at-once list is the four "before this step" messages the TypeScript and Python menu step files print; the new rules skip library phrases; the M51s check-proof test was not probed at planning (needs saved evidence) and must pass in validation. New test file names are the orchestrator's choice.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Archived M63zzzzzzu to `.harness/archive/M63zzzzzzu.md` at the open of this phase (milestones.md 4964 -> 4913 lines: 63-line section incl. trailing blank replaced by a 12-line stub; archive 62 lines). Still over 400 lines: archived stubs plus M63zzzzzzv (most recently settled), this milestone and M64 (BLOCKED).
+- For T1 (next phase): T3's new test server/src/http/jobsImpossibleCheck.test.ts gets its impossible failure from a real scenario ("I look at the project files" then `the command output contains "Test Value 123"`, no run step), which T1's rule (a) will refuse at write time; T1 must change that new test's set-up (a new file of this milestone, not an existing test) so it still reaches the same failure output, e.g. a scenarios-check output stub, keeping its assertions.
+- T2 interpretation (recorded, from the worker): the real console functions are put back at the start of the next scenario and at the end of the run, not in an After hook, because an extra After hook adds two steps to cucumber's summary and breaks checkMenu.test.ts:219 (`steps (4 passed, 2 failed)`); the record is still cleared per scenario. To be verified with T2.
+- impossibleCheckOf uses lockedFailureOf, which parses cucumber output; whether Python (behave) failure output is parsed was not checked (same scope as FR246 (3)).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
