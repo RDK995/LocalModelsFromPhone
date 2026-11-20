@@ -4425,7 +4425,7 @@ Packets: .harness/tasks/M63zzzzzzt-T1.md, .harness/tasks/M63zzzzzzt-T2.md. Logs:
 
 ## M63zzzzzzu — When a job is waiting for something the phone has no card for, the job page says so and offers Carry on and Stop
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4438,6 +4438,8 @@ Owns: none (traces only). Traces to: FR257, AC256, FR73. Depends on: M63zzzzzzt.
 C1, C2
 
 ### As-Built
+
+- .harness/as-built/M63zzzzzzu.md — RECORDED: C1, C2 observed (C4 context for carry-on edge); 8 of 8 files attributed; 2 edges; 1 claim mismatch (C1 Location mobile/app/ vs mobile/src/app/)
 
 ### Acceptance Criteria
 
@@ -4469,6 +4471,8 @@ Packets: .harness/tasks/M63zzzzzzu-T1.md, .harness/tasks/M63zzzzzzu-T2.md. Logs:
 `cd mobile && bun test src/api/clientJobCarryOn.test.ts src/ui/jobsScreen.test.ts src/ui/jobProgress.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts && bun run typecheck`, plus `git diff f7f993c4 HEAD -- server shared` must be empty — the reviewer runs it once. Per-task verifier runs: T1 exit 0, 103 pass 0 fail (3 files), tsc exit 0; T2 exit 0, 131 pass 0 fail (3 files), tsc exit 0. Focused subset only, per owner instruction.
 
 ### Review
+
+- Cycle 1 (whole milestone, f7f993c4..8d51c600): PASS, tier Mid, model sonnet (MID_TASK_IN_DIFF: T1, T2 Mid/sonnet). Per-criterion AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran 5 focused mobile test files: 144 pass, 0 fail, 993 expect() calls; mobile tsc clean; server/shared diff empty. Full suite not run (owner focused-tests rule).
 
 ### Review Cycles
 

@@ -75305,16 +75305,19 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR257, AC256, FR73",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f7f993c42bee569a4fdd67764a978e90da7193d6 on m63zzzzzzu-cant-show-card",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzu.md",
+        "result": "RECORDED: C1, C2 observed (C4 context for carry-on edge); 8 of 8 files attributed; 2 edges; 1 claim mismatch (C1 Location mobile/app/ vs mobile/src/app/)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzu-AC1",
           "text": "A job that is `waiting_for_you` with a `waiting_for` value the phone does not know, or with \"package\", \"library_step\" or \"task_question\" whose pending item is missing or already decided, shows the can't-show card with the text \"This job is waiting for an answer, but this version of the app doesn't know how to show it.\", the time it started waiting and the raw `waiting_for` value; it does not show when the package, library-step or question card renders (FR257 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 db9cee1f mobile/src/ui/jobsScreen.ts cantShowWait + mobile/src/ui/jobsScreen.test.ts:953-996 (unknown value, package/library_step/task_question missing or decided vs undecided, answers/approval, not waiting)",
             "T2 c8ae8e48 mobile/src/app/job/[id].tsx can't-show card (job-cant-show, -text, -since, -waiting-for) + mobile/src/app-routing/jobsScreens.structure.test.ts:283"
@@ -75323,7 +75326,7 @@
         {
           "id": "M63zzzzzzu-AC2",
           "text": "Carry on is shown for every `waiting_for` value except \"answers\" and \"approval\" and posts to `POST /v1/jobs/{id}/carry-on` through the app server client; afterwards the page shows the job's new state and the job log shows the `carried_on_without_answer` line (FR257 (2), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 db9cee1f client.ts carryOnJob + mobile/src/api/clientJobCarryOn.test.ts:17 (POST /v1/jobs/<id>/carry-on, {} / {confirm:true}, 409 wrong_state); carryOn action jobsScreen.test.ts:999-1011; canCarryOn false for answers/approval jobsScreen.test.ts:982-987; log line jobProgress.test.ts:140",
             "T2 c8ae8e48 job-cant-show-carry-on via runConfirmable (apply shows new job) jobsScreens.structure.test.ts:293"
@@ -75332,7 +75335,7 @@
         {
           "id": "M63zzzzzzu-AC3",
           "text": "Stop uses the existing stop route (the client's `stopJob`), is shown when the server allows stop for that state, and afterwards the page shows the new state and the log records the stop (FR257 (3), (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 db9cee1f canStop = jobActions(job).stop jobsScreen.test.ts:995-996",
             "T2 c8ae8e48 job-cant-show-stop guarded by canStop, apply(await stop(clientRef.current, job.id)) as the existing job-stop; jobsScreens.structure.test.ts (FR257 describe); existing 'stopped' log line in jobProgress.ts"
@@ -75341,7 +75344,7 @@
         {
           "id": "M63zzzzzzu-AC4",
           "text": "No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC256, phone half).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "git diff f7f993c4 c8ae8e48 -- server shared: 0 lines",
             "verifiers: test diffs additions only (T1 adds 3 import names); mobile tsc exit 0; 103 + 131 focused passes (.harness/evidence/M63zzzzzzu-T1-verifier.log, -T2-verifier.log)"
@@ -75400,7 +75403,27 @@
           "commit": "c8ae8e48"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "f7f993c4..8d51c600",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASK_IN_DIFF",
+          "detail": "T1 Mid/sonnet; T2 Mid/sonnet",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzu-AC1": "PASS",
+            "M63zzzzzzu-AC2": "PASS",
+            "M63zzzzzzu-AC3": "PASS",
+            "M63zzzzzzu-AC4": "PASS"
+          },
+          "note": "reviewer re-ran 5 focused mobile test files 144 pass/0 fail, 993 expect() calls; mobile tsc clean; git diff f7f993c4 HEAD -- server shared empty; full suite not run (owner focused-tests rule)."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test src/api/clientJobCarryOn.test.ts src/ui/jobsScreen.test.ts src/ui/jobProgress.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts && bun run typecheck; and git diff f7f993c4 HEAD -- server shared (must be empty) \u2014 reviewer to run once; per-task runs: T1 103 pass 0 fail, T2 131 pass 0 fail, mobile tsc exit 0 (task verifier logs)."
