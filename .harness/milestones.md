@@ -4406,7 +4406,7 @@ Reviewer runs, foreground, at most ~5 files per call:
 
 ## M63zzzzzzs — The phone shows a job's multiple-choice question with one button per option and sends the owner's answer
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4420,13 +4420,15 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzs.md — RECORDED: C1, C2 observed (C4 context only); 7 of 127 files attributed; 2 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzs-AC1**: A job that is `waiting_for_you` with `waiting_for` "task_question" and an undecided `task_question` shows a card with the task number, the question text, when it was asked, one button per option and a Send button disabled until an option is picked (FR256 (1)).
-- [ ] **M63zzzzzzs-AC2**: Send posts `{ "choice": <picked index> }` to `POST /v1/jobs/{id}/task-question` through the app server client with the same past-reply confirmation handling as the package card; the page then shows the job's new state and the progress log's `task_question_answered` line shows the picked option's text (FR256 (1), (2)).
-- [ ] **M63zzzzzzs-AC3**: A job waiting for a task question reads "Waiting for you: a question" in the jobs list and on its page (FR256 (3)).
-- [ ] **M63zzzzzzs-AC4**: A 409 (the job is no longer waiting) or 400 reply to Send shows the server's message and refreshes the job (FR256 (4)).
-- [ ] **M63zzzzzzs-AC5**: No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC255).
+- [x] **M63zzzzzzs-AC1**: A job that is `waiting_for_you` with `waiting_for` "task_question" and an undecided `task_question` shows a card with the task number, the question text, when it was asked, one button per option and a Send button disabled until an option is picked (FR256 (1)).
+- [x] **M63zzzzzzs-AC2**: Send posts `{ "choice": <picked index> }` to `POST /v1/jobs/{id}/task-question` through the app server client with the same past-reply confirmation handling as the package card; the page then shows the job's new state and the progress log's `task_question_answered` line shows the picked option's text (FR256 (1), (2)).
+- [x] **M63zzzzzzs-AC3**: A job waiting for a task question reads "Waiting for you: a question" in the jobs list and on its page (FR256 (3)).
+- [x] **M63zzzzzzs-AC4**: A 409 (the job is no longer waiting) or 400 reply to Send shows the server's message and refreshes the job (FR256 (4)).
+- [x] **M63zzzzzzs-AC5**: No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC255).
 
 ### Baseline
 
@@ -4455,6 +4457,8 @@ T3 — structure tests for confirm flow, failure refresh, reset Cheap (haiku, BO
 - `git diff --stat 07be303b HEAD -- server shared` — empty
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (MID_TASK_IN_DIFF: T2 Mid; T1, T3 Cheap), diff 07be303b..b50ea706, scope whole milestone. Per criterion AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran 5 focused mobile test files 214/0, mobile tsc --noEmit exit 0, full mobile suite 1653/0 (155 files); server/shared diff since Baseline empty; no test lines removed; server suite not run (server unchanged). Page card covered by source-structure tests plus helper unit tests, no rendered-screen test.
 
 ### Review Cycles
 

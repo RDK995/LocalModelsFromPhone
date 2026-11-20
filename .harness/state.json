@@ -74981,16 +74981,19 @@
         "FR256"
       ],
       "traces": "FR256, AC255, FR71",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "07be303b4f8ad8f21745778016b3f0d4fa6894b2 on m63zzzzzzs-phone-task-question",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zzzzzzs.md",
+        "result": "RECORDED: C1, C2 observed (C4 context only); 7 of 127 files attributed; 2 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzs-AC1",
           "text": "A job that is `waiting_for_you` with `waiting_for` \"task_question\" and an undecided `task_question` shows a card with the task number, the question text, when it was asked, one button per option and a Send button disabled until an option is picked (FR256 (1)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 0a1c0da3 card in mobile/src/app/job/[id].tsx guarded by pendingTaskQuestion; T1 jobsScreen.test.ts pendingTaskQuestion tests; T2/T3 jobsScreens.structure.test.ts testIDs, Send disabled={pickedOption === null}, reset on new question, hooks before early returns \u2014 .harness/evidence/M63zzzzzzs-T2-verifier.log, -T3-verifier.log"
           ]
@@ -74998,7 +75001,7 @@
         {
           "id": "M63zzzzzzs-AC2",
           "text": "Send posts `{ \"choice\": <picked index> }` to `POST /v1/jobs/{id}/task-question` through the app server client with the same past-reply confirmation handling as the package card; the page then shows the job's new state and the progress log's `task_question_answered` line shows the picked option's text (FR256 (1), (2)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 d3b8e47d client.test.ts answerTaskQuestion POST /v1/jobs/j1/task-question {choice} / {choice, confirm:true}; jobsScreen.test.ts answerTaskQuestion needsConfirm mapping; jobProgress.test.ts answered line shows option text; T3 structure: Send via runConfirmable (same Alert + confirm retry as package Allow) \u2014 .harness/evidence/M63zzzzzzs-T1-verifier.log, -T3-verifier.log"
           ]
@@ -75006,7 +75009,7 @@
         {
           "id": "M63zzzzzzs-AC3",
           "text": "A job waiting for a task question reads \"Waiting for you: a question\" in the jobs list and on its page (FR256 (3)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 jobsScreen.test.ts toJobRows and toJobView give 'Waiting for you: a question' for waiting_for task_question, plain 'Waiting for you' for package \u2014 .harness/evidence/M63zzzzzzs-T1-verifier.log"
           ]
@@ -75014,7 +75017,7 @@
         {
           "id": "M63zzzzzzs-AC4",
           "text": "A 409 (the job is no longer waiting) or 400 reply to Send shows the server's message and refreshes the job (FR256 (4)).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 jobsScreen.test.ts sendTaskAnswer 409 wrong_state / 400 invalid_request give the server's message and the reloaded job, needsConfirm no reload, reload failure keeps message; T3 structure: showFailure sets setActionError + setJob on first and confirmed failure \u2014 .harness/evidence/M63zzzzzzs-T2-verifier.log, -T3-verifier.log"
           ]
@@ -75022,7 +75025,7 @@
         {
           "id": "M63zzzzzzs-AC5",
           "text": "No server file changes from Baseline; existing test assertions unchanged; mobile typecheck passes and the focused tests pass with counts recorded (AC255).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Milestone validation at 9e7407e7: focused bun test (client, jobsScreen, jobProgress, jobsScreens.structure, jobQuestionFlow.structure) 214 pass 0 fail 1260 expect() across 5 files, exit 0; mobile tsc --noEmit exit 0; git diff --stat 07be303b HEAD -- server shared empty; removed test lines in *.test.ts diff from Baseline: 0 \u2014 .harness/evidence/M63zzzzzzs-validation.log. Per-task: T1 172/0, T2 120/0, T3 26/0 (verifier logs)."
           ]
@@ -75105,7 +75108,28 @@
           "commit": "9e7407e7"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "07be303b..b50ea706",
+          "artifact": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_TASK_IN_DIFF",
+          "detail": "T2 Mid/sonnet; T1, T3 Cheap/haiku",
+          "findings": "0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL",
+          "per_criterion": {
+            "M63zzzzzzs-AC1": "PASS",
+            "M63zzzzzzs-AC2": "PASS",
+            "M63zzzzzzs-AC3": "PASS",
+            "M63zzzzzzs-AC4": "PASS",
+            "M63zzzzzzs-AC5": "PASS"
+          },
+          "note": "reviewer re-ran 5 focused mobile test files 214/0, mobile tsc --noEmit exit 0, full mobile suite 1653/0 across 155 files; server/shared diff since Baseline empty; no test lines removed; server suite not run (server unchanged). Page card covered by source-structure tests plus helper unit tests, no rendered-screen test."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test src/api/client.test.ts src/ui/jobsScreen.test.ts src/ui/jobProgress.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts && bun run typecheck \u2014 214 pass 0 fail, typecheck exit 0 at 9e7407e7 (.harness/evidence/M63zzzzzzs-validation.log)",
