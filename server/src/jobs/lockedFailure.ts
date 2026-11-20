@@ -10,6 +10,8 @@ export interface LockedFailure {
   message: string;
 }
 
+import { isCssSelector } from "./cssSelector";
+
 const ANSI = /\u001b\[[0-9;]*m/g;
 const STEP_LINE = /^\s*((?:Given|When|Then|And|But|\*)\s.*?)\s+#\s+\S+:\d+\s*$/;
 const MESSAGE_LINE = /^\s*(\w*Error\b.*)$/;
@@ -34,8 +36,16 @@ export const IMPOSSIBLE_CHECK_FRAGMENTS = [
   "no function was called before this step",
 ] as const;
 
-/** The failing step and message when lockedFailureOf parses and the message says the check cannot run in this order, else null. */
+/** M63zzzzzzy-T2 (FR261 (2)): the message names a selector no element can match because it is not CSS (X runs to the last double quote). */
+const NO_ELEMENT = /the page has no element matching "(.+)"/;
+function namesNonCssSelector(message: string): boolean {
+  const selector = NO_ELEMENT.exec(message)?.[1];
+  return selector !== undefined && !isCssSelector(selector);
+}
+
+/** The failing step and message when lockedFailureOf parses and the message says the check cannot run in this order (or names a non-CSS selector), else null. */
 export function impossibleCheckOf(output: string): LockedFailure | null {
   const failure = lockedFailureOf(output);
-  return failure && IMPOSSIBLE_CHECK_FRAGMENTS.some((fragment) => failure.message.includes(fragment)) ? failure : null;
+  if (!failure) return null;
+  return IMPOSSIBLE_CHECK_FRAGMENTS.some((fragment) => failure.message.includes(fragment)) || namesNonCssSelector(failure.message) ? failure : null;
 }
