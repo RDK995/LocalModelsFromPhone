@@ -1,0 +1,165 @@
+# M63zzzzzzx-T1 verifier log
+date: 2026-11-20T20:20:45Z
+HEAD: 54105996f41760548b30d53f4129f39dea4897b4
+branch: m63zzzzzzx-already-done-accepted
+=== CMD 1: cd server && bun test scripts/e2e-runner-already-done.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 13 expect() calls
+Ran 5 tests across 1 file. [252.00ms]
+EXIT=0
+=== CMD 2: cd server && bun test scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-stand-in.test.ts scripts/e2e-runner-warnings.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner-offlimits.test.ts
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 54 pass
+ 0 fail
+ 2277 expect() calls
+Ran 54 tests across 8 files. [18.11s]
+EXIT=0
+=== CMD 3: cd server && bun test scripts/e2e-runner-busy.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner-job-question-text.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-runner-resume-holders.test.ts scripts/e2e-runner-features.test.ts
+bun test v1.4.0 (1381054db)
+fatal: not a git repository (or any of the parent directories): .git
+fatal: your current branch 'main' does not have any commits yet
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-wait (feature dbb5ac9d-fece-4274-87b5-20ecad2de36c): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+209 |     writeFileSync(tokenFile, `${REAL_TOKEN}\n`);
+210 |     const mtime = statSync(tokenFile).mtimeMs;
+211 |     const fakeReal = startFakeReal((n) => n <= 3);
+212 |     try {
+213 |       const { code, out, dir } = await runCli("e2e-busy-wait", fakeReal.url);
+214 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-busy.test.ts:214:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: before a run it sends the fake real server GET requests only, waits while it is busy and says so, and starts once it is idle [1315.61ms]
+FAIL e2e-busy-during (feature 5b246534-da3c-46d9-9b49-a371816aa631): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+262 |         const text = JSON.stringify(await res.json());
+263 |         return text.includes("e2e-busy-during") ? true : undefined;
+264 |       });
+265 |       busyNow = true;
+266 |       const { code, out, dir } = await running;
+267 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-busy.test.ts:267:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: the report says when the real server became busy during the run, and the run still passes [371.63ms]
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 27 pass
+ 2 fail
+ 160 expect() calls
+Ran 29 tests across 8 files. [66.80s]
+EXIT=1
+=== CMD 4 (baseline worktree /tmp/m63x-baseline @ 54105996): cd server && bun test scripts/e2e-runner-busy.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-wait (feature 89e059a4-cd5a-4dee-ac02-2d986f1dd220): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+209 |     writeFileSync(tokenFile, `${REAL_TOKEN}\n`);
+210 |     const mtime = statSync(tokenFile).mtimeMs;
+211 |     const fakeReal = startFakeReal((n) => n <= 3);
+212 |     try {
+213 |       const { code, out, dir } = await runCli("e2e-busy-wait", fakeReal.url);
+214 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63x-baseline/server/scripts/e2e-runner-busy.test.ts:214:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: before a run it sends the fake real server GET requests only, waits while it is busy and says so, and starts once it is idle [886.46ms]
+FAIL e2e-busy-during (feature 2cb28b7f-173b-4e99-82b6-69dc436df066): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+262 |         const text = JSON.stringify(await res.json());
+263 |         return text.includes("e2e-busy-during") ? true : undefined;
+264 |       });
+265 |       busyNow = true;
+266 |       const { code, out, dir } = await running;
+267 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63x-baseline/server/scripts/e2e-runner-busy.test.ts:267:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: the report says when the real server became busy during the run, and the run still passes [346.47ms]
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+
+ 2 pass
+ 2 fail
+ 17 expect() calls
+Ran 4 tests across 1 file. [1.94s]
+EXIT=1
+=== CMD 5: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 288, 243 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 97 of 101, fake turned down 6 of 6, unlabelled accepted 68 of 95, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [249.00ms]
+EXIT=0
+=== CMD 6: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+=== NOTES
+baseline worktree /tmp/m63x-baseline removed (exit 0); git worktree list shows no m63x entry
+untracked server/scripts/e2e-runner-package.test.ts: mtime Nov 7 2026 17:20 (predates this task; not in allowed list; not a T1 output)
+git 'does not have any commits yet' / 'not a git repository' lines in group runs are test stderr noise, not failures

@@ -614,16 +614,41 @@ export async function runFeature(opts: RunnerOptions): Promise<RunResult> {
     await call("POST", `/v1/jobs/${id}/task-question`, { choice: reply.choice });
   }
 
+  /** FR260: what is wrong with a job record that claims to have ended already done, or "" when it agrees. */
+  function alreadyDoneProblem(job: any): string {
+    if (!Array.isArray(job?.events) || !job.events.some((e: any) => e?.kind === "already_done")) return "has no already_done event";
+    if (job.sign_off) return "has a sign-off";
+    if (Array.isArray(job.decisions) && job.decisions.some((d: any) => d?.kind === "approve")) return "has an approve decision";
+    if (job.state !== "approved") return `is in state ${job.state}, not approved`;
+    return "";
+  }
+
   async function finish(feature: any): Promise<RunResult> {
     const planned: number = feature.plan?.jobs?.length ?? 0;
     const jobs = (feature.jobs ?? []) as Array<{ id: string; outcome?: string }>;
     if ((feature.skipped_jobs ?? []).length > 0) throw new RunFailed(`the feature is done but jobs ${feature.skipped_jobs.join(", ")} were skipped`);
     if (planned === 0 || jobs.length !== planned) throw new RunFailed(`the feature is done but ${jobs.length} of ${planned} planned jobs were made`);
+    const alreadyDone: string[] = [];
     for (const entry of jobs) {
-      if (entry.outcome !== "approved") throw new RunFailed(`the feature is done but job ${entry.id} is ${entry.outcome ?? "not approved"}`);
+      if (entry.outcome !== "approved" && entry.outcome !== "already_done") throw new RunFailed(`the feature is done but job ${entry.id} is ${entry.outcome ?? "not approved"}`);
       const job = await call("GET", `/v1/jobs/${entry.id}`);
       noteJobDone(entry.id);
+      if (entry.outcome === "already_done") {
+        // FR260: accepted only when the job's own record agrees that earlier work had already done it.
+        const problem = alreadyDoneProblem(job);
+        if (problem) throw new RunFailed(`the feature is done but job ${entry.id} is already_done and its record ${problem}`);
+        alreadyDone.push(entry.id);
+      }
       if (job.state !== "approved") throw new RunFailed(`the feature is done but job ${entry.id} is ${job.state}`);
+    }
+    if (alreadyDone.length > 0) {
+      const approvedCount = jobs.length - alreadyDone.length;
+      if (approvedCount < 1) throw new RunFailed(`the feature is done but ${alreadyDone.length === 1 ? "its only job was" : "every job was"} already done by earlier work and no job was approved`);
+      const runs = ((feature.check_runs ?? []) as Array<{ after_job: number; passed: number; total: number }>).filter((c) => typeof c?.after_job === "number");
+      const last = runs.reduce<(typeof runs)[number] | undefined>((a, c) => (a === undefined || c.after_job > a.after_job ? c : a), undefined);
+      if (!last) throw new RunFailed(`the feature is done but ${alreadyDone.length} job${alreadyDone.length === 1 ? " was" : "s were"} already done by earlier work and the feature has no check run`);
+      if (!(last.total > 0 && last.passed === last.total)) throw new RunFailed(`the feature is done but ${alreadyDone.length} job${alreadyDone.length === 1 ? " was" : "s were"} already done by earlier work and the last check run passed ${last.passed} of ${last.total}`);
+      return { pass: true, reason: `the feature is done with ${approvedCount} approved, ${alreadyDone.length} already done by earlier work (${alreadyDone.map((id) => `job ${id}`).join(", ")}), and the last check run passed ${last.passed} of ${last.total}`, featureId, requests };
     }
     return { pass: true, reason: `the feature is done with all ${planned} planned jobs approved`, featureId, requests };
   }

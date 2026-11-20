@@ -1,0 +1,23 @@
+fatal: your current branch 'main' does not have any commits yet
+
+ 54 pass
+ 0 fail
+ 2237 expect() calls
+Ran 54 tests across 8 files. [17.51s]
+===
+fatal: your current branch 'main' does not have any commits yet
+
+ 27 pass
+ 2 fail
+ 160 expect() calls
+Ran 29 tests across 8 files. [64.49s]
+===
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [239.00ms]
+===
+$ tsc --noEmit
+exit 0

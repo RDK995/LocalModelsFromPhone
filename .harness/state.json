@@ -75825,10 +75825,10 @@
         "FR260"
       ],
       "traces": "FR260, AC259, FR216, FR137, FR136, FR225, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "54105996f41760548b30d53f4129f39dea4897b4 on m63zzzzzzx-already-done-accepted",
       "as_built": null,
       "criteria": [
         {

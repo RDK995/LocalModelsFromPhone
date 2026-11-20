@@ -4555,7 +4555,7 @@ Allow one expect-line change in checkMenuMoveGroup.test.ts test 1, for this mile
 
 ## M63zzzzzzx — The end-to-end runner counts a job that ended as already done by earlier work as a good ending, checked against the server's record and the feature's last check run
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4578,6 +4578,8 @@ C16
 - [ ] **M63zzzzzzx-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including the exact reason "the feature is done with all 1 planned jobs approved"); no prompt, reply schema, server route or FR216 behaviour changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused runner test groups pass with counts recorded (AC259).
 
 ### Baseline
+
+54105996f41760548b30d53f4129f39dea4897b4 on m63zzzzzzx-already-done-accepted
 
 ### Evidence
 
