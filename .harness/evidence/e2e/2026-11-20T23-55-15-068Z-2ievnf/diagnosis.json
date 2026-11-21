@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The list screen run failed on its second job: the app's add-item code was right and passed its own tests, but the screen check kept seeing the page as first drawn, with no item added. The likely cause is our own check code: when it opens a whole page, it takes its picture before the app has finished updating after the typing and the click. Five tries, a split and one stand-in answer to retry all hit the same wall. The fix is to let the page finish updating before the check looks, and to point at the check instead of asking for another retry when this happens."
+}
