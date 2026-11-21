@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "job_plan",
+  "phone_update": "The list screen test stopped on its first piece of work, building the screen's basic layout. The check opened the web page and looked for a text box, but the page never loaded the screen the model was building, because the small linking file that joins the two was never on the list of files the model was allowed to change. The model tried four times and ended up deleting the link instead, so the same failure repeated and the run stopped. The fix is for the server to add that linking file, or write a ready-made one, whenever a check opens a page for a screen."
+}
