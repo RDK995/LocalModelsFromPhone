@@ -586,6 +586,8 @@ interface Ladder {
   checked: AttemptFailure | null;
   /** The 1-based attempt number of `checked`, so the send-back reason can name the attempt it compared with. */
   checkedAttempt: number | null;
+  /** FR262 (4): every earlier attempt of this task that failed the scenarios check, so the menu-job same-failure stop can compare with any of them. */
+  scenarioFailures?: AttemptFailure[];
   chosen: string | null;
   /** FR223: the latest attempt's failed green unit check against the locked red test (its lock's sha256), for the dispute's same-failure comparison; unset otherwise. */
   greenFailure?: { attempt: number; sha256: string; output: string };
@@ -3367,6 +3369,8 @@ export class JobService {
       // The latest earlier failure that reached a check, kept for FR67's locked-check comparison.
       const prior = ladder.checked;
       const priorAttempt = ladder.checkedAttempt;
+      const earlierScenarioFailures = ladder.scenarioFailures ?? [];
+      if (result.check === "scenarios") ladder.scenarioFailures = [...earlierScenarioFailures, result];
       if (result.check !== null) {
         ladder.checked = result;
         ladder.checkedAttempt = n;
@@ -3487,8 +3491,22 @@ export class JobService {
         const same = sameLockedScenario(prior, result, task.scenarios);
         const before = same !== null && prior ? lockedFailureOf(prior.output) : null;
         const fresh = same !== null ? lockedFailureOf(result.output) : null;
+        let reason: string | null = null;
         if (same !== null && before && fresh && before.step === fresh.step && before.message === fresh.message) {
-          const reason = `The approved check "${same}" failed twice at the same step "${fresh.step}" with the same message "${fresh.message}"; it cannot be passed by changing the code.`;
+          reason = `The approved check "${same}" failed twice at the same step "${fresh.step}" with the same message "${fresh.message}"; it cannot be passed by changing the code.`;
+        } else {
+          // FR262 (4): the same failure on ANY two attempts, not only the last two that reached a check
+          const latest = result.check === "scenarios" ? lockedFailureOf(result.output) : null;
+          for (const earlier of latest ? earlierScenarioFailures : []) {
+            const name = sameLockedScenario(earlier, result, task.scenarios);
+            const was = name !== null ? lockedFailureOf(earlier.output) : null;
+            if (name !== null && was && latest && was.step === latest.step && was.message === latest.message) {
+              reason = `The approved check "${name}" failed at the same step "${latest.step}" with the same message "${latest.message}" on two attempts, and the screen check still sees the same result after the app's own tests passed, so the check, not the code, looks at fault; it cannot be passed by changing the code.`;
+              break;
+            }
+          }
+        }
+        if (reason !== null) {
           job.events.push({ at: now(), kind: "task_locked_check_same_failure", detail: `task ${index + 1}: ${reason}` });
           job.updated_at = now();
           this.save(job);
