@@ -76137,10 +76137,10 @@
         "FR262"
       ],
       "traces": "FR262, AC261, FR166, FR245, FR246, FR249, FR163, FR137, FR150",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act",
       "as_built": null,
       "criteria": [
         {
@@ -76191,12 +76191,15 @@
         "Interpretation (recorded): the diagnosis's \"add this list-screen reply to the known-good replay\" is planned as a new replay test of this run's job 2 fixtures, not as a change to a saved known-good reply.",
         "Checked at planning: the list-screen known-good replies use `I open the component`, not `I open the page`, so no known-good reply is out of date.",
         "Checked at planning: FR246 (3)'s stop (jobs.ts, menu-job branch before the task question) compares only `prior` and the latest result; this run's attempt before the last failed on a missing /src/main.tsx, so it did not fire.",
-        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear)."
+        "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
+        "Size/shape check at pickup (2026-11-21): 5 criteria; real entry point present (AC4 runs the check-menu scenario via the step file and a menu job through the job route); one signal MULTIPLE_OUTCOMES (page under act vs task-question options/stop) -> seam check: AC4 and AC5 each span both outcomes, so a split would need reworded criteria; both traps come from one run's diagnosis; run as one milestone."
       ],
       "depends_on": [
         "M63zzzzzzy"
       ],
-      "complexity_signals": []
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES"
+      ]
     },
     "M64": {
       "id": "M64",

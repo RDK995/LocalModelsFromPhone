@@ -251,6 +251,7 @@ function pageNow(stepText: string): string {
   if ("error" in page) {
     assert.fail(`${stepText}: ${page.error.includes("react") ? "the component could not be rendered" : "the page could not be read or rendered"} (${page.error})`);
   }
+  if (sim !== undefined) return windowNow().document.body.innerHTML; // the live page: React may have drawn after the last recorded markup
   return page.value;
 }
 
@@ -701,23 +702,40 @@ async function openPage(stepText: string, path: string): Promise<void> {
     document.head.innerHTML = headMarkup;
     document.body.innerHTML = bodyMarkup;
     ignoreStyleImports();
-    for (const src of modules) {
-      const resolved = src.startsWith("/") ? resolve(process.cwd(), `.${src.split(/[?#]/)[0]}`) : resolve(dirname(here(path)), src.split(/[?#]/)[0] ?? "");
-      const inside = relative(process.cwd(), resolved);
-      if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
-        page = { error: `${stepText}: the script "${src}" is outside the project folder` };
-        return;
-      }
-      if (!existsSync(resolved) || !statSync(resolved).isFile()) {
-        page = { error: `${stepText}: the script "${src}" was not found (no such file in the project folder)` };
-        return;
-      }
-      pageRuns += 1;
-      await import(`${resolved}?ken-run=${pageRuns}`); // a fresh query string on the path runs the script again in every scenario (the runtime reuses a file: URL with a query)
+    let reactAct: ActFunction | undefined;
+    try {
+      const react = await loadAsProjectFile("react");
+      const candidate = react.act ?? (react.default as ModuleLike | undefined)?.act;
+      if (typeof candidate === "function") reactAct = candidate as ActFunction;
+    } catch {
+      // a plain page never needed react
     }
-    const eventWindow = (globalThis as unknown as { window: SimEventTarget & Record<string, new (type: string) => unknown> }).window;
-    (document as unknown as SimEventTarget).dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)("DOMContentLoaded"));
-    eventWindow.dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)("load"));
+    if (reactAct !== undefined) {
+      (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+      registeredPage.value.act = reactAct;
+    }
+    const runAct: ActFunction = reactAct ?? (async (callback) => void (await callback()));
+    page = undefined; // a script error below sets it; an early return inside the callback leaves that error
+    await runAct(async () => {
+      for (const src of modules) {
+        const resolved = src.startsWith("/") ? resolve(process.cwd(), `.${src.split(/[?#]/)[0]}`) : resolve(dirname(here(path)), src.split(/[?#]/)[0] ?? "");
+        const inside = relative(process.cwd(), resolved);
+        if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) {
+          page = { error: `${stepText}: the script "${src}" is outside the project folder` };
+          return;
+        }
+        if (!existsSync(resolved) || !statSync(resolved).isFile()) {
+          page = { error: `${stepText}: the script "${src}" was not found (no such file in the project folder)` };
+          return;
+        }
+        pageRuns += 1;
+        await import(`${resolved}?ken-run=${pageRuns}`); // a fresh query string on the path runs the script again in every scenario (the runtime reuses a file: URL with a query)
+      }
+      const eventWindow = (globalThis as unknown as { window: SimEventTarget & Record<string, new (type: string) => unknown> }).window;
+      (document as unknown as SimEventTarget).dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)("DOMContentLoaded"));
+      eventWindow.dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)("load"));
+    });
+    if (page !== undefined) return;
     page = { value: document.body.innerHTML };
   } catch (error) {
     page = { error: nameOf(stepText, error) };
@@ -739,6 +757,7 @@ async function interact(stepText: string, find: (document: SimDocument) => SimEl
       return;
     }
     await sim.act(() => act(found, windowNow()));
+    await new Promise((r) => setTimeout(r, 0));
     page = { value: document.body.innerHTML };
   } catch (error) {
     page = { error: nameOf(stepText, error) };

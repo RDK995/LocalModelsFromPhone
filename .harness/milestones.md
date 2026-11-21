@@ -4536,7 +4536,7 @@ C16
 
 ## M63zzzzzzz — Opening a whole page in a check waits for React to finish updating, task questions drop options the server cannot carry out, and a check failing the same way on any two attempts stops the job
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4559,6 +4559,8 @@ C16
 - [ ] **M63zzzzzzz-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including meansStop.test.ts, jobsTaskQuestionOptions.test.ts, the check-menu plain-page tests and FR246 (3)'s same-failure tests); no prompt, reply schema or server route changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC261).
 
 ### Baseline
+
+c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ### Evidence
 
@@ -4585,6 +4587,7 @@ C16
 - Checked at planning: the list-screen known-good replies use `I open the component`, not `I open the page`, so no known-good reply is out of date.
 - Checked at planning: FR246 (3)'s stop (jobs.ts, menu-job branch before the task question) compares only `prior` and the latest result; this run's attempt before the last failed on a missing /src/main.tsx, so it did not fire.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+- Size/shape check at pickup (2026-11-21): 5 criteria; real entry point present (AC4 runs the check-menu scenario via the step file and a menu job through the job route); one signal MULTIPLE_OUTCOMES (page under act vs task-question options/stop) -> seam check: AC4 and AC5 each span both outcomes, so a split would need reworded criteria; both traps come from one run's diagnosis; run as one milestone.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
