@@ -4487,7 +4487,7 @@ C16
 
 ## M63zzzzzzz — Opening a whole page in a check waits for React to finish updating, task questions drop options the server cannot carry out, and a check failing the same way on any two attempts stops the job
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4505,11 +4505,11 @@ C16
 
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzz-AC1**: Page under act: openPage, when the project has react (loadAsProjectFile("react")), sets IS_REACT_ACT_ENVIRONMENT = true, sets the simulated page's act to React's act, and runs the module-script imports and the DOMContentLoaded / load dispatch inside await act(async () => { ... }); with no react the pass-through act and today's behaviour stay (AC261, FR262 (1)).
-- [ ] **M63zzzzzzz-AC2**: Live page: interact waits one macrotask after sim.act(...) before recording the markup, and pageNow returns the open simulated page's document.body.innerHTML when a page is open and the recorded page is not an error, else the recorded value (an error stays an error) (AC261, FR262 (2)).
-- [ ] **M63zzzzzzz-AC3**: Options and stop: carriableTaskOptions also drops ask-for-more-context / more-information options; meansStop also matches "Abandon and report as failed", "Give up and report it as failed", "Report as failed" and "Mark as failed"; every value in meansStop.test.ts's "does not match" list still returns false; FR246 (3)'s menu-job stop also fires when any two attempts of the task (not only the last two that reached a check) failed the same approved scenario at the same step with the same message at the scenario check, with a reason saying the screen check still sees the same result after the app's own tests passed; event task_locked_check_same_failure; no task question (AC261, FR262 (3) (4)).
-- [ ] **M63zzzzzzz-AC4**: Tests (new files only): a page fixture (index.html + main.tsx rendering a controlled input, an Add button and a ul of items with the project's React) passes I open the page -> I type "Buy milk" into "input" -> I click the button with the text "Add" -> the page contains the text "Buy milk", and the same fixture fails on the step file at Baseline (red seen); a no-React plain page still passes; this run's four options reduce to "Retry with a simpler implementation" and "Stop the job" kept with "Abandon and report as failed" meaning stop; a menu job failing A, B, A (same scenario, step, message on attempts 1 and 3) is stuck with task_locked_check_same_failure and no task question; a replay of this run's job 2 (fixtures 2026-11-20T23-55-15-068Z-2ievnf__8c8306ea) under the fixed step file passes its scenario check (AC261, FR262 (5)).
-- [ ] **M63zzzzzzz-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including meansStop.test.ts, jobsTaskQuestionOptions.test.ts, the check-menu plain-page tests and FR246 (3)'s same-failure tests); no prompt, reply schema or server route changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC261).
+- [x] **M63zzzzzzz-AC1**: Page under act: openPage, when the project has react (loadAsProjectFile("react")), sets IS_REACT_ACT_ENVIRONMENT = true, sets the simulated page's act to React's act, and runs the module-script imports and the DOMContentLoaded / load dispatch inside await act(async () => { ... }); with no react the pass-through act and today's behaviour stay (AC261, FR262 (1)).
+- [x] **M63zzzzzzz-AC2**: Live page: interact waits one macrotask after sim.act(...) before recording the markup, and pageNow returns the open simulated page's document.body.innerHTML when a page is open and the recorded page is not an error, else the recorded value (an error stays an error) (AC261, FR262 (2)).
+- [x] **M63zzzzzzz-AC3**: Options and stop: carriableTaskOptions also drops ask-for-more-context / more-information options; meansStop also matches "Abandon and report as failed", "Give up and report it as failed", "Report as failed" and "Mark as failed"; every value in meansStop.test.ts's "does not match" list still returns false; FR246 (3)'s menu-job stop also fires when any two attempts of the task (not only the last two that reached a check) failed the same approved scenario at the same step with the same message at the scenario check, with a reason saying the screen check still sees the same result after the app's own tests passed; event task_locked_check_same_failure; no task question (AC261, FR262 (3) (4)).
+- [x] **M63zzzzzzz-AC4**: Tests (new files only): a page fixture (index.html + main.tsx rendering a controlled input, an Add button and a ul of items with the project's React) passes I open the page -> I type "Buy milk" into "input" -> I click the button with the text "Add" -> the page contains the text "Buy milk", and the same fixture fails on the step file at Baseline (red seen); a no-React plain page still passes; this run's four options reduce to "Retry with a simpler implementation" and "Stop the job" kept with "Abandon and report as failed" meaning stop; a menu job failing A, B, A (same scenario, step, message on attempts 1 and 3) is stuck with task_locked_check_same_failure and no task question; a replay of this run's job 2 (fixtures 2026-11-20T23-55-15-068Z-2ievnf__8c8306ea) under the fixed step file passes its scenario check (AC261, FR262 (5)).
+- [x] **M63zzzzzzz-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including meansStop.test.ts, jobsTaskQuestionOptions.test.ts, the check-menu plain-page tests and FR246 (3)'s same-failure tests); no prompt, reply schema or server route changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC261).
 
 ### Baseline
 
@@ -4533,6 +4533,8 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 - `cd server && bun run typecheck`
 
 ### Review
+
+- Cycle 1 (2026-11-21): PASS — tier Mid, reviewer sonnet (reason IMPLEMENTATION_DIFF_MID_ONLY: T1/T3 Mid, T2/T4 Cheap); diff c3eefafe..0bae8508; AC1-AC5 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; log `.harness/evidence/M63zzzzzzz-review.log`; no report file (PASS).
 
 ### Review Cycles
 
