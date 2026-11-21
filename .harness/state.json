@@ -76137,50 +76137,167 @@
         "FR262"
       ],
       "traces": "FR262, AC261, FR166, FR245, FR246, FR249, FR163, FR137, FR150",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M63zzzzzzz.md",
+        "result": "RECORDED \u2014 8/133 files attributed; component C16; 1 edge (test-only, C16 to C4); 1 claim mismatch: C16 has no ### C16 entry under ## Components in architecture.md (defined only in decisions D-M36-1, D-M53-1, D-M54-1)"
+      },
       "criteria": [
         {
           "id": "M63zzzzzzz-AC1",
           "text": "Page under act: openPage, when the project has react (loadAsProjectFile(\"react\")), sets IS_REACT_ACT_ENVIRONMENT = true, sets the simulated page's act to React's act, and runs the module-script imports and the DOMContentLoaded / load dispatch inside await act(async () => { ... }); with no react the pass-through act and today's behaviour stay (AC261, FR262 (1)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 dd78679d (.harness/evidence/M63zzzzzzz-T1-verifier.log): checkMenuReactPage.test.ts (a) passes, fails at Baseline; (b) no-React plain page passes; existing plain-page group 41/0"
+          ]
         },
         {
           "id": "M63zzzzzzz-AC2",
           "text": "Live page: interact waits one macrotask after sim.act(...) before recording the markup, and pageNow returns the open simulated page's document.body.innerHTML when a page is open and the recorded page is not an error, else the recorded value (an error stays an error) (AC261, FR262 (2)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 dd78679d (.harness/evidence/M63zzzzzzz-T1-verifier.log): (a) the page contains the text \"Buy milk\" after type+click passes only with live read"
+          ]
         },
         {
           "id": "M63zzzzzzz-AC3",
           "text": "Options and stop: carriableTaskOptions also drops ask-for-more-context / more-information options; meansStop also matches \"Abandon and report as failed\", \"Give up and report it as failed\", \"Report as failed\" and \"Mark as failed\"; every value in meansStop.test.ts's \"does not match\" list still returns false; FR246 (3)'s menu-job stop also fires when any two attempts of the task (not only the last two that reached a check) failed the same approved scenario at the same step with the same message at the scenario check, with a reason saying the screen check still sees the same result after the app's own tests passed; event task_locked_check_same_failure; no task question (AC261, FR262 (3) (4)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 ef3c408b (.harness/evidence/M63zzzzzzz-T2-verifier.log)",
+            "T3 66fd559b (.harness/evidence/M63zzzzzzz-T3-verifier.log)"
+          ]
         },
         {
           "id": "M63zzzzzzz-AC4",
           "text": "Tests (new files only): a page fixture (index.html + main.tsx rendering a controlled input, an Add button and a ul of items with the project's React) passes I open the page -> I type \"Buy milk\" into \"input\" -> I click the button with the text \"Add\" -> the page contains the text \"Buy milk\", and the same fixture fails on the step file at Baseline (red seen); a no-React plain page still passes; this run's four options reduce to \"Retry with a simpler implementation\" and \"Stop the job\" kept with \"Abandon and report as failed\" meaning stop; a menu job failing A, B, A (same scenario, step, message on attempts 1 and 3) is stuck with task_locked_check_same_failure and no task question; a replay of this run's job 2 (fixtures 2026-11-20T23-55-15-068Z-2ievnf__8c8306ea) under the fixed step file passes its scenario check (AC261, FR262 (5)).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 dd78679d checkMenuReactPage.test.ts (red .harness/evidence/M63zzzzzzz-T1-red.log)",
+            "T2 ef3c408b taskQuestionOptionsMoreContext.test.ts",
+            "T3 66fd559b jobsLockedSameFailureAny.test.ts",
+            "T4 b597bcb0 checkMenuReactPageReplay2ievnf.test.ts"
+          ]
         },
         {
           "id": "M63zzzzzzz-AC5",
           "text": "Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including meansStop.test.ts, jobsTaskQuestionOptions.test.ts, the check-menu plain-page tests and FR246 (3)'s same-failure tests); no prompt, reply schema or server route changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC261).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "git diff c3eefafe..b597bcb0 -- '*.test.ts' adds only 4 new files (verifiers T1-T4); fixtures for run 2ievnf already tracked (8 paths); typecheck 0 and replays 16/0 in every task verifier"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "openPage under React's act + interact macrotask + pageNow live read + React page fixture test (AC1, AC2, AC4 page part)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "shared step-file page open/interaction change under act"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier: new 2/0, six-file check-menu group 41/0, typecheck 0, replay 16/0; red at Baseline reproduced independently (no element matching \"input\"); error paths covered by existing checkMenuPlainPage.test.ts:111-112"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzz-T1.md",
+            ".harness/evidence/M63zzzzzzz-T1-red.log",
+            ".harness/evidence/M63zzzzzzz-T1-verifier.log"
+          ],
+          "commit": "dd78679d"
+        },
+        {
+          "id": "T2",
+          "title": "more-context options dropped; abandon/report as failed means stop (AC3 options half, AC4 options part)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two small pure wording functions with an existing test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "verifier 17/0 (new + meansStop + jobsTaskQuestionOptions), typecheck 0, replay 16/0; bun -e: all 6 does-not-match false, 4 new phrasings true, four options -> drops only ask-for-more-context"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzz-T2.md",
+            ".harness/evidence/M63zzzzzzz-T2-worker.log",
+            ".harness/evidence/M63zzzzzzz-T2-verifier.log"
+          ],
+          "commit": "ef3c408b"
+        },
+        {
+          "id": "T3",
+          "title": "menu-job same-failure stop on any two attempts (AC3 stop half, AC4 A,B,A part)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "widen an existing stop rule in the jobs.ts ladder with an HTTP-level job test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "note": "verifier 13/0 (new + jobsLockedSameFailure + jobsTaskQuestionOptions), typecheck 0, replay 16/0; red on Baseline jobs.ts reproduced (waiting_for_you); consecutive reason byte-identical"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzz-T3.md",
+            ".harness/evidence/M63zzzzzzz-T3-verifier.log"
+          ],
+          "commit": "66fd559b"
+        },
+        {
+          "id": "T4",
+          "title": "replay of run 2ievnf job 2 locked scenario under the fixed step file (AC4 replay part)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one new replay test with a stated assertion"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "note": "verifier 3/0, typecheck 0, replay 16/0; scratch run with Baseline step file fails (1 failed) and with HEAD passes 7/7 steps"
+            }
+          ],
+          "status": "PASS",
+          "evidence": [
+            ".harness/tasks/M63zzzzzzz-T4.md",
+            ".harness/evidence/M63zzzzzzz-T4-worker.log",
+            ".harness/evidence/M63zzzzzzz-T4-verifier.log"
+          ],
+          "commit": "b597bcb0"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
         "cd server && bun test ./src/jobs/checkMenuPlainPage.test.ts ./src/jobs/checkMenuPlainPageMenu.test.ts ./src/jobs/checkMenuStorage.test.ts ./src/jobs/checkMenuImpossibleOrder.test.ts ./src/jobs/interactionDepsPlainPage.test.ts",
         "cd server && bun test ./src/jobs/meansStop.test.ts ./src/http/jobsTaskQuestionOptions.test.ts",
-        "cd server && bun test <the new test files>",
+        "cd server && bun test ./src/jobs/checkMenuReactPage.test.ts ./src/jobs/checkMenuReactPageReplay2ievnf.test.ts ./src/jobs/taskQuestionOptionsMoreContext.test.ts ./src/http/jobsLockedSameFailureAny.test.ts ./src/http/jobsLockedSameFailure.test.ts",
         "cd server && bun test ./src/jobs/planReplay.test.ts ./src/jobs/redReplay.test.ts",
         "cd server && bun run typecheck"
       ],
@@ -76192,7 +76309,11 @@
         "Checked at planning: the list-screen known-good replies use `I open the component`, not `I open the page`, so no known-good reply is out of date.",
         "Checked at planning: FR246 (3)'s stop (jobs.ts, menu-job branch before the task question) compares only `prior` and the latest result; this run's attempt before the last failed on a missing /src/main.tsx, so it did not fire.",
         "Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).",
-        "Size/shape check at pickup (2026-11-21): 5 criteria; real entry point present (AC4 runs the check-menu scenario via the step file and a menu job through the job route); one signal MULTIPLE_OUTCOMES (page under act vs task-question options/stop) -> seam check: AC4 and AC5 each span both outcomes, so a split would need reworded criteria; both traps come from one run's diagnosis; run as one milestone."
+        "Size/shape check at pickup (2026-11-21): 5 criteria; real entry point present (AC4 runs the check-menu scenario via the step file and a menu job through the job route); one signal MULTIPLE_OUTCOMES (page under act vs task-question options/stop) -> seam check: AC4 and AC5 each span both outcomes, so a split would need reworded criteria; both traps come from one run's diagnosis; run as one milestone.",
+        "As-built claim mismatch (pre-existing, not this milestone's change): C16 has no ### C16 entry under ## Components in architecture.md; it is defined only in decisions D-M36-1, D-M53-1, D-M54-1.",
+        "T3: the first sub-task after a split inherits the parent ladder's scenarioFailures list (as FR175 (2) has it inherit the whole ladder); other sub-tasks start empty. No test covers the split path for this list.",
+        "T2: isMoreContextOption is verb-led (ask/request/get/give me/gather/look up ... more context/information/details); a phrase like \"Try again with more details\" is kept.",
+        "Untracked server/src/jobs/orkerTurn.ts (0 bytes, 2026-11-10) and server/scripts/e2e-runner-package.test.ts (2026-11-07) predate this milestone; left alone (ownership unclear)."
       ],
       "depends_on": [
         "M63zzzzzzy"

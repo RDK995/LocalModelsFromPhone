@@ -4487,7 +4487,7 @@ C16
 
 ## M63zzzzzzz — Opening a whole page in a check waits for React to finish updating, task questions drop options the server cannot carry out, and a check failing the same way on any two attempts stops the job
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4500,6 +4500,8 @@ Owns: FR262. Traces to: FR262, AC261, FR166, FR245, FR246, FR249, FR163, FR137, 
 C16
 
 ### As-Built
+
+`.harness/as-built/M63zzzzzzz.md` — RECORDED — 8/133 files attributed; component C16; 1 edge (test-only, C16 to C4); 1 claim mismatch: C16 has no ### C16 entry under ## Components in architecture.md (defined only in decisions D-M36-1, D-M53-1, D-M54-1)
 
 ### Acceptance Criteria
 
@@ -4515,11 +4517,18 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ### Evidence
 
+- T1 — openPage under act + live page read + React page test   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — dd78679d; verifier: new 2/0, check-menu group 41/0, typecheck 0, replay 16/0; red at Baseline reproduced (.harness/evidence/M63zzzzzzz-T1-red.log, -T1-verifier.log)
+- T2 — more-context options dropped; abandon/report as failed = stop   Cheap, attempt 1, PASS — ef3c408b; verifier 17/0, typecheck 0, replay 16/0; does-not-match list all false (.harness/evidence/M63zzzzzzz-T2-verifier.log)
+- T3 — same-failure stop on any two attempts (A,B,A)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — 66fd559b; verifier 13/0, typecheck 0, replay 16/0; red on Baseline jobs.ts reproduced (.harness/evidence/M63zzzzzzz-T3-verifier.log)
+- T4 — replay of run 2ievnf job 2 scenario under fixed step file   Cheap, attempt 1, PASS — b597bcb0; verifier 3/0, typecheck 0, replay 16/0; fails with Baseline step file (.harness/evidence/M63zzzzzzz-T4-verifier.log)
+- AC5: only new test files added (git diff c3eefafe..b597bcb0 -- '*.test.ts'); run 2ievnf fixtures already tracked; no prompt, reply schema, route or known-good reply in the diff.
+- Housekeeping: M63zzzzzzx archived (2a78a6e6), archive byte-identical to the removed section.
+
 ### Validation
 
 - `cd server && bun test ./src/jobs/checkMenuPlainPage.test.ts ./src/jobs/checkMenuPlainPageMenu.test.ts ./src/jobs/checkMenuStorage.test.ts ./src/jobs/checkMenuImpossibleOrder.test.ts ./src/jobs/interactionDepsPlainPage.test.ts`
 - `cd server && bun test ./src/jobs/meansStop.test.ts ./src/http/jobsTaskQuestionOptions.test.ts`
-- `cd server && bun test <the new test files>`
+- `cd server && bun test ./src/jobs/checkMenuReactPage.test.ts ./src/jobs/checkMenuReactPageReplay2ievnf.test.ts ./src/jobs/taskQuestionOptionsMoreContext.test.ts ./src/http/jobsLockedSameFailureAny.test.ts ./src/http/jobsLockedSameFailure.test.ts`
 - `cd server && bun test ./src/jobs/planReplay.test.ts ./src/jobs/redReplay.test.ts`
 - `cd server && bun run typecheck`
 
@@ -4539,6 +4548,10 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 - Checked at planning: FR246 (3)'s stop (jobs.ts, menu-job branch before the task question) compares only `prior` and the latest result; this run's attempt before the last failed on a missing /src/main.tsx, so it did not fire.
 - Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
 - Size/shape check at pickup (2026-11-21): 5 criteria; real entry point present (AC4 runs the check-menu scenario via the step file and a menu job through the job route); one signal MULTIPLE_OUTCOMES (page under act vs task-question options/stop) -> seam check: AC4 and AC5 each span both outcomes, so a split would need reworded criteria; both traps come from one run's diagnosis; run as one milestone.
+- As-built claim mismatch (pre-existing, not this milestone's change): C16 has no ### C16 entry under ## Components in architecture.md; it is defined only in decisions D-M36-1, D-M53-1, D-M54-1.
+- T3: the first sub-task after a split inherits the parent ladder's scenarioFailures list (as FR175 (2) has it inherit the whole ladder); other sub-tasks start empty. No test covers the split path for this list.
+- T2: isMoreContextOption is verb-led (ask/request/get/give me/gather/look up ... more context/information/details); a phrase like "Try again with more details" is kept.
+- Untracked server/src/jobs/orkerTurn.ts (0 bytes, 2026-11-10) and server/scripts/e2e-runner-package.test.ts (2026-11-07) predate this milestone; left alone (ownership unclear).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
