@@ -5774,6 +5774,46 @@ FR134–FR138.)
   `"#x"`. Existing tests: none changes; their assertions (including server/src/jobs/checkMenuSelectorBlank.test.ts and
   jobsImpossibleCheck.test.ts's `"#x"` null case) must keep passing unchanged. No known-good reply changes (checked at planning: no saved
   known-good reply or fixture other than this run's own uses a non-CSS selector).
+- [FR262] **Opening a whole page in a check runs the page under React's act and the page checks read the live page, so typing and clicking are seen; a task question offers no option the server cannot carry out, "abandon / report as failed" counts as stop, and a menu job whose same check fails the same way on any two attempts stops instead of asking** (added
+  2026-11-21, fix loop round 5 (FR137 steps 3 and 4): run 2026-11-20T23-55-15-068Z-2ievnf, diagnosis
+  `.harness/evidence/e2e/2026-11-20T23-55-15-068Z-2ievnf/diagnosis.md`, the proposed fix, both traps' code parts (fix_kind "code"; no prompt change).
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies.
+  Amends FR166's check-menu page steps, FR245 (2)'s stop rule, FR249 (3)'s carriable options and FR246 (3)'s same-failure stop.)
+  In plain words: run 2026-11-20T23-55-15-068Z-2ievnf of the test feature (e2e-list-screen) approved job 1, then went stuck on job 2 (8c8306ea,
+  "Implement adding items"). Its locked scenario opened `src/index.html` with `I open the page`, typed "Buy milk" into "input", clicked
+  "Add" and expected the page text "Buy milk". The worker's controlled React list was correct (its own unit tests passed 7/7 and 5/5),
+  but the scenario check failed every attempt with the page as first drawn ("Hello from the screen kit Add"). In the shared check steps
+  (server/check-menu/typescript/ken-menu.steps.ts) `openComponent` swaps in the project's React `act`, but `openPage` keeps the
+  pass-through act, so `interact` takes its snapshot before React flushes and `pageNow` reads that stale snapshot. A correct app could
+  not pass. Helped answer: after attempt 4 the task question "How should we proceed with the failing task that exceeds the turn limit?"
+  offered "Retry with a simpler implementation | Ask for more context about the errors | Abandon and report as failed | Stop the job";
+  the stand-in chose "Retry with a simpler implementation" and attempt 5 failed the same way. FR246 (3)'s same-failure stop did not fire
+  because the attempt just before the last one failed differently (a missing `/src/main.tsx`). Real server idle; not a stall.
+  (1) **Open the page under act.** In `openPage`, when the project has `react` installed (loaded with `loadAsProjectFile("react")`, as
+  `openComponent` does), set `IS_REACT_ACT_ENVIRONMENT = true`, set the simulated page's act to React's `act`, and run the module-script
+  imports and the `DOMContentLoaded` / `load` dispatch inside `await act(async () => { ... })`. With no React in the project the
+  pass-through act and today's behaviour stay.
+  (2) **Read the live page.** After `sim.act(...)` in `interact`, wait one macrotask (`setTimeout(…, 0)`) before recording the markup; and
+  `pageNow` returns `document.body.innerHTML` of the open simulated page when one is open and the recorded page is not an error, else the
+  recorded value (an error stays an error, as today).
+  (3) **Task-question options.** `carriableTaskOptions` (server/src/jobs/taskQuestionOptions.ts) also drops options asking for more context
+  or more information (about the errors, the failure, the task), which the server cannot do; `meansStop` (server/src/jobs/meansStop.ts) also
+  matches "abandon" / "give up" followed by "and report (it) as failed" (and "report as failed" / "mark as failed" alone), so such an option
+  is stopped on like "Stop the job". Every option that today does not mean stop (the existing "does not match" list) still does not.
+  (4) **Same check, same failure, any two attempts.** FR246 (3)'s menu-job stop also fires when any two attempts of this task (not only the
+  last two that reached a check) failed the same approved scenario at the same step with the same message at the scenario check (so the
+  task's own unit tests passed on both). The reason says the screen check still sees the same result after the app's own tests passed, so
+  the check, not the code, looks at fault; event kind `task_locked_check_same_failure` as today; no task question. Menu jobs have no step code
+  to send back (FR163 (5)), so this stop is how the check problem surfaces; the non-menu locked-check send-back rung is unchanged.
+  (5) **Tests.** New test files only: a page fixture (`index.html` + a `main.tsx` that renders a controlled input, an Add button and a
+  `<ul>` of items with the project's React) passes `I open the page` → `I type "Buy milk" into "input"` → `I click the button with the text
+  "Add"` → `the page contains the text "Buy milk"` and fails on the step file before this fix; a plain no-React page still passes the
+  existing plain-page steps; this run's option list keeps only "Retry with a simpler implementation" and "Stop the job" from the model's four,
+  and "Abandon and report as failed" means stop; a menu job whose attempts fail A, B, A (same scenario, step and message on the first and
+  third) becomes stuck with `task_locked_check_same_failure` and no task question. Existing tests: none changes; their assertions (including
+  meansStop.test.ts, jobsTaskQuestionOptions.test.ts, the check-menu plain-page tests and FR246 (3)'s tests) keep passing unchanged. Known-good
+  replies: none is out of date (the list-screen replies use `I open the component`); the replay of this run's job 2 under the fixed step file
+  is added as a new test, not by changing a saved reply.
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -7806,6 +7846,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     refused; a locked check failing with "the page has no element matching" a non-CSS selector makes the job stuck after that attempt with
     no task question or split, and a valid selector keeps today's path; existing tests' assertions unchanged and the known-good replies
     unchanged; this run's fixtures committed; server typecheck and the focused tests pass with counts recorded.
+261. **AC261** - Page checks see typing and clicks; process options cleaned; same failure stops (FR262): a React page opened with `I open the
+    page` and typed into and clicked shows the added item to `the page contains the text`, and fails before the fix; a page without React
+    keeps today's behaviour; an "ask for more context" option is dropped and "Abandon and report as failed" means stop, while every option in
+    the existing "does not match" list still does not; a menu job failing the same scenario, step and message on two non-consecutive attempts
+    becomes stuck with no task question; existing tests' assertions unchanged and the known-good replies unchanged; this run's fixtures
+    committed; server typecheck and the focused tests pass with counts recorded.
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -10165,6 +10211,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
   rule drives the impossible-check stop; the diagnosis's optional third point needs no work. Checked at planning: only this run's own saved
   replies use a non-CSS selector; no known-good reply changes.
   Planned as M63zzzzzzy, before M64.
+- **2026-11-21 - A check that opens a whole page now waits for the app to finish updating after typing and clicking, the app's questions no longer offer choices the server cannot carry out, and a check that keeps failing the same way stops the job instead of asking again (FR262, AC261).** Fix loop round 5 (FR137 steps 3 and 4):
+  run 2026-11-20T23-55-15-068Z-2ievnf, diagnosis `.harness/evidence/e2e/2026-11-20T23-55-15-068Z-2ievnf/diagnosis.md`, both traps' code parts of the proposed fix (fix_kind "code"; no prompt change). In plain
+  words: the list screen test went stuck on its add-item job although the app was right: the screen check looked at the page before it
+  had redrawn, and the one question asked only offered another blind retry.
+  Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+  Made by Claude in writing (not shown to the owner): the diagnosis's offer of a locked-check send-back is read, for a menu job (this run's
+  case, with no step code to send back under FR163 (5)), as widening FR246 (3)'s same-failure stop to any two attempts; the known-good
+  addition is a new replay test of this run's job 2, not a rewritten reply. Checked at planning: the list-screen known-good replies use
+  `I open the component`, so none is out of date.
+  Planned as M63zzzzzzz, before M64.
 ## Open Questions
 
 None

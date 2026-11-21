@@ -4534,6 +4534,58 @@ C16
 - impossibleCheckOf takes X up to the last double quote in the message; fine for today's messages, would over-capture if a message ever carried more quoted text after the selector.
 - Pre-existing untracked files outside .harness (e.g. server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, untracked server/fixtures captures) left alone; not this milestone's.
 
+## M63zzzzzzz — Opening a whole page in a check waits for React to finish updating, task questions drop options the server cannot carry out, and a check failing the same way on any two attempts stops the job
+
+Status: TODO
+
+### Outcome
+
+FR262 (AC261). Fix loop round 5's fix (FR137 steps 3 and 4). Run 2026-11-20T23-55-15-068Z-2ievnf, diagnosis `.harness/evidence/e2e/2026-11-20T23-55-15-068Z-2ievnf/diagnosis.md`, both traps' code parts of the proposed fix as this one milestone (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. Job 2 (8c8306ea) of e2e-list-screen went stuck: its locked scenario opened `src/index.html` with `I open the page`, typed "Buy milk" and clicked "Add", but `openPage` in server/check-menu/typescript/ken-menu.steps.ts keeps the pass-through act, so `interact` recorded the markup before React flushed and `pageNow` read that stale snapshot ("Hello from the screen kit Add") on every attempt although the app's own unit tests passed. The task question after attempt 4 offered process options ("Retry with a simpler implementation", "Ask for more context about the errors", "Abandon and report as failed"), and FR246 (3)'s same-failure stop missed because the attempt just before the last failed differently. After this milestone a React page opened with `I open the page` runs under React's act and the page steps read the live page; carriableTaskOptions drops ask-for-more-context options and meansStop treats abandon / report as failed as stop; a menu job with the same scenario, step and message failing on any two attempts becomes stuck with no task question.
+
+Owns: FR262. Traces to: FR262, AC261, FR166, FR245, FR246, FR249, FR163, FR137, FR150. Depends on: M63zzzzzzy.
+
+### Architecture
+
+C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzz-AC1**: Page under act: openPage, when the project has react (loadAsProjectFile("react")), sets IS_REACT_ACT_ENVIRONMENT = true, sets the simulated page's act to React's act, and runs the module-script imports and the DOMContentLoaded / load dispatch inside await act(async () => { ... }); with no react the pass-through act and today's behaviour stay (AC261, FR262 (1)).
+- [ ] **M63zzzzzzz-AC2**: Live page: interact waits one macrotask after sim.act(...) before recording the markup, and pageNow returns the open simulated page's document.body.innerHTML when a page is open and the recorded page is not an error, else the recorded value (an error stays an error) (AC261, FR262 (2)).
+- [ ] **M63zzzzzzz-AC3**: Options and stop: carriableTaskOptions also drops ask-for-more-context / more-information options; meansStop also matches "Abandon and report as failed", "Give up and report it as failed", "Report as failed" and "Mark as failed"; every value in meansStop.test.ts's "does not match" list still returns false; FR246 (3)'s menu-job stop also fires when any two attempts of the task (not only the last two that reached a check) failed the same approved scenario at the same step with the same message at the scenario check, with a reason saying the screen check still sees the same result after the app's own tests passed; event task_locked_check_same_failure; no task question (AC261, FR262 (3) (4)).
+- [ ] **M63zzzzzzz-AC4**: Tests (new files only): a page fixture (index.html + main.tsx rendering a controlled input, an Add button and a ul of items with the project's React) passes I open the page -> I type "Buy milk" into "input" -> I click the button with the text "Add" -> the page contains the text "Buy milk", and the same fixture fails on the step file at Baseline (red seen); a no-React plain page still passes; this run's four options reduce to "Retry with a simpler implementation" and "Stop the job" kept with "Abandon and report as failed" meaning stop; a menu job failing A, B, A (same scenario, step, message on attempts 1 and 3) is stuck with task_locked_check_same_failure and no task question; a replay of this run's job 2 (fixtures 2026-11-20T23-55-15-068Z-2ievnf__8c8306ea) under the fixed step file passes its scenario check (AC261, FR262 (5)).
+- [ ] **M63zzzzzzz-AC5**: Git diff of existing test files from Baseline is empty (no existing test or assertion changes, including meansStop.test.ts, jobsTaskQuestionOptions.test.ts, the check-menu plain-page tests and FR246 (3)'s same-failure tests); no prompt, reply schema or server route changed; no known-good reply changed; this run's plan-replay and red-test fixtures are committed; server typecheck and the focused test groups pass with counts recorded (AC261).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- `cd server && bun test ./src/jobs/checkMenuPlainPage.test.ts ./src/jobs/checkMenuPlainPageMenu.test.ts ./src/jobs/checkMenuStorage.test.ts ./src/jobs/checkMenuImpossibleOrder.test.ts ./src/jobs/interactionDepsPlainPage.test.ts`
+- `cd server && bun test ./src/jobs/meansStop.test.ts ./src/http/jobsTaskQuestionOptions.test.ts`
+- `cd server && bun test <the new test files>`
+- `cd server && bun test ./src/jobs/planReplay.test.ts ./src/jobs/redReplay.test.ts`
+- `cd server && bun run typecheck`
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-11-21 from fix loop round 5 (FR137 steps 3 and 4), run 2026-11-20T23-55-15-068Z-2ievnf, diagnosis fix_kind "code"; agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"); both traps' fixes as one milestone (two or three tasks: page steps under act + live read, then options / stop rule, then the any-two-attempts stop).
+- Existing test assertions: none to change. Any existing test changing, or any expect line changing, is a stop for the owner.
+- Interpretation (recorded): the diagnosis's 2(b) offer of a locked-check send-back does not apply to a menu job (no step code to send back, FR163 (5)); for this run's menu job it is planned as widening FR246 (3)'s same-failure stop to any two attempts; the non-menu send-back rung is unchanged.
+- Interpretation (recorded): the diagnosis's "add this list-screen reply to the known-good replay" is planned as a new replay test of this run's job 2 fixtures, not as a change to a saved known-good reply.
+- Checked at planning: the list-screen known-good replies use `I open the component`, not `I open the page`, so no known-good reply is out of date.
+- Checked at planning: FR246 (3)'s stop (jobs.ts, menu-job branch before the task question) compares only `prior` and the latest result; this run's attempt before the last failed on a missing /src/main.tsx, so it did not fire.
+- Fixtures: only this run's red and plan-replay fixtures committed at planning; other untracked fixtures and pre-existing untracked/modified files left alone (ownership unclear).
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED

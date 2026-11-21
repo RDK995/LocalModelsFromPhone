@@ -2886,3 +2886,41 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-20T23:38:13.644Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The list screen run stopped on its last job, the one that removes items from the list. The app code was fine, but two of that job's checks told the test to click buttons using a made-up kind of address that the page can never match, so no code could ever pass them. After many tries the helper stopped the job, which was the honest choice. The fix is for the server to refuse that kind of address when the checks are written, and to spot the problem at once if one slips through.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The list screen test got stuck because two of its checks tried to click buttons using a made-up kind of address that a web page can never match, so no code could ever pass them. The server will now turn that kind of address down when the checks are first written and point to the proper way to click a button by its words. If one is already locked in, the server will stop that job straight away instead of wasting every try on it.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 25
+- Round: 4
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-20T23-55-02-925Z-v809m8
+- Run folder: .harness/evidence/e2e/replay-2026-11-20T23-55-02-925Z-v809m8/
+- Code commit: 557eb1a621197f7dc27d34704c9375ac7dbb79b1
+- Result: pass
+- Duration: 11.7 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-20T23:55:14.939Z
+
+## Run 113
+- Round: 4
+- Feature: e2e-list-screen
+- Run id: 2026-11-20T23-55-15-068Z-2ievnf
+- Run folder: .harness/evidence/e2e/2026-11-20T23-55-15-068Z-2ievnf/
+- Code commit: 557eb1a621197f7dc27d34704c9375ac7dbb79b1
+- Result: fail (helped 1)
+- Runner's reason: FAIL e2e-list-screen (feature b9d39300-7ddf-429e-a71f-fe283eb605da): job 8c8306ea-506e-4221-8dd0-225b763bec04 became stuck: Task 1 ("Implement state management and UI in App.tsx for a text input, an 'Add' button, and a list of items, and create a unit test that verifies adding an item to the list.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Implement state management and UI in App.tsx for a text input, an 'Add' button, and a list of items, and create a unit test that verifies adding an item to the list.") did not pass its checks within 12 turns.; the feature became paused: Job 2 (Implement adding items) is stuck: Task 1 ("Implement state management and UI in App.tsx for a text input, an 'Add' button, and a list of items, and create a unit test that verifies adding an item to the list.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Implement state management and UI in App.tsx for a text input, an 'Add' button, and a list of items, and create a unit test that verifies adding an item to the list.") did not pass its checks within 12 turns.
+- Diagnosis: .harness/evidence/e2e/2026-11-20T23-55-15-068Z-2ievnf/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: M63zzzzzzz
+- Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)")
+- Note to owner (word for word): The list screen test got stuck on adding items even though the app was right and passed its own tests: the screen check looked at the page before it had redrawn after the typing and the click, so it never saw the new item. The one question asked along the way only offered another blind retry. The fix makes the screen check wait for the page to finish updating, drops question choices the system cannot act on, and stops the work with a clear reason when the same check keeps failing the same way. This is built as its own piece of work, and the same test runs again once it is done.
+- Date: 2026-11-21T00:45:08.269Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The list screen run failed on its second job: the app's add-item code was right and passed its own tests, but the screen check kept seeing the page as first drawn, with no item added. The likely cause is our own check code: when it opens a whole page, it takes its picture before the app has finished updating after the typing and the click. Five tries, a split and one stand-in answer to retry all hit the same wall. The fix is to let the page finish updating before the check looks, and to point at the check instead of asking for another retry when this happens.
