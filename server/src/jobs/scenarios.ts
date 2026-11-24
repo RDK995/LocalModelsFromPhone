@@ -225,7 +225,13 @@ function quoteSpecialWords(text: string): { text: string } | { refused: string }
       const special = wordHoldsSpecialOutside(text, offset, part);
       if (!special) out += part;
       else if (part.includes('"')) return { refused: first };
-      else out += `"${part}"`;
+      else {
+        // Fix 2026-11-24 (live job f8b81ce1): sentence punctuation ending the word stays outside the quotes, so "a/b, and" quotes "a/b",
+        // not "a/b," (a package name or path never ends in these marks).
+        const tail = /[,.;:!?]+$/.exec(part)?.[0] ?? "";
+        const core = tail.length > 0 && tail.length < part.length ? part.slice(0, part.length - tail.length) : part;
+        out += core === part ? `"${part}"` : `"${core}"${tail}`;
+      }
     }
     offset += part.length;
   }

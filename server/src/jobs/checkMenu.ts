@@ -746,6 +746,15 @@ function isRunnerTotal(text: string): boolean {
   return /^\d*\s*(pass|fail)$/i.test(t) || t.includes("expect() call") || /^Ran \d+ tests?/.test(t);
 }
 
+/**
+ * Fix 2026-11-24 (FR132 with FR163): why checks carried from an earlier try cannot be a menu job's checks (a new step, or a phrase not on
+ * the menu), or undefined when they fit. Checks approved before menu mode was on are new steps whose code the menu job never writes.
+ */
+export function carriedChecksOffMenu(proposal: unknown, opts: Parameters<typeof checkMenuProposal>[1]): string | undefined {
+  const verdict = checkMenuProposal(proposal, opts);
+  return verdict.ok ? undefined : verdict.reason;
+}
+
 /** The typed menu proposal and its not_checked list, or the first reason it breaks the menu rules (scenario, step, blank and rule). Never throws. */
 export function checkMenuProposal(
   value: unknown,

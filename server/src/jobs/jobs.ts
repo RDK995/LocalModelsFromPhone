@@ -74,7 +74,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, MAX_SCENARIOS, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
-import { checkMenuBlock, checkMenuProposal, movedStepsDetail, menuFor, menuProposalSchema, menuStepFilePath, menuStepFileContent, offeredPhrases, type MenuEntry, type MenuStepMove } from "./checkMenu";
+import { carriedChecksOffMenu, checkMenuBlock, checkMenuProposal, movedStepsDetail, menuFor, menuProposalSchema, menuStepFilePath, menuStepFileContent, offeredPhrases, type MenuEntry, type MenuStepMove } from "./checkMenu";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
 import { putInFeatureChecks } from "./featureJobChecks";
 import { MAX_SEND_BACKS, SETUP_LIMIT_REASON_PREFIX, jobActionRefusal, sendBackLimitRefusal, sendBackStateRefusal } from "./jobActions";
@@ -6348,6 +6348,25 @@ export class JobService {
     }
     // FR132: a job remade by try again takes the checks an earlier try had approved, exactly, and is queued as an approval queues it:
     // no proposal, no review, no waiting for the owner. Taken once: a later send-back proposes afresh.
+    // Fix 2026-11-24 (FR132 with FR163): carried checks a menu job cannot run (new steps approved before menu mode, whose code a menu job
+    // never writes) are not carried; the new try proposes from the menu, and the event says why.
+    const carriedMenu = first.carried_checks ? this.menuOf(first) : undefined;
+    if (first.carried_checks && carriedMenu) {
+      const carriedLibrary = [...new Set([...(await readStepLibrary(project.folder, language)), ...readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase)])];
+      const offMenu = carriedChecksOffMenu(first.carried_checks.approved.proposal, {
+        menu: carriedMenu,
+        library: carriedLibrary,
+        commands: project.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS),
+      });
+      if (offMenu !== undefined) {
+        const at = now();
+        const from = first.carried_checks.from_job;
+        delete first.carried_checks;
+        first.updated_at = at;
+        first.events.push({ at, kind: "checks_not_carried", detail: `the approved checks of job ${from} (an earlier try of this planned job) do not fit the check menu, so new checks are proposed: ${offMenu}` });
+        this.save(first);
+      }
+    }
     if (first.carried_checks) {
       const at = now();
       const carried = first.carried_checks;
