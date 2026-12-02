@@ -4510,7 +4510,7 @@ C4, C16
 
 ## M63zzzzzzzc — The phone shows a Getting ready feature job on the feature row, the Jobs tab and its job page, saying it is fitting the job to the code and when it is waiting for the Mac
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4524,12 +4524,14 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzzc.md — RECORDED: C1 observed (C2 context only); 5 of 148 files attributed (143 untracked outside mobile unmapped); 2 claim mismatches (C2 claimed but no C2 file in diff; C1 Location says mobile/app/ but route is mobile/src/app/job/[id].tsx)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzzc-AC1**: A feature whose current job is `getting_ready` shows "Getting ready" on that job's row on the feature screen and on the job's line in the Jobs tab (FR263 (1), AC262).
-- [ ] **M63zzzzzzzc-AC2**: The job page for a `getting_ready` job says in plain words that it is fitting the job to the code as it is now, with the time elapsed since the job was made; when the job's feature has `waiting_for_mac` set it says the job is waiting for the Mac instead (FR263 (3), AC262).
-- [ ] **M63zzzzzzzc-AC3**: The job page for a `getting_ready` job offers Open feature (to its feature) and offers no Delete and no Try again of its own (FR263 (3), AC262).
-- [ ] **M63zzzzzzzc-AC4**: Tests are new or added cases only; existing tests' assertions unchanged; app typecheck and the focused tests pass with counts recorded (AC262).
+- [x] **M63zzzzzzzc-AC1**: A feature whose current job is `getting_ready` shows "Getting ready" on that job's row on the feature screen and on the job's line in the Jobs tab (FR263 (1), AC262).
+- [x] **M63zzzzzzzc-AC2**: The job page for a `getting_ready` job says in plain words that it is fitting the job to the code as it is now, with the time elapsed since the job was made; when the job's feature has `waiting_for_mac` set it says the job is waiting for the Mac instead (FR263 (3), AC262).
+- [x] **M63zzzzzzzc-AC3**: The job page for a `getting_ready` job offers Open feature (to its feature) and offers no Delete and no Try again of its own (FR263 (3), AC262).
+- [x] **M63zzzzzzzc-AC4**: Tests are new or added cases only; existing tests' assertions unchanged; app typecheck and the focused tests pass with counts recorded (AC262).
 
 ### Baseline
 
@@ -4548,6 +4550,8 @@ C1, C2
 
 ### Review
 
+Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 9f66a60f..b3740aec, whole milestone): PASS, SUBSTANTIVE, 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; AC1-AC4 all PASS. Reviewer re-ran the 9-file mobile group 158 pass / 0 fail, tsc clean, server+shared diff empty; log .harness/evidence/M63zzzzzzzc-review.log.
+
 ### Review Cycles
 
 0
@@ -4558,6 +4562,7 @@ C1, C2
 - Before the phone has fetched the job list, a getting_ready job's feature row says "In progress" (Features card "Started"); it reads "Getting ready" once the jobs fetch returns it (existing behaviour, pinned by featureGettingReadyRow.test.ts case 4).
 - Job page imports canDeleteOnJobPage as canDelete so the existing jobDelete.structure.test.ts assertion `{canDelete(job) && (` keeps matching unchanged (AC4); a rename would need an owner OK to edit that assertion.
 - Job page coverage is helper tests plus source-structure tests (project pattern); nothing renders the page.
+- Reviewer note (no finding): the job page fetches the feature once per job id, so `waiting_for_mac` does not refresh while the page stays open.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
