@@ -1180,6 +1180,20 @@ export class JobService {
     return job;
   }
 
+  /**
+   * FR263 (6): the getting_ready feature job `id` could not be made after its record existed (its start, or the work before it, threw):
+   * it ends stuck with `reason`, the way any job becomes stuck (state, stuck event, stuck view), so the feature's Try again makes a new
+   * try. A job that is gone or no longer getting ready is left as it is.
+   */
+  stuckGettingReady(id: string, reason: string): void {
+    const job = this.store.load(id);
+    if (!job || job.state !== "getting_ready") return;
+    const at = now();
+    job.updated_at = at;
+    markStuck(job, at, reason);
+    this.save(job);
+  }
+
   /** A new job record in `state`, not yet saved. */
   private newRecord(project: { name: string; language: string }, request: string, state: "clarifying" | "getting_ready",
     feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },

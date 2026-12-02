@@ -71,13 +71,32 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   const jobs = latest.map((j) => deps.getJob(j.id)).filter((j): j is Job => j !== null);
   // FR263 (1): the job's record exists, getting ready, before the rewrite; the note above was read from the feature as it was before it.
   const { job } = makeGettingReadyFeatureJob(deps, featureId, index, tryAgainNote, carried);
+  try {
+    await rewriteAndStart(deps, { feature, branch: feature.branch, planned, total: plan.jobs.length, folder, latest, jobs }, featureId, index, job.id, tryAgainNote);
+  } catch (error) {
+    // FR263 (6): the job's record exists, so a failure to make it leaves it stuck with the reason (the caller still pauses the feature).
+    deps.stuckGettingReadyJob(job.id, error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+}
+
+/** FR105 / FR263 (2): the rewrite for the getting_ready job `jobId`, then its start with the rewritten (or planned) request. */
+async function rewriteAndStart(
+  deps: FeatureRewriteDeps,
+  made: { feature: Feature; branch: string; planned: { title: string; request: string }; total: number; folder: string; latest: NonNullable<Feature["jobs"]>; jobs: Job[] },
+  featureId: string,
+  index: number,
+  jobId: string,
+  tryAgainNote?: string
+): Promise<void> {
+  const { feature, branch, planned, total, folder, latest, jobs } = made;
   const note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: index });
 
   let request = planned.request;
   let outcome: FeatureJobRequestRecord["request_rewrite"];
   let detail = "";
   try {
-    const codeMap = await withBranchCheckout(folder, feature.branch, (dir) => buildCodeMap(dir));
+    const codeMap = await withBranchCheckout(folder, branch, (dir) => buildCodeMap(dir));
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
       { role: "system", content: FEATURE_REWRITE_INSTRUCTION },
       {
@@ -87,7 +106,7 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
             `Project: ${feature.project}\nLanguage: ${feature.language}`,
             `Handoff note (the feature so far):\n${note}`,
             `Code map of the feature branch as it now is (files and the names in them):\n${codeMap || "(empty)"}`,
-            `The planned job request (job ${index} of ${plan.jobs.length}, "${planned.title}"):\n${planned.request}`,
+            `The planned job request (job ${index} of ${total}, "${planned.title}"):\n${planned.request}`,
           ].join("\n\n"),
           tryAgainNote
         ),
@@ -130,5 +149,5 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   // a stopped or paused feature starts no step for the job
   const current: Feature | null = deps.store.get(featureId);
   if (!current || current.state !== "running") return;
-  startGettingReadyFeatureJob(deps, featureId, index, job.id, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } });
+  startGettingReadyFeatureJob(deps, featureId, index, jobId, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } });
 }

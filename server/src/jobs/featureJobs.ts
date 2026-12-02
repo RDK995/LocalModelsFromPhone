@@ -172,6 +172,8 @@ export interface FeatureGettingReadyDeps {
   ) => Job;
   /** FR263 (2): the getting_ready job `id` takes its request and FR105 fields and starts its first step as a made job does. */
   startGettingReadyJob: (id: string, language: string, request: string, record: FeatureJobRequestRecord) => Job;
+  /** FR263 (6): the getting_ready job `id` could not be made after its record existed: it ends stuck with `reason` (no-op when no longer getting ready). */
+  stuckGettingReadyJob: (id: string, reason: string) => void;
 }
 
 /**
