@@ -4644,6 +4644,9 @@ Artifact: .harness/evidence/M63zzzzzzza-T3b-verifier.log
 
 ### Review
 
+Cycle 1 (Top, report .harness/reviews/M63zzzzzzza-cycle1.md): CHANGES REQUIRED, SUBSTANTIVE, diff 24c44e2f..4e29deea. F1 IMPORTANT (Resume offered/allowed on a never-started stopped job), F2 OPTIONAL (repeat feature stop throws away a never-started stopped job instead of 409).
+Pre-correction: 4e29deea1b9510032998460129c3a87d5502ee56
+
 ### Review Cycles
 
 0

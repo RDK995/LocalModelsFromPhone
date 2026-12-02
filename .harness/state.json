@@ -76553,8 +76553,35 @@
           }
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Top",
+          "reason_code": "MILESTONE_REVIEW",
+          "diff_range": "24c44e2f0be1a58e5f2bde033000f043fe29ce8d..4e29deea",
+          "artifact": ".harness/reviews/M63zzzzzzza-cycle1.md",
+          "pre_correction": "4e29deea1b9510032998460129c3a87d5502ee56",
+          "correction_diff": "4e29deea1b9510032998460129c3a87d5502ee56..HEAD"
+        }
+      ],
+      "findings": [
+        {
+          "id": "M63zzzzzzza-cycle1-F1",
+          "severity": "IMPORTANT",
+          "status": "OPEN",
+          "correction_task": "C1",
+          "report": ".harness/reviews/M63zzzzzzza-cycle1.md"
+        },
+        {
+          "id": "M63zzzzzzza-cycle1-F2",
+          "severity": "OPTIONAL",
+          "status": "OPEN",
+          "correction_task": "C1",
+          "report": ".harness/reviews/M63zzzzzzza-cycle1.md"
+        }
+      ],
       "validation": [
         "cd server && bun test ./src/http/featureGettingReadyStop.test.ts ./src/http/featureGettingReady.test.ts ./src/jobs/jobQueueNeverStarted.test.ts",
         "cd server && bun test ./src/http/jobsQueue.test.ts ./src/http/jobsQueueMode.test.ts ./src/http/jobsQueueWaitReason.test.ts ./src/http/jobsStop.test.ts ./src/http/jobsThrowAway.test.ts ./src/http/featureStop.test.ts ./src/http/jobsStopAnswer.test.ts",

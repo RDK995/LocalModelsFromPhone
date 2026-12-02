@@ -345,4 +345,29 @@ describe("a getting_ready job is never left getting_ready (M63zzzzzzza-T3, FR263
     await releaseAndSettle(held.release);
     await expectStoppedAndIdle(ready, "the feature was paused");
   }, 600000);
+
+  it("M63zzzzzzza-AC3/AC5 (review F1, F2): a job stopped while getting ready cannot be resumed, and a repeat feature stop answers 409 and leaves it stopped", async () => {
+    const { id, jobId } = await featureWithJob(2, 404);
+    await pauseAtJob(id, jobId);
+    const held = holdNextRewrite();
+    expect((await post(`/v1/features/${id}/try-again`)).status).toBe(200);
+    await held.entered;
+    const ready = await expectGettingReady(id, 1, "Do the change number 1", jobId);
+    expect((await post(`/v1/features/${id}/stop`)).status).toBe(200);
+    expect((await job(ready)).state).toBe("stopped");
+
+    // F1: it never started, so it is not offered a resume, and a resume is refused.
+    expect((await job(ready)).actions.resume).toBe(false);
+    expect((await post(`/v1/jobs/${ready}/resume`)).status).toBe(409);
+    expect((await job(ready)).state).toBe("stopped");
+
+    // F2: a second feature stop has nothing left to stop; the job is left alone.
+    const again = await post(`/v1/features/${id}/stop`);
+    expect(again.status).toBe(409);
+    expect(((await again.json()) as any).error).toBe("feature_ended");
+    expect((await job(ready)).state).toBe("stopped");
+
+    replies = [rw("Rewritten job 1 after the stop"), NO_QUESTIONS];
+    await releaseAndSettle(held.release);
+  }, 600000);
 });

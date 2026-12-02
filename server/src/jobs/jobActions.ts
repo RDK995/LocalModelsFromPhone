@@ -1,4 +1,5 @@
 import type { Job } from "./jobStore";
+import { neverStarted } from "./jobQueue";
 
 /**
  * FR127: which owner actions a job would accept as it stands now. One set of rules, used by the service's refusals
@@ -85,6 +86,8 @@ export function jobActionRefusal(job: Job, action: JobAction): JobActionRefusal 
     case "stop":
       return job.state === "running" ? null : { code: "wrong_state", reason: `The job is ${job.state}; only a running job can be stopped.` };
     case "resume":
+      // FR263 (4): a job stopped while getting ready never started (never clarified or approved); it is not resumed.
+      if (job.state === "stopped" && neverStarted(job)) return { code: "wrong_state", reason: "This job was stopped before it started, so it cannot be resumed." };
       return job.state === "interrupted" || job.state === "stopped"
         ? null
         : { code: "wrong_state", reason: `The job is ${job.state}; only an interrupted or stopped job can be resumed.` };

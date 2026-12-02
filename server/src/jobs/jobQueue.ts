@@ -22,7 +22,7 @@ export function parseQueueMode(value: string | undefined): QueueMode {
  * step event), no start ever set its stage (every start into "running" sets one, and a stop keeps it), and it has no worktree. A job
  * stopped while getting_ready is one; a job stopped while running never is.
  */
-const neverStarted = (j: Job): boolean =>
+export const neverStarted = (j: Job): boolean =>
   j.stage === null && j.worktree === null && j.events.every((e) => e.kind === "created" || e.kind === "stopped");
 
 /**

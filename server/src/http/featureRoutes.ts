@@ -18,6 +18,7 @@ import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
+import { neverStarted } from "../jobs/jobQueue";
 import type { Job, JobState } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
@@ -573,7 +574,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const jobId = currentJobId(feature);
         const job = jobId && jobService ? jobService.get(jobId) : null;
         // A stopped feature whose current job is still stopped (a chat reply held the throw-away) has this left to do.
-        const unfinished = feature.state === "stopped" && job?.state === "stopped";
+        const unfinished = feature.state === "stopped" && job?.state === "stopped" && !neverStarted(job);
         if (isFeatureEnded(feature.state) && !unfinished) {
           return fail("feature_ended", `The feature is ${feature.state === "not_agreed" ? "not agreed" : feature.state}; there is nothing left to stop.`, 409);
         }
