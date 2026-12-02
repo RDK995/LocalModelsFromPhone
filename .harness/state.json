@@ -76430,7 +76430,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "3f39b96d",
           "evidence": ".harness/evidence/M63zzzzzzza-T2-verifier.log",
           "routing": {
             "tier": "Top",
@@ -76451,7 +76451,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "3f39b96d",
           "evidence": ".harness/evidence/M63zzzzzzza-T2b-worker.log",
           "routing": {
             "tier": "Cheap",
@@ -76472,7 +76472,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "3f39b96d",
           "evidence": ".harness/evidence/M63zzzzzzza-T2c-worker.log",
           "routing": {
             "tier": "Cheap",
@@ -76492,7 +76492,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "3f39b96d",
           "evidence": ".harness/evidence/M63zzzzzzza-T2d-worker.log",
           "routing": {
             "tier": "Cheap",
