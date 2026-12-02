@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4532,6 +4532,7 @@ C4, C16, C1
 
 - T1 — getting_ready state + label  Cheap/haiku, attempt 1, PASS (verifier: server bun test gettingReadyState.test.ts exit 0 1 pass; server typecheck exit 0; mobile typecheck exit 0; .harness/evidence/M63zzzzzzza-T1-verifier.log) — commit c8c40038
 - T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, owner OK 2026-12-02 for 3 existing tests; resuming (uncommitted; .harness/evidence/M63zzzzzzza-T2-worker.log)
+- T2b — three approved test waits  Cheap/haiku, attempt 1, BLOCKED (edits applied uncommitted; featureRetrySkip.test.ts still 4 fail, needs a feature re-read not covered by the OK; .harness/evidence/M63zzzzzzza-T2b-worker.log)
 - T3 — stop/pause/failure  not started (Top/opus planned, DIFFICULT_CONCURRENCY)
 - Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
 
@@ -4557,6 +4558,24 @@ Give one class-level OK for these three same-kind changes (wait for the job to g
 
 Decision:
 Owner decision 2026-12-02 (given to the main session via a question): "Yes, add the waits (Recommended)". Approved exactly that one class of change to the three tests above (featureRetrySkip.test.ts, featureReplan.test.ts, featureTriesStoppedReason.test.ts): add a wait-past-getting-ready step before checking; in featureReplan, read the re-fetched feature; no expected values change. Any further assertion change needs a new owner OK. Milestone set back to IN_PROGRESS.
+
+--- Second escalation 2026-12-02 ---
+Problem:
+After the owner's 2026-12-02 OK, the three approved test edits were applied exactly (T2b, Cheap/haiku attempt 1). featureReplan.test.ts, featureTriesStoppedReason.test.ts and the new featureGettingReady.test.ts pass. featureRetrySkip.test.ts still fails: its M60-AC2 test reads the feature's request history (job_requests) from the copy fetched before the wait, so it sees 1 entry instead of 2 (line 251 `expect(entry.length).toBe(2)`, received 1). Passing it needs the same re-read the owner approved for featureReplan, but the OK named re-reading only for featureReplan. Three later tests in that file fail with 409 at line 161 (feature create refused), the follow-on already noted in the first escalation.
+
+Requirement/milestone affected:
+M63zzzzzzza-AC1, AC2, AC5 (FR263 (1),(2),(7); AC262).
+
+Attempts made:
+1. T1 Cheap/haiku attempt 1 PASS, committed c8c40038.
+2. T2 Top/opus attempt 4 built (uncommitted), BLOCKED on 3 existing tests; owner OK 2026-12-02 "Yes, add the waits (Recommended)".
+3. T2b Cheap/haiku attempt 1 (packet .harness/tasks/M63zzzzzzza-T2b.md): the 3 approved edits applied, no expect line changed (orchestrator checked git diff). Run of the 4 files: exit 1, 17 pass 4 fail, all in featureRetrySkip.test.ts (.harness/evidence/M63zzzzzzza-T2b-worker.log; orchestrator confirmed the failure lines). Typecheck exit 0; planReplay+redReplay exit 0, 16 pass.
+
+Remaining issue (exact change proposed; no expect line changes):
+server/src/http/featureRetrySkip.test.ts: insert before line 249 `const after = await waitFor(`/v1/features/${id}`, () => true, "re-read feature");` and change line 249 `const entry = f.job_requests.filter(...)` to `const entry = after.job_requests.filter(...)`. Then re-run; the three 409 failures are expected to clear (the failing test leaves its feature running, which blocks the next create); if they do not, that is a new escalation.
+
+Recommended decision:
+OK the same re-read in featureRetrySkip.test.ts (same kind as the featureReplan change already approved; expected values unchanged). Then a fresh implementation phase applies it, verifies T2+T2b, commits, and runs T3.
 
 ### Validation
 
