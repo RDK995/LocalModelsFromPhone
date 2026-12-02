@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4577,6 +4577,9 @@ server/src/http/featureRetrySkip.test.ts: insert before line 249 `const after = 
 Recommended decision:
 OK the same re-read in featureRetrySkip.test.ts (same kind as the featureReplan change already approved; expected values unchanged). Then a fresh implementation phase applies it, verifies T2+T2b, commits, and runs T3.
 
+Decision:
+Owner decision 2026-12-02 (given to the main session via a question): "Yes, fetch a fresh copy (Recommended)". Approved exactly the re-read in featureRetrySkip.test.ts proposed above (insert `const after = await waitFor(`/v1/features/${id}`, () => true, "re-read feature");` before line 249, line 249 reads `after.job_requests` instead of `f.job_requests`; no expected value changes). The owner was told the three 409 knock-on failures in that file should clear with it; if they do not, that is a new question. Milestone set back to IN_PROGRESS.
+
 ### Validation
 
 ### Review
@@ -4590,6 +4593,7 @@ OK the same re-read in featureRetrySkip.test.ts (same kind as the featureReplan 
 - Planned 2026-12-02 (FR263, requirements commit bd567ebd). Split at planning into M63zzzzzzza (job made first, rewrite inside, stop/pause/failure), M63zzzzzzzb (server-start recovery) and M63zzzzzzzc (phone wording) on the outcome; this part owns FR263 in state, the other two trace it. AC262 is dealt between them: five paths, same job id, stop/pause, job-making failure and unchanged behaviour here; restart rerun/stop in M63zzzzzzzb; feature row, Jobs tab and job page wording in M63zzzzzzzc.
 - Interpretation (recorded at planning): a check that makes any job record impossible (the feature itself gone) may still throw before a job is made, as today; every failure once the `getting_ready` job exists ends it `stuck` per FR263 (6). Until M63zzzzzzzb lands, a `getting_ready` job found at server start is handled by the existing start-up code only; that gap is M63zzzzzzzb's scope, not this milestone's.
 - Owner OK recorded 2026-12-02: "Yes, add the waits (Recommended)" - covers only the three listed wait/re-read test changes, expected values unchanged.
+- Owner OK recorded 2026-12-02: "Yes, fetch a fresh copy (Recommended)" - covers only the featureRetrySkip.test.ts M60-AC2 re-read (line 249 reads a re-fetched feature), expected values unchanged.
 - Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
