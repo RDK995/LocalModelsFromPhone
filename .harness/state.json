@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzza",
+  "current_milestone": "M63zzzzzzzb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -76675,10 +76675,10 @@
       "architecture": "C4, C16",
       "requirements": [],
       "traces": "FR263, AC262, FR105",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "81731f2918c8203c7bc442e247fdba77aed19531 on m63zzzzzzzb-getting-ready-restart",
       "as_built": null,
       "criteria": [
         {
@@ -76700,7 +76700,27 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "packet": ".harness/tasks/M63zzzzzzzb-T1.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "worker PASS; uncommitted; verifier not yet reported at handoff — not accepted"
+            }
+          ],
+          "status": "AWAITING_VERIFICATION",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "start-up hand-back reusing existing rewriteAndStart and stopGettingReady; clear test oracle"
+          }
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
