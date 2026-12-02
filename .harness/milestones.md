@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4531,7 +4531,7 @@ C4, C16, C1
 ### Evidence
 
 - T1 — getting_ready state + label  Cheap/haiku, attempt 1, PASS (verifier: server bun test gettingReadyState.test.ts exit 0 1 pass; server typecheck exit 0; mobile typecheck exit 0; .harness/evidence/M63zzzzzzza-T1-verifier.log) — commit c8c40038
-- T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, BLOCKED on owner OK for 3 existing tests (uncommitted; .harness/evidence/M63zzzzzzza-T2-worker.log)
+- T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, owner OK 2026-12-02 for 3 existing tests; resuming (uncommitted; .harness/evidence/M63zzzzzzza-T2-worker.log)
 - T3 — stop/pause/failure  not started (Top/opus planned, DIFFICULT_CONCURRENCY)
 - Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
 
@@ -4555,6 +4555,9 @@ Remaining issue (exact changes proposed; no expect line's expected value changes
 Recommended decision:
 Give one class-level OK for these three same-kind changes (wait for the job to get past "getting ready" before reading; every expected value unchanged). Then a fresh implementation phase applies them, runs the verifier on T2, commits it, and goes on to T3 (stop/pause/failure; packet .harness/tasks/M63zzzzzzza-T3.md).
 
+Decision:
+Owner decision 2026-12-02 (given to the main session via a question): "Yes, add the waits (Recommended)". Approved exactly that one class of change to the three tests above (featureRetrySkip.test.ts, featureReplan.test.ts, featureTriesStoppedReason.test.ts): add a wait-past-getting-ready step before checking; in featureReplan, read the re-fetched feature; no expected values change. Any further assertion change needs a new owner OK. Milestone set back to IN_PROGRESS.
+
 ### Validation
 
 ### Review
@@ -4567,6 +4570,7 @@ Give one class-level OK for these three same-kind changes (wait for the job to g
 
 - Planned 2026-12-02 (FR263, requirements commit bd567ebd). Split at planning into M63zzzzzzza (job made first, rewrite inside, stop/pause/failure), M63zzzzzzzb (server-start recovery) and M63zzzzzzzc (phone wording) on the outcome; this part owns FR263 in state, the other two trace it. AC262 is dealt between them: five paths, same job id, stop/pause, job-making failure and unchanged behaviour here; restart rerun/stop in M63zzzzzzzb; feature row, Jobs tab and job page wording in M63zzzzzzzc.
 - Interpretation (recorded at planning): a check that makes any job record impossible (the feature itself gone) may still throw before a job is made, as today; every failure once the `getting_ready` job exists ends it `stuck` per FR263 (6). Until M63zzzzzzzb lands, a `getting_ready` job found at server start is handled by the existing start-up code only; that gap is M63zzzzzzzb's scope, not this milestone's.
+- Owner OK recorded 2026-12-02: "Yes, add the waits (Recommended)" - covers only the three listed wait/re-read test changes, expected values unchanged.
 - Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
