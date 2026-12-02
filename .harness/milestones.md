@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4628,6 +4628,9 @@ Plus: test "paused while getting ready" by marking the feature paused in the fea
 Recommended decision:
 (b), with the pause tested by setting the feature paused directly.
 
+Decision:
+Owner decision 2026-12-02 (given to the main session via a question): "Stopped, but never blocks (Recommended)" - option (b): the job ends `stopped` as AC3/FR263 (4) is written, and server/src/jobs/jobQueue.ts is changed so a `stopped` job that never started (no worktree, never ran - e.g. stopped while getting_ready) does not hold the queue; queue behaviour for every job that exists today is unchanged. jobQueue.ts is added to T3's allowed files. The same choice applies to M63zzzzzzzb's restart case ("ends `stopped` as in (4)"). And "Yes, test it that way (Recommended)": the "paused while getting ready" case is tested by marking the feature paused directly in the feature store (no pause route is added). Milestone set back to IN_PROGRESS.
+
 ### Validation
 
 ### Review
@@ -4644,6 +4647,7 @@ Recommended decision:
 - Owner OK recorded 2026-12-02: "Yes, fetch a fresh copy (Recommended)" - covers only the featureRetrySkip.test.ts M60-AC2 re-read (line 249 reads a re-fetched feature), expected values unchanged.
 - Owner OK recorded 2026-12-02: "Yes, and same-kind fixes too (Recommended)" - the featureRetrySkip.test.ts job-3 wait before line 274, plus a standing class-level OK for this milestone: added waits (job/feature past getting ready or settled) or fresh re-reads after such a wait in existing tests, no expected value changed, each listed here. Any other assertion change still needs a new owner OK.
 - Existing-test changes made under the owner OKs (all waits/re-reads, no expect changed): featureRetrySkip.test.ts (wait past getting_ready after the retry, fresh feature re-read for job_requests, job-3 waiting_for_you wait before the M60-AC2 closing stop); featureReplan.test.ts (fresh feature re-read for job_requests); featureTriesStoppedReason.test.ts (wait past getting_ready before the stop).
+- Owner OK recorded 2026-12-02: "Stopped, but never blocks (Recommended)" - AC3 job ends `stopped`; jobQueue.ts changed so a never-started `stopped` job does not hold the queue (existing jobs' queue behaviour unchanged); applies to M63zzzzzzzb too. "Yes, test it that way (Recommended)" - pause-while-getting-ready tested by setting the feature paused directly.
 - OPTIONAL: featureGettingReady.test.ts AC1 (e) waits for `waiting_for_you || stuck` (looser than the AC wording); the following expect on the rewritten request still catches a fall-back, so not changed.
 - Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
 
