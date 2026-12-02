@@ -1,0 +1,359 @@
+M63zzzzzzza-T2 worker log; HEAD c8c40038557d0b416f5cc82b8663367932335773 (uncommitted changes on top)
+
+##### /tmp/gr_red.log
+=== RED run at c8c40038557d0b416f5cc82b8663367932335773 ===
+bun test v1.4.0 (1381054db)
+
+src/http/featureGettingReady.test.ts:
+210 |  */
+211 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+212 |   const f = await feature(id);
+213 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+214 |   const latest = entries[entries.length - 1];
+215 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 2"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:215:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:248:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (a) / AC2: approval moves to job 2: getting_ready before the reply; after it the same job carries the rewritten request and waits for the owner [5599.97ms]
+154 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+155 |   const deadline = Date.now() + 60000;
+156 |   for (;;) {
+157 |     const v = (await (await get(path)).json()) as any;
+158 |     if (ok(v)) return v;
+159 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature model's question did not fit the expected form 3 times: the reply has no true or false "enough". undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:159:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:269:33)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (b) / AC2: Try again at a job pause: getting_ready before the reply; three failed replies leave the same job with the planned request [60006.68ms]
+210 |  */
+211 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+212 |   const f = await feature(id);
+213 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+214 |   const latest = entries[entries.length - 1];
+215 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 1"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:215:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:303:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (c) / AC2 (FR128): Try again at make_job with a note: getting_ready before the reply; the note reaches the rewrite and stays on the same job [190.36ms]
+154 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+155 |   const deadline = Date.now() + 60000;
+156 |   for (;;) {
+157 |     const v = (await (await get(path)).json()) as any;
+158 |     if (ok(v)) return v;
+159 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature model's question did not fit the expected form 3 times: the reply has no true or false "enough". undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:159:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:191:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:318:33)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (d): skip makes job 2 getting_ready before the reply, then it waits for the owner [60021.67ms]
+210 |  */
+211 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+212 |   const f = await feature(id);
+213 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+214 |   const latest = entries[entries.length - 1];
+215 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 1"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:215:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:342:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (e): an approved re-plan makes its from_index job getting_ready before the reply, then it waits for the owner [250.87ms]
+154 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+155 |   const deadline = Date.now() + 60000;
+156 |   for (;;) {
+157 |     const v = (await (await get(path)).json()) as any;
+158 |     if (ok(v)) return v;
+159 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature model's question did not fit the expected form 3 times: the reply has no true or false "enough". undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:159:42)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC2 (FR132): Try again after approved checks: getting_ready before the reply; the same job then carries the approved checks, proposes nothing and is queued [60005.08ms]
+
+ 1 pass
+ 6 fail
+ 23 expect() calls
+Ran 7 tests across 1 file. [187.07s]
+exit 1
+
+##### /tmp/gr_red2.log
+=== RED run 2 at c8c40038557d0b416f5cc82b8663367932335773 (featureRewrite.ts unchanged; jobs.ts create refactored only) ===
+bun test v1.4.0 (1381054db)
+
+src/http/featureGettingReady.test.ts:
+218 |  */
+219 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+220 |   const f = await feature(id);
+221 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+222 |   const latest = entries[entries.length - 1];
+223 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 2"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:223:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:256:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (a) / AC2: approval moves to job 2: getting_ready before the reply; after it the same job carries the rewritten request and waits for the owner [6029.80ms]
+218 |  */
+219 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+220 |   const f = await feature(id);
+221 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+222 |   const latest = entries[entries.length - 1];
+223 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 1"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:223:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:282:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (b) / AC2: Try again at a job pause: getting_ready before the reply; three failed replies leave the same job with the planned request [702.02ms]
+218 |  */
+219 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+220 |   const f = await feature(id);
+221 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+222 |   const latest = entries[entries.length - 1];
+223 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 1"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:223:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:311:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (c) / AC2 (FR128): Try again at make_job with a note: getting_ready before the reply; the note reaches the rewrite and stays on the same job [754.43ms]
+218 |  */
+219 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+220 |   const f = await feature(id);
+221 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+222 |   const latest = entries[entries.length - 1];
+223 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 2"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:223:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:332:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (d): skip makes job 2 getting_ready before the reply, then it waits for the owner [730.93ms]
+218 |  */
+219 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+220 |   const f = await feature(id);
+221 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+222 |   const latest = entries[entries.length - 1];
+223 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 1"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:223:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:350:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC1 (e): an approved re-plan makes its from_index job getting_ready before the reply, then it waits for the owner [710.30ms]
+218 |  */
+219 | async function expectGettingReady(id: string, index: number, planned: string, earlier?: string): Promise<string> {
+220 |   const f = await feature(id);
+221 |   const entries = (f.jobs ?? []).filter((e: any, i: number) => (e.index ?? i + 1) === index);
+222 |   const latest = entries[entries.length - 1];
+223 |   expect(latest && latest.id !== earlier ? "a new job listed for the index" : `no new job listed for job ${index}`).toBe("a new job listed for the index");
+                                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "a new job listed for the index"
+Received: "no new job listed for job 1"
+
+      at expectGettingReady (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:223:117)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:369:32)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC2 (FR132): Try again after approved checks: getting_ready before the reply; the same job then carries the approved checks, proposes nothing and is queued [704.43ms]
+
+ 1 pass
+ 6 fail
+ 41 expect() calls
+Ran 7 tests across 1 file. [10.19s]
+exit 1
+
+##### /tmp/gr_green.log
+=== GREEN run ===
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 103 expect() calls
+Ran 7 tests across 1 file. [10.14s]
+exit 0
+
+##### /tmp/gr_g1a.log
+=== group 1a ===
+bun test v1.4.0 (1381054db)
+
+src/http/featureRetrySkip.test.ts:
+243 |     const f = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === 3, "retry job listed");
+244 |     const retry = f.jobs[2];
+245 |     expect(retry.id).not.toBe(job2);
+246 |     expect(retry.index).toBe(2);
+247 |     expect(f.jobs[1].outcome).toBe("stuck");
+248 |     expect(rewriteCalls().length - before).toBe(1);
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:248:44)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, keeping its approved checks (FR132), and signing it off moves the feature on [14390.62ms]
+156 | 
+157 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+158 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+159 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+160 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+161 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:161:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:187:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:276:26)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip is refused when a later job builds on the paused one, and the feature stays paused [2.63ms]
+156 | 
+157 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+158 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+159 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+160 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+161 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:161:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:292:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip goes on to the next job when nothing builds on the paused one [0.64ms]
+156 | 
+157 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+158 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+159 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+160 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+161 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:161:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:312:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skipping the last job makes the feature done [0.60ms]
+
+src/http/featureReplan.test.ts:
+293 |     expect(f.jobs[2].index).toBe(2);
+294 |     expect(f.jobs[2].title).toBe("New job 1");
+295 |     const made = await waitFor(`/v1/jobs/${f.jobs[2].id}`, (j) => j.state === "waiting_for_you", "waiting_for_you");
+296 |     expect(made.request).toBe("Rewritten new job 2");
+297 |     const entry = f.job_requests.filter((r: any) => r.index === 2);
+298 |     expect(entry[entry.length - 1].planned_request).toBe("Do the new change 1");
+                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: "Do the new change 1"
+Received: "Do the change number 2"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:298:53)
+(fail) a paused feature is re-planned (M60-T4, FR106) > M60-AC4: re-plan asks for a new list with the handoff note and reason; approving keeps the branch and checks and makes the new job 2 [14655.36ms]
+165 | 
+166 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+167 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+168 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+169 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+170 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:170:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:196:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:303:26)
+(fail) a paused feature is re-planned (M60-T4, FR106) > M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed [1.26ms]
+165 | 
+166 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+167 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+168 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+169 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+170 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:170:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:196:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:335:26)
+(fail) a paused feature is re-planned (M60-T4, FR106) > a re-plan whose reply never fits pauses the feature again with its choices [0.78ms]
+
+ 13 pass
+ 7 fail
+ 328 expect() calls
+Ran 20 tests across 4 files. [38.12s]
+exit 1
+
+##### /tmp/gr_g1b.log
+=== group 1b ===
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 329 expect() calls
+Ran 22 tests across 4 files. [97.76s]
+exit 0
+
+##### /tmp/gr_g2.log
+=== group 2 ===
+bun test v1.4.0 (1381054db)
+
+src/http/featureTriesStoppedReason.test.ts:
+128 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+129 |   const deadline = Date.now() + 60000;
+130 |   for (;;) {
+131 |     const v = (await (await get(path)).json()) as any;
+132 |     if (ok(v)) return v;
+133 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable questions in 3 attempts.","failing_check":null,"output":"","steps_tried":[]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTriesStoppedReason.test.ts:133:42)
+(fail) a feature's job entry says why that try stopped (M63zh, FR133) > M63zh-AC2: a thrown-away job's entry says 'Thrown away.' [60111.56ms]
+
+ 30 pass
+ 1 fail
+ 148 expect() calls
+Ran 31 tests across 8 files. [117.20s]
+exit 1
+
+##### typecheck
+$ tsc --noEmit
+exit 0

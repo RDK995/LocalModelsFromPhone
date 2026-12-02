@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4529,6 +4529,31 @@ C4, C16, C1
 24c44e2f0be1a58e5f2bde033000f043fe29ce8d on m63zzzzzzza-getting-ready-job
 
 ### Evidence
+
+- T1 — getting_ready state + label  Cheap/haiku, attempt 1, PASS (verifier: server bun test gettingReadyState.test.ts exit 0 1 pass; server typecheck exit 0; mobile typecheck exit 0; .harness/evidence/M63zzzzzzza-T1-verifier.log) — commit c8c40038
+- T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, BLOCKED on owner OK for 3 existing tests (uncommitted; .harness/evidence/M63zzzzzzza-T2-worker.log)
+- T3 — stop/pause/failure  not started (Top/opus planned, DIFFICULT_CONCURRENCY)
+- Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
+
+### Human Escalation
+
+Problem:
+T2 (job made first as getting_ready, rewrite inside it) is built and its 7 new tests pass (server/src/http/featureGettingReady.test.ts; red seen on all five paths + carried checks before the change; typecheck exit 0). Three EXISTING tests now fail because each reads the feature's job list the moment the new job appears and assumes the rewrite already finished - exactly the class AC5/AC262 says needs the owner's OK. None edited.
+
+Requirement/milestone affected:
+M63zzzzzzza-AC1, AC2, AC5 (FR263 (1),(2),(7); AC262).
+
+Attempts made:
+1. T1 Cheap/haiku attempt 1 PASS, verified, committed c8c40038 (getting_ready JobState + "Getting ready" label + guard test).
+2. T2 Top/opus attempt 4 (routed Top: DIFFICULT_CONCURRENCY): implementation done, worker returned BLOCKED on three existing tests (worker log .harness/evidence/M63zzzzzzza-T2-worker.log). Orchestrator confirmed the cited lines read the list before the rewrite returns. T2's code is left UNCOMMITTED in the tree on m63zzzzzzza-getting-ready-job (server/src/jobs/jobs.ts, featureJobs.ts, featureRewrite.ts, server/src/http/featureRoutes.ts, new featureGettingReady.test.ts) pending this decision; not yet verified by the verifier.
+
+Remaining issue (exact changes proposed; no expect line's expected value changes):
+(1) server/src/http/featureRetrySkip.test.ts after line 244: add `await waitFor(`/v1/jobs/${retry.id}`, (j) => j.state !== "getting_ready", "past getting ready")` so line 248 `expect(rewriteCalls().length - before).toBe(1)` reads after the rewrite. (Lines ~161/276 failures are follow-on 409s.)
+(2) server/src/http/featureReplan.test.ts line 297: read `job_requests` from a re-read feature (`const after = await feature(id)` after the line-295 wait) instead of `f`, so line 298 `expect(entry[entry.length - 1].planned_request).toBe("Do the new change 1")` sees the entry the rewrite adds. Same expected value. (Two other failures follow on.)
+(3) server/src/http/featureTriesStoppedReason.test.ts before line 216's stop: add `await waitFor(`/v1/jobs/${f.jobs[1].id}`, (j) => j.state !== "getting_ready", "past getting ready")` so the still-running rewrite stops eating the next test's (line 219) replies.
+
+Recommended decision:
+Give one class-level OK for these three same-kind changes (wait for the job to get past "getting ready" before reading; every expected value unchanged). Then a fresh implementation phase applies them, runs the verifier on T2, commits it, and goes on to T3 (stop/pause/failure; packet .harness/tasks/M63zzzzzzza-T3.md).
 
 ### Validation
 
