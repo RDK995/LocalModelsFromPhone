@@ -4555,6 +4555,125 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 - T2: isMoreContextOption is verb-led (ask/request/get/give me/gather/look up ... more context/information/details); a phrase like "Try again with more details" is kept.
 - Untracked server/src/jobs/orkerTurn.ts (0 bytes, 2026-11-10) and server/scripts/e2e-runner-package.test.ts (2026-11-07) predate this milestone; left alone (ownership unclear).
 
+## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
+
+Status: TODO
+
+### Outcome
+
+FR263 (server, AC262 main part). Split at planning from FR263 on the outcome: this part makes the job first and moves the FR105 rewrite inside it, demonstrable through HTTP on its own; M63zzzzzzzb is the server-start recovery of a getting_ready job; M63zzzzzzzc is the phone's Getting ready wording. Split signals: CONCURRENCY_LIFECYCLE (a job record now exists while the feature model's rewrite runs in the background, and the job's lifecycle starts before its first step) and MULTIPLE_OUTCOMES (job-first on every path, restart recovery, phone wording), touching server, shared and phone. All five paths (approval moving to the next job featureJobs.ts ~243, retryFeatureJob / Try again featureRoutes.ts ~629, pause try_again ~682, skip ~717, replan from_index ~496) reach the job through one funnel, `makeFeatureJobWithRewrite` in server/src/jobs/featureRewrite.ts (wired as makeRewrittenJob, featureRoutes.ts ~104), which today rewrites first and only then calls startFeatureJob -> JobService.create; after this milestone the job record is made first in new state `getting_ready` (JobState in server/src/jobs/jobStore.ts and shared/api.ts; mobile JOB_STATE_LABELS gets "Getting ready" so the app typecheck stays green), the rewrite runs for it, and the same job then moves on to its first step. Size/shape: 5 criteria; real entry point through HTTP (feature routes and GET /v1/jobs/{id}).
+
+Owns: FR263. Traces to: FR263, AC262, FR105, FR106, FR128, FR132, FR101. Depends on: M63zzzzzzz.
+
+### Architecture
+
+C4, C16, C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzza-AC1**: For each path in FR263 (1) - approval moving the feature to its next job, Try again (retryFeatureJob), the pause try_again, skip, and replan from_index - with the feature model's rewrite reply held back, GET /v1/jobs/{id} and GET /v1/features/{id} through HTTP show a job record in state `getting_ready`, linked to the feature, listed in `feature.jobs` for its index (FR106 latest try wins), with the planned request as its request, before the rewrite reply arrives; each path's test fails at Baseline (red seen) (FR263 (1), AC262).
+- [ ] **M63zzzzzzza-AC2**: When the rewrite reply arrives, the same job id carries the rewritten request (or the planned request after three failed attempts), with `planned_request`, `request_rewrite` and `handoff_note` recorded on it and the `request_rewritten` / `request_rewrite_failed` event added as today, the FR128 try-again note and FR132 carried checks passed as today, and it moves on to the first step it takes today (clarifying, or the carried-checks path); exactly one job record exists for that try (FR263 (2), AC262).
+- [ ] **M63zzzzzzza-AC3**: Stopping or pausing the feature while its job is `getting_ready` ends that job `stopped` with a reason naming the feature stop or pause; when the rewrite then finishes no later step starts and the job stays `stopped`; it is never left `getting_ready` (FR263 (4), AC262).
+- [ ] **M63zzzzzzza-AC4**: A failure that today throws from making the job (and pauses the feature) still pauses the feature; the `getting_ready` job made for that try ends `stuck` with that reason, and the feature's Try again then works as today, making a new `getting_ready` try (FR263 (6), AC262).
+- [ ] **M63zzzzzzza-AC5**: `getting_ready` is a JobState in server/src/jobs/jobStore.ts and shared/api.ts and mobile JOB_STATE_LABELS maps it to "Getting ready"; a job outside a feature (POST /v1/jobs) never enters `getting_ready`; models, attempt counts, the rewrite prompt and its result, the queue and everything after the job's first step are unchanged; existing tests' assertions unchanged except where a test names the job list before the rewrite returns, each such change listed and the owner's OK recorded before it is accepted; server typecheck, app typecheck and the focused tests pass with counts recorded (FR263 (7), AC262).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-12-02 (FR263, requirements commit bd567ebd). Split at planning into M63zzzzzzza (job made first, rewrite inside, stop/pause/failure), M63zzzzzzzb (server-start recovery) and M63zzzzzzzc (phone wording) on the outcome; this part owns FR263 in state, the other two trace it. AC262 is dealt between them: five paths, same job id, stop/pause, job-making failure and unchanged behaviour here; restart rerun/stop in M63zzzzzzzb; feature row, Jobs tab and job page wording in M63zzzzzzzc.
+- Interpretation (recorded at planning): a check that makes any job record impossible (the feature itself gone) may still throw before a job is made, as today; every failure once the `getting_ready` job exists ends it `stuck` per FR263 (6). Until M63zzzzzzzb lands, a `getting_ready` job found at server start is handled by the existing start-up code only; that gap is M63zzzzzzzb's scope, not this milestone's.
+- Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
+
+## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
+
+Status: TODO
+
+### Outcome
+
+FR263 (5) (AC262 restart part). Second part of the planning split of FR263 (see M63zzzzzzza). Today server start-up in server/src/jobs/jobs.ts (~1074-1100) turns a job caught mid-step into `interrupted`; a `getting_ready` job is instead handed back to the feature: if its feature is running, its rewrite restarts from the beginning for the same job (no owner action, same job id, one record) and it goes on as in M63zzzzzzza; if its feature is no longer running (paused, stopped, done or gone) it ends `stopped` with a reason naming that. FR263 is owned in state by M63zzzzzzza; this part traces it. Size/shape: 3 criteria; real entry point is a server start over saved jobs and features, read back through GET /v1/jobs/{id}; one signal (CONCURRENCY_LIFECYCLE, start-up ownership of a getting_ready job) with the seam already cut.
+
+Owns: none (traces only). Traces to: FR263, AC262, FR105. Depends on: M63zzzzzzza.
+
+### Architecture
+
+C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzzb-AC1**: A server started over saved state holding a `getting_ready` job whose feature is running reruns that job's rewrite from the beginning with no owner action; after the rewrite reply the same job id carries the rewritten (or planned) request and moves on to its usual first step, with exactly one job record for that try, read back through GET /v1/jobs/{id}; the test fails at Baseline (red seen) (FR263 (5), AC262).
+- [ ] **M63zzzzzzzb-AC2**: A server started over saved state holding a `getting_ready` job whose feature is not running (paused, stopped, done, or no longer found) ends that job `stopped` with a reason naming the feature's state; it is not marked `interrupted` and never left `getting_ready` (FR263 (5), AC262).
+- [ ] **M63zzzzzzzb-AC3**: Tests are new files only; existing tests' assertions unchanged (the existing interrupted-at-start tests keep passing); server typecheck and the focused tests pass with counts recorded (AC262).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-12-02 (FR263 (5)), second part of the planning split recorded under M63zzzzzzza.
+
+## M63zzzzzzzc — The phone shows a Getting ready feature job on the feature row, the Jobs tab and its job page, saying it is fitting the job to the code and when it is waiting for the Mac
+
+Status: TODO
+
+### Outcome
+
+FR263 (3) and the phone part of AC262. Third part of the planning split of FR263 (see M63zzzzzzza). M63zzzzzzza adds the `getting_ready` state and its "Getting ready" label; this part makes sure the feature's job row (mobile/src/ui/featureScreen.ts and the feature screen) and the Jobs tab show it, and that the job page (mobile/src/app/job/[id].tsx) for a `getting_ready` job says in plain words that it is fitting the job to the code as it is now, with the elapsed time, says it is waiting for the Mac when the feature's `waiting_for_mac` (FR101) is set, offers Open feature and offers no Delete or Try again of its own. FR263 is owned in state by M63zzzzzzza; this part traces it. Size/shape: 4 criteria; real entry point is the app server client data and the job and feature page renders, as for M63zzzzzzu; no complexity signal (phone only).
+
+Owns: none (traces only). Traces to: FR263, AC262, FR101, FR127. Depends on: M63zzzzzzza.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzzc-AC1**: A feature whose current job is `getting_ready` shows "Getting ready" on that job's row on the feature screen and on the job's line in the Jobs tab (FR263 (1), AC262).
+- [ ] **M63zzzzzzzc-AC2**: The job page for a `getting_ready` job says in plain words that it is fitting the job to the code as it is now, with the time elapsed since the job was made; when the job's feature has `waiting_for_mac` set it says the job is waiting for the Mac instead (FR263 (3), AC262).
+- [ ] **M63zzzzzzzc-AC3**: The job page for a `getting_ready` job offers Open feature (to its feature) and offers no Delete and no Try again of its own (FR263 (3), AC262).
+- [ ] **M63zzzzzzzc-AC4**: Tests are new or added cases only; existing tests' assertions unchanged; app typecheck and the focused tests pass with counts recorded (AC262).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-12-02 (FR263 (3)), third part of the planning split recorded under M63zzzzzzza.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
