@@ -4615,7 +4615,7 @@ Cycle 2 (Mid/sonnet, reason MID_TASK_IN_DIFF, correction diff 4e29deea..dcd5a982
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4631,9 +4631,9 @@ C4, C16
 
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzzb-AC1**: A server started over saved state holding a `getting_ready` job whose feature is running reruns that job's rewrite from the beginning with no owner action; after the rewrite reply the same job id carries the rewritten (or planned) request and moves on to its usual first step, with exactly one job record for that try, read back through GET /v1/jobs/{id}; the test fails at Baseline (red seen) (FR263 (5), AC262).
-- [ ] **M63zzzzzzzb-AC2**: A server started over saved state holding a `getting_ready` job whose feature is not running (paused, stopped, done, or no longer found) ends that job `stopped` with a reason naming the feature's state; it is not marked `interrupted` and never left `getting_ready` (FR263 (5), AC262).
-- [ ] **M63zzzzzzzb-AC3**: Tests are new files only; existing tests' assertions unchanged (the existing interrupted-at-start tests keep passing); server typecheck and the focused tests pass with counts recorded (AC262).
+- [x] **M63zzzzzzzb-AC1**: A server started over saved state holding a `getting_ready` job whose feature is running reruns that job's rewrite from the beginning with no owner action; after the rewrite reply the same job id carries the rewritten (or planned) request and moves on to its usual first step, with exactly one job record for that try, read back through GET /v1/jobs/{id}; the test fails at Baseline (red seen) (FR263 (5), AC262).
+- [x] **M63zzzzzzzb-AC2**: A server started over saved state holding a `getting_ready` job whose feature is not running (paused, stopped, done, or no longer found) ends that job `stopped` with a reason naming the feature's state; it is not marked `interrupted` and never left `getting_ready` (FR263 (5), AC262).
+- [x] **M63zzzzzzzb-AC3**: Tests are new files only; existing tests' assertions unchanged (the existing interrupted-at-start tests keep passing); server typecheck and the focused tests pass with counts recorded (AC262).
 
 ### Baseline
 
@@ -4641,9 +4641,16 @@ C4, C16
 
 ### Evidence
 
-- CONTINUE handoff (2026-12-02): T1 (packet .harness/tasks/M63zzzzzzzb-T1.md, Mid/sonnet ORDINARY_IMPLEMENTATION) attempt 3 returned PASS; its changes are UNCOMMITTED in the working tree (server/src/jobs/featureRewrite.ts, server/src/jobs/featureJobs.ts, server/src/http/featureRoutes.ts, new server/src/http/featureGettingReadyRestart.test.ts; worker log .harness/evidence/M63zzzzzzzb-T1-worker.log, red log .harness/evidence/M63zzzzzzzb-T1-red.log). Independent verification was dispatched but had not reported when this phase handed off: NOT yet accepted. Next phase: re-run the verifier on T1 against baseline, judge, commit, then set REVIEW.
+- T1 — getting_ready hand-back at server start (packet .harness/tasks/M63zzzzzzzb-T1.md): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS; commit b5732499. Hook in server/src/http/featureRoutes.ts (buildFeatureRoutes, once at build), new resumeGettingReadyJob in server/src/jobs/featureRewrite.ts reusing rewriteAndStart, gettingReadyStartupStoppedWords in server/src/jobs/featureJobs.ts; jobs.ts unchanged (recover() never touched getting_ready).
+- M63zzzzzzzb-AC1: featureGettingReadyRestart.test.ts AC1 red at 81731f29 ("stayed getting_ready/null, wanted waiting_for_you", .harness/evidence/M63zzzzzzzb-T1-verifier-baseline-red.log), green after.
+- M63zzzzzzzb-AC2: same file, it.each paused / stopped / done / gone, all four red at baseline, green after; stopped event detail "Stopped at server start because the feature was paused." / "was stopped." / "was done." / "could no longer be found."; no interrupted event.
+- M63zzzzzzzb-AC3: only a new test file; no tracked test changed; packet run 6 files 30 pass 0 fail exit 0 (.harness/evidence/M63zzzzzzzb-T1-verifier.log); typecheck exit 0; planReplay + redReplay 16 pass 0 fail (.harness/evidence/M63zzzzzzzb-T1-orchestrator-check.log).
 
 ### Validation
+
+- cd server && bun test ./src/http/featureGettingReadyRestart.test.ts ./src/http/featureGettingReady.test.ts ./src/http/featureGettingReadyStop.test.ts ./src/http/jobsRestart.test.ts ./src/jobs/gettingReadyState.test.ts ./src/jobs/jobQueueNeverStarted.test.ts
+- cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+- cd server && bun run typecheck
 
 ### Review
 
@@ -4654,6 +4661,7 @@ C4, C16
 ### Follow-ups
 
 - Planned 2026-12-02 (FR263 (5)), second part of the planning split recorded under M63zzzzzzza.
+- Not covered by a test: the start-up path with feature rewrite off (job ended stopped "Stopped at server start because feature jobs cannot be made ready again here."), and a start-up rerun that throws (stuck + feature paused).
 
 ## M63zzzzzzzc — The phone shows a Getting ready feature job on the feature row, the Jobs tab and its job page, saying it is fitting the job to the code and when it is waiting for the Mac
 
