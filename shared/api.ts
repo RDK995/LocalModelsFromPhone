@@ -162,10 +162,11 @@ export interface CreateProjectResponse {
   project: Extract<Project, { state: "ready" }>;
 }
 
-/** FR65: the eleven states a job can show. Mirrors server/src/jobs/jobStore.ts. */
+/** FR65: the states a job can show. Mirrors server/src/jobs/jobStore.ts. */
 export type JobState =
   | "clarifying"
   | "waiting_for_you"
+  | "getting_ready"
   | "queued"
   | "running"
   | "stuck"

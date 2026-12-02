@@ -23,6 +23,7 @@ import { loadJob } from "./jobDelete";
 export const JOB_STATE_LABELS: Record<JobState, string> = {
   clarifying: "Clarifying",
   waiting_for_you: "Waiting for you",
+  getting_ready: "Getting ready",
   queued: "Queued",
   running: "Running",
   stuck: "Stuck",

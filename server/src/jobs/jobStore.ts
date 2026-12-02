@@ -16,10 +16,11 @@ import type { PlannedTask } from "./taskPlan";
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
 export const DEFAULT_WORKTREES_DIR = join(homedir(), ".phone-models", "worktrees");
 
-/** FR65: the eleven states a job can show, and no others. */
+/** FR65: the states a job can show, and no others. */
 export type JobState =
   | "clarifying"
   | "waiting_for_you"
+  | "getting_ready"
   | "queued"
   | "running"
   | "stuck"
