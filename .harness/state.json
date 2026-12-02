@@ -76776,7 +76776,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR263, AC262, FR101, FR127",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9f66a60f73557bc2ce6884607dd56267509ad192 on m63zzzzzzzc-getting-ready-phone",
@@ -76786,33 +76786,112 @@
           "id": "M63zzzzzzzc-AC1",
           "text": "A feature whose current job is `getting_ready` shows \"Getting ready\" on that job's row on the feature screen and on the job's line in the Jobs tab (FR263 (1), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureGettingReadyRow.test.ts (T1, 75b0d237)"
+          ]
         },
         {
           "id": "M63zzzzzzzc-AC2",
           "text": "The job page for a `getting_ready` job says in plain words that it is fitting the job to the code as it is now, with the time elapsed since the job was made; when the job's feature has `waiting_for_mac` set it says the job is waiting for the Mac instead (FR263 (3), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobGettingReady.test.ts; mobile/src/app-routing/jobGettingReady.structure.test.ts (T2/T2b, 17b9404e)"
+          ]
         },
         {
           "id": "M63zzzzzzzc-AC3",
           "text": "The job page for a `getting_ready` job offers Open feature (to its feature) and offers no Delete and no Try again of its own (FR263 (3), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobGettingReady.test.ts; mobile/src/app-routing/jobGettingReady.structure.test.ts (T2/T2b, 17b9404e)"
+          ]
         },
         {
           "id": "M63zzzzzzzc-AC4",
           "text": "Tests are new or added cases only; existing tests' assertions unchanged; app typecheck and the focused tests pass with counts recorded (AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "no tracked test file changed (verifiers); T1 110/0, T2+T2b 48/0, tsc exit 0"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "packet": ".harness/tasks/M63zzzzzzzc-T1.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "worker PASS; verifier PASS (packet run 110 pass/0 fail exit 0, tsc exit 0); label already shown, tests-only, no source change"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "feature-screen data path unknown in advance; fix might be needed"
+          },
+          "commit": "75b0d237",
+          "evidence": ".harness/evidence/M63zzzzzzzc-T1-verifier.log"
+        },
+        {
+          "id": "T2",
+          "packet": ".harness/tasks/M63zzzzzzzc-T2.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "worker PASS, verifier FAIL: 46 pass/0 fail exit 0 and tsc clean, but no test named against AC3 no-Try-again or the tryFeature wiring; implementation kept, gap routed as T2b"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure helper plus wiring into 1100-line job page"
+          },
+          "commit": "17b9404e",
+          "evidence": ".harness/evidence/M63zzzzzzzc-T2-verifier.log"
+        },
+        {
+          "id": "T2b",
+          "packet": ".harness/tasks/M63zzzzzzzc-T2b.md",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "worker PASS; verifier PASS on T2+T2b together (48 pass/0 fail exit 0, tsc exit 0, no tracked test changed)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two stated structure assertions in one new test file"
+          },
+          "commit": "17b9404e",
+          "evidence": ".harness/evidence/M63zzzzzzzc-T2b-verifier.log"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd mobile && bun test src/ui/featureGettingReadyRow.test.ts src/ui/featurePlan.test.ts src/ui/featureLatestTry.test.ts src/ui/jobsScreen.test.ts src/ui/jobGettingReady.test.ts src/app-routing/jobGettingReady.structure.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts",
+        "cd mobile && bun run typecheck",
+        "git diff 9f66a60f HEAD -- server shared  (must be empty)"
+      ],
       "follow_ups": [
-        "Planned 2026-12-02 (FR263 (3)), third part of the planning split recorded under M63zzzzzzza."
+        "Planned 2026-12-02 (FR263 (3)), third part of the planning split recorded under M63zzzzzzza.",
+        "Before the phone has fetched the job list, a getting_ready job's feature row says \"In progress\" (Features card \"Started\"); it reads \"Getting ready\" once the jobs fetch returns it (existing behaviour, pinned by featureGettingReadyRow.test.ts case 4).",
+        "Job page imports canDeleteOnJobPage as canDelete so the existing jobDelete.structure.test.ts assertion `{canDelete(job) && (` keeps matching unchanged (AC4); a rename would need an owner OK to edit that assertion.",
+        "Job page coverage is helper tests plus source-structure tests (project pattern); nothing renders the page."
       ],
       "depends_on": [
         "M63zzzzzzza"

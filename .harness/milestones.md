@@ -4510,7 +4510,7 @@ C4, C16
 
 ## M63zzzzzzzc — The phone shows a Getting ready feature job on the feature row, the Jobs tab and its job page, saying it is fitting the job to the code and when it is waiting for the Mac
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4537,7 +4537,14 @@ C1, C2
 
 ### Evidence
 
+- T1 — AC1 feature row / Features card / Jobs tab label   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — tests only, label already shown via featureJobRows / toFeatureCards / toJobRows. Commit 75b0d237. Verifier: `.harness/evidence/M63zzzzzzzc-T1-verifier.log` (110 pass, 0 fail, tsc exit 0).
+- T2 — AC2/AC3 job page getting-ready section   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, FAIL at verification only: implementation and run passed (46/0, tsc clean) but nothing tested AC3 "no Try again" or the fetched-feature wiring; implementation kept, gap routed as T2b. `.harness/evidence/M63zzzzzzzc-T2-verifier.log`.
+- T2b — the two missing structure cases   Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. T2+T2b verified together and committed 17b9404e. `.harness/evidence/M63zzzzzzzc-T2b-verifier.log` (48 pass, 0 fail, tsc exit 0; no tracked test file changed).
+- New mobile/src/ui/jobGettingReady.ts: gettingReadyView (GETTING_READY_LINE / GETTING_READY_WAITING_LINE, elapsed via formatElapsed, featureId) and canDeleteOnJobPage; job page renders job-getting-ready-line / -elapsed / -feature-link (Open feature to /feature/<id>).
+
 ### Validation
+
+`cd mobile && bun test src/ui/featureGettingReadyRow.test.ts src/ui/featurePlan.test.ts src/ui/featureLatestTry.test.ts src/ui/jobsScreen.test.ts src/ui/jobGettingReady.test.ts src/app-routing/jobGettingReady.structure.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bun run typecheck`, plus `git diff 9f66a60f HEAD -- server shared` must be empty — the reviewer runs it once. Per-task verifier runs: T1 110 pass 0 fail (4 files), tsc exit 0; T2+T2b 48 pass 0 fail (5 files), tsc exit 0. Focused subset only, per owner instruction.
 
 ### Review
 
@@ -4548,6 +4555,9 @@ C1, C2
 ### Follow-ups
 
 - Planned 2026-12-02 (FR263 (3)), third part of the planning split recorded under M63zzzzzzza.
+- Before the phone has fetched the job list, a getting_ready job's feature row says "In progress" (Features card "Started"); it reads "Getting ready" once the jobs fetch returns it (existing behaviour, pinned by featureGettingReadyRow.test.ts case 4).
+- Job page imports canDeleteOnJobPage as canDelete so the existing jobDelete.structure.test.ts assertion `{canDelete(job) && (` keeps matching unchanged (AC4); a rename would need an owner OK to edit that assertion.
+- Job page coverage is helper tests plus source-structure tests (project pattern); nothing renders the page.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
