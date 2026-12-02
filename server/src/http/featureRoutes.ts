@@ -12,7 +12,7 @@ import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/s
 import { createFeatureBranch } from "../jobs/worktree";
 import { needsScreen } from "../jobs/screenKit";
 import { layScreenKit } from "../jobs/screenKitLay";
-import { alreadyDoneEvidence, type CarriedChecks, currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobAlreadyDone, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { alreadyDoneEvidence, type CarriedChecks, currentJobId, gettingReadyStoppedWords, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobAlreadyDone, onFeatureJobApproved, onFeatureJobEnded, replaceFeatureChecksOfJob, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
@@ -112,6 +112,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         createGettingReadyJob: (p, r, link, note, carried) => jobService!.createGettingReady(p, r, link, note, carried),
         startGettingReadyJob: (id, language, request, record) => jobService!.startGettingReady(id, language, request, record),
         stuckGettingReadyJob: (id, reason) => jobService!.stuckGettingReady(id, reason),
+        stopGettingReadyJob: (id, reason) => jobService!.stopGettingReady(id, reason),
         chat: featureModel!,
         projectFolder,
         getJob: (id) => jobService!.get(id),
@@ -598,6 +599,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
               await jobService.throwAway(jobId, true, confirmReply);
             } else if (["clarifying", "waiting_for_you", "queued"].includes(job.state) && !job.worktree) {
               jobService.cancel(jobId);
+            } else if (job.state === "getting_ready") {
+              // FR263 (4): a job still getting ready ends stopped; when its rewrite reply comes nothing starts for it.
+              jobService.stopGettingReady(jobId, gettingReadyStoppedWords("stopped"));
             }
           } catch (error) {
             if (error instanceof ReplyInProgressError) {

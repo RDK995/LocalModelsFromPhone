@@ -288,4 +288,61 @@ describe("a getting_ready job is never left getting_ready (M63zzzzzzza-T3, FR263
     expect((await job(failed)).state).toBe("stuck");
     expect((await jobsOf(id, 1)).map((x) => x.id).filter((x) => x !== jobId).sort()).toEqual([failed, retried].sort());
   }, 600000);
+
+  /**
+   * Releases the held rewrite with `replies` = [rewrite reply, questions reply]; waits until the rewrite took its reply, then a little
+   * longer, so a clarify step that wrongly started would have taken the questions reply.
+   */
+  async function releaseAndSettle(release: () => void): Promise<void> {
+    releaseHeld = null;
+    release();
+    for (const deadline = Date.now() + 60000; replies.length > 1 && Date.now() < deadline; ) await Bun.sleep(20);
+    await Bun.sleep(1000);
+  }
+
+  /** The job ended stopped with `words` in its stopped event, and nothing ran for it after that: no step event, no model call. */
+  async function expectStoppedAndIdle(jobId: string, words: string): Promise<void> {
+    const j = await job(jobId);
+    expect(j.state).toBe("stopped");
+    const stoppedAt = (j.events as any[]).findIndex((e) => e.kind === "stopped");
+    expect(stoppedAt >= 0 ? (j.events as any[])[stoppedAt].detail : "no stopped event").toContain(words);
+    expect((j.events as any[]).slice(stoppedAt + 1).map((e) => e.kind)).toEqual([]);
+    expect(j.model_calls ?? []).toEqual([]);
+    expect(replies).toEqual([NO_QUESTIONS]);
+  }
+
+  it("M63zzzzzzza-AC3 (stop): the feature stopped while its job is getting ready ends the job stopped, and nothing starts when the rewrite reply arrives", async () => {
+    const { id, jobId } = await featureWithJob(2, 402);
+    await pauseAtJob(id, jobId);
+    const held = holdNextRewrite();
+    expect((await post(`/v1/features/${id}/try-again`)).status).toBe(200);
+    await held.entered;
+    const ready = await expectGettingReady(id, 1, "Do the change number 1", jobId);
+
+    expect((await post(`/v1/features/${id}/stop`)).status).toBe(200);
+    const right = await job(ready);
+    expect(right.state).toBe("stopped");
+    expect(right.events.at(-1)).toMatchObject({ kind: "stopped" });
+    expect(right.events.at(-1).detail).toContain("the feature was stopped");
+
+    replies = [rw("Rewritten job 1 after the stop"), NO_QUESTIONS];
+    await releaseAndSettle(held.release);
+    await expectStoppedAndIdle(ready, "the feature was stopped");
+    expect((await feature(id)).state).toBe("stopped");
+  }, 600000);
+
+  it("M63zzzzzzza-AC3 (pause): the feature paused while its job is getting ready ends the job stopped when the rewrite reply arrives, and nothing starts", async () => {
+    const { id, jobId } = await featureWithJob(2, 403);
+    await pauseAtJob(id, jobId);
+    const held = holdNextRewrite();
+    expect((await post(`/v1/features/${id}/try-again`)).status).toBe(200);
+    await held.entered;
+    const ready = await expectGettingReady(id, 1, "Do the change number 1", jobId);
+
+    // There is no feature pause route: the feature is marked paused in its store, as other tests do.
+    featureStore.update(id, { state: "paused" });
+    replies = [rw("Rewritten job 1 after the pause"), NO_QUESTIONS];
+    await releaseAndSettle(held.release);
+    await expectStoppedAndIdle(ready, "the feature was paused");
+  }, 600000);
 });

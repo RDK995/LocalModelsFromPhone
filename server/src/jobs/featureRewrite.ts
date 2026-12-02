@@ -6,7 +6,7 @@
 
 import { buildCodeMap } from "./codeMap";
 import { buildHandoffNote } from "./featureHandoff";
-import { latestEntriesByIndex, makeGettingReadyFeatureJob, startGettingReadyFeatureJob, type CarriedChecks, type FeatureGettingReadyDeps, type FeatureJobDeps } from "./featureJobs";
+import { gettingReadyStoppedWords, latestEntriesByIndex, makeGettingReadyFeatureJob, startGettingReadyFeatureJob, type CarriedChecks, type FeatureGettingReadyDeps, type FeatureJobDeps } from "./featureJobs";
 import { MAX_FEATURE_QUESTION_ATTEMPTS, withTryAgainNote, type FeatureModelChat } from "./featureQuestions";
 import { featureCallLogger, type Feature } from "./featureStore";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
@@ -146,8 +146,11 @@ async function rewriteAndStart(
     outcome = { outcome: "fell_back", reason: `The rewrite could not be tried (${error instanceof Error ? error.message : String(error)}), so the planned request is used.` };
   }
 
-  // a stopped or paused feature starts no step for the job
+  // a stopped or paused feature starts no step for the job; FR263 (4), (7): the job ends stopped, never left getting_ready
   const current: Feature | null = deps.store.get(featureId);
-  if (!current || current.state !== "running") return;
+  if (!current || current.state !== "running") {
+    deps.stopGettingReadyJob(jobId, gettingReadyStoppedWords(current?.state ?? null));
+    return;
+  }
   startGettingReadyFeatureJob(deps, featureId, index, jobId, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } });
 }

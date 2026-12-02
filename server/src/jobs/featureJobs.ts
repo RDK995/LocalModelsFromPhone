@@ -174,6 +174,14 @@ export interface FeatureGettingReadyDeps {
   startGettingReadyJob: (id: string, language: string, request: string, record: FeatureJobRequestRecord) => Job;
   /** FR263 (6): the getting_ready job `id` could not be made after its record existed: it ends stuck with `reason` (no-op when no longer getting ready). */
   stuckGettingReadyJob: (id: string, reason: string) => void;
+  /** FR263 (4), (7): the getting_ready job `id`'s feature was stopped or paused: it ends stopped with `reason` (no-op when no longer getting ready). */
+  stopGettingReadyJob: (id: string, reason: string) => void;
+}
+
+/** FR263 (4), (7): why a getting_ready job ended stopped when its feature stopped or paused (or is gone) before it started. */
+export function gettingReadyStoppedWords(featureState: Feature["state"] | null): string {
+  const what = featureState === null ? "could no longer be found" : featureState === "paused" ? "was paused" : "was stopped";
+  return `Stopped because the feature ${what} while this job was getting ready.`;
 }
 
 /**

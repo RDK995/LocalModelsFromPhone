@@ -18,13 +18,21 @@ export function parseQueueMode(value: string | undefined): QueueMode {
 }
 
 /**
+ * FR263 (4): a job that never started: its record shows nothing but being made and being stopped (no question, approval, queueing or
+ * step event), no start ever set its stage (every start into "running" sets one, and a stop keeps it), and it has no worktree. A job
+ * stopped while getting_ready is one; a job stopped while running never is.
+ */
+const neverStarted = (j: Job): boolean =>
+  j.stage === null && j.worktree === null && j.events.every((e) => e.kind === "created" || e.kind === "stopped");
+
+/**
  * A running, interrupted or stopped job, or one waiting for a package answer (FR70), a library-step replacement answer (FR84)
- * or a task-question answer, holds the queue.
+ * or a task-question answer, holds the queue. FR263 (4): a stopped job that never started (stopped while getting_ready) does not.
  */
 const holdsQueue = (j: Job): boolean =>
   j.state === "running" ||
   j.state === "interrupted" ||
-  j.state === "stopped" ||
+  (j.state === "stopped" && !neverStarted(j)) ||
   (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
 
 /** The plain phrase for the state of a job that holds the queue (FR228 (1)). */

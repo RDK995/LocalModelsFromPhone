@@ -749,6 +749,15 @@ const SETUP_STAGE = {
   redGate: "the red gate",
 } as const;
 
+/** FR73: a job becomes stopped: the state, the owner's stop decision and the stopped event with `detail` (stage and current task kept). */
+function markStopped(job: Job, at: string, detail: string): void {
+  job.state = "stopped";
+  job.waiting_for = null;
+  job.updated_at = at;
+  job.decisions.push({ kind: "stop", at });
+  job.events.push({ at, kind: "stopped", detail });
+}
+
 /** M51m: the one place a job becomes stuck: the state, the stuck event, and a `stuck` view whose reason is that event's detail. A richer view already set (failing check, output, steps tried) is kept. */
 function markStuck(job: Job, at: string, detail: string): void {
   job.state = "stuck";
@@ -1194,6 +1203,18 @@ export class JobService {
     this.save(job);
   }
 
+  /**
+   * FR263 (4), (7): the feature of the getting_ready job `id` was stopped or paused before the job started: it ends stopped with `reason`,
+   * the way a stopped job is marked (state, stop decision, stopped event). It never ran a step and has no stage or worktree, so it does
+   * not hold the queue (jobQueue `holdsQueue`). A job that is gone or no longer getting ready is left as it is.
+   */
+  stopGettingReady(id: string, reason: string): void {
+    const job = this.store.load(id);
+    if (!job || job.state !== "getting_ready") return;
+    markStopped(job, now(), reason);
+    this.save(job);
+  }
+
   /** A new job record in `state`, not yet saved. */
   private newRecord(project: { name: string; language: string }, request: string, state: "clarifying" | "getting_ready",
     feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
@@ -1612,15 +1633,7 @@ export class JobService {
     if (refusal) throw new JobError(refusal.code, refusal.reason);
     const at = now();
     this.pauseSetupClock(job);
-    job.state = "stopped";
-    job.waiting_for = null;
-    job.updated_at = at;
-    job.decisions.push({ kind: "stop", at });
-    job.events.push({
-      at,
-      kind: "stopped",
-      detail: job.worktree ? `stopped by the owner; the worktree goes back to its last commit (${job.stage ?? "start"})` : `stopped by the owner (${job.stage ?? "start"})`,
-    });
+    markStopped(job, at, job.worktree ? `stopped by the owner; the worktree goes back to its last commit (${job.stage ?? "start"})` : `stopped by the owner (${job.stage ?? "start"})`);
     this.save(job);
     this.runs.get(id)?.abort();
     const worktree = job.worktree?.path;
