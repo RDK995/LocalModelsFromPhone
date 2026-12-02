@@ -85,7 +85,9 @@ import {
   typeAnswer,
   type QuestionFlow,
 } from "@/ui/jobQuestionFlow";
-import { canDelete, confirmDeleteJob, jobDeletedView, loadJob } from "@/ui/jobDelete";
+import { confirmDeleteJob, jobDeletedView, loadJob } from "@/ui/jobDelete";
+// canDelete here is the Getting-ready-aware rule (hidden while Getting ready); see jobGettingReady.ts.
+import { canDeleteOnJobPage as canDelete, gettingReadyView } from "@/ui/jobGettingReady";
 import { canShowFiles } from "@/ui/jobChangedFiles";
 import { askWithAlert } from "@/ui/confirmAlert";
 import { jobCommentary, progressButtonShown } from "@/ui/jobProgress";
@@ -316,6 +318,7 @@ export default function JobScreen() {
   const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
   const stuck = stuckView(job);
   const featureLink = stuckFeatureJobLink(job);
+  const gettingReady = gettingReadyView(job, tryFeature, new Date());
   const earlierTry = tryFeature !== null ? earlierTryOf(tryFeature, job.id, tryPolled) : null;
   const signOffModel = signOff !== null ? toSignOffView(signOff) : null;
 
@@ -992,6 +995,25 @@ export default function JobScreen() {
               onPress={() => router.push(`/feature/${featureLink.featureId}`)}
               accessibilityRole="link"
               testID="job-feature-link"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Open feature</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {gettingReady !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]}>
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-getting-ready-line">
+              {gettingReady.line}
+            </Text>
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-getting-ready-elapsed">
+              {`Elapsed: ${gettingReady.elapsed}`}
+            </Text>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={() => router.push(`/feature/${gettingReady.featureId}`)}
+              accessibilityRole="link"
+              testID="job-getting-ready-feature-link"
             >
               <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Open feature</Text>
             </TouchableOpacity>
