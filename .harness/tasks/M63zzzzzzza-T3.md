@@ -2,7 +2,7 @@ TASK  M63zzzzzzza-T3  (tier: Top / opus, reason_code DIFFICULT_CONCURRENCY — a
 
 Standing constraints: read /Users/ryankenny/Projects/CodingHarnessv2/.harness/tasks/_M63zzzzzzza-rules.txt first; every line applies.
 
-Context: T2 (already committed) made makeFeatureJobWithRewrite (server/src/jobs/featureRewrite.ts) create the job first in state `getting_ready`, run the rewrite, then start that same job. Read its code and server/src/http/featureGettingReady.test.ts before starting.
+Context: T2, T2b and T2c (already committed) made makeFeatureJobWithRewrite (server/src/jobs/featureRewrite.ts) create the job first in state `getting_ready`, run the rewrite, then start that same job. Read its code and server/src/http/featureGettingReady.test.ts before starting.
 
 Goal:
 A `getting_ready` job is never left getting_ready by a stop, pause or failure.
@@ -16,13 +16,13 @@ Acceptance Criteria:
 - Never leave a job getting_ready on any path you change. Ending a job stopped/stuck must use the existing job-ending functions (same fields/events as other stopped/stuck jobs).
 
 Relevant Files:
-- server/src/jobs/featureRewrite.ts, server/src/jobs/featureJobs.ts, the JobService file, server/src/http/featureRoutes.ts (stop / pause routes, makeRewrittenJob error handling that pauses the feature)
+- server/src/jobs/featureRewrite.ts, server/src/jobs/featureJobs.ts, server/src/jobs/jobs.ts (JobService), server/src/http/featureRoutes.ts (stop / pause routes, makeRewrittenJob error handling that pauses the feature)
 - server/src/http/featureGettingReady.test.ts, featurePauseSteps.test.ts, featureTriesStoppedReason.test.ts (patterns; do NOT edit)
 
 Files Allowed To Change:
 - server/src/jobs/featureRewrite.ts
 - server/src/jobs/featureJobs.ts
-- the JobService file
+- server/src/jobs/jobs.ts (the JobService file)
 - server/src/http/featureRoutes.ts (no route path/shape change)
 - server/src/http/featureGettingReadyStop.test.ts (new)
 

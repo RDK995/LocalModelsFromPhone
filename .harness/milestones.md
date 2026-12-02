@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -4533,6 +4533,7 @@ C4, C16, C1
 - T1 — getting_ready state + label  Cheap/haiku, attempt 1, PASS (verifier: server bun test gettingReadyState.test.ts exit 0 1 pass; server typecheck exit 0; mobile typecheck exit 0; .harness/evidence/M63zzzzzzza-T1-verifier.log) — commit c8c40038
 - T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, owner OK 2026-12-02 for 3 existing tests; resuming (uncommitted; .harness/evidence/M63zzzzzzza-T2-worker.log)
 - T2b — three approved test waits  Cheap/haiku, attempt 1, BLOCKED (edits applied uncommitted; featureRetrySkip.test.ts still 4 fail, needs a feature re-read not covered by the OK; .harness/evidence/M63zzzzzzza-T2b-worker.log)
+- T2c — featureRetrySkip re-read (owner OK 2026-12-02)  Cheap/haiku, attempt 1, BLOCKED (edit applied uncommitted; M60-AC2 passes; 3 later tests fail, first cause leftover job 3 eating next test's replies; .harness/evidence/M63zzzzzzza-T2c-worker.log)
 - T3 — stop/pause/failure  not started (Top/opus planned, DIFFICULT_CONCURRENCY)
 - Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
 
@@ -4579,6 +4580,29 @@ OK the same re-read in featureRetrySkip.test.ts (same kind as the featureReplan 
 
 Decision:
 Owner decision 2026-12-02 (given to the main session via a question): "Yes, fetch a fresh copy (Recommended)". Approved exactly the re-read in featureRetrySkip.test.ts proposed above (insert `const after = await waitFor(`/v1/features/${id}`, () => true, "re-read feature");` before line 249, line 249 reads `after.job_requests` instead of `f.job_requests`; no expected value changes). The owner was told the three 409 knock-on failures in that file should clear with it; if they do not, that is a new question. Milestone set back to IN_PROGRESS.
+
+--- Third escalation 2026-12-02 ---
+Problem:
+The approved featureRetrySkip re-read was applied (T2c, Cheap/haiku attempt 1); M60-AC2 now passes. The three later tests in that file still fail, so per the owner's 2026-12-02 instruction this comes back as a new question. First cause: "M60-AC3: skip is refused when a later job builds on the paused one" (featureRetrySkip.test.ts:277) - its new feature's job 1 ends stuck "The model gave no usable questions in 3 attempts." (waitFor via featureWithJob, 65s). The other two (:293, :313) fail with 409 at line 161 (feature create refused because the stuck feature is still active) - knock-on.
+Likely cause (orchestrator reading of the test, not proven by a run): the M60-AC2 test ends at line 274 `featureStore.update(id, { state: "stopped" })` the moment job 3 is listed. Before T2 the job 3 rewrite had already finished by then; now job 3 is listed while still getting_ready, so its rewrite and then its clarifying step run on into the next test and eat that test's scripted model replies (rw / NO_QUESTIONS), leaving the next job with no usable questions. Same kind as the approved featureTriesStoppedReason wait.
+
+Requirement/milestone affected:
+M63zzzzzzza-AC1, AC2, AC5 (FR263 (1),(2),(7); AC262).
+
+Attempts made:
+1. T1 Cheap/haiku attempt 1 PASS, committed c8c40038.
+2. T2 Top/opus attempt 4 built (uncommitted); owner OK 2026-12-02 for three test waits.
+3. T2b Cheap/haiku attempt 1: three approved edits applied; featureRetrySkip still 4 fail.
+4. Owner OK 2026-12-02 "Yes, fetch a fresh copy (Recommended)"; T2c Cheap/haiku attempt 1 (packet .harness/tasks/M63zzzzzzza-T2c.md) applied it exactly (no expect line changed). Four-file run: exit 1, 18 pass 3 fail, all in featureRetrySkip.test.ts (.harness/evidence/M63zzzzzzza-T2c-worker.log lines 11-43). Typecheck exit 0; planReplay+redReplay exit 0, 16 pass.
+
+Remaining issue (exact change proposed; no expect line changes):
+(A) server/src/http/featureRetrySkip.test.ts, immediately before line 274 `featureStore.update(id, { state: "stopped" });` (end of the M60-AC2 test) insert:
+    await waitFor(`/v1/jobs/${g.jobs[3].id}`, (j) => j.state === "waiting_for_you", "job 3 waiting");
+so job 3 finishes using its own replies before the test ends. If the three tests still fail after it, that is a new question.
+(B) No test change: build T3 (a job whose feature is no longer running when its rewrite finishes ends stopped and starts no later step) on top of the uncommitted T2 first, then re-run. Less certain: the job 3 rewrite call itself may still land in the next test's replies, so this may fail and come back anyway.
+
+Recommended decision:
+(A) - one more wait line of the kind already approved, expected values unchanged.
 
 ### Validation
 
