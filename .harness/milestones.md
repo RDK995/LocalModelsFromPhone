@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4516,13 +4516,15 @@ C4, C16, C1
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzza.md — RECORDED: C1, C4, C16 observed plus shared/api.ts (wire types, unclaimed); 17 of 152 paths attributed (rest untracked, outside commits); 10 edges; 4 claim mismatches (shared wire types unclaimed; untracked e2e-runner-package.test.ts; untracked 0-byte orkerTurn.ts unmapped; C16 has no Components entry in architecture.md)
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzza-AC1**: For each path in FR263 (1) - approval moving the feature to its next job, Try again (retryFeatureJob), the pause try_again, skip, and replan from_index - with the feature model's rewrite reply held back, GET /v1/jobs/{id} and GET /v1/features/{id} through HTTP show a job record in state `getting_ready`, linked to the feature, listed in `feature.jobs` for its index (FR106 latest try wins), with the planned request as its request, before the rewrite reply arrives; each path's test fails at Baseline (red seen) (FR263 (1), AC262).
-- [ ] **M63zzzzzzza-AC2**: When the rewrite reply arrives, the same job id carries the rewritten request (or the planned request after three failed attempts), with `planned_request`, `request_rewrite` and `handoff_note` recorded on it and the `request_rewritten` / `request_rewrite_failed` event added as today, the FR128 try-again note and FR132 carried checks passed as today, and it moves on to the first step it takes today (clarifying, or the carried-checks path); exactly one job record exists for that try (FR263 (2), AC262).
-- [ ] **M63zzzzzzza-AC3**: Stopping or pausing the feature while its job is `getting_ready` ends that job `stopped` with a reason naming the feature stop or pause; when the rewrite then finishes no later step starts and the job stays `stopped`; it is never left `getting_ready` (FR263 (4), AC262).
-- [ ] **M63zzzzzzza-AC4**: A failure that today throws from making the job (and pauses the feature) still pauses the feature; the `getting_ready` job made for that try ends `stuck` with that reason, and the feature's Try again then works as today, making a new `getting_ready` try (FR263 (6), AC262).
-- [ ] **M63zzzzzzza-AC5**: `getting_ready` is a JobState in server/src/jobs/jobStore.ts and shared/api.ts and mobile JOB_STATE_LABELS maps it to "Getting ready"; a job outside a feature (POST /v1/jobs) never enters `getting_ready`; models, attempt counts, the rewrite prompt and its result, the queue and everything after the job's first step are unchanged; existing tests' assertions unchanged except where a test names the job list before the rewrite returns, each such change listed and the owner's OK recorded before it is accepted; server typecheck, app typecheck and the focused tests pass with counts recorded (FR263 (7), AC262).
+- [x] **M63zzzzzzza-AC1**: For each path in FR263 (1) - approval moving the feature to its next job, Try again (retryFeatureJob), the pause try_again, skip, and replan from_index - with the feature model's rewrite reply held back, GET /v1/jobs/{id} and GET /v1/features/{id} through HTTP show a job record in state `getting_ready`, linked to the feature, listed in `feature.jobs` for its index (FR106 latest try wins), with the planned request as its request, before the rewrite reply arrives; each path's test fails at Baseline (red seen) (FR263 (1), AC262).
+- [x] **M63zzzzzzza-AC2**: When the rewrite reply arrives, the same job id carries the rewritten request (or the planned request after three failed attempts), with `planned_request`, `request_rewrite` and `handoff_note` recorded on it and the `request_rewritten` / `request_rewrite_failed` event added as today, the FR128 try-again note and FR132 carried checks passed as today, and it moves on to the first step it takes today (clarifying, or the carried-checks path); exactly one job record exists for that try (FR263 (2), AC262).
+- [x] **M63zzzzzzza-AC3**: Stopping or pausing the feature while its job is `getting_ready` ends that job `stopped` with a reason naming the feature stop or pause; when the rewrite then finishes no later step starts and the job stays `stopped`; it is never left `getting_ready` (FR263 (4), AC262).
+- [x] **M63zzzzzzza-AC4**: A failure that today throws from making the job (and pauses the feature) still pauses the feature; the `getting_ready` job made for that try ends `stuck` with that reason, and the feature's Try again then works as today, making a new `getting_ready` try (FR263 (6), AC262).
+- [x] **M63zzzzzzza-AC5**: `getting_ready` is a JobState in server/src/jobs/jobStore.ts and shared/api.ts and mobile JOB_STATE_LABELS maps it to "Getting ready"; a job outside a feature (POST /v1/jobs) never enters `getting_ready`; models, attempt counts, the rewrite prompt and its result, the queue and everything after the job's first step are unchanged; existing tests' assertions unchanged except where a test names the job list before the rewrite returns, each such change listed and the owner's OK recorded before it is accepted; server typecheck, app typecheck and the focused tests pass with counts recorded (FR263 (7), AC262).
 
 ### Baseline
 
@@ -4649,6 +4651,7 @@ Artifact: .harness/evidence/M63zzzzzzza-T3b-verifier.log
 Cycle 1 (Top, report .harness/reviews/M63zzzzzzza-cycle1.md): CHANGES REQUIRED, SUBSTANTIVE, diff 24c44e2f..4e29deea. F1 IMPORTANT (Resume offered/allowed on a never-started stopped job), F2 OPTIONAL (repeat feature stop throws away a never-started stopped job instead of 409).
 Pre-correction: 4e29deea1b9510032998460129c3a87d5502ee56
 Cycle 1 corrections: C1 commit ed92d302 (F1 + F2). Correction diff `git diff 4e29deea..HEAD`; files changed: server/src/http/featureGettingReadyStop.test.ts, server/src/http/featureRoutes.ts, server/src/jobs/jobActions.ts, server/src/jobs/jobQueue.ts (plus .harness/ record files). No file changed that no finding named.
+Cycle 2 (Mid/sonnet, reason MID_TASK_IN_DIFF, correction diff 4e29deea..dcd5a982): PASS, 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; AC1-AC5 all PASS. Reviewer re-ran server+mobile typecheck (exit 0) and focused groups (16/0, 47/0, featureStop solo 7/0 after a flaky group run, 29/0).
 
 ### Review Cycles
 
