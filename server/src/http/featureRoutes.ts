@@ -108,6 +108,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       {
         store,
         createJob,
+        // FR263: the job's record is made at once, getting ready, and started on the same record after the rewrite.
+        createGettingReadyJob: (p, r, link, note, carried) => jobService!.createGettingReady(p, r, link, note, carried),
+        startGettingReadyJob: (id, language, request, record) => jobService!.startGettingReady(id, language, request, record),
         chat: featureModel!,
         projectFolder,
         getJob: (id) => jobService!.get(id),

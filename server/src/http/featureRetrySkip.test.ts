@@ -242,11 +242,13 @@ describe("a paused feature goes on with try again or skip (M60-T3, FR106)", () =
 
     const f = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === 3, "retry job listed");
     const retry = f.jobs[2];
+    await waitFor(`/v1/jobs/${retry.id}`, (j) => j.state !== "getting_ready", "past getting ready");
     expect(retry.id).not.toBe(job2);
     expect(retry.index).toBe(2);
     expect(f.jobs[1].outcome).toBe("stuck");
     expect(rewriteCalls().length - before).toBe(1);
-    const entry = f.job_requests.filter((r: any) => r.index === 2);
+    const after = await waitFor(`/v1/features/${id}`, () => true, "re-read feature");
+    const entry = after.job_requests.filter((r: any) => r.index === 2);
     expect(entry.length).toBe(2);
     expect(entry[1].job_id).toBe(retry.id);
     expect(entry[1].request_rewrite).toEqual({ outcome: "rewritten" });
@@ -269,6 +271,7 @@ describe("a paused feature goes on with try again or skip (M60-T3, FR106)", () =
     expect(g.state).toBe("running");
     expect(g.jobs[3].index).toBe(3); // a later job after a retry says its plan number
     expect(g.jobs[3].title).toBe("Job 3");
+    await waitFor(`/v1/jobs/${g.jobs[3].id}`, (j) => j.state === "waiting_for_you", "job 3 waiting");
     featureStore.update(id, { state: "stopped" });
   }, 600000);
 

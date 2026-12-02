@@ -294,7 +294,8 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
     expect(f.jobs[2].title).toBe("New job 1");
     const made = await waitFor(`/v1/jobs/${f.jobs[2].id}`, (j) => j.state === "waiting_for_you", "waiting_for_you");
     expect(made.request).toBe("Rewritten new job 2");
-    const entry = f.job_requests.filter((r: any) => r.index === 2);
+    const after = await waitFor(`/v1/features/${id}`, () => true, "re-read feature");
+    const entry = after.job_requests.filter((r: any) => r.index === 2);
     expect(entry[entry.length - 1].planned_request).toBe("Do the new change 1");
     featureStore.update(id, { state: "stopped" });
   }, 600000);

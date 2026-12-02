@@ -1147,12 +1147,51 @@ export class JobService {
     /** FR132: the approved checks an earlier try of the same planned job had; the job takes them instead of proposing. */
     carriedChecks?: { from_job: string; approved: NonNullable<Job["approved_scenarios"]> }
   ): Job {
+    const job = this.newRecord(project, request, "clarifying", feature, tryAgainNote, carriedChecks);
+    this.start(job, project.language, featureRequest);
+    return job;
+  }
+
+  /**
+   * FR263 (1): a feature job's record, made at once in state "getting_ready" while the feature model rewrites its request; nothing
+   * runs for it until `startGettingReady`. Only feature jobs are made this way (a plain POST /v1/jobs job goes through `create`).
+   */
+  createGettingReady(project: { name: string; language: string }, request: string,
+    feature: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
+    tryAgainNote?: string,
+    carriedChecks?: { from_job: string; approved: NonNullable<Job["approved_scenarios"]> }
+  ): Job {
+    const job = this.newRecord(project, request, "getting_ready", feature, tryAgainNote, carriedChecks);
+    this.save(job);
+    return job;
+  }
+
+  /**
+   * FR263 (2): the rewrite of a getting_ready feature job finished: the same record takes the rewritten (or planned) request and the
+   * FR105 fields, and starts exactly as `create` starts a job. Throws, with words, when the record is gone or no longer getting ready.
+   */
+  startGettingReady(id: string, language: string, request: string, featureRequest: FeatureJobRequestRecord): Job {
+    const job = this.store.load(id);
+    if (!job) throw new Error("The job made for it can no longer be found.");
+    if (job.state !== "getting_ready") throw new Error(`The job made for it is ${job.state}, no longer getting ready.`);
+    job.state = "clarifying";
+    job.request = request;
+    this.start(job, language, featureRequest);
+    return job;
+  }
+
+  /** A new job record in `state`, not yet saved. */
+  private newRecord(project: { name: string; language: string }, request: string, state: "clarifying" | "getting_ready",
+    feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
+    tryAgainNote?: string,
+    carriedChecks?: { from_job: string; approved: NonNullable<Job["approved_scenarios"]> }
+  ): Job {
     const at = now();
-    const job: Job = {
+    return {
       id: crypto.randomUUID(),
       project: project.name,
       request,
-      state: "clarifying",
+      state,
       waiting_for: null,
       created_at: at,
       updated_at: at,
@@ -1183,11 +1222,17 @@ export class JobService {
       ...(feature ? { feature: { id: feature.id, index: feature.index, total: feature.total, branch: feature.branch } } : {}),
       ...(feature?.check_steps?.length ? { feature_check_steps: [...feature.check_steps] } : {}),
       ...(feature?.checks?.length ? { feature_checks: structuredClone(feature.checks) } : {}),
-      ...(featureRequest ? { ...featureRequest } : {}),
       ...(tryAgainNote ? { try_again_note: tryAgainNote } : {}),
       ...(carriedChecks ? { carried_checks: structuredClone(carriedChecks) } : {}),
     };
+  }
+
+  /** Records the FR105 fields and event (when given), saves the job and starts its first step (its questions). */
+  private start(job: Job, language: string, featureRequest?: FeatureJobRequestRecord): void {
+    const at = now();
     if (featureRequest) {
+      Object.assign(job, featureRequest);
+      job.updated_at = at;
       const rewritten = featureRequest.request_rewrite.outcome === "rewritten";
       job.events.push({
         at,
@@ -1197,8 +1242,7 @@ export class JobService {
     }
     this.save(job);
     this.resumeSetupClock(job.id);
-    this.enqueue(job.id, () => this.askQuestions(job.id, project.language));
-    return job;
+    this.enqueue(job.id, () => this.askQuestions(job.id, language));
   }
 
   get(id: string): Job | null {

@@ -76426,12 +76426,12 @@
               "n": 4,
               "tier": "Top",
               "result": "BLOCKED",
-              "detail": "3 existing tests need owner OK"
+              "detail": "3 existing tests need owner OK; accepted after owner-approved test waits T2b/T2c/T2d"
             }
           ],
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "commit": null,
-          "evidence": ".harness/evidence/M63zzzzzzza-T2-worker.log",
+          "evidence": ".harness/evidence/M63zzzzzzza-T2-verifier.log",
           "routing": {
             "tier": "Top",
             "model": "opus",
@@ -76450,7 +76450,7 @@
               "detail": "featureRetrySkip needs a re-read of the feature (not covered by owner OK)"
             }
           ],
-          "status": "BLOCKED",
+          "status": "ACCEPTED",
           "commit": null,
           "evidence": ".harness/evidence/M63zzzzzzza-T2b-worker.log",
           "routing": {
@@ -76471,7 +76471,7 @@
               "detail": "re-read applied, M60-AC2 passes; 3 later featureRetrySkip tests fail (leftover job 3 eats next test's replies)"
             }
           ],
-          "status": "BLOCKED",
+          "status": "ACCEPTED",
           "commit": null,
           "evidence": ".harness/evidence/M63zzzzzzza-T2c-worker.log",
           "routing": {
@@ -76479,6 +76479,26 @@
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "one owner-approved test edit with exact text in packet"
+          }
+        },
+        {
+          "id": "T2d",
+          "packet": ".harness/tasks/M63zzzzzzza-T2d.md",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "evidence": ".harness/evidence/M63zzzzzzza-T2d-worker.log",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one owner-approved wait line with exact text in packet"
           }
         },
         {

@@ -213,6 +213,7 @@ describe("a feature's job entry says why that try stopped (M63zh, FR133)", () =>
     expect(f.jobs[1].id).not.toBe(first.id);
     expect(f.jobs[1].index).toBe(1);
     expect(f.jobs[1].stopped_reason).toBeUndefined();
+    await waitFor(`/v1/jobs/${f.jobs[1].id}`, (j) => j.state !== "getting_ready", "past getting ready");
     featureStore.update(id, { state: "stopped" });
   }, 600000);
 

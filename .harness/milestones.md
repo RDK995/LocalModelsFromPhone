@@ -4531,9 +4531,10 @@ C4, C16, C1
 ### Evidence
 
 - T1 — getting_ready state + label  Cheap/haiku, attempt 1, PASS (verifier: server bun test gettingReadyState.test.ts exit 0 1 pass; server typecheck exit 0; mobile typecheck exit 0; .harness/evidence/M63zzzzzzza-T1-verifier.log) — commit c8c40038
-- T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, owner OK 2026-12-02 for 3 existing tests; resuming (uncommitted; .harness/evidence/M63zzzzzzza-T2-worker.log)
-- T2b — three approved test waits  Cheap/haiku, attempt 1, BLOCKED (edits applied uncommitted; featureRetrySkip.test.ts still 4 fail, needs a feature re-read not covered by the OK; .harness/evidence/M63zzzzzzza-T2b-worker.log)
-- T2c — featureRetrySkip re-read (owner OK 2026-12-02)  Cheap/haiku, attempt 1, BLOCKED (edit applied uncommitted; M60-AC2 passes; 3 later tests fail, first cause leftover job 3 eating next test's replies; .harness/evidence/M63zzzzzzza-T2c-worker.log)
+- T2 — job first, rewrite inside  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS after owner-approved test waits (red on all 6 new tests at c8c40038 in .harness/evidence/M63zzzzzzza-T2-worker.log; verifier: featureGettingReady 7/0, T2 group 2 42/0 (8 files), group 3 31/0 (8 files), four-file set 21/0, typecheck exit 0, planReplay+redReplay 16/0, Tests Weakened NO; .harness/evidence/M63zzzzzzza-T2-verifier.log) — commit COMMIT
+- T2b — three approved test waits  Cheap/haiku, attempt 1, BLOCKED then accepted with T2c/T2d (featureRetrySkip after-244 wait, featureReplan fresh re-read, featureTriesStoppedReason wait before stop; .harness/evidence/M63zzzzzzza-T2b-worker.log) — commit COMMIT
+- T2c — featureRetrySkip re-read (owner OK 2026-12-02)  Cheap/haiku, attempt 1, BLOCKED then accepted with T2d (line 249 reads a fresh feature; .harness/evidence/M63zzzzzzza-T2c-worker.log) — commit COMMIT
+- T2d — featureRetrySkip job-3 wait (owner OK 2026-12-02, class OK)  Cheap/haiku, attempt 1, PASS (waitFor job 3 waiting_for_you before the M60-AC2 test's closing featureStore.update; four-file set 21/0; class OK not otherwise used; .harness/evidence/M63zzzzzzza-T2d-worker.log) — commit COMMIT
 - T3 — stop/pause/failure  not started (Top/opus planned, DIFFICULT_CONCURRENCY)
 - Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
 
@@ -4622,6 +4623,8 @@ Owner decision 2026-12-02 (given to the main session via a question): "Yes, and 
 - Owner OK recorded 2026-12-02: "Yes, add the waits (Recommended)" - covers only the three listed wait/re-read test changes, expected values unchanged.
 - Owner OK recorded 2026-12-02: "Yes, fetch a fresh copy (Recommended)" - covers only the featureRetrySkip.test.ts M60-AC2 re-read (line 249 reads a re-fetched feature), expected values unchanged.
 - Owner OK recorded 2026-12-02: "Yes, and same-kind fixes too (Recommended)" - the featureRetrySkip.test.ts job-3 wait before line 274, plus a standing class-level OK for this milestone: added waits (job/feature past getting ready or settled) or fresh re-reads after such a wait in existing tests, no expected value changed, each listed here. Any other assertion change still needs a new owner OK.
+- Existing-test changes made under the owner OKs (all waits/re-reads, no expect changed): featureRetrySkip.test.ts (wait past getting_ready after the retry, fresh feature re-read for job_requests, job-3 waiting_for_you wait before the M60-AC2 closing stop); featureReplan.test.ts (fresh feature re-read for job_requests); featureTriesStoppedReason.test.ts (wait past getting_ready before the stop).
+- OPTIONAL: featureGettingReady.test.ts AC1 (e) waits for `waiting_for_you || stuck` (looser than the AC wording); the following expect on the rewritten request still catches a fall-back, so not changed.
 - Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not

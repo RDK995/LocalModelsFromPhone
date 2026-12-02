@@ -102,6 +102,45 @@ export interface FeatureJobDeps {
 /** FR132: an earlier try's approved checks, carried to the new try of the same planned job. */
 export type CarriedChecks = NonNullable<Job["carried_checks"]>;
 
+/** The feature, its planned job `index` (1-based) and the link a job made for it carries. Throws, with words, when no job can be made. */
+function featureJobOf(store: FeatureStore, featureId: string, index: number) {
+  const feature = store.get(featureId);
+  if (!feature) throw new Error("The feature can no longer be found.");
+  const plan = feature.plan;
+  if (!plan || plan.too_big) throw new Error("The feature has no plan to make jobs from.");
+  if (!feature.branch) throw new Error("The feature has no branch to make jobs from.");
+  const planned = plan.jobs[index - 1];
+  if (!planned) throw new Error(`The plan has no job ${index}.`);
+  const total = plan.jobs.length;
+  const checkSteps = featureCheckSteps(plan.checks);
+  const ownChecks = featureChecksOfJob(plan, index);
+  const link = { id: feature.id, index, total, branch: feature.branch, ...(checkSteps.length > 0 ? { check_steps: checkSteps } : {}), ...(ownChecks.length > 0 ? { checks: ownChecks } : {}) };
+  return { feature, planned, total, link };
+}
+
+/** FR106: the feature's record lists `job` as the latest entry for plan job `index`, and says the feature is running on it. */
+function listJob(store: FeatureStore, feature: Feature, index: number, total: number, title: string, job: Job, extra: Partial<Feature> = {}): Feature {
+  const updated = store.update(feature.id, {
+    state: "running",
+    // FR106: a retried job is a second entry for the same plan job, so the entry then says which plan job it is.
+    jobs: [...(feature.jobs ?? []), { id: job.id, title, ...(index !== (feature.jobs ?? []).length + 1 ? { index } : {}) }],
+    ...NO_PAUSE,
+    ...extra,
+    current_job: index,
+    progress: `job ${index} of ${total}`,
+  });
+  return updated ?? feature;
+}
+
+/** FR108: the feature's record keeps the handoff note and the rewritten request of job `jobId`. */
+const jobRequestEntry = (index: number, jobId: string, made: { request: string; record: FeatureJobRequestRecord }) => ({
+  index,
+  job_id: jobId,
+  ...made.record,
+  rewritten_request: made.request,
+  at: new Date().toISOString(),
+});
+
 /** Makes job `index` (1-based) of the feature's plan and records it on the feature. Throws, with words, when it cannot. */
 export function startFeatureJob(
   deps: FeatureJobDeps,
@@ -114,41 +153,52 @@ export function startFeatureJob(
   /** FR132: the checks carried from an earlier try (try again only). */
   carried?: CarriedChecks
 ): { feature: Feature; job: Job } {
+  const { feature, planned, total, link } = featureJobOf(deps.store, featureId, index);
+  const job = deps.createJob({ name: feature.project, language: feature.language }, made?.request ?? planned.request, link, made?.record, note, carried);
+  // FR108: with the rewrite path, every handoff note and rewritten request is kept on the feature's record.
+  const extra = made ? { job_requests: [...(feature.job_requests ?? []), jobRequestEntry(index, job.id, made)] } : {};
+  return { feature: listJob(deps.store, feature, index, total, planned.title, job, extra), job };
+}
+
+export interface FeatureGettingReadyDeps {
+  store: FeatureStore;
+  /** FR263 (1): makes the feature job's record at once in state getting_ready, with the planned request; nothing runs for it yet. */
+  createGettingReadyJob: (
+    project: { name: string; language: string },
+    request: string,
+    feature: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
+    tryAgainNote?: string,
+    carriedChecks?: CarriedChecks
+  ) => Job;
+  /** FR263 (2): the getting_ready job `id` takes its request and FR105 fields and starts its first step as a made job does. */
+  startGettingReadyJob: (id: string, language: string, request: string, record: FeatureJobRequestRecord) => Job;
+}
+
+/**
+ * FR263 (1): job `index` (1-based) of the feature's plan is made at once in state getting_ready, with the planned request, and listed on
+ * the feature for its index (FR106 latest try wins). Throws, with words, when no job can be made.
+ */
+export function makeGettingReadyFeatureJob(deps: FeatureGettingReadyDeps, featureId: string, index: number, note?: string, carried?: CarriedChecks): { feature: Feature; job: Job } {
+  const { feature, planned, total, link } = featureJobOf(deps.store, featureId, index);
+  const job = deps.createGettingReadyJob({ name: feature.project, language: feature.language }, planned.request, link, note, carried);
+  return { feature: listJob(deps.store, feature, index, total, planned.title, job), job };
+}
+
+/**
+ * FR263 (2): the rewrite for the getting_ready job `jobId` (plan job `index`) finished: the job takes the rewritten (or planned) request
+ * and starts; the feature's record keeps the request entry (FR108). Throws, with words, when the job cannot start.
+ */
+export function startGettingReadyFeatureJob(
+  deps: FeatureGettingReadyDeps,
+  featureId: string,
+  index: number,
+  jobId: string,
+  made: { request: string; record: FeatureJobRequestRecord }
+): { feature: Feature; job: Job } {
   const feature = deps.store.get(featureId);
   if (!feature) throw new Error("The feature can no longer be found.");
-  const plan = feature.plan;
-  if (!plan || plan.too_big) throw new Error("The feature has no plan to make jobs from.");
-  if (!feature.branch) throw new Error("The feature has no branch to make jobs from.");
-  const planned = plan.jobs[index - 1];
-  if (!planned) throw new Error(`The plan has no job ${index}.`);
-  const total = plan.jobs.length;
-  const checkSteps = featureCheckSteps(plan.checks);
-  const ownChecks = featureChecksOfJob(plan, index);
-  const job = deps.createJob(
-    { name: feature.project, language: feature.language },
-    made?.request ?? planned.request,
-    { id: feature.id, index, total, branch: feature.branch, ...(checkSteps.length > 0 ? { check_steps: checkSteps } : {}), ...(ownChecks.length > 0 ? { checks: ownChecks } : {}) },
-    made?.record,
-    note,
-    carried
-  );
-  const updated = deps.store.update(feature.id, {
-    state: "running",
-    // FR106: a retried job is a second entry for the same plan job, so the entry then says which plan job it is.
-    jobs: [...(feature.jobs ?? []), { id: job.id, title: planned.title, ...(index !== (feature.jobs ?? []).length + 1 ? { index } : {}) }],
-    ...NO_PAUSE,
-    // FR108: with the rewrite path, every handoff note and rewritten request is kept on the feature's record.
-    ...(made
-      ? {
-          job_requests: [
-            ...(feature.job_requests ?? []),
-            { index, job_id: job.id, ...made.record, rewritten_request: made.request, at: new Date().toISOString() },
-          ],
-        }
-      : {}),
-    current_job: index,
-    progress: `job ${index} of ${total}`,
-  });
+  const job = deps.startGettingReadyJob(jobId, feature.language, made.request, made.record);
+  const updated = deps.store.update(featureId, { job_requests: [...(feature.job_requests ?? []), jobRequestEntry(index, job.id, made)] });
   return { feature: updated ?? feature, job };
 }
 

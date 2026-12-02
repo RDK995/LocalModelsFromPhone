@@ -37,3 +37,5 @@ Return:
 - Tests run (each command, exit status, counts), including the RED runs
 - Test result
 - Unresolved issues (any existing test that now fails: file:line, assertion, proposed change — do NOT edit it)
+
+Owner class OK (added 2026-12-02, owner "Yes, and same-kind fixes too"): an existing test in the Tests list above that fails ONLY because it reads a job/feature before the job leaves getting_ready may be fixed by adding a wait (waitFor until past getting_ready or a settled state) or a fresh re-read after such a wait. NO expected value changes, NO `expect(` line added/removed/loosened, NO skipped test. List each such change with file:line and why. Anything else: do NOT edit; return BLOCKED with file:line, assertion, proposed change. Those existing test files are then also allowed to change for that purpose only.

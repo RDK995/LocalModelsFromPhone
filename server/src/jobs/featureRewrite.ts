@@ -6,7 +6,7 @@
 
 import { buildCodeMap } from "./codeMap";
 import { buildHandoffNote } from "./featureHandoff";
-import { latestEntriesByIndex, startFeatureJob, type CarriedChecks, type FeatureJobDeps } from "./featureJobs";
+import { latestEntriesByIndex, makeGettingReadyFeatureJob, startGettingReadyFeatureJob, type CarriedChecks, type FeatureGettingReadyDeps, type FeatureJobDeps } from "./featureJobs";
 import { MAX_FEATURE_QUESTION_ATTEMPTS, withTryAgainNote, type FeatureModelChat } from "./featureQuestions";
 import { featureCallLogger, type Feature } from "./featureStore";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
@@ -40,7 +40,7 @@ export function validateRewriteReply(content: string): { ok: true; request: stri
   return { ok: true, request: request.trim() };
 }
 
-export interface FeatureRewriteDeps extends FeatureJobDeps {
+export interface FeatureRewriteDeps extends FeatureJobDeps, FeatureGettingReadyDeps {
   chat: FeatureModelChat;
   projectFolder: (name: string) => string | null;
   /** The job record by id (null when gone). */
@@ -50,9 +50,10 @@ export interface FeatureRewriteDeps extends FeatureJobDeps {
 }
 
 /**
- * Rewrites the request of planned job `index`, then makes the job. Throws, with words, when the job cannot be made (a failed
- * rewrite does not throw: the planned request is used). Does nothing when the feature is no longer running. FR128: `tryAgainNote`,
- * the owner's try-again note, is given to the rewrite call and kept on the job made, for its own model calls.
+ * FR263: makes planned job `index` at once in state getting_ready (listed on the feature), rewrites its request, then starts that same
+ * job with the rewritten (or planned) request. Throws, with words, when the job cannot be made (a failed rewrite does not throw: the
+ * planned request is used). Starts nothing when the feature is no longer running after the rewrite. FR128: `tryAgainNote`, the owner's
+ * try-again note, is given to the rewrite call and kept on the job made, for its own model calls.
  */
 export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featureId: string, index: number, tryAgainNote?: string, carried?: CarriedChecks): Promise<void> {
   const feature = deps.store.get(featureId);
@@ -68,6 +69,8 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   // FR106: a retried job has two entries; the note reads the latest try of each plan job, so position i is plan job i + 1 again.
   const latest = latestEntriesByIndex(feature);
   const jobs = latest.map((j) => deps.getJob(j.id)).filter((j): j is Job => j !== null);
+  // FR263 (1): the job's record exists, getting ready, before the rewrite; the note above was read from the feature as it was before it.
+  const { job } = makeGettingReadyFeatureJob(deps, featureId, index, tryAgainNote, carried);
   const note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: index });
 
   let request = planned.request;
@@ -124,8 +127,8 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
     outcome = { outcome: "fell_back", reason: `The rewrite could not be tried (${error instanceof Error ? error.message : String(error)}), so the planned request is used.` };
   }
 
-  // a stopped or paused feature makes no job
+  // a stopped or paused feature starts no step for the job
   const current: Feature | null = deps.store.get(featureId);
   if (!current || current.state !== "running") return;
-  startFeatureJob(deps, featureId, index, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } }, tryAgainNote, carried);
+  startGettingReadyFeatureJob(deps, featureId, index, job.id, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } });
 }
