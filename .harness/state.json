@@ -76401,10 +76401,6 @@
         {
           "id": "T1",
           "packet": ".harness/tasks/M63zzzzzzza-T1.md",
-          "tier": "Cheap",
-          "model": "haiku",
-          "reason_code": "BOUNDED_LOW_RISK",
-          "detail": "one union member + label",
           "attempts": [
             {
               "n": 1,
@@ -76414,15 +76410,17 @@
           ],
           "status": "ACCEPTED",
           "commit": "c8c40038",
-          "evidence": ".harness/evidence/M63zzzzzzza-T1-verifier.log"
+          "evidence": ".harness/evidence/M63zzzzzzza-T1-verifier.log",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one union member + label"
+          }
         },
         {
           "id": "T2",
           "packet": ".harness/tasks/M63zzzzzzza-T2.md",
-          "tier": "Top",
-          "model": "opus",
-          "reason_code": "DIFFICULT_CONCURRENCY",
-          "detail": "job record exists in new state while async rewrite runs; five paths share it",
           "attempts": [
             {
               "n": 4,
@@ -76433,17 +76431,25 @@
           ],
           "status": "BLOCKED",
           "commit": null,
-          "evidence": ".harness/evidence/M63zzzzzzza-T2-worker.log"
+          "evidence": ".harness/evidence/M63zzzzzzza-T2-worker.log",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "job record exists in new state while async rewrite runs; five paths share it"
+          }
         },
         {
           "id": "T3",
           "packet": ".harness/tasks/M63zzzzzzza-T3.md",
-          "tier": "Top",
-          "model": "opus",
-          "reason_code": "DIFFICULT_CONCURRENCY",
-          "detail": "stop/pause/failure during in-flight rewrite",
           "attempts": [],
-          "status": "NOT_STARTED"
+          "status": "NOT_STARTED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "stop/pause/failure during in-flight rewrite"
+          }
         }
       ],
       "reviews": [],
