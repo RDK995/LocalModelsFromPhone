@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4604,6 +4604,9 @@ so job 3 finishes using its own replies before the test ends. If the three tests
 Recommended decision:
 (A) - one more wait line of the kind already approved, expected values unchanged.
 
+Decision:
+Owner decision 2026-12-02 (given to the main session via a question): "Yes, and same-kind fixes too (Recommended)". Approved (A) exactly: insert `await waitFor(`/v1/jobs/${g.jobs[3].id}`, (j) => j.state === "waiting_for_you", "job 3 waiting");` immediately before featureRetrySkip.test.ts line 274 `featureStore.update(id, { state: "stopped" });`. AND a standing class-level OK for this milestone (M63zzzzzzza) covering further changes of the same kind to existing tests: adding a wait (for a job/feature to move past getting ready or reach a settled state), or reading a fresh copy of a record after such a wait - provided no expected value changes and each such change is listed in this milestone record. Anything outside that class (any changed expected value, removed or added expect, skipped test, or other assertion change) still needs a new owner OK (return BLOCKED with it). Milestone set back to IN_PROGRESS.
+
 ### Validation
 
 ### Review
@@ -4618,6 +4621,7 @@ Recommended decision:
 - Interpretation (recorded at planning): a check that makes any job record impossible (the feature itself gone) may still throw before a job is made, as today; every failure once the `getting_ready` job exists ends it `stuck` per FR263 (6). Until M63zzzzzzzb lands, a `getting_ready` job found at server start is handled by the existing start-up code only; that gap is M63zzzzzzzb's scope, not this milestone's.
 - Owner OK recorded 2026-12-02: "Yes, add the waits (Recommended)" - covers only the three listed wait/re-read test changes, expected values unchanged.
 - Owner OK recorded 2026-12-02: "Yes, fetch a fresh copy (Recommended)" - covers only the featureRetrySkip.test.ts M60-AC2 re-read (line 249 reads a re-fetched feature), expected values unchanged.
+- Owner OK recorded 2026-12-02: "Yes, and same-kind fixes too (Recommended)" - the featureRetrySkip.test.ts job-3 wait before line 274, plus a standing class-level OK for this milestone: added waits (job/feature past getting ready or settled) or fresh re-reads after such a wait in existing tests, no expected value changed, each listed here. Any other assertion change still needs a new owner OK.
 - Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
