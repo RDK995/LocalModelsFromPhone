@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzzb",
+  "current_milestone": "M63zzzzzzzc",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -76776,10 +76776,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR263, AC262, FR101, FR127",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "9f66a60f73557bc2ce6884607dd56267509ad192 on m63zzzzzzzc-getting-ready-phone",
       "as_built": null,
       "criteria": [
         {

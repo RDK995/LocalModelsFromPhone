@@ -1,0 +1,12 @@
+Commit: 9f66a60f73557bc2ce6884607dd56267509ad192
+Date: 2026-12-02T20:28:10Z
+Command: cd mobile && bun test src/ui/featureGettingReadyRow.test.ts src/ui/featurePlan.test.ts src/ui/featureLatestTry.test.ts src/ui/jobsScreen.test.ts && bun run typecheck
+----- output -----
+bun test v1.4.0 (1381054db)
+
+ 110 pass
+ 0 fail
+ 289 expect() calls
+Ran 110 tests across 4 files. [25.00ms]
+$ tsc --noEmit
+----- exit status: 0 -----
