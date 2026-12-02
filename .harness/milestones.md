@@ -4615,7 +4615,7 @@ Cycle 2 (Mid/sonnet, reason MID_TASK_IN_DIFF, correction diff 4e29deea..dcd5a982
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4628,6 +4628,8 @@ Owns: none (traces only). Traces to: FR263, AC262, FR105. Depends on: M63zzzzzzz
 C4, C16
 
 ### As-Built
+
+.harness/as-built/M63zzzzzzzb.md — RECORDED: C4, C16 observed; 4 of 4 committed files attributed; 5 edges; no claim mismatches (C16 has no Components entry in architecture.md)
 
 ### Acceptance Criteria
 
@@ -4653,6 +4655,8 @@ C4, C16
 - cd server && bun run typecheck
 
 ### Review
+
+- Cycle 1 (2026-12-02): PASS, tier Mid (sonnet, MID_TASK_IN_DIFF), diff 81731f29..3c410e43; AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused groups (30/0, 16/0, other feature tests 53/0) and typecheck; red-at-baseline from recorded evidence.
 
 ### Review Cycles
 
