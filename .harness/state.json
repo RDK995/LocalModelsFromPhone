@@ -76361,7 +76361,7 @@
       ],
       "traces": "FR263, AC262, FR105, FR106, FR128, FR132, FR101",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "24c44e2f0be1a58e5f2bde033000f043fe29ce8d on m63zzzzzzza-getting-ready-job",
       "as_built": null,
@@ -76551,6 +76551,26 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "stop/pause landing during in-flight rewrite; queue-holding rule change"
           }
+        },
+        {
+          "id": "C1",
+          "packet": ".harness/tasks/M63zzzzzzza-C1.md",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ed92d302",
+          "evidence": ".harness/evidence/M63zzzzzzza-C1-verifier.log",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded resume guard + stop-route condition with HTTP test oracle"
+          }
         }
       ],
       "reviews": [
@@ -76563,23 +76583,32 @@
           "diff_range": "24c44e2f0be1a58e5f2bde033000f043fe29ce8d..4e29deea",
           "artifact": ".harness/reviews/M63zzzzzzza-cycle1.md",
           "pre_correction": "4e29deea1b9510032998460129c3a87d5502ee56",
-          "correction_diff": "4e29deea1b9510032998460129c3a87d5502ee56..HEAD"
+          "correction_diff": "4e29deea1b9510032998460129c3a87d5502ee56..HEAD",
+          "correction_files": [
+            "server/src/http/featureGettingReadyStop.test.ts",
+            "server/src/http/featureRoutes.ts",
+            "server/src/jobs/jobActions.ts",
+            "server/src/jobs/jobQueue.ts"
+          ],
+          "files_outside_findings": "none; jobActions.ts and jobQueue.ts (F1), featureRoutes.ts (F2), featureGettingReadyStop.test.ts (tests for both). .harness/ record files only otherwise."
         }
       ],
       "findings": [
         {
           "id": "M63zzzzzzza-cycle1-F1",
           "severity": "IMPORTANT",
-          "status": "OPEN",
+          "status": "CORRECTED",
           "correction_task": "C1",
-          "report": ".harness/reviews/M63zzzzzzza-cycle1.md"
+          "report": ".harness/reviews/M63zzzzzzza-cycle1.md",
+          "commit": "ed92d302"
         },
         {
           "id": "M63zzzzzzza-cycle1-F2",
           "severity": "OPTIONAL",
-          "status": "OPEN",
+          "status": "CORRECTED",
           "correction_task": "C1",
-          "report": ".harness/reviews/M63zzzzzzza-cycle1.md"
+          "report": ".harness/reviews/M63zzzzzzza-cycle1.md",
+          "commit": "ed92d302"
         }
       ],
       "validation": [
@@ -76588,7 +76617,8 @@
         "cd server && bun test ./src/http/featureRetrySkip.test.ts ./src/http/featureReplan.test.ts ./src/http/featurePauseSteps.test.ts ./src/http/featureTriesStoppedReason.test.ts ./src/jobs/featureStoppedWords.test.ts ./src/http/featureRecord.test.ts ./src/http/featureTryAgainNote.test.ts ./src/http/featureRewrite.test.ts",
         "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
         "cd server && bun run typecheck",
-        "cd mobile && bun run typecheck"
+        "cd mobile && bun run typecheck",
+        "cd server && bun test ./src/http/featureGettingReadyStop.test.ts ./src/jobs/jobQueueNeverStarted.test.ts ./src/http/jobActionsServed.test.ts ./src/http/jobsStop.test.ts ./src/http/featureStop.test.ts"
       ],
       "follow_ups": [
         "Planned 2026-12-02 (FR263, requirements commit bd567ebd). Split at planning into M63zzzzzzza (job made first, rewrite inside, stop/pause/failure), M63zzzzzzzb (server-start recovery) and M63zzzzzzzc (phone wording) on the outcome; this part owns FR263 in state, the other two trace it. AC262 is dealt between them: five paths, same job id, stop/pause, job-making failure and unchanged behaviour here; restart rerun/stop in M63zzzzzzzb; feature row, Jobs tab and job page wording in M63zzzzzzzc.",

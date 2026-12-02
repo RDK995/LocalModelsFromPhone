@@ -4537,6 +4537,7 @@ C4, C16, C1
 - T2d — featureRetrySkip job-3 wait (owner OK 2026-12-02, class OK)  Cheap/haiku, attempt 1, PASS (waitFor job 3 waiting_for_you before the M60-AC2 test's closing featureStore.update; four-file set 21/0; class OK not otherwise used; .harness/evidence/M63zzzzzzza-T2d-worker.log) — commit 3f39b96d
 - T3 — stop/pause/failure  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, BLOCKED on AC3 (owner question); AC4 part built and accepted (red at featureGettingReadyStop.test.ts:269 `expect(stuck.state).toBe("stuck")` received "getting_ready", worker log .harness/evidence/M63zzzzzzza-T3-worker.log; verifier: featureGettingReadyStop+featureGettingReady 9/0, 8-file group 39/0, typecheck exit 0, planReplay+redReplay 16/0, Tests Weakened NO, .harness/evidence/M63zzzzzzza-T3-verifier.log) — commit a76b4219
 - T3b — AC3 stop/pause while getting ready + never-started stopped job does not hold the queue (owner option b)  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS (red: featureGettingReadyStop.test.ts:324 stop and :306 pause `Expected: "stopped" Received: "getting_ready"`, jobQueueNeverStarted.test.ts:24 `Expected: "later" Received: null`, .harness/evidence/M63zzzzzzza-T3b-red.log; verifier: group 1 15/0, queue/stop group 39/0 (7 files), feature group 39/0 (8 files), planReplay+redReplay 16/0, typecheck exit 0, Tests Weakened NO, .harness/evidence/M63zzzzzzza-T3b-verifier.log). "Never started" = stage null && worktree null && only created/stopped events (stage+worktree alone broke jobsQueueWaitReason.test.ts:182's fake holder; events check fixed it with no test change). Stop wording new: "Stopped because the feature was stopped while this job was getting ready." — commit 25a20e58
+- C1 — review cycle 1 F1 (never-started stopped job refuses resume; neverStarted exported from jobQueue.ts and shared) + F2 (stop route `unfinished && !neverStarted(job)`, repeat stop 409)  Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3, PASS (red: featureGettingReadyStop.test.ts actions.resume `Expected: false Received: true`, .harness/evidence/M63zzzzzzza-C1-worker.log; verifier F2 red with the stop-route term reverted at :366 `Expected: 409 Received: 200`; verifier 5-file group 27/0 exit 0, typecheck exit 0, Tests Weakened NO, test file additions only; .harness/evidence/M63zzzzzzza-C1-verifier.log). Gap noted by verifier: no test asserts the refusal's wrong_state code/reason text. — commit ed92d302
 - Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
 
 ### Human Escalation
@@ -4640,16 +4641,18 @@ Commands (from server/, each foreground, at T3b commit 25a20e58; all exit 0):
 - bun test ./src/http/featureRetrySkip.test.ts ./src/http/featureReplan.test.ts ./src/http/featurePauseSteps.test.ts ./src/http/featureTriesStoppedReason.test.ts ./src/jobs/featureStoppedWords.test.ts ./src/http/featureRecord.test.ts ./src/http/featureTryAgainNote.test.ts ./src/http/featureRewrite.test.ts — 39 pass 0 fail
 - bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts — 16 pass 0 fail
 - bun run typecheck — exit 0; mobile `bun run typecheck` exit 0 at T1 (no shared/mobile change since)
+Cycle 1 correction (at ed92d302, verifier): bun test ./src/http/featureGettingReadyStop.test.ts ./src/jobs/jobQueueNeverStarted.test.ts ./src/http/jobActionsServed.test.ts ./src/http/jobsStop.test.ts ./src/http/featureStop.test.ts — 27 pass 0 fail; bun run typecheck exit 0 (.harness/evidence/M63zzzzzzza-C1-verifier.log)
 Artifact: .harness/evidence/M63zzzzzzza-T3b-verifier.log
 
 ### Review
 
 Cycle 1 (Top, report .harness/reviews/M63zzzzzzza-cycle1.md): CHANGES REQUIRED, SUBSTANTIVE, diff 24c44e2f..4e29deea. F1 IMPORTANT (Resume offered/allowed on a never-started stopped job), F2 OPTIONAL (repeat feature stop throws away a never-started stopped job instead of 409).
 Pre-correction: 4e29deea1b9510032998460129c3a87d5502ee56
+Cycle 1 corrections: C1 commit ed92d302 (F1 + F2). Correction diff `git diff 4e29deea..HEAD`; files changed: server/src/http/featureGettingReadyStop.test.ts, server/src/http/featureRoutes.ts, server/src/jobs/jobActions.ts, server/src/jobs/jobQueue.ts (plus .harness/ record files). No file changed that no finding named.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
