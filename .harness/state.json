@@ -76360,7 +76360,7 @@
         "FR263"
       ],
       "traces": "FR263, AC262, FR105, FR106, FR128, FR132, FR101",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "24c44e2f0be1a58e5f2bde033000f043fe29ce8d on m63zzzzzzza-getting-ready-job",
@@ -76370,31 +76370,41 @@
           "id": "M63zzzzzzza-AC1",
           "text": "For each path in FR263 (1) - approval moving the feature to its next job, Try again (retryFeatureJob), the pause try_again, skip, and replan from_index - with the feature model's rewrite reply held back, GET /v1/jobs/{id} and GET /v1/features/{id} through HTTP show a job record in state `getting_ready`, linked to the feature, listed in `feature.jobs` for its index (FR106 latest try wins), with the planned request as its request, before the rewrite reply arrives; each path's test fails at Baseline (red seen) (FR263 (1), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 3f39b96d (.harness/evidence/M63zzzzzzza-T2-verifier.log): featureGettingReady.test.ts five paths red at c8c40038, green after"
+          ]
         },
         {
           "id": "M63zzzzzzza-AC2",
           "text": "When the rewrite reply arrives, the same job id carries the rewritten request (or the planned request after three failed attempts), with `planned_request`, `request_rewrite` and `handoff_note` recorded on it and the `request_rewritten` / `request_rewrite_failed` event added as today, the FR128 try-again note and FR132 carried checks passed as today, and it moves on to the first step it takes today (clarifying, or the carried-checks path); exactly one job record exists for that try (FR263 (2), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 3f39b96d (.harness/evidence/M63zzzzzzza-T2-verifier.log): featureGettingReady.test.ts same job id rewritten + carried checks; T3b verifier run 1 15/0"
+          ]
         },
         {
           "id": "M63zzzzzzza-AC3",
           "text": "Stopping or pausing the feature while its job is `getting_ready` ends that job `stopped` with a reason naming the feature stop or pause; when the rewrite then finishes no later step starts and the job stays `stopped`; it is never left `getting_ready` (FR263 (4), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3b 25a20e58 (.harness/evidence/M63zzzzzzza-T3b-verifier.log): featureGettingReadyStop.test.ts AC3 stop + pause red at :324/:306 (getting_ready), green; jobQueueNeverStarted.test.ts 4/0 (red at :24); queue/stop group 39/0"
+          ]
         },
         {
           "id": "M63zzzzzzza-AC4",
           "text": "A failure that today throws from making the job (and pauses the feature) still pauses the feature; the `getting_ready` job made for that try ends `stuck` with that reason, and the feature's Try again then works as today, making a new `getting_ready` try (FR263 (6), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 a76b4219 (.harness/evidence/M63zzzzzzza-T3-verifier.log): featureGettingReadyStop.test.ts start failure -> stuck, red at :269; still passes in T3b run"
+          ]
         },
         {
           "id": "M63zzzzzzza-AC5",
           "text": "`getting_ready` is a JobState in server/src/jobs/jobStore.ts and shared/api.ts and mobile JOB_STATE_LABELS maps it to \"Getting ready\"; a job outside a feature (POST /v1/jobs) never enters `getting_ready`; models, attempt counts, the rewrite prompt and its result, the queue and everything after the job's first step are unchanged; existing tests' assertions unchanged except where a test names the job list before the rewrite returns, each such change listed and the owner's OK recorded before it is accepted; server typecheck, app typecheck and the focused tests pass with counts recorded (FR263 (7), AC262).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 c8c40038 (getting_ready JobState + label; server+mobile typecheck exit 0); T3b: typecheck exit 0, feature group 39/0, planReplay+redReplay 16/0; existing-test changes only the owner-approved waits/re-reads listed in Follow-ups"
+          ]
         }
       ],
       "tasks": [
@@ -76509,10 +76519,10 @@
               "n": 4,
               "tier": "Top",
               "result": "BLOCKED",
-              "detail": "AC4 built+verified (a76b4219); AC3 needs owner decision: stopped job holds queue; no feature pause route"
+              "detail": "AC4 built+verified (a76b4219); AC3 needs owner decision: stopped job holds queue; no feature pause route; AC3 completed in T3b after owner decision (option b)"
             }
           ],
-          "status": "BLOCKED",
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Top",
             "model": "opus",
@@ -76521,11 +76531,38 @@
           },
           "commit": "a76b4219",
           "evidence": ".harness/evidence/M63zzzzzzza-T3-verifier.log"
+        },
+        {
+          "id": "T3b",
+          "packet": ".harness/tasks/M63zzzzzzza-T3b.md",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "25a20e58",
+          "evidence": ".harness/evidence/M63zzzzzzza-T3b-verifier.log",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "stop/pause landing during in-flight rewrite; queue-holding rule change"
+          }
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test ./src/http/featureGettingReadyStop.test.ts ./src/http/featureGettingReady.test.ts ./src/jobs/jobQueueNeverStarted.test.ts",
+        "cd server && bun test ./src/http/jobsQueue.test.ts ./src/http/jobsQueueMode.test.ts ./src/http/jobsQueueWaitReason.test.ts ./src/http/jobsStop.test.ts ./src/http/jobsThrowAway.test.ts ./src/http/featureStop.test.ts ./src/http/jobsStopAnswer.test.ts",
+        "cd server && bun test ./src/http/featureRetrySkip.test.ts ./src/http/featureReplan.test.ts ./src/http/featurePauseSteps.test.ts ./src/http/featureTriesStoppedReason.test.ts ./src/jobs/featureStoppedWords.test.ts ./src/http/featureRecord.test.ts ./src/http/featureTryAgainNote.test.ts ./src/http/featureRewrite.test.ts",
+        "cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts",
+        "cd server && bun run typecheck",
+        "cd mobile && bun run typecheck"
+      ],
       "follow_ups": [
         "Planned 2026-12-02 (FR263, requirements commit bd567ebd). Split at planning into M63zzzzzzza (job made first, rewrite inside, stop/pause/failure), M63zzzzzzzb (server-start recovery) and M63zzzzzzzc (phone wording) on the outcome; this part owns FR263 in state, the other two trace it. AC262 is dealt between them: five paths, same job id, stop/pause, job-making failure and unchanged behaviour here; restart rerun/stop in M63zzzzzzzb; feature row, Jobs tab and job page wording in M63zzzzzzzc.",
         "Interpretation (recorded at planning): a check that makes any job record impossible (the feature itself gone) may still throw before a job is made, as today; every failure once the `getting_ready` job exists ends it `stuck` per FR263 (6). Until M63zzzzzzzb lands, a `getting_ready` job found at server start is handled by the existing start-up code only; that gap is M63zzzzzzzb's scope, not this milestone's.",

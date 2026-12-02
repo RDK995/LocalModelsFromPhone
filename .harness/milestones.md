@@ -4502,7 +4502,7 @@ c3eefafeac394ca34fc76e1e24fbe878134b2341 on m63zzzzzzz-react-page-act
 
 ## M63zzzzzzza — A feature job is made at once as Getting ready and the request rewrite runs inside that same job on every path that moves a feature to a job; a stop, pause or failure while getting ready ends that job
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4536,6 +4536,7 @@ C4, C16, C1
 - T2c — featureRetrySkip re-read (owner OK 2026-12-02)  Cheap/haiku, attempt 1, BLOCKED then accepted with T2d (line 249 reads a fresh feature; .harness/evidence/M63zzzzzzza-T2c-worker.log) — commit 3f39b96d
 - T2d — featureRetrySkip job-3 wait (owner OK 2026-12-02, class OK)  Cheap/haiku, attempt 1, PASS (waitFor job 3 waiting_for_you before the M60-AC2 test's closing featureStore.update; four-file set 21/0; class OK not otherwise used; .harness/evidence/M63zzzzzzza-T2d-worker.log) — commit 3f39b96d
 - T3 — stop/pause/failure  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, BLOCKED on AC3 (owner question); AC4 part built and accepted (red at featureGettingReadyStop.test.ts:269 `expect(stuck.state).toBe("stuck")` received "getting_ready", worker log .harness/evidence/M63zzzzzzza-T3-worker.log; verifier: featureGettingReadyStop+featureGettingReady 9/0, 8-file group 39/0, typecheck exit 0, planReplay+redReplay 16/0, Tests Weakened NO, .harness/evidence/M63zzzzzzza-T3-verifier.log) — commit a76b4219
+- T3b — AC3 stop/pause while getting ready + never-started stopped job does not hold the queue (owner option b)  Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS (red: featureGettingReadyStop.test.ts:324 stop and :306 pause `Expected: "stopped" Received: "getting_ready"`, jobQueueNeverStarted.test.ts:24 `Expected: "later" Received: null`, .harness/evidence/M63zzzzzzza-T3b-red.log; verifier: group 1 15/0, queue/stop group 39/0 (7 files), feature group 39/0 (8 files), planReplay+redReplay 16/0, typecheck exit 0, Tests Weakened NO, .harness/evidence/M63zzzzzzza-T3b-verifier.log). "Never started" = stage null && worktree null && only created/stopped events (stage+worktree alone broke jobsQueueWaitReason.test.ts:182's fake holder; events check fixed it with no test change). Stop wording new: "Stopped because the feature was stopped while this job was getting ready." — commit 25a20e58
 - Archive: M63zzzzzzy archived (milestones.md 5094 -> 5039 lines; archive file 67 lines, stub 12; check-state OK). Every other DONE milestone was already a stub; file stays ~5000 lines because of 374 stubs + BLOCKED M64.
 
 ### Human Escalation
@@ -4633,6 +4634,14 @@ Owner decision 2026-12-02 (given to the main session via a question): "Stopped, 
 
 ### Validation
 
+Commands (from server/, each foreground, at T3b commit 25a20e58; all exit 0):
+- bun test ./src/http/featureGettingReadyStop.test.ts ./src/http/featureGettingReady.test.ts ./src/jobs/jobQueueNeverStarted.test.ts — 15 pass 0 fail
+- bun test ./src/http/jobsQueue.test.ts ./src/http/jobsQueueMode.test.ts ./src/http/jobsQueueWaitReason.test.ts ./src/http/jobsStop.test.ts ./src/http/jobsThrowAway.test.ts ./src/http/featureStop.test.ts ./src/http/jobsStopAnswer.test.ts — 39 pass 0 fail
+- bun test ./src/http/featureRetrySkip.test.ts ./src/http/featureReplan.test.ts ./src/http/featurePauseSteps.test.ts ./src/http/featureTriesStoppedReason.test.ts ./src/jobs/featureStoppedWords.test.ts ./src/http/featureRecord.test.ts ./src/http/featureTryAgainNote.test.ts ./src/http/featureRewrite.test.ts — 39 pass 0 fail
+- bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts — 16 pass 0 fail
+- bun run typecheck — exit 0; mobile `bun run typecheck` exit 0 at T1 (no shared/mobile change since)
+Artifact: .harness/evidence/M63zzzzzzza-T3b-verifier.log
+
 ### Review
 
 ### Review Cycles
@@ -4650,6 +4659,8 @@ Owner decision 2026-12-02 (given to the main session via a question): "Stopped, 
 - Owner OK recorded 2026-12-02: "Stopped, but never blocks (Recommended)" - AC3 job ends `stopped`; jobQueue.ts changed so a never-started `stopped` job does not hold the queue (existing jobs' queue behaviour unchanged); applies to M63zzzzzzzb too. "Yes, test it that way (Recommended)" - pause-while-getting-ready tested by setting the feature paused directly.
 - OPTIONAL: featureGettingReady.test.ts AC1 (e) waits for `waiting_for_you || stuck` (looser than the AC wording); the following expect on the rewritten request still catches a fall-back, so not changed.
 - Owner OK needed (AC262): any existing test whose assertions name the job list before the rewrite returns must be listed with the exact change and get the owner's OK before acceptance (feedback: a class-level OK may be offered for same-kind changes with assertions otherwise unchanged).
+- Possible follow-up (T3b worker, not covered by an AC): stopping an already-stopped feature whose job ended `stopped` while getting ready takes the stop route's "unfinished" branch (featureRoutes.ts `unfinished = feature.state === "stopped" && job?.state === "stopped"`) and throws that job away instead of answering 409.
+- T3b extended featureGettingReadyStop.test.ts (made by T3 in this milestone; additions only) as its packet said; no pre-milestone test file changed in T3b.
 
 ## M63zzzzzzzb — On server start, a job still Getting ready reruns its request rewrite when its feature is running and ends stopped when it is not
 
