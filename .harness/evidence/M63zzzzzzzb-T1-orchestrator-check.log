@@ -1,0 +1,7 @@
+$ tsc --noEmit
+typecheck exit 0
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+ 16 pass
+ 0 fail
+Ran 16 tests across 2 files. [397.00ms]
+replay exit 0

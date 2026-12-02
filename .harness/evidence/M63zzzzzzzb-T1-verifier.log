@@ -1,0 +1,14 @@
+=== prior content head (pre-existing file, overwritten by this run) ===
+commit: 81731f2918c8203c7bc442e247fdba77aed19531
+date: Wed  2 Dec 2026 19:31:31 UTC
+command: cd server && bun test ./src/http/featureGettingReadyRestart.test.ts ./src/http/featureGettingReady.test.ts ./src/http/featureGettingReadyStop.test.ts ./src/http/jobsRestart.test.ts ./src/jobs/gettingReadyState.test.ts ./src/jobs/jobQueueNeverStarted.test.ts
+=== run 2026-12-02T19:37:10Z ===
+commit: 0c252fb430325e7f8b34eaa486b3d054420c59c4
+command 1: cd server && bun test ./src/http/featureGettingReadyRestart.test.ts ./src/http/featureGettingReady.test.ts ./src/http/featureGettingReadyStop.test.ts ./src/http/jobsRestart.test.ts ./src/jobs/gettingReadyState.test.ts ./src/jobs/jobQueueNeverStarted.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 1239 expect() calls
+Ran 30 tests across 6 files. [32.94s]
+exit status: 0

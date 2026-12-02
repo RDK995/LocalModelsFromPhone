@@ -184,6 +184,12 @@ export function gettingReadyStoppedWords(featureState: Feature["state"] | null):
   return `Stopped because the feature ${what} while this job was getting ready.`;
 }
 
+/** FR263 (5), (7): why a job left getting_ready by a restart ended stopped at server start: its feature was not running (or is gone). */
+export function gettingReadyStartupStoppedWords(featureState: Feature["state"] | null): string {
+  const what = featureState === null ? "could no longer be found" : `was ${featureState === "not_agreed" ? "not agreed" : featureState.replace(/_/g, " ")}`;
+  return `Stopped at server start because the feature ${what}.`;
+}
+
 /**
  * FR263 (1): job `index` (1-based) of the feature's plan is made at once in state getting_ready, with the planned request, and listed on
  * the feature for its index (FR106 latest try wins). Throws, with words, when no job can be made.

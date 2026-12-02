@@ -16,7 +16,7 @@ import { alreadyDoneEvidence, type CarriedChecks, currentJobId, gettingReadyStop
 import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
-import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
+import { makeFeatureJobWithRewrite, resumeGettingReadyJob, type FeatureRewriteDeps } from "../jobs/featureRewrite";
 import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
 import { neverStarted } from "../jobs/jobQueue";
 import type { Job, JobState } from "../jobs/jobStore";
@@ -104,26 +104,21 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   // FR105: with the rewrite on (and a feature model), each feature job is made after the feature model rewrote its request, in the background.
   const rewriteJobs = Boolean(options.featureJobs && options.featureRewrite && featureModel && jobService);
   // FR128: `note`, the owner's try-again note, goes to the rewrite and the job made for that try only.
+  const rewriteDeps = (): FeatureRewriteDeps => ({
+    store,
+    createJob,
+    // FR263: the job's record is made at once, getting ready, and started on the same record after the rewrite.
+    createGettingReadyJob: (p, r, link, note, carried) => jobService!.createGettingReady(p, r, link, note, carried),
+    startGettingReadyJob: (id, language, request, record) => jobService!.startGettingReady(id, language, request, record),
+    stuckGettingReadyJob: (id, reason) => jobService!.stuckGettingReady(id, reason),
+    stopGettingReadyJob: (id, reason) => jobService!.stopGettingReady(id, reason),
+    chat: featureModel!,
+    projectFolder,
+    getJob: (id) => jobService!.get(id),
+    onWait: (id, waiting) => void store.update(id, { waiting_for_mac: waiting }),
+  });
   const makeRewrittenJob = (featureId: string, index: number, note?: string, carried?: CarriedChecks): Promise<void> =>
-    makeFeatureJobWithRewrite(
-      {
-        store,
-        createJob,
-        // FR263: the job's record is made at once, getting ready, and started on the same record after the rewrite.
-        createGettingReadyJob: (p, r, link, note, carried) => jobService!.createGettingReady(p, r, link, note, carried),
-        startGettingReadyJob: (id, language, request, record) => jobService!.startGettingReady(id, language, request, record),
-        stuckGettingReadyJob: (id, reason) => jobService!.stuckGettingReady(id, reason),
-        stopGettingReadyJob: (id, reason) => jobService!.stopGettingReady(id, reason),
-        chat: featureModel!,
-        projectFolder,
-        getJob: (id) => jobService!.get(id),
-        onWait: (id, waiting) => void store.update(id, { waiting_for_mac: waiting }),
-      },
-      featureId,
-      index,
-      note,
-      carried
-    );
+    makeFeatureJobWithRewrite(rewriteDeps(), featureId, index, note, carried);
   // FR107: with the checks on, each approval starts the feature's checks on the branch tip, in the background.
   const runChecks =
     options.featureChecks && projects
@@ -302,6 +297,18 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     startPlan(feature.id, tryNote);
     return json(planning);
   };
+  // FR263 (5), (7): a job a restart left getting_ready lost its rewrite (memory only): it goes back to its feature, never left as it is.
+  if (jobService) {
+    for (const job of jobService.list().filter((j) => j.state === "getting_ready")) {
+      if (!rewriteJobs) jobService.stopGettingReady(job.id, "Stopped at server start because feature jobs cannot be made ready again here.");
+      else
+        void resumeGettingReadyJob(rewriteDeps(), job.id).catch((error) => {
+          const feature = job.feature ? store.get(job.feature.id) : null;
+          if (feature && feature.state === "running")
+            store.update(feature.id, { state: "paused", pause_reason: `The feature's job could not be made: ${error instanceof Error ? error.message : String(error)}`, ...MAKE_JOB_PAUSE });
+        });
+    }
+  }
   // FR108: a restart cut off any feature-model call in flight; nothing is waiting for the Mac any more, and the call is made again.
   for (const feature of store.list()) {
     // M63o / FR116 *Already paused*: a pause saved with only a reason gets the step and choices its reason names, once.

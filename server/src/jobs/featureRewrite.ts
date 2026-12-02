@@ -6,7 +6,7 @@
 
 import { buildCodeMap } from "./codeMap";
 import { buildHandoffNote } from "./featureHandoff";
-import { gettingReadyStoppedWords, latestEntriesByIndex, makeGettingReadyFeatureJob, startGettingReadyFeatureJob, type CarriedChecks, type FeatureGettingReadyDeps, type FeatureJobDeps } from "./featureJobs";
+import { gettingReadyStartupStoppedWords, gettingReadyStoppedWords, latestEntriesByIndex, makeGettingReadyFeatureJob, startGettingReadyFeatureJob, type CarriedChecks, type FeatureGettingReadyDeps, type FeatureJobDeps } from "./featureJobs";
 import { MAX_FEATURE_QUESTION_ATTEMPTS, withTryAgainNote, type FeatureModelChat } from "./featureQuestions";
 import { featureCallLogger, type Feature } from "./featureStore";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
@@ -76,6 +76,40 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   } catch (error) {
     // FR263 (6): the job's record exists, so a failure to make it leaves it stuck with the reason (the caller still pauses the feature).
     deps.stuckGettingReadyJob(job.id, error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+}
+
+/**
+ * FR263 (5), (7): at server start, the getting_ready job `jobId` (its rewrite was in memory and is gone) is handed back to its feature.
+ * Feature running: the rewrite reruns from the beginning for that same job, which then moves on as after a first try (the try-again note
+ * and carried checks stay on the record). Feature not running or gone, or the job has no feature: it ends stopped, with words. Throws
+ * when the rerun cannot be made (after leaving the job stuck with the reason); the caller pauses the feature, as for a first try.
+ */
+export async function resumeGettingReadyJob(deps: FeatureRewriteDeps, jobId: string): Promise<void> {
+  const job = deps.getJob(jobId);
+  if (!job || job.state !== "getting_ready") return;
+  const link = job.feature;
+  const feature = link ? deps.store.get(link.id) : null;
+  if (!link || !feature || feature.state !== "running") {
+    deps.stopGettingReadyJob(jobId, gettingReadyStartupStoppedWords(feature?.state ?? null));
+    return;
+  }
+  try {
+    const plan = feature.plan;
+    if (!plan || plan.too_big) throw new Error("The feature has no plan to make jobs from.");
+    if (!feature.branch) throw new Error("The feature has no branch to make jobs from.");
+    const planned = plan.jobs[link.index - 1];
+    if (!planned) throw new Error(`The plan has no job ${link.index}.`);
+    const folder = deps.projectFolder(feature.project);
+    if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
+    // the note reads the feature as it was before this job: its own entry is left out, an earlier try of the same plan job is not
+    const before = { ...feature, jobs: (feature.jobs ?? []).filter((entry) => entry.id !== jobId) };
+    const latest = latestEntriesByIndex(before);
+    const jobs = latest.map((entry) => deps.getJob(entry.id)).filter((j): j is Job => j !== null);
+    await rewriteAndStart(deps, { feature: before, branch: feature.branch, planned, total: plan.jobs.length, folder, latest, jobs }, feature.id, link.index, jobId, job.try_again_note);
+  } catch (error) {
+    deps.stuckGettingReadyJob(jobId, error instanceof Error ? error.message : String(error));
     throw error;
   }
 }
