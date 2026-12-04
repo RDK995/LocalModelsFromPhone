@@ -4533,7 +4533,7 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 677e274b..df8052e5, whole mil
 
 ## M63zzzzzzze — A source number the AI writes as a link, `[^1^](url)` or `[^1](url)`, shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as plain `[n]` only for a page read in that run
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4547,12 +4547,14 @@ C1, C6
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzze.md — RECORDED: C1, C6 observed (context only C7, C12); 4 of 140 files attributed; 2 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzze-AC1**: The app's markdown treats `[^1^](https://x)`, `[^1](https://x)` and `[^1, 3^](https://x)` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines (no link node to the URL), and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` and no link to the URL when it does not; new tests fail at Baseline (red seen) (FR265 (1), AC264).
-- [ ] **M63zzzzzzze-AC2**: A runResearch run with a scripted model and web tools whose written report cites `[^2^](https://x)` for a page read in that run and `[^7^](https://y)` for one not read ends with `[2]` kept as plain `[2]` (URL dropped) and the `[^7^](https://y)` removed with no stray `^7^` or URL; cleanReport cases for `[^n](url)`, grouped `[^1, 3^](url)` and a range `[^1-3^](url)` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR265 (2), AC264).
-- [ ] **M63zzzzzzze-AC3**: Unchanged, shown by tests in both the app and cleanReport: `[1](url)` and `[docs](url)` stay ordinary links (cleanReport's FR37 link rule as today), `2^10` and a `[^1^](url)` inside a code span or code block are left as they are, and the FR264 `[^n^]` / `[^n]` cases and today's `[n]`, `[n, m]`, range and `【n】` cases behave as before; no prompt or model setting changes (FR265 (3), AC264).
-- [ ] **M63zzzzzzze-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged except the FR264 guard checks that pin `[^1^](url)` as left alone, which may be flipped to expect the FR265 result on the same input (owner OK 2026-12-04, "Flip just those (Recommended)"); any other assertion change stops for the owner before acceptance; server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC264).
+- [x] **M63zzzzzzze-AC1**: The app's markdown treats `[^1^](https://x)`, `[^1](https://x)` and `[^1, 3^](https://x)` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines (no link node to the URL), and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` and no link to the URL when it does not; new tests fail at Baseline (red seen) (FR265 (1), AC264).
+- [x] **M63zzzzzzze-AC2**: A runResearch run with a scripted model and web tools whose written report cites `[^2^](https://x)` for a page read in that run and `[^7^](https://y)` for one not read ends with `[2]` kept as plain `[2]` (URL dropped) and the `[^7^](https://y)` removed with no stray `^7^` or URL; cleanReport cases for `[^n](url)`, grouped `[^1, 3^](url)` and a range `[^1-3^](url)` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR265 (2), AC264).
+- [x] **M63zzzzzzze-AC3**: Unchanged, shown by tests in both the app and cleanReport: `[1](url)` and `[docs](url)` stay ordinary links (cleanReport's FR37 link rule as today), `2^10` and a `[^1^](url)` inside a code span or code block are left as they are, and the FR264 `[^n^]` / `[^n]` cases and today's `[n]`, `[n, m]`, range and `【n】` cases behave as before; no prompt or model setting changes (FR265 (3), AC264).
+- [x] **M63zzzzzzze-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged except the FR264 guard checks that pin `[^1^](url)` as left alone, which may be flipped to expect the FR265 result on the same input (owner OK 2026-12-04, "Flip just those (Recommended)"); any other assertion change stops for the owner before acceptance; server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC264).
 
 ### Baseline
 
@@ -4574,6 +4576,8 @@ C1, C6
 - git diff 6f9b7f52 HEAD --stat -- mobile server shared  (only the four files above)
 
 ### Review
+
+Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 6f9b7f52..52664db1, whole milestone): PASS, SUBSTANTIVE, 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; AC1-AC4 all PASS. Reviewer re-ran mobile markdown tests 113 pass / 0 fail with tsc clean, and server research tests 59 pass / 0 fail with tsc clean; red-at-baseline taken from the verifier logs; log .harness/evidence/M63zzzzzzze-review.log.
 
 ### Review Cycles
 
