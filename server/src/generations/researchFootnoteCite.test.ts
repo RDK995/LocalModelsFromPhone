@@ -39,9 +39,23 @@ describe("cleanReport footnote-style citations (FR264)", () => {
     expect(cleanReport("```\nx[^2^]\ny[^7^]\n```", read(2))).toBe("```\nx[^2^]\ny[^7^]\n```");
   });
 
-  it("does not convert a markdown link [^1^](url)", () => {
-    expect(cleanReport("See [^1^](#anchor) now.", read(1))).toBe("See [^1^](#anchor) now.");
-    expect(cleanReport("See [^1^](#anchor) now.", read())).toBe("See [^1^](#anchor) now.");
+  it("turns a markdown link [^1^](url) into [1] when read, and removes it otherwise (FR265)", () => {
+    expect(cleanReport("See [^1^](#anchor) now.", read(1))).toBe("See [1] now.");
+    expect(cleanReport("See [^1^](#anchor) now.", read())).toBe("See now.");
+  });
+
+  it("handles [^n](url), grouped and range link forms (FR265)", () => {
+    expect(cleanReport("A[^2](https://x) B[^7](https://y).", read(2))).toBe("A[2] B.");
+    expect(cleanReport("G[^1, 3^](https://x) end.", read(1))).toBe("G[1] end.");
+    expect(cleanReport("R[^1-3^](https://x) end.", read(1, 3))).toBe("R[1][3] end.");
+    expect(cleanReport("R[^4-5^](https://x) end.", read(1))).toBe("R end.");
+  });
+
+  it("leaves [1](url), [docs](url), 2^10 and code with a link form as today (FR265)", () => {
+    expect(cleanReport("See [1](https://x) and [docs](https://y).", read(1))).toBe("See 1 and docs.");
+    expect(cleanReport("Compute 2^10 now.", read())).toBe("Compute 2^10 now.");
+    expect(cleanReport("Use `[^1^](https://x)` here.", read(1))).toBe("Use `[^1^](https://x)` here.");
+    expect(cleanReport("```\n[^1^](https://x)\n```", read(1))).toBe("```\n[^1^](https://x)\n```");
   });
 
   it("still treats [n], [n, m] and ranges as before", () => {
@@ -89,6 +103,47 @@ describe("runResearch footnote-style citations (FR264)", () => {
         const content = reply(req, report);
         yield chunk(content.slice(0, Math.floor(content.length / 2)), false);
         yield chunk(content.slice(Math.floor(content.length / 2)), false);
+        yield chunk("", true);
+      },
+    };
+    let id = 0;
+    const webTools: ResearchWebTools = {
+      async search(query) {
+        const slug = query.replace(/[^a-z0-9]+/g, "-");
+        const results = [1, 2, 3].map((i) => ({ title: `T ${query} ${i}`, url: `https://${slug}.example/${i}`, snippet: `s ${i}` }));
+        return { results, events: [] as WebEvent[] };
+      },
+      async read(url, _signal, numberPage) {
+        const step_id = `r${++id}`;
+        const n = numberPage(url);
+        const events: WebEvent[] = [
+          { type: "step", data: { step_id, kind: "read", status: "done", url } },
+          { type: "source", data: { title: `Title ${url}`, url, n } },
+        ];
+        return { page: { n, title: `Title ${url}`, url, text: `Fact sentence for ${url}. More words.`, truncated: false }, events };
+      },
+    };
+    const events: ResearchEvent[] = [];
+    for await (const e of runResearch({
+      model: "test",
+      question: "Tell me about cats",
+      client,
+      webTools,
+      signal: new AbortController().signal,
+      settings: { noteMinWords: 0, noteMinRelevance: -1, subQuestionCount: 1, minSearches: 2, maxSearches: 2, pagesPerSubQuestion: 2 },
+    })) {
+      events.push(e);
+    }
+    const text = events.filter((e) => e.type === "content").map((e) => JSON.parse(e.data).text).join("");
+    expect(text).toBe("Cats purr[2] and sleep.");
+  });
+
+  it("keeps [^2^](https://x) for a page read as [2] and removes [^7^](https://y) (FR265)", async () => {
+    const report = "Cats purr[^2^](https://x) and sleep[^7^](https://y).";
+    const client: OllamaChatClient = {
+      async *chat(req) {
+        const content = reply(req, report);
+        yield chunk(content, false);
         yield chunk("", true);
       },
     };

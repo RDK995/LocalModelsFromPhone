@@ -380,13 +380,19 @@ function untrusted(label: string, body: string): string {
  */
 export function cleanReport(report: string, readNumbers: Set<number>): string {
   // FR264: footnote-style [^2^] / [^2] / [^1, 3^] / [^1-3^] become [2] / [1, 3] / [1-3] so the
-  // passes below treat them like the plain forms. Code (fenced or inline) and links [^1^](url) are skipped.
+  // passes below treat them like the plain forms. Code (fenced or inline) is skipped; FR265: a link form [^1^](url) drops its (url).
+  // A [^n^](url) written inside code is set aside whole and put back at the end, so no later pass touches it.
+  const keptCode: string[] = [];
   report = report
     .split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/)
     .map((part, i) =>
       i % 2 === 1
-        ? part
-        : part.replace(/\[\^\s*(\d+(?:\s*[-–,;]\s*\d+)*)\s*\^?\](?!\()/g, "[$1]"),
+        ? part.replace(/\[\^[^\]\n]*\]\([^)\n]*\)/g, (m) => `\uE000${keptCode.push(m) - 1}\uE001`)
+        : part.replace(
+            // FR265: a link form [^1^](url) drops its (url); a "(" that is not a link target is left alone.
+            /\[\^\s*(\d+(?:\s*[-–,;]\s*\d+)*)\s*\^?\](?:\(\s*<?(?:https?:\/\/|www\.|#|\/)[^)\s]*>?\s*\)|(?!\())/gi,
+            "[$1]",
+          ),
     )
     .join("");
 
@@ -435,7 +441,8 @@ export function cleanReport(report: string, readNumbers: Set<number>): string {
     .replace(/\(\s*\)/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+([.,;:!?])/g, "$1")
-    .trim();
+    .trim()
+    .replace(/\uE000(\d+)\uE001/g, (_m, k) => keptCode[Number(k)]!);
 }
 
 export async function* runResearch(opts: ResearchRunOptions): AsyncGenerator<ResearchEvent, void, unknown> {
