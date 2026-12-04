@@ -4533,7 +4533,7 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 677e274b..df8052e5, whole mil
 
 ## M63zzzzzzze — A source number the AI writes as a link, `[^1^](url)` or `[^1](url)`, shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as plain `[n]` only for a page read in that run
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4560,7 +4560,18 @@ C1, C6
 
 ### Evidence
 
+- T1 (aa0d124a) app markdown link-form cites - Mid/sonnet, routing ORDINARY_IMPLEMENTATION; attempt 3 PASS. Verifier PASS: 113 pass / 0 fail, tsc exit 0; red reproduced 8 fail / 25 pass on baseline markdown.ts - .harness/evidence/M63zzzzzzze-T1-verifier.log
+- T2 (cc3cd806) cleanReport link-form cites + runResearch case - Mid/sonnet, routing ORDINARY_IMPLEMENTATION; attempt 3 PASS. Worker red 4 fail / 8 pass; verifier PASS: 59 pass / 0 fail, tsc exit 0; baseline gives `Cats purr^2^ and sleep^7^.` for the runResearch case - .harness/evidence/M63zzzzzzze-T2-verifier.log
+- AC1: T1 FR265 block in mobile/src/ui/markdownFootnoteCite.test.ts (parse equality to [n], no link node/URL text, presentCitation saved->source, unsaved->plain).
+- AC2: T2 runResearch scripted case and [^n](url)/grouped/range cleanReport cases in server/src/generations/researchFootnoteCite.test.ts.
+- AC3: T1 and T2 "unchanged" cases plus untouched FR264 blocks; verifier compared baseline vs current cleanReport on 10 inputs, identical except the intended forms.
+- AC4: only the two owner-permitted guard checks flipped (same inputs; titles renamed); markdown.test.ts, markdownText.test.ts, research.test.ts untouched; live server not touched.
+
 ### Validation
+
+- cd mobile && bun test src/ui/markdownFootnoteCite.test.ts src/ui/markdown.test.ts src/ui/markdownText.test.ts && bun run typecheck  (113 pass / 0 fail, tsc exit 0)
+- cd server && bun test src/generations/researchFootnoteCite.test.ts src/generations/research.test.ts && bun run typecheck  (59 pass / 0 fail, tsc exit 0)
+- git diff 6f9b7f52 HEAD --stat -- mobile server shared  (only the four files above)
 
 ### Review
 
@@ -4573,6 +4584,11 @@ C1, C6
 - Planned 2026-12-04 (FR265, AC264), requirements commit bbb4943f; inserted before M64 (BLOCKED, untouched).
 - Owner test permission (AC264, 2026-12-04, verbatim "Flip just those (Recommended)"): only the M63zzzzzzzd/FR264 checks pinning `[^1^](url)` as left alone (mobile/src/ui/markdownFootnoteCite.test.ts "markdown link [^1^](url) is not a citation"; server/src/generations/researchFootnoteCite.test.ts "does not convert a markdown link [^1^](url)") may be flipped to expect the FR265 result on the same input; every other existing assertion stays unchanged or the task stops for the owner.
 - Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); live server untouched (going live needs a server restart + app reload, owner's call).
+- T2 side-effect (verifier): cleanReport's code set-aside regex matches any `[^...](...)` in code, so a non-numeric `[^note](https://x)` inside code is now kept verbatim (baseline gave `^note`); more faithful to "code left as is" but broader than the caret-number form - for the reviewer to judge.
+- T2 edge case (verifier, untested): the code set-aside placeholder could collide if the same placeholder text already appears in the report.
+- The two permitted guard-check flips also renamed their test titles (inputs unchanged).
+- State file ~4990 lines, but 373 of 376 milestones are already archived behind Detail: pointers; nothing further to archive.
+
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
