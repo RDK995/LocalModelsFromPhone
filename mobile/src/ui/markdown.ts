@@ -30,7 +30,8 @@ const ESCAPABLE = "\\`*_#[]()<>|~+-.!{}";
 const MAX_DEPTH = 24;
 const AUTOLINK = /<(https?:\/\/[^\s<>]+)>/y;
 // FR31 numbered citations: [2], [1, 3] (not [2](url)), and 【2】 / 【2†L1-L4】 (leading digits).
-const CITE_BRACKET = /\[(\d+(?:\s*,\s*\d+)*)\](?!\()/y;
+// FR264: footnote-style [^2^], [^2], [^1, 3^] read the same; raw is normalised to [2] so no ^ shows.
+const CITE_BRACKET = /\[\^?(\d+(?:\s*,\s*\d+)*)\^?\](?!\()/y;
 const CITE_LENTICULAR = /【(\d+)[^】]*】/y;
 
 function isAlnum(ch: string | undefined): boolean {
@@ -209,7 +210,7 @@ function parseInlineImpl(s: string, streaming: boolean, depth: number): Inline[]
         out.push({
           type: "cite",
           numbers: (cite[1] as string).split(",").map((d) => Number(d.trim())),
-          raw: cite[0],
+          raw: c === "[" ? `[${cite[1]}]` : cite[0],
         });
         i += cite[0].length;
         continue;

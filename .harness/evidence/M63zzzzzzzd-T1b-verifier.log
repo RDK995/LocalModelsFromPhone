@@ -1,0 +1,372 @@
+commit: b3d08dbef9415b3548b870920b5c1152ee86286a
+command: cd mobile && bun test src/ui/markdownFootnoteCite.test.ts src/ui/markdown.test.ts src/ui/markdownText.test.ts && bun run typecheck
+started: 2026-12-04T21:35:46Z
+bun test v1.4.0 (1381054db)
+
+ 103 pass
+ 0 fail
+ 11365 expect() calls
+Ran 103 tests across 3 files. [146.00ms]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0
+
+=== BASELINE CHECK (temp copy at /tmp/verify-baseline.qGKwj8, markdown.ts replaced by git show HEAD:mobile/src/ui/markdown.ts; repo worktree untouched) ===
+command: cd <tmp> && bun test src/ui/markdownFootnoteCite.test.ts
+bun test v1.4.0 (1381054db)
+
+src/ui/markdownFootnoteCite.test.ts:
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,11 +4,4 @@
+        {
+-         "text": "a",
++         "text": "a[^1^]",
+          "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           1,
+-         ],
+-         "raw": "[1]",
+-         "type": "cite",
+        },
+
+- Expected  - 8
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a[^1^] equals a[1] [1.51ms]
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,11 +4,4 @@
+        {
+-         "text": "a",
++         "text": "a[^1]",
+          "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           1,
+-         ],
+-         "raw": "[1]",
+-         "type": "cite",
+        },
+
+- Expected  - 8
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a[^1] equals a[1] [0.09ms]
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,14 +4,3 @@
+        {
+-         "text": "a ",
+-         "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           2,
+-         ],
+-         "raw": "[2]",
+-         "type": "cite",
+-       },
+-       {
+-         "text": " b",
++         "text": "a [^2^] b",
+          "type": "text",
+
+- Expected  - 12
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a [^2^] b equals a [2] b [0.07ms]
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,18 +4,4 @@
+        {
+-         "text": "a",
++         "text": "a[^1^][^2^]",
+          "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           1,
+-         ],
+-         "raw": "[1]",
+-         "type": "cite",
+-       },
+-       {
+-         "numbers": [
+-           2,
+-         ],
+-         "raw": "[2]",
+-         "type": "cite",
+        },
+
+- Expected  - 15
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a[^1^][^2^] equals a[1][2] [0.06ms]
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,12 +4,4 @@
+        {
+-         "text": "a",
++         "text": "a[^1, 3^]",
+          "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           1,
+-           3,
+-         ],
+-         "raw": "[1, 3]",
+-         "type": "cite",
+        },
+
+- Expected  - 9
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a[^1, 3^] equals a[1, 3] [0.06ms]
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,12 +4,4 @@
+        {
+-         "text": "a",
++         "text": "a[^1,3^]",
+          "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           1,
+-           3,
+-         ],
+-         "raw": "[1,3]",
+-         "type": "cite",
+        },
+
+- Expected  - 9
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a[^1,3^] equals a[1,3] [0.05ms]
+23 |     ["a[^1,3^]", "a[1,3]"],
+24 |     ["a[^1, 3]", "a[1, 3]"],
+25 |   ];
+26 |   for (const [fn, plain] of pairs) {
+27 |     test(`${fn} equals ${plain}`, () => {
+28 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -4,12 +4,4 @@
+        {
+-         "text": "a",
++         "text": "a[^1, 3]",
+          "type": "text",
+-       },
+-       {
+-         "numbers": [
+-           1,
+-           3,
+-         ],
+-         "raw": "[1, 3]",
+-         "type": "cite",
+        },
+
+- Expected  - 9
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:28:33)
+(fail) footnote-style citations parse like [n] > a[^1, 3] equals a[1, 3] [0.05ms]
+29 |       expect(parseInline(fn)).toEqual(parseInline(plain));
+30 |     });
+31 |   }
+32 | 
+33 |   test("adjacent footnotes are each their own citation", () => {
+34 |     expect(parseInline("[^1^][^2^]")).toEqual([cite("[1]", 1), cite("[2]", 2)]);
+                                           ^
+error: expect(received).toEqual(expected)
+
+@@ -2,14 +2,4 @@
+    {
+-     "numbers": [
+-       1,
+-     ],
+-     "raw": "[1]",
+-     "type": "cite",
+-   },
+-   {
+-     "numbers": [
+-       2,
+-     ],
+-     "raw": "[2]",
+-     "type": "cite",
++     "text": "[^1^][^2^]",
++     "type": "text",
+    },
+
+- Expected  - 12
++ Received  + 2
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:34:39)
+(fail) footnote-style citations parse like [n] > adjacent footnotes are each their own citation [0.07ms]
+36 | 
+37 |   test("raw shown for an unmatched number has no ^", () => {
+38 |     for (const s of ["[^1^]", "[^1]", "[^1, 3^]"]) {
+39 |       const out = parseInline(s);
+40 |       expect(out).toHaveLength(1);
+41 |       expect((out[0] as { raw: string }).raw).not.toContain("^");
+                                                       ^
+error: Received value must be an array type, or both received and expected values must be strings.
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:41:51)
+(fail) footnote-style citations parse like [n] > raw shown for an unmatched number has no ^ [0.11ms]
+43 |   });
+44 | 
+45 |   test("numbers match a saved source via presentCitation, else plain", () => {
+46 |     const sources = [{ title: "T", url: "https://example.com/a", n: 1 }];
+47 |     const c = parseInline("x[^1^][^2^]").filter((n) => n.type === "cite") as Extract<Inline, { type: "cite" }>[];
+48 |     expect(presentCitation(c[0]!.numbers[0]!, sources).kind).toBe("source");
+                                  ^
+TypeError: undefined is not an object (evaluating 'c[0].numbers')
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:48:30)
+(fail) footnote-style citations parse like [n] > numbers match a saved source via presentCitation, else plain [0.11ms]
+110 |   for (const [input, numberLists, raws] of renderCases) {
+111 |     test(`${input} gives source kind for saved numbers and plain raw text`, () => {
+112 |       const nodes = parseInline(input).filter(
+113 |         (n): n is Extract<Inline, { type: "cite" }> => n.type === "cite",
+114 |       );
+115 |       expect(nodes.map((n) => n.numbers)).toEqual(numberLists);
+                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   [
+-     1,
+-   ],
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:115:43)
+(fail) MarkdownText render path for footnote citations (FR264) > [^1^] gives source kind for saved numbers and plain raw text [0.11ms]
+110 |   for (const [input, numberLists, raws] of renderCases) {
+111 |     test(`${input} gives source kind for saved numbers and plain raw text`, () => {
+112 |       const nodes = parseInline(input).filter(
+113 |         (n): n is Extract<Inline, { type: "cite" }> => n.type === "cite",
+114 |       );
+115 |       expect(nodes.map((n) => n.numbers)).toEqual(numberLists);
+                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   [
+-     1,
+-   ],
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:115:43)
+(fail) MarkdownText render path for footnote citations (FR264) > [^1] gives source kind for saved numbers and plain raw text [0.07ms]
+110 |   for (const [input, numberLists, raws] of renderCases) {
+111 |     test(`${input} gives source kind for saved numbers and plain raw text`, () => {
+112 |       const nodes = parseInline(input).filter(
+113 |         (n): n is Extract<Inline, { type: "cite" }> => n.type === "cite",
+114 |       );
+115 |       expect(nodes.map((n) => n.numbers)).toEqual(numberLists);
+                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   [
+-     1,
+-     3,
+-   ],
+- ]
++ []
+
+- Expected  - 6
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:115:43)
+(fail) MarkdownText render path for footnote citations (FR264) > [^1, 3^] gives source kind for saved numbers and plain raw text [0.05ms]
+110 |   for (const [input, numberLists, raws] of renderCases) {
+111 |     test(`${input} gives source kind for saved numbers and plain raw text`, () => {
+112 |       const nodes = parseInline(input).filter(
+113 |         (n): n is Extract<Inline, { type: "cite" }> => n.type === "cite",
+114 |       );
+115 |       expect(nodes.map((n) => n.numbers)).toEqual(numberLists);
+                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   [
+-     1,
+-   ],
+-   [
+-     2,
+-   ],
+- ]
++ []
+
+- Expected  - 8
++ Received  + 1
+
+      at <anonymous> (/private/tmp/verify-baseline.qGKwj8/src/ui/markdownFootnoteCite.test.ts:115:43)
+(fail) MarkdownText render path for footnote citations (FR264) > [^1^][^2^] gives source kind for saved numbers and plain raw text [0.05ms]
+
+ 9 pass
+ 14 fail
+ 29 expect() calls
+Ran 23 tests across 1 file. [134.00ms]

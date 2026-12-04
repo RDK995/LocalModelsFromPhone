@@ -1,0 +1,12 @@
+commit: 677e274b6f1f6e0709d2cfac9874b320390ab40d
+command: cd mobile && bun test src/ui/markdownFootnoteCite.test.ts src/ui/markdown.test.ts src/ui/markdownText.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 95 pass
+ 0 fail
+ 11333 expect() calls
+Ran 95 tests across 3 files. [209.00ms]
+test-exit: 0
+$ tsc --noEmit
+typecheck-exit: 0
+overall-exit: 0
