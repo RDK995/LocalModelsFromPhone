@@ -4524,7 +4524,7 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 9f66a60f..b3740aec, whole mil
 
 ## M63zzzzzzzd — A source number the AI writes in footnote form `[^1^]` or `[^1]` shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as `[n]` only for a page read in that run
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4546,6 +4546,8 @@ C1, C6
 - [ ] **M63zzzzzzzd-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged (any needed change listed with the owner's OK recorded before acceptance); server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC263).
 
 ### Baseline
+
+677e274b6f1f6e0709d2cfac9874b320390ab40d on m63zzzzzzzd-footnote-citations
 
 ### Evidence
 

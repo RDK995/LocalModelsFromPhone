@@ -379,6 +379,17 @@ function untrusted(label: string, body: string): string {
  * citations [1, 9] and ranges [1-9]/[1–9], removing scheme-less www. URLs.
  */
 export function cleanReport(report: string, readNumbers: Set<number>): string {
+  // FR264: footnote-style [^2^] / [^2] / [^1, 3^] / [^1-3^] become [2] / [1, 3] / [1-3] so the
+  // passes below treat them like the plain forms. Code (fenced or inline) and links [^1^](url) are skipped.
+  report = report
+    .split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/)
+    .map((part, i) =>
+      i % 2 === 1
+        ? part
+        : part.replace(/\[\^\s*(\d+(?:\s*[-–,;]\s*\d+)*)\s*\^?\](?!\()/g, "[$1]"),
+    )
+    .join("");
+
   // First pass: handle grouped citations [1, 9] and ranges [1-9] / [1–9]
   report = report.replace(/\[([^\]]+)\]/g, (match, content) => {
     // Check if it's a range like "1-9" or "1–9" (en-dash)

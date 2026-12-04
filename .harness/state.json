@@ -76932,10 +76932,10 @@
         "FR264"
       ],
       "traces": "FR264, AC263, FR31, FR37",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "677e274b6f1f6e0709d2cfac9874b320390ab40d on m63zzzzzzzd-footnote-citations",
       "as_built": null,
       "criteria": [
         {
@@ -76963,7 +76963,30 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T2",
+          "title": "cleanReport treats [^n^]/[^n] (single, grouped, range) like [n]; runResearch end-to-end test",
+          "packet": ".harness/tasks/M63zzzzzzzd-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "regex change inside a multi-pass clean-up plus a runResearch scripted-model test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M63zzzzzzzd-T2-verifier.log",
+              "note": "red 5 fail/4 pass at baseline (verifier reproduced); green 56 pass 0 fail; server typecheck exit 0"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
