@@ -4524,7 +4524,7 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 9f66a60f..b3740aec, whole mil
 
 ## M63zzzzzzzd — A source number the AI writes in footnote form `[^1^]` or `[^1]` shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as `[n]` only for a page read in that run
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -4538,12 +4538,14 @@ C1, C6
 
 ### As-Built
 
+.harness/as-built/M63zzzzzzzd.md — RECORDED: C1, C6 observed; 4 of 4 files attributed; 2 context edges (C6->C7, C6->C12, pre-existing); claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63zzzzzzzd-AC1**: The app's markdown treats `[^1^]`, `[^1]`, `[^1^][^2^]` (each its own citation) and `[^1, 3^]` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines, and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` when it does not; new tests fail at Baseline (red seen) (FR264 (1), AC263).
-- [ ] **M63zzzzzzzd-AC2**: A runResearch run with a scripted model and web tools whose written report cites `[^2^]` for a page read in that run and `[^7^]` for one not read ends with `[2]` kept as plain `[2]` and the `[^7^]` removed; cleanReport cases for `[^n]`, grouped `[^1, 3^]` and a range `[^1-3^]` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR264 (2), AC263).
-- [ ] **M63zzzzzzzd-AC3**: Unchanged, shown by tests in both the app and cleanReport: `2^10`, a `^` inside a code span or code block and a markdown link `[^1^](url)` are left as they are, and today's `[n]`, `[n, m]`, range and `【n】` cases behave as before; no prompt or model setting changes (FR264 (3), AC263).
-- [ ] **M63zzzzzzzd-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged (any needed change listed with the owner's OK recorded before acceptance); server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC263).
+- [x] **M63zzzzzzzd-AC1**: The app's markdown treats `[^1^]`, `[^1]`, `[^1^][^2^]` (each its own citation) and `[^1, 3^]` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines, and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` when it does not; new tests fail at Baseline (red seen) (FR264 (1), AC263).
+- [x] **M63zzzzzzzd-AC2**: A runResearch run with a scripted model and web tools whose written report cites `[^2^]` for a page read in that run and `[^7^]` for one not read ends with `[2]` kept as plain `[2]` and the `[^7^]` removed; cleanReport cases for `[^n]`, grouped `[^1, 3^]` and a range `[^1-3^]` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR264 (2), AC263).
+- [x] **M63zzzzzzzd-AC3**: Unchanged, shown by tests in both the app and cleanReport: `2^10`, a `^` inside a code span or code block and a markdown link `[^1^](url)` are left as they are, and today's `[n]`, `[n, m]`, range and `【n】` cases behave as before; no prompt or model setting changes (FR264 (3), AC263).
+- [x] **M63zzzzzzzd-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged (any needed change listed with the owner's OK recorded before acceptance); server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC263).
 
 ### Baseline
 
@@ -4560,6 +4562,8 @@ C1, C6
 `cd mobile && bun test src/ui/markdownFootnoteCite.test.ts src/ui/markdown.test.ts src/ui/markdownText.test.ts && bun run typecheck` and `cd server && bun test src/generations/researchFootnoteCite.test.ts src/generations/research.test.ts && bun run typecheck`, plus `git diff 677e274b HEAD --stat -- mobile server shared` must show only mobile/src/ui/markdown.ts, mobile/src/ui/markdownFootnoteCite.test.ts, server/src/generations/research.ts and server/src/generations/researchFootnoteCite.test.ts — the reviewer runs them once. Per-task verifier runs: mobile 103 pass 0 fail (3 files), tsc exit 0; server 56 pass 0 fail (2 files), tsc exit 0. Focused subset only, per owner instruction. No prompt or model setting changed; live server not touched.
 
 ### Review
+
+Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 677e274b..df8052e5, whole milestone): PASS, SUBSTANTIVE, 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; AC1-AC4 all PASS. Reviewer re-ran mobile markdown tests 103 pass / 0 fail with tsc clean, and server research tests 56 pass / 0 fail with tsc clean; red-at-baseline taken from the verifier logs; log .harness/evidence/M63zzzzzzzd-review.log.
 
 ### Review Cycles
 
