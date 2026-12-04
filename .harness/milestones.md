@@ -4524,7 +4524,7 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 9f66a60f..b3740aec, whole mil
 
 ## M63zzzzzzzd — A source number the AI writes in footnote form `[^1^]` or `[^1]` shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as `[n]` only for a page read in that run
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -4551,7 +4551,13 @@ C1, C6
 
 ### Evidence
 
+- T1 — AC1/AC3 app parser   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, FAIL at verification only: CITE_BRACKET in mobile/src/ui/markdown.ts now takes an optional `^` after `[` and before `]` and normalises raw to `[n]`; tests 95/0, tsc clean, 10 new cases red at baseline; but no case covered AC1's MarkdownText render path; implementation kept, gap routed as T1b. `.harness/evidence/M63zzzzzzzd-T1-verifier.log`.
+- T1b — AC1 render-path cases   Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. T1+T1b verified together and committed 68f004f3. `.harness/evidence/M63zzzzzzzd-T1b-verifier.log` (103 pass, 0 fail, tsc exit 0; 14 of 23 new cases red at baseline; the non-red ones are AC3 guards and MarkdownText source-text checks; render shown by source text + presentCitation composition since bun cannot render React Native).
+- T2 — AC2/AC3 research cleanReport   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS: pre-pass in cleanReport rewrites `[^…]` to `[…]` outside code spans/fences and not before `(`; runResearch scripted-model case keeps `[2]`, drops `[^7^]`. Commit b3d08dbe. `.harness/evidence/M63zzzzzzzd-T2-verifier.log` (56 pass, 0 fail, tsc exit 0; 5 new cases red at baseline, reproduced by verifier).
+
 ### Validation
+
+`cd mobile && bun test src/ui/markdownFootnoteCite.test.ts src/ui/markdown.test.ts src/ui/markdownText.test.ts && bun run typecheck` and `cd server && bun test src/generations/researchFootnoteCite.test.ts src/generations/research.test.ts && bun run typecheck`, plus `git diff 677e274b HEAD --stat -- mobile server shared` must show only mobile/src/ui/markdown.ts, mobile/src/ui/markdownFootnoteCite.test.ts, server/src/generations/research.ts and server/src/generations/researchFootnoteCite.test.ts — the reviewer runs them once. Per-task verifier runs: mobile 103 pass 0 fail (3 files), tsc exit 0; server 56 pass 0 fail (2 files), tsc exit 0. Focused subset only, per owner instruction. No prompt or model setting changed; live server not touched.
 
 ### Review
 
@@ -4563,6 +4569,7 @@ C1, C6
 
 - Planned 2026-12-04 (FR264, AC263), requirements commit e62c4839; inserted before M64 (BLOCKED, untouched).
 - Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); no existing test assertion edited without the owner's OK; live server untouched.
+- Not in scope: an http(s) footnote link `[^1^](https://x)` still goes through the existing FR37 link rule in cleanReport (keeps link text, drops URL, leaving `^1^`); pre-existing, unchanged here.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
