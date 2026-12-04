@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M64",
+  "current_milestone": "M63zzzzzzze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -265,7 +265,8 @@
     "FR261": "M63zzzzzzy",
     "FR262": "M63zzzzzzz",
     "FR263": "M63zzzzzzza",
-    "FR264": "M63zzzzzzzd"
+    "FR264": "M63zzzzzzzd",
+    "FR265": "M63zzzzzzze"
   },
   "milestones": {
     "M1": {
@@ -77074,6 +77075,62 @@
       ],
       "depends_on": [
         "M63zzzzzzzc"
+      ],
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES"
+      ]
+    },
+    "M63zzzzzzze": {
+      "id": "M63zzzzzzze",
+      "title": "A source number the AI writes as a link, `[^1^](url)` or `[^1](url)`, shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as plain `[n]` only for a page read in that run",
+      "outcome": "FR265 and AC264. Follow-up to FR264 (M63zzzzzzzd), which deliberately left a markdown link `[^1^](url)` alone: in the app CITE_BRACKET (mobile/src/ui/markdown.ts ~34) has a `(?!\\()` look-ahead, so `[^1^](url)` parses as a link labelled `^1^`; in research reports the FR264 pre-pass in cleanReport (server/src/generations/research.ts ~381-392) also skips it with `(?!\\()`, and the FR37 link rule (~432) then keeps the link text and drops the URL, leaving a stray `^1^`. This milestone makes both treat `[^n^](url)` / `[^n](url)` (single, grouped such as `[^1, 3^](url)`, and in cleanReport ranges) like `[^n^]`: in the app the FR31 source link when the number matches a saved source, otherwise plain `[n]` with no `^` and no link to the URL (display-time, so saved replies are covered; the URL inside the mark is ignored); in cleanReport kept as plain `[n]` with the URL dropped for a page read in this run, removed otherwise. Only the `^`-marked number form changes: `[1](url)`, `[docs](url)`, `2^10`, code and the FR264 / `[n]` / `\u3010n\u3011` cases are unchanged; prompts and models unchanged. Owner test permission (requirements, 2026-12-04, verbatim \"Flip just those (Recommended)\"): only the M63zzzzzzzd/FR264 guard checks that pin `[^1^](url)` as left alone may be flipped to expect the FR265 result, still testing the same input - today mobile/src/ui/markdownFootnoteCite.test.ts ~65-69 (\"markdown link [^1^](url) is not a citation\") and server/src/generations/researchFootnoteCite.test.ts ~42-45 (\"does not convert a markdown link [^1^](url)\", input `[^1^](#anchor)`); any other existing assertion change stops for the owner. Size/shape: 4 criteria; real entry points are the app's public parseMarkdown / MarkdownText render and a runResearch run with a scripted model and web tools. Seam check (one signal, MULTIPLE_OUTCOMES: app display and research-report clean-up are separately demonstrable): not split - one owner-visible outcome (link-form footnote marks show as source numbers) through the same two citation paths as M63zzzzzzzd, two production files, about two worker tasks, no lifecycle change; each part has its own criterion and test so the review can judge them apart.",
+      "architecture": "C1, C6",
+      "requirements": [
+        "FR265"
+      ],
+      "traces": "FR265, AC264, FR264, FR31, FR37",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzze-AC1",
+          "text": "The app's markdown treats `[^1^](https://x)`, `[^1](https://x)` and `[^1, 3^](https://x)` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines (no link node to the URL), and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` and no link to the URL when it does not; new tests fail at Baseline (red seen) (FR265 (1), AC264).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzze-AC2",
+          "text": "A runResearch run with a scripted model and web tools whose written report cites `[^2^](https://x)` for a page read in that run and `[^7^](https://y)` for one not read ends with `[2]` kept as plain `[2]` (URL dropped) and the `[^7^](https://y)` removed with no stray `^7^` or URL; cleanReport cases for `[^n](url)`, grouped `[^1, 3^](url)` and a range `[^1-3^](url)` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR265 (2), AC264).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzze-AC3",
+          "text": "Unchanged, shown by tests in both the app and cleanReport: `[1](url)` and `[docs](url)` stay ordinary links (cleanReport's FR37 link rule as today), `2^10` and a `[^1^](url)` inside a code span or code block are left as they are, and the FR264 `[^n^]` / `[^n]` cases and today's `[n]`, `[n, m]`, range and `\u3010n\u3011` cases behave as before; no prompt or model setting changes (FR265 (3), AC264).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzze-AC4",
+          "text": "Tests are new files or added cases only; existing tests' assertions unchanged except the FR264 guard checks that pin `[^1^](url)` as left alone, which may be flipped to expect the FR265 result on the same input (owner OK 2026-12-04, \"Flip just those (Recommended)\"); any other assertion change stops for the owner before acceptance; server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC264).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-12-04 (FR265, AC264), requirements commit bbb4943f; inserted before M64 (BLOCKED, untouched).",
+        "Owner test permission (AC264, 2026-12-04, verbatim \"Flip just those (Recommended)\"): only the M63zzzzzzzd/FR264 checks pinning `[^1^](url)` as left alone (mobile/src/ui/markdownFootnoteCite.test.ts \"markdown link [^1^](url) is not a citation\"; server/src/generations/researchFootnoteCite.test.ts \"does not convert a markdown link [^1^](url)\") may be flipped to expect the FR265 result on the same input; every other existing assertion stays unchanged or the task stops for the owner.",
+        "Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); live server untouched (going live needs a server restart + app reload, owner's call)."
+      ],
+      "depends_on": [
+        "M63zzzzzzzd"
       ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"

@@ -4476,51 +4476,7 @@ FR263 (3) and the phone part of AC262. Third part of the planning split of FR263
 
 Owns: none (traces only). Traces to: FR263, AC262, FR101, FR127. Depends on: M63zzzzzzza.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-.harness/as-built/M63zzzzzzzc.md — RECORDED: C1 observed (C2 context only); 5 of 148 files attributed (143 untracked outside mobile unmapped); 2 claim mismatches (C2 claimed but no C2 file in diff; C1 Location says mobile/app/ but route is mobile/src/app/job/[id].tsx)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzzc-AC1**: A feature whose current job is `getting_ready` shows "Getting ready" on that job's row on the feature screen and on the job's line in the Jobs tab (FR263 (1), AC262).
-- [x] **M63zzzzzzzc-AC2**: The job page for a `getting_ready` job says in plain words that it is fitting the job to the code as it is now, with the time elapsed since the job was made; when the job's feature has `waiting_for_mac` set it says the job is waiting for the Mac instead (FR263 (3), AC262).
-- [x] **M63zzzzzzzc-AC3**: The job page for a `getting_ready` job offers Open feature (to its feature) and offers no Delete and no Try again of its own (FR263 (3), AC262).
-- [x] **M63zzzzzzzc-AC4**: Tests are new or added cases only; existing tests' assertions unchanged; app typecheck and the focused tests pass with counts recorded (AC262).
-
-### Baseline
-
-9f66a60f73557bc2ce6884607dd56267509ad192 on m63zzzzzzzc-getting-ready-phone (tree outside .harness had only untracked files not owned by this milestone; nothing committed as baseline)
-
-### Evidence
-
-- T1 — AC1 feature row / Features card / Jobs tab label   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS — tests only, label already shown via featureJobRows / toFeatureCards / toJobRows. Commit 75b0d237. Verifier: `.harness/evidence/M63zzzzzzzc-T1-verifier.log` (110 pass, 0 fail, tsc exit 0).
-- T2 — AC2/AC3 job page getting-ready section   Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, FAIL at verification only: implementation and run passed (46/0, tsc clean) but nothing tested AC3 "no Try again" or the fetched-feature wiring; implementation kept, gap routed as T2b. `.harness/evidence/M63zzzzzzzc-T2-verifier.log`.
-- T2b — the two missing structure cases   Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS. T2+T2b verified together and committed 17b9404e. `.harness/evidence/M63zzzzzzzc-T2b-verifier.log` (48 pass, 0 fail, tsc exit 0; no tracked test file changed).
-- New mobile/src/ui/jobGettingReady.ts: gettingReadyView (GETTING_READY_LINE / GETTING_READY_WAITING_LINE, elapsed via formatElapsed, featureId) and canDeleteOnJobPage; job page renders job-getting-ready-line / -elapsed / -feature-link (Open feature to /feature/<id>).
-
-### Validation
-
-`cd mobile && bun test src/ui/featureGettingReadyRow.test.ts src/ui/featurePlan.test.ts src/ui/featureLatestTry.test.ts src/ui/jobsScreen.test.ts src/ui/jobGettingReady.test.ts src/app-routing/jobGettingReady.structure.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bun run typecheck`, plus `git diff 9f66a60f HEAD -- server shared` must be empty — the reviewer runs it once. Per-task verifier runs: T1 110 pass 0 fail (4 files), tsc exit 0; T2+T2b 48 pass 0 fail (5 files), tsc exit 0. Focused subset only, per owner instruction.
-
-### Review
-
-Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 9f66a60f..b3740aec, whole milestone): PASS, SUBSTANTIVE, 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; AC1-AC4 all PASS. Reviewer re-ran the 9-file mobile group 158 pass / 0 fail, tsc clean, server+shared diff empty; log .harness/evidence/M63zzzzzzzc-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-12-02 (FR263 (3)), third part of the planning split recorded under M63zzzzzzza.
-- Before the phone has fetched the job list, a getting_ready job's feature row says "In progress" (Features card "Started"); it reads "Getting ready" once the jobs fetch returns it (existing behaviour, pinned by featureGettingReadyRow.test.ts case 4).
-- Job page imports canDeleteOnJobPage as canDelete so the existing jobDelete.structure.test.ts assertion `{canDelete(job) && (` keeps matching unchanged (AC4); a rename would need an owner OK to edit that assertion.
-- Job page coverage is helper tests plus source-structure tests (project pattern); nothing renders the page.
-- Reviewer note (no finding): the job page fetches the feature once per job id, so `waiting_for_mac` does not refresh while the page stays open.
+Detail: `.harness/archive/M63zzzzzzzc.md`
 
 ## M63zzzzzzzd — A source number the AI writes in footnote form `[^1^]` or `[^1]` shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as `[n]` only for a page read in that run
 
@@ -4574,6 +4530,47 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 677e274b..df8052e5, whole mil
 - Planned 2026-12-04 (FR264, AC263), requirements commit e62c4839; inserted before M64 (BLOCKED, untouched).
 - Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); no existing test assertion edited without the owner's OK; live server untouched.
 - Not in scope: an http(s) footnote link `[^1^](https://x)` still goes through the existing FR37 link rule in cleanReport (keeps link text, drops URL, leaving `^1^`); pre-existing, unchanged here.
+
+## M63zzzzzzze — A source number the AI writes as a link, `[^1^](url)` or `[^1](url)`, shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as plain `[n]` only for a page read in that run
+
+Status: TODO
+
+### Outcome
+
+FR265 and AC264. Follow-up to FR264 (M63zzzzzzzd), which deliberately left a markdown link `[^1^](url)` alone: in the app CITE_BRACKET (mobile/src/ui/markdown.ts ~34) has a `(?!\()` look-ahead, so `[^1^](url)` parses as a link labelled `^1^`; in research reports the FR264 pre-pass in cleanReport (server/src/generations/research.ts ~381-392) also skips it with `(?!\()`, and the FR37 link rule (~432) then keeps the link text and drops the URL, leaving a stray `^1^`. This milestone makes both treat `[^n^](url)` / `[^n](url)` (single, grouped such as `[^1, 3^](url)`, and in cleanReport ranges) like `[^n^]`: in the app the FR31 source link when the number matches a saved source, otherwise plain `[n]` with no `^` and no link to the URL (display-time, so saved replies are covered; the URL inside the mark is ignored); in cleanReport kept as plain `[n]` with the URL dropped for a page read in this run, removed otherwise. Only the `^`-marked number form changes: `[1](url)`, `[docs](url)`, `2^10`, code and the FR264 / `[n]` / `【n】` cases are unchanged; prompts and models unchanged. Owner test permission (requirements, 2026-12-04, verbatim "Flip just those (Recommended)"): only the M63zzzzzzzd/FR264 guard checks that pin `[^1^](url)` as left alone may be flipped to expect the FR265 result, still testing the same input - today mobile/src/ui/markdownFootnoteCite.test.ts ~65-69 ("markdown link [^1^](url) is not a citation") and server/src/generations/researchFootnoteCite.test.ts ~42-45 ("does not convert a markdown link [^1^](url)", input `[^1^](#anchor)`); any other existing assertion change stops for the owner. Size/shape: 4 criteria; real entry points are the app's public parseMarkdown / MarkdownText render and a runResearch run with a scripted model and web tools. Seam check (one signal, MULTIPLE_OUTCOMES: app display and research-report clean-up are separately demonstrable): not split - one owner-visible outcome (link-form footnote marks show as source numbers) through the same two citation paths as M63zzzzzzzd, two production files, about two worker tasks, no lifecycle change; each part has its own criterion and test so the review can judge them apart.
+
+Owns: FR265. Traces to: FR265, AC264, FR264, FR31, FR37. Depends on: M63zzzzzzzd (builds on its FR264 parsing).
+
+### Architecture
+
+C1, C6
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzze-AC1**: The app's markdown treats `[^1^](https://x)`, `[^1](https://x)` and `[^1, 3^](https://x)` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines (no link node to the URL), and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` and no link to the URL when it does not; new tests fail at Baseline (red seen) (FR265 (1), AC264).
+- [ ] **M63zzzzzzze-AC2**: A runResearch run with a scripted model and web tools whose written report cites `[^2^](https://x)` for a page read in that run and `[^7^](https://y)` for one not read ends with `[2]` kept as plain `[2]` (URL dropped) and the `[^7^](https://y)` removed with no stray `^7^` or URL; cleanReport cases for `[^n](url)`, grouped `[^1, 3^](url)` and a range `[^1-3^](url)` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR265 (2), AC264).
+- [ ] **M63zzzzzzze-AC3**: Unchanged, shown by tests in both the app and cleanReport: `[1](url)` and `[docs](url)` stay ordinary links (cleanReport's FR37 link rule as today), `2^10` and a `[^1^](url)` inside a code span or code block are left as they are, and the FR264 `[^n^]` / `[^n]` cases and today's `[n]`, `[n, m]`, range and `【n】` cases behave as before; no prompt or model setting changes (FR265 (3), AC264).
+- [ ] **M63zzzzzzze-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged except the FR264 guard checks that pin `[^1^](url)` as left alone, which may be flipped to expect the FR265 result on the same input (owner OK 2026-12-04, "Flip just those (Recommended)"); any other assertion change stops for the owner before acceptance; server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC264).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-12-04 (FR265, AC264), requirements commit bbb4943f; inserted before M64 (BLOCKED, untouched).
+- Owner test permission (AC264, 2026-12-04, verbatim "Flip just those (Recommended)"): only the M63zzzzzzzd/FR264 checks pinning `[^1^](url)` as left alone (mobile/src/ui/markdownFootnoteCite.test.ts "markdown link [^1^](url) is not a citation"; server/src/generations/researchFootnoteCite.test.ts "does not convert a markdown link [^1^](url)") may be flipped to expect the FR265 result on the same input; every other existing assertion stays unchanged or the task stops for the owner.
+- Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); live server untouched (going live needs a server restart + app reload, owner's call).
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
