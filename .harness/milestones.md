@@ -4464,49 +4464,7 @@ FR263 (5) (AC262 restart part). Second part of the planning split of FR263 (see 
 
 Owns: none (traces only). Traces to: FR263, AC262, FR105. Depends on: M63zzzzzzza.
 
-### Architecture
-
-C4, C16
-
-### As-Built
-
-.harness/as-built/M63zzzzzzzb.md — RECORDED: C4, C16 observed; 4 of 4 committed files attributed; 5 edges; no claim mismatches (C16 has no Components entry in architecture.md)
-
-### Acceptance Criteria
-
-- [x] **M63zzzzzzzb-AC1**: A server started over saved state holding a `getting_ready` job whose feature is running reruns that job's rewrite from the beginning with no owner action; after the rewrite reply the same job id carries the rewritten (or planned) request and moves on to its usual first step, with exactly one job record for that try, read back through GET /v1/jobs/{id}; the test fails at Baseline (red seen) (FR263 (5), AC262).
-- [x] **M63zzzzzzzb-AC2**: A server started over saved state holding a `getting_ready` job whose feature is not running (paused, stopped, done, or no longer found) ends that job `stopped` with a reason naming the feature's state; it is not marked `interrupted` and never left `getting_ready` (FR263 (5), AC262).
-- [x] **M63zzzzzzzb-AC3**: Tests are new files only; existing tests' assertions unchanged (the existing interrupted-at-start tests keep passing); server typecheck and the focused tests pass with counts recorded (AC262).
-
-### Baseline
-
-81731f2918c8203c7bc442e247fdba77aed19531 on m63zzzzzzzb-getting-ready-restart
-
-### Evidence
-
-- T1 — getting_ready hand-back at server start (packet .harness/tasks/M63zzzzzzzb-T1.md): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS; commit b5732499. Hook in server/src/http/featureRoutes.ts (buildFeatureRoutes, once at build), new resumeGettingReadyJob in server/src/jobs/featureRewrite.ts reusing rewriteAndStart, gettingReadyStartupStoppedWords in server/src/jobs/featureJobs.ts; jobs.ts unchanged (recover() never touched getting_ready).
-- M63zzzzzzzb-AC1: featureGettingReadyRestart.test.ts AC1 red at 81731f29 ("stayed getting_ready/null, wanted waiting_for_you", .harness/evidence/M63zzzzzzzb-T1-verifier-baseline-red.log), green after.
-- M63zzzzzzzb-AC2: same file, it.each paused / stopped / done / gone, all four red at baseline, green after; stopped event detail "Stopped at server start because the feature was paused." / "was stopped." / "was done." / "could no longer be found."; no interrupted event.
-- M63zzzzzzzb-AC3: only a new test file; no tracked test changed; packet run 6 files 30 pass 0 fail exit 0 (.harness/evidence/M63zzzzzzzb-T1-verifier.log); typecheck exit 0; planReplay + redReplay 16 pass 0 fail (.harness/evidence/M63zzzzzzzb-T1-orchestrator-check.log).
-
-### Validation
-
-- cd server && bun test ./src/http/featureGettingReadyRestart.test.ts ./src/http/featureGettingReady.test.ts ./src/http/featureGettingReadyStop.test.ts ./src/http/jobsRestart.test.ts ./src/jobs/gettingReadyState.test.ts ./src/jobs/jobQueueNeverStarted.test.ts
-- cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
-- cd server && bun run typecheck
-
-### Review
-
-- Cycle 1 (2026-12-02): PASS, tier Mid (sonnet, MID_TASK_IN_DIFF), diff 81731f29..3c410e43; AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused groups (30/0, 16/0, other feature tests 53/0) and typecheck; red-at-baseline from recorded evidence.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-12-02 (FR263 (5)), second part of the planning split recorded under M63zzzzzzza.
-- Not covered by a test: the start-up path with feature rewrite off (job ended stopped "Stopped at server start because feature jobs cannot be made ready again here."), and a start-up rerun that throws (stuck + feature paused).
+Detail: `.harness/archive/M63zzzzzzzb.md`
 
 ## M63zzzzzzzc — The phone shows a Getting ready feature job on the feature row, the Jobs tab and its job page, saying it is fitting the job to the code and when it is waiting for the Mac
 
@@ -4563,6 +4521,46 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 9f66a60f..b3740aec, whole mil
 - Job page imports canDeleteOnJobPage as canDelete so the existing jobDelete.structure.test.ts assertion `{canDelete(job) && (` keeps matching unchanged (AC4); a rename would need an owner OK to edit that assertion.
 - Job page coverage is helper tests plus source-structure tests (project pattern); nothing renders the page.
 - Reviewer note (no finding): the job page fetches the feature once per job id, so `waiting_for_mac` does not refresh while the page stays open.
+
+## M63zzzzzzzd — A source number the AI writes in footnote form `[^1^]` or `[^1]` shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as `[n]` only for a page read in that run
+
+Status: TODO
+
+### Outcome
+
+FR264 and AC263. Since the live models were switched on 2026-12-02, replies sometimes write citations as `[^n^]`; the app's CITE_BRACKET (mobile/src/ui/markdown.ts ~33, used by parseInline ~204 and rendered as a cite in MarkdownText.tsx) only knows `[n]` / `[n, m]` / `【n】`, and FR37 cleanReport (server/src/generations/research.ts ~381) leaves `[^n^]` alone because `^1^` is not a number. This milestone makes both treat `[^n^]` / `[^n]` (single, grouped, adjacent, and in cleanReport ranges) as the `[n]` forms: in the app the FR31 source link when the number matches a saved source, otherwise plain `[n]` with no `^` (display-time, so saved replies are covered); in cleanReport kept as plain `[n]` for a page read in this run, removed otherwise. Prompts and models unchanged. Size/shape: 4 criteria; real entry points are the app's public parseMarkdown / MarkdownText render and a runResearch run with a scripted model and web tools. Seam check (one signal, MULTIPLE_OUTCOMES: app display and research-report clean-up are separately demonstrable): not split - one owner-visible outcome (footnote marks show as source numbers) through two existing citation paths, two production files, about three worker tasks, no lifecycle change; each part has its own criterion and test so the review can judge them apart.
+
+Owns: FR264. Traces to: FR264, AC263, FR31, FR37. Depends on: M63zzzzzzzc (ordering only).
+
+### Architecture
+
+C1, C6
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63zzzzzzzd-AC1**: The app's markdown treats `[^1^]`, `[^1]`, `[^1^][^2^]` (each its own citation) and `[^1, 3^]` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines, and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` when it does not; new tests fail at Baseline (red seen) (FR264 (1), AC263).
+- [ ] **M63zzzzzzzd-AC2**: A runResearch run with a scripted model and web tools whose written report cites `[^2^]` for a page read in that run and `[^7^]` for one not read ends with `[2]` kept as plain `[2]` and the `[^7^]` removed; cleanReport cases for `[^n]`, grouped `[^1, 3^]` and a range `[^1-3^]` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR264 (2), AC263).
+- [ ] **M63zzzzzzzd-AC3**: Unchanged, shown by tests in both the app and cleanReport: `2^10`, a `^` inside a code span or code block and a markdown link `[^1^](url)` are left as they are, and today's `[n]`, `[n, m]`, range and `【n】` cases behave as before; no prompt or model setting changes (FR264 (3), AC263).
+- [ ] **M63zzzzzzzd-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged (any needed change listed with the owner's OK recorded before acceptance); server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC263).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-12-04 (FR264, AC263), requirements commit e62c4839; inserted before M64 (BLOCKED, untouched).
+- Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); no existing test assertion edited without the owner's OK; live server untouched.
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 

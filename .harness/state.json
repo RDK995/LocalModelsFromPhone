@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63zzzzzzzc",
+  "current_milestone": "M63zzzzzzzd",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -264,7 +264,8 @@
     "FR260": "M63zzzzzzx",
     "FR261": "M63zzzzzzy",
     "FR262": "M63zzzzzzz",
-    "FR263": "M63zzzzzzza"
+    "FR263": "M63zzzzzzza",
+    "FR264": "M63zzzzzzzd"
   },
   "milestones": {
     "M1": {
@@ -76921,6 +76922,61 @@
         "M63zzzzzzza"
       ],
       "complexity_signals": []
+    },
+    "M63zzzzzzzd": {
+      "id": "M63zzzzzzzd",
+      "title": "A source number the AI writes in footnote form `[^1^]` or `[^1]` shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as `[n]` only for a page read in that run",
+      "outcome": "FR264 and AC263. Since the live models were switched on 2026-12-02, replies sometimes write citations as `[^n^]`; the app's CITE_BRACKET (mobile/src/ui/markdown.ts ~33, used by parseInline ~204 and rendered as a cite in MarkdownText.tsx) only knows `[n]` / `[n, m]` / `\u3010n\u3011`, and FR37 cleanReport (server/src/generations/research.ts ~381) leaves `[^n^]` alone because `^1^` is not a number. This milestone makes both treat `[^n^]` / `[^n]` (single, grouped, adjacent, and in cleanReport ranges) as the `[n]` forms: in the app the FR31 source link when the number matches a saved source, otherwise plain `[n]` with no `^` (display-time, so saved replies are covered); in cleanReport kept as plain `[n]` for a page read in this run, removed otherwise. Prompts and models unchanged. Size/shape: 4 criteria; real entry points are the app's public parseMarkdown / MarkdownText render and a runResearch run with a scripted model and web tools. Seam check (one signal, MULTIPLE_OUTCOMES: app display and research-report clean-up are separately demonstrable): not split - one owner-visible outcome (footnote marks show as source numbers) through two existing citation paths, two production files, about three worker tasks, no lifecycle change; each part has its own criterion and test so the review can judge them apart.",
+      "architecture": "C1, C6",
+      "requirements": [
+        "FR264"
+      ],
+      "traces": "FR264, AC263, FR31, FR37",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63zzzzzzzd-AC1",
+          "text": "The app's markdown treats `[^1^]`, `[^1]`, `[^1^][^2^]` (each its own citation) and `[^1, 3^]` exactly as `[1]` / `[1, 3]`: parseMarkdown gives the same cite inlines, and the MarkdownText render shows the FR31 source link when the number matches a saved source and plain `[n]` text with no `^` when it does not; new tests fail at Baseline (red seen) (FR264 (1), AC263).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzzd-AC2",
+          "text": "A runResearch run with a scripted model and web tools whose written report cites `[^2^]` for a page read in that run and `[^7^]` for one not read ends with `[2]` kept as plain `[2]` and the `[^7^]` removed; cleanReport cases for `[^n]`, grouped `[^1, 3^]` and a range `[^1-3^]` keep only read numbers as plain `[n]`; new tests fail at Baseline (red seen) (FR264 (2), AC263).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzzd-AC3",
+          "text": "Unchanged, shown by tests in both the app and cleanReport: `2^10`, a `^` inside a code span or code block and a markdown link `[^1^](url)` are left as they are, and today's `[n]`, `[n, m]`, range and `\u3010n\u3011` cases behave as before; no prompt or model setting changes (FR264 (3), AC263).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63zzzzzzzd-AC4",
+          "text": "Tests are new files or added cases only; existing tests' assertions unchanged (any needed change listed with the owner's OK recorded before acceptance); server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC263).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planned 2026-12-04 (FR264, AC263), requirements commit e62c4839; inserted before M64 (BLOCKED, untouched).",
+        "Standing constraints as for earlier fix milestones: red-green-refactor with red seen at Baseline; focused tests only, no full suite (owner 2026-10-18); no existing test assertion edited without the owner's OK; live server untouched."
+      ],
+      "depends_on": [
+        "M63zzzzzzzc"
+      ],
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES"
+      ]
     },
     "M64": {
       "id": "M64",
