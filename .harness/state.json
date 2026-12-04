@@ -77089,10 +77089,10 @@
         "FR265"
       ],
       "traces": "FR265, AC264, FR264, FR31, FR37",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "6f9b7f520377bed676c15bc2443733e3207cc71d on m63zzzzzzze-footnote-link-cites",
       "as_built": null,
       "criteria": [
         {
@@ -77120,7 +77120,34 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "app markdown parses [^n^](url)/[^n](url)/[^1, 3^](url) as [n] cites, URL ignored; render tests; flip FR264 app guard",
+          "packet": ".harness/tasks/M63zzzzzzze-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "inline-parser regex change with link/code edge cases plus MarkdownText render tests"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "T2",
+          "title": "cleanReport treats [^n^](url) forms (single, grouped, range) like [^n^]; runResearch end-to-end test; flip FR264 server guard",
+          "packet": ".harness/tasks/M63zzzzzzze-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "regex change inside a multi-pass clean-up plus a runResearch scripted-model test"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

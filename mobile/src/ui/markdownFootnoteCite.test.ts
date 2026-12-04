@@ -62,10 +62,10 @@ describe("left as they are", () => {
       { type: "codeBlock", language: null, text: "[^1^]" },
     ]);
   });
-  test("markdown link [^1^](url) is not a citation", () => {
+  test("markdown link [^1^](url) is a citation (FR265)", () => {
     const out = parseInline("[^1^](https://example.com)");
-    expect(out.some((n) => n.type === "cite")).toBe(false);
-    expect(out.some((n) => n.type === "link")).toBe(true);
+    expect(out.some((n) => n.type === "cite")).toBe(true);
+    expect(out.some((n) => n.type === "link")).toBe(false);
   });
   test("existing [n], [n, m], 【n】 unchanged", () => {
     expect(parseInline("[1]")).toEqual([cite("[1]", 1)]);
@@ -124,4 +124,47 @@ describe("MarkdownText render path for footnote citations (FR264)", () => {
       }
     });
   }
+});
+
+describe("footnote-style citations written as links (FR265)", () => {
+  const url = "https://x.example.com/p";
+  const cases: [string, string][] = [
+    [`a[^1^](${url})`, "a[1]"],
+    [`a[^1](${url})`, "a[1]"],
+    [`a [^1, 3^](${url}) b`, "a [1, 3] b"],
+    [`a[^1,3^](${url})`, "a[1,3]"],
+    [`a[^1^](${url})[^2^](${url})`, "a[1][2]"],
+  ];
+  for (const [fn, plain] of cases) {
+    test(`${fn} equals ${plain}`, () => {
+      expect(parseInline(fn)).toEqual(parseInline(plain));
+      expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+    });
+  }
+  test("no link node and no URL text remain", () => {
+    const out = parseInline(`[^1^](${url})`);
+    expect(out).toEqual([cite("[1]", 1)]);
+    expect(JSON.stringify(out)).not.toContain("x.example.com");
+  });
+  test("saved number gives source kind, unsaved gives plain", () => {
+    const sources = [{ title: "T", url: "https://example.com/a", n: 1 }];
+    const c = parseInline(`x[^1^](${url})[^2](${url})`).filter((n) => n.type === "cite") as Extract<Inline, { type: "cite" }>[];
+    expect(presentCitation(c[0]!.numbers[0]!, sources).kind).toBe("source");
+    expect(presentCitation(c[1]!.numbers[0]!, sources).kind).toBe("plain");
+  });
+  test("ordinary links stay links", () => {
+    for (const s of [`[1](${url})`, `[docs](${url})`]) {
+      expect(parseInline(s).some((n) => n.type === "link")).toBe(true);
+      expect(parseInline(s).some((n) => n.type === "cite")).toBe(false);
+    }
+  });
+  test("code span and code block keep the link form", () => {
+    expect(parseInline(`\`[^1^](${url})\``)).toEqual([{ type: "code", text: `[^1^](${url})` }]);
+    expect(parseMarkdown(`\`\`\`\n[^1^](${url})\n\`\`\``)).toEqual([
+      { type: "codeBlock", language: null, text: `[^1^](${url})` },
+    ]);
+  });
+  test("2^10 stays text", () => {
+    expect(parseInline("2^10")).toEqual([t("2^10")]);
+  });
 });

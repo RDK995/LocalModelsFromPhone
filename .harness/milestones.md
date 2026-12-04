@@ -4533,7 +4533,7 @@ Cycle 1 (Mid/sonnet, reason MID_TASK_IN_DIFF, diff 677e274b..df8052e5, whole mil
 
 ## M63zzzzzzze — A source number the AI writes as a link, `[^1^](url)` or `[^1](url)`, shows as the same tap-able source link as `[1]` in the app, and a research report keeps it as plain `[n]` only for a page read in that run
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -4555,6 +4555,8 @@ C1, C6
 - [ ] **M63zzzzzzze-AC4**: Tests are new files or added cases only; existing tests' assertions unchanged except the FR264 guard checks that pin `[^1^](url)` as left alone, which may be flipped to expect the FR265 result on the same input (owner OK 2026-12-04, "Flip just those (Recommended)"); any other assertion change stops for the owner before acceptance; server typecheck, app typecheck and the focused tests pass with counts recorded; the live server is not restarted or touched (AC264).
 
 ### Baseline
+
+6f9b7f520377bed676c15bc2443733e3207cc71d on m63zzzzzzze-footnote-link-cites (tracked tree clean; pre-existing unrelated .harness/evidence modifications and untracked reports/, research_notes/, server/fixtures/plan-replies files left untouched and uncommitted per owner)
 
 ### Evidence
 

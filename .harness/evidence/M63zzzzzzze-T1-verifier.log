@@ -1,0 +1,247 @@
+=== VERIFIER LOG M63zzzzzzze T1 ===
+Commit (HEAD): 6f9b7f520377bed676c15bc2443733e3207cc71d
+Baseline: 6f9b7f520377bed676c15bc2443733e3207cc71d
+
+=== Command 1: cd mobile && bun test src/ui/markdownFootnoteCite.test.ts src/ui/markdown.test.ts src/ui/markdownText.test.ts && bun run typecheck (test step) ===
+bun test v1.4.0 (1381054db)
+
+ 113 pass
+ 0 fail
+ 11386 expect() calls
+Ran 113 tests across 3 files. [149.00ms]
+TEST_EXIT=0
+
+=== Command 1b: cd mobile && bun run typecheck ===
+$ tsc --noEmit
+TYPECHECK_EXIT=0
+
+=== Red reproduction (temp copy, baseline markdown.ts, markdownFootnoteCite.test.ts only) ===
+bun test v1.4.0 (1381054db)
+
+src/ui/markdownFootnoteCite.test.ts:
+62 |       { type: "codeBlock", language: null, text: "[^1^]" },
+63 |     ]);
+64 |   });
+65 |   test("markdown link [^1^](url) is a citation (FR265)", () => {
+66 |     const out = parseInline("[^1^](https://example.com)");
+67 |     expect(out.some((n) => n.type === "cite")).toBe(true);
+                                                    ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:67:48)
+(fail) left as they are > markdown link [^1^](url) is a citation (FR265) [0.32ms]
+135 |     [`a[^1,3^](${url})`, "a[1,3]"],
+136 |     [`a[^1^](${url})[^2^](${url})`, "a[1][2]"],
+137 |   ];
+138 |   for (const [fn, plain] of cases) {
+139 |     test(`${fn} equals ${plain}`, () => {
+140 |       expect(parseInline(fn)).toEqual(parseInline(plain));
+                                    ^
+error: expect(received).toEqual(expected)
+
+@@ -6,7 +6,10 @@
+    {
+-     "numbers": [
+-       1,
++     "children": [
++       {
++         "text": "^1^",
++         "type": "text",
++       },
+      ],
+-     "raw": "[1]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+
+- Expected  - 4
++ Received  + 7
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:140:31)
+(fail) footnote-style citations written as links (FR265) > a[^1^](https://x.example.com/p) equals a[1] [0.13ms]
+135 |     [`a[^1,3^](${url})`, "a[1,3]"],
+136 |     [`a[^1^](${url})[^2^](${url})`, "a[1][2]"],
+137 |   ];
+138 |   for (const [fn, plain] of cases) {
+139 |     test(`${fn} equals ${plain}`, () => {
+140 |       expect(parseInline(fn)).toEqual(parseInline(plain));
+                                    ^
+error: expect(received).toEqual(expected)
+
+@@ -6,7 +6,10 @@
+    {
+-     "numbers": [
+-       1,
++     "children": [
++       {
++         "text": "^1",
++         "type": "text",
++       },
+      ],
+-     "raw": "[1]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+
+- Expected  - 4
++ Received  + 7
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:140:31)
+(fail) footnote-style citations written as links (FR265) > a[^1](https://x.example.com/p) equals a[1] [0.05ms]
+135 |     [`a[^1,3^](${url})`, "a[1,3]"],
+136 |     [`a[^1^](${url})[^2^](${url})`, "a[1][2]"],
+137 |   ];
+138 |   for (const [fn, plain] of cases) {
+139 |     test(`${fn} equals ${plain}`, () => {
+140 |       expect(parseInline(fn)).toEqual(parseInline(plain));
+                                    ^
+error: expect(received).toEqual(expected)
+
+@@ -6,8 +6,10 @@
+    {
+-     "numbers": [
+-       1,
+-       3,
++     "children": [
++       {
++         "text": "^1, 3^",
++         "type": "text",
++       },
+      ],
+-     "raw": "[1, 3]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+
+- Expected  - 5
++ Received  + 7
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:140:31)
+(fail) footnote-style citations written as links (FR265) > a [^1, 3^](https://x.example.com/p) b equals a [1, 3] b [0.07ms]
+135 |     [`a[^1,3^](${url})`, "a[1,3]"],
+136 |     [`a[^1^](${url})[^2^](${url})`, "a[1][2]"],
+137 |   ];
+138 |   for (const [fn, plain] of cases) {
+139 |     test(`${fn} equals ${plain}`, () => {
+140 |       expect(parseInline(fn)).toEqual(parseInline(plain));
+                                    ^
+error: expect(received).toEqual(expected)
+
+@@ -6,8 +6,10 @@
+    {
+-     "numbers": [
+-       1,
+-       3,
++     "children": [
++       {
++         "text": "^1,3^",
++         "type": "text",
++       },
+      ],
+-     "raw": "[1,3]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+
+- Expected  - 5
++ Received  + 7
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:140:31)
+(fail) footnote-style citations written as links (FR265) > a[^1,3^](https://x.example.com/p) equals a[1,3] [0.05ms]
+135 |     [`a[^1,3^](${url})`, "a[1,3]"],
+136 |     [`a[^1^](${url})[^2^](${url})`, "a[1][2]"],
+137 |   ];
+138 |   for (const [fn, plain] of cases) {
+139 |     test(`${fn} equals ${plain}`, () => {
+140 |       expect(parseInline(fn)).toEqual(parseInline(plain));
+                                    ^
+error: expect(received).toEqual(expected)
+
+@@ -6,14 +6,20 @@
+    {
+-     "numbers": [
+-       1,
++     "children": [
++       {
++         "text": "^1^",
++         "type": "text",
++       },
+      ],
+-     "raw": "[1]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+    {
+-     "numbers": [
+-       2,
++     "children": [
++       {
++         "text": "^2^",
++         "type": "text",
++       },
+      ],
+-     "raw": "[2]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+
+- Expected  - 8
++ Received  + 14
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:140:31)
+(fail) footnote-style citations written as links (FR265) > a[^1^](https://x.example.com/p)[^2^](https://x.example.com/p) equals a[1][2] [0.05ms]
+141 |       expect(parseMarkdown(fn)).toEqual(parseMarkdown(plain));
+142 |     });
+143 |   }
+144 |   test("no link node and no URL text remain", () => {
+145 |     const out = parseInline(`[^1^](${url})`);
+146 |     expect(out).toEqual([cite("[1]", 1)]);
+                      ^
+error: expect(received).toEqual(expected)
+
+@@ -2,7 +2,10 @@
+    {
+-     "numbers": [
+-       1,
++     "children": [
++       {
++         "text": "^1^",
++         "type": "text",
++       },
+      ],
+-     "raw": "[1]",
+-     "type": "cite",
++     "type": "link",
++     "url": "https://x.example.com/p",
+    },
+
+- Expected  - 4
++ Received  + 7
+
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:146:17)
+(fail) footnote-style citations written as links (FR265) > no link node and no URL text remain [0.07ms]
+147 |     expect(JSON.stringify(out)).not.toContain("x.example.com");
+148 |   });
+149 |   test("saved number gives source kind, unsaved gives plain", () => {
+150 |     const sources = [{ title: "T", url: "https://example.com/a", n: 1 }];
+151 |     const c = parseInline(`x[^1^](${url})[^2](${url})`).filter((n) => n.type === "cite") as Extract<Inline, { type: "cite" }>[];
+152 |     expect(presentCitation(c[0]!.numbers[0]!, sources).kind).toBe("source");
+                                   ^
+TypeError: undefined is not an object (evaluating 'c[0].numbers')
+      at <anonymous> (/private/tmp/m63t1red.9sxIwB/mobile/src/ui/markdownFootnoteCite.test.ts:152:30)
+(fail) footnote-style citations written as links (FR265) > saved number gives source kind, unsaved gives plain [0.09ms]
+
+ 25 pass
+ 8 fail
+ 75 expect() calls
+Ran 33 tests across 1 file. [124.00ms]
+RED_EXIT=1
