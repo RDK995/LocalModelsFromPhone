@@ -1,0 +1,34 @@
+{
+  "feature": "e2e-word-count",
+  "pass": false,
+  "reason": "a gate refused a saved reply: gate off_limits_block, step worker turns, reason task 1: the red check is blocked: every failure is in /private/tmp/e2e-replay-Evetuk/test-home/worktrees/d972c6a3-b2f0-44b4-9cc1-4f3441e250ab/src/wordCount.test.ts, which the task may not change",
+  "durationMs": 7474,
+  "port": 51609,
+  "refusals": [
+    {
+      "gate": "off_limits_block",
+      "step": "worker turns",
+      "reason": "task 1: the red check is blocked: every failure is in /private/tmp/e2e-replay-Evetuk/test-home/worktrees/d972c6a3-b2f0-44b4-9cc1-4f3441e250ab/src/wordCount.test.ts, which the task may not change",
+      "job": "d972c6a3-b2f0-44b4-9cc1-4f3441e250ab",
+      "task": 1,
+      "at": "2026-11-16T18:21:28.198Z"
+    }
+  ],
+  "modelFailures": [],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "job checks": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "job plan": 0,
+    "worker turns": 0,
+    "scenario review": 0
+  },
+  "runner": {
+    "pass": true,
+    "reason": "the feature is done with all 1 planned jobs approved",
+    "featureId": "e6c3fbaf-9c50-491d-bba8-9aa4497bafac"
+  }
+}

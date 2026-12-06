@@ -1,0 +1,2 @@
+2026-11-07T19:36:54.188Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-07T20:07:07.934Z the run failed: job 0785f607-ddc3-4e75-a054-5c9c3a98c02b became stuck: The step definitions failed their checks 4 times; the last failure was the red gate.; the feature became paused: Job 1 (SvelteKit page with header, input, and submit) is stuck: The step definitions failed their checks 4 times; the last failure was the red gate.

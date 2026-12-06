@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzu",
+  "phone_update": "When the planner makes a job that only writes the test scenario file or its step code, which the app already writes for itself, that job will now be dropped automatically and the rest of the plan kept. If a job's checks can only look in the app's own folder, the check-writing step will stop after one try instead of spending three. This should stop a feature pausing for about forty-five minutes on a job that could never be checked.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-15T11-47-58-707Z-ij4d9t cannot be resumed (every job of the feature is finished)",
+  "fault_stage": "job_plan"
+}

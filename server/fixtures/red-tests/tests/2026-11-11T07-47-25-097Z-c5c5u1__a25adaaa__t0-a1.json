@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1",
+  "run_id": "2026-11-11T07-47-25-097Z-c5c5u1",
+  "job_id": "a25adaaa-6bee-430e-b202-cf42a36c78dc",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-11T08:01:17.746Z",
+  "verdict": "turned down",
+  "reason": "Red stage: src/App.test.tsx crashed before any test ran (TypeError: expect.extend: `default` is not a valid matcher. Must be a function, is \"object\"). Fix the test file so its tests run and fail on the missing code.",
+  "test_file": "src/App.test.tsx",
+  "text": "/// <reference types=\"@testing-library/jest-dom\" />\nimport { describe, it, expect } from \"bun:test\";\nimport { render, screen, fireEvent } from \"@testing-library/react\";\n\ndescribe(\"App\", () => {\n  it(\"renders header, text input, and submit button\", async () => {\n    const { default: App } = await import(\"./App\");\n    render(<App />);\n\n    expect(screen.getByRole(\"heading\", { level: 1 })).toBeInTheDocument();\n    expect(screen.getByPlaceholderText(/type something/i)).toBeInTheDocument();\n    expect(screen.getByRole(\"button\", { name: /submit/i })).toBeInTheDocument();\n  });\n\n  it(\"shows confirmation and clears input on submit\", async () => {\n    const { default: App } = await import(\"./App\");\n    render(<App />);\n\n    const input = screen.getByPlaceholderText(/type something/i);\n    const button = screen.getByRole(\"button\", { name: /submit/i });\n\n    fireEvent.change(input, { target: { value: \"Hello\" } });\n    fireEvent.click(button);\n\n    expect(screen.getByText(/submitted|confirmation/i)).toBeInTheDocument();\n    expect(input).toHaveValue(\"\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-a25adaaa-6bee-430e-b202-cf42a36c78dc.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

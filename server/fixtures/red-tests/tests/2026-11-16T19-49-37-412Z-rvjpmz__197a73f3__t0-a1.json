@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-16T19-49-37-412Z-rvjpmz__197a73f3__t0-a1",
+  "run_id": "2026-11-16T19-49-37-412Z-rvjpmz",
+  "job_id": "197a73f3-fd3f-4ad4-b855-651e35f5ebf7",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-16T20:21:44.606Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App renders a header element\", () => {\n  const { container } = render(<App />);\n  const header = container.querySelector(\"header\");\n  expect(header).toBeTruthy();\n});\n\ntest(\"App header contains the app heading text\", () => {\n  const { getByText } = render(<App />);\n  const heading = getByText(\"Hello from the screen kit\");\n  expect(heading.closest(\"header\")).toBeTruthy();\n});\n\ntest(\"Input field manages its value\", () => {\n  render(<App />);\n  const input = screen.getByPlaceholderText(\"Enter text\") as HTMLInputElement;\n  const nativeInputValueSetter = Object.getOwnPropertyDescriptor(\n    HTMLInputElement.prototype,\n    \"value\",\n  )?.set;\n  nativeInputValueSetter?.call(input, \"hello\");\n  input.dispatchEvent(new Event(\"input\", { bubbles: true }));\n  expect(input.value).toBe(\"hello\");\n});\n\ntest(\"Input field shows its placeholder text\", () => {\n  render(<App />);\n  const input = screen.getByPlaceholderText(\"Enter text\");\n  expect(input).toBeTruthy();\n});\n\ntest(\"Input field has a visible label\", () => {\n  render(<App />);\n  const input = screen.getByPlaceholderText(\"Enter text\");\n  const label = document.querySelector(\"label\");\n  expect(label).toBeTruthy();\n  expect(label!.textContent).toBeTruthy();\n  expect(label!.textContent!.length).toBeGreaterThan(0);\n  const htmlFor = label!.getAttribute(\"for\");\n  const inputId = input.getAttribute(\"id\");\n  expect(htmlFor && inputId && htmlFor === inputId).toBeTruthy();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-197a73f3-fd3f-4ad4-b855-651e35f5ebf7.feature",
+    "features/job-8ebb6c95-666e-4f97-b730-052dff8e5ba1.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

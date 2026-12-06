@@ -1,0 +1,39 @@
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 45 expect() calls
+Ran 11 tests across 2 files. [54.29s]
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 210 expect() calls
+Ran 30 tests across 8 files. [146.38s]
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 130 expect() calls
+Ran 11 tests across 3 files. [40.02s]
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 147 expect() calls
+Ran 10 tests across 2 files. [58.62s]
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 206 pass
+ 0 fail
+ 491 expect() calls
+Ran 206 tests across 8 files. [502.00ms]

@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-20T18-55-03-886Z-td93en__67e8290d__t0-a1",
+  "run_id": "2026-11-20T18-55-03-886Z-td93en",
+  "job_id": "67e8290d-1364-4c89-a22d-f3b15aa37a66",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T19:20:16.057Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/word-count.test.ts",
+  "text": "import { describe, expect, it } from \"bun:test\";\nimport { countWords } from \"./word-count.ts\";\n\ndescribe(\"countWords\", () => {\n  it(\"counts simple words\", () => {\n    expect(countWords(\"Hello world\")).toBe(2);\n  });\n\n  it(\"counts words with multiple spaces between them\", () => {\n    expect(countWords(\"Hello   world\")).toBe(2);\n  });\n\n  it(\"counts words with leading and trailing spaces\", () => {\n    expect(countWords(\"  Hello   world  \")).toBe(2);\n  });\n\n  it(\"counts a single word\", () => {\n    expect(countWords(\"Hello\")).toBe(1);\n  });\n\n  it(\"returns 0 for an empty string\", () => {\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  it(\"returns 0 for a string of only whitespace\", () => {\n    expect(countWords(\"   \")).toBe(0);\n  });\n});\n",
+  "task_files": [
+    "src/word-count.ts",
+    "src/word-count.test.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-67e8290d-1364-4c89-a22d-f3b15aa37a66.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

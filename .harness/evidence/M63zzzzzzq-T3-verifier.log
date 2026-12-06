@@ -1,0 +1,21 @@
+=== VERIFIER M63zzzzzzq-T3 ===
+commit: 1465b59033afea1ee9fdd32890350c3e4cd4d916
+date: 2026-11-18T07:08:56Z
+
+### CMD 1: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+### CMD 2: cd mobile && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+### CMD 3: cd server && bun test src/http/featureFinalScenariosClash.test.ts src/http/featureJobs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 59 expect() calls
+Ran 6 tests across 2 files. [22.04s]
+EXIT=0
+

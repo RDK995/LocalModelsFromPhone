@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzt",
+  "phone_update": "A check that clicks a button and reads the page will no longer be thrown out for needing a real browser, because those steps already run in a pretend page. A check that looks for a test's name in the test printout will be turned down as soon as it is written, since a passing test run never prints those names. Together this should stop the third job getting stuck on a check that no code could ever pass.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

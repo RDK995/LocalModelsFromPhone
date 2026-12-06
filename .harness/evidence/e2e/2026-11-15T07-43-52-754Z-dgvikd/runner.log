@@ -1,0 +1,4 @@
+2026-11-15T07:43:55.786Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-15T07:43:55.788Z kept: the earlier finished jobs and committed tasks; the feature's questions and answers; the approved scenarios and frozen checks; the feature and job plans
+2026-11-15T07:43:55.788Z resumed from run 2026-11-14T22-01-46-139Z-j98ix8 at job 1 task 2
+2026-11-15T07:50:37.134Z the run failed: job a848ec90-5b47-48c1-a55f-f19adaf83e4a became stuck: The menu checks failed the red gate in a way no choice of checks can fix: compile_error: The typecheck failed (exit 2).; the feature became paused: Job 2 (Add submit button and validation) is stuck: The menu checks failed the red gate in a way no choice of checks can fix: compile_error: The typecheck failed (exit 2).

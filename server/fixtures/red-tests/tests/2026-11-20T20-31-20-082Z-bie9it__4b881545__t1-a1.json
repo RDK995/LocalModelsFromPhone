@@ -1,0 +1,45 @@
+{
+  "id": "2026-11-20T20-31-20-082Z-bie9it__4b881545__t1-a1",
+  "run_id": "2026-11-20T20-31-20-082Z-bie9it",
+  "job_id": "4b881545-d1bc-488a-a4b1-16928aa6ebfe",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-20T21:04:05.091Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App renders the Screen component\", () => {\n  render(<App />);\n  expect(screen.getByText(\"My Screen\")).toBeTruthy();\n  expect(screen.getByLabelText(\"text input\")).toBeTruthy();\n  expect(screen.getByText(\"Submit\")).toBeTruthy();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/Screen.tsx": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-4b881545-d1bc-488a-a4b1-16928aa6ebfe.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

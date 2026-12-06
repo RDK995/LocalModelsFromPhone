@@ -1,0 +1,3 @@
+FAIL e2e-front-end-screen (feature 6f775111-4ab7-4010-aa88-d32f40560601): job d2c33180-288d-4cb4-8267-01b1c72cfda4 became stuck: Could not create the job's worktree: bun install --frozen-lockfile failed (exit 1): error: lockfile had changes, but lockfile is frozen
+note: try re-running without --frozen-lockfile and commit the updated lockfile; the feature became paused: Job 2 (Add the screen layout and CSS) is stuck: Could not create the job's worktree: bun install --frozen-lockfile failed (exit 1): error: lockfile had changes, but lockfile is frozen
+note: try re-running without --frozen-lockfile and commit the updated lockfile

@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzd",
+  "phone_update": "When the model's first test names one of the planned files with the wrong ending, such as asking for a .js file when the plan says .ts, the app will now quietly correct it to the planned file. And if a locked test keeps clashing with the approved checks, so that fixing one always breaks the other, the app will throw that test out and have it written again instead of stopping to ask a question. This should stop the web page job from getting stuck going back and forth.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-10T22-54-57-027Z-xpsbb1 cannot be resumed (the saved state holds 2 features, not one)",
+  "fault_stage": "task"
+}

@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzm",
+  "phone_update": "The build system's own test setup will now clear the page after every test, and the starter screen setup gets the same clean-up. A task whose test draws a screen will also run all the project's tests before it finishes, so a problem like this is caught during the task instead of at the end of the job. This should stop the list row's tests from passing alone and then failing when everything runs together, and the list screen test will run again once the fix is built.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-18T00-05-00-666Z-hcpi0u cannot be resumed (the run was stuck before job 1's tasks (job 1 is at stage final_checks))",
+  "fault_stage": "final_checks"
+}

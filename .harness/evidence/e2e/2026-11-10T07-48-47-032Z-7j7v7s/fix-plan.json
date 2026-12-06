@@ -1,0 +1,4 @@
+{
+  "milestone": "M63zzzw",
+  "phone_update": "The builder will re-install the app's packages as soon as the package list is changed, so a corrected version number takes effect at the next check instead of never. The two React parts that must match will always be installed at the same version. When a stuck step is split into smaller pieces, a piece that is not allowed to touch the files it is meant to make will be sent back. Together this should stop the test job getting stuck on its first step with the same error again and again."
+}

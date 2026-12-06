@@ -1,0 +1,2 @@
+2026-11-12T11:29:24.638Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-12T12:09:51.134Z the run failed: the feature became paused: The checks fix-up (feature checks for jobs 2 and 3) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "feature file defines the Word count feature title", step "When I run the project command {string}": "bunx cucumber features/word-count.feature --dry-run" is not an allowed command; use the project's unit, typecheck or lint command, or "bun run <script>".

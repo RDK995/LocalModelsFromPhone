@@ -1,0 +1,2 @@
+2026-11-16T20:36:38.943Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-16T21:05:51.750Z job acc618a0-2907-48e4-b870-948943739463 asked question 0 "How should the CLI behave if no argument is provided?"; the runner picked option 0 "Print an error message to stderr and exit with code 1"

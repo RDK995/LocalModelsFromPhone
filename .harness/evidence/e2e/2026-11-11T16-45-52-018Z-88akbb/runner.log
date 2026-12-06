@@ -1,0 +1,5 @@
+2026-11-11T16:45:52.410Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-11T17:09:38.057Z job 2c0c29e2-088e-4754-b8af-09f3ac7cd2da asked for package npm react@19.2.3 (render the App component in Cucumber scenario); the runner allowed it
+2026-11-11T17:09:44.128Z job 2c0c29e2-088e-4754-b8af-09f3ac7cd2da asked for package npm react-dom@19.2.3 (render to static markup in Cucumber scenario); the runner allowed it
+2026-11-11T17:10:08.533Z job 2c0c29e2-088e-4754-b8af-09f3ac7cd2da asked for package npm @types/react@19.2.14 (type declarations for React); the runner allowed it
+2026-11-11T17:12:45.039Z the run failed: job 2c0c29e2-088e-4754-b8af-09f3ac7cd2da is waiting for task_question, which the runner does not answer

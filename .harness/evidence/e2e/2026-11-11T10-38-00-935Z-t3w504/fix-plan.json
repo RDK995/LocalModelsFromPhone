@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzj",
+  "phone_update": "When a building step's test passes on its very last allowed try, the server will now check and save that work instead of counting it as a failure. Packages you already allowed will also be put back automatically when a step starts over, so the model stops wasting tries asking for them again. Together this should let the front end screen test get past its first building step.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

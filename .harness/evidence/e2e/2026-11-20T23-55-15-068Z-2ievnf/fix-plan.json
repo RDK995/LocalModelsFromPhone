@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzz",
+  "phone_update": "The list screen test got stuck because the screen check looked at the page before it had finished updating after typing and clicking, so it never saw the added item even though the app was right. The fix makes that check wait for the page to settle before it looks. It also stops offering question choices the system cannot act on, and stops the work with a clear reason when the same check keeps failing the same way. The same test runs again once this is built.",
+  "resume_ok": false,
+  "resume_reason": "fault is in other, before the resume point",
+  "fault_stage": "other"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1",
+  "run_id": "2026-11-11T08-48-27-072Z-zuagv3",
+  "job_id": "9542ee89-38ce-4f0b-8e0d-f719cb6d0bd4",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-11T09:02:16.203Z",
+  "verdict": "turned down",
+  "reason": "Red stage: index.test.ts reads src/App.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html, src/main.tsx, package.json, tsconfig.json.",
+  "test_file": "index.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { expect } from \"expect\";\n\ndescribe(\"React App Setup\", () => {\n  it(\"should have React as a dependency\", () => {\n    const packageJson = require(\"../package.json\");\n    expect(packageJson.dependencies || {}).toHaveProperty(\"react\");\n    expect(packageJson.dependencies || {}).toHaveProperty(\"react-dom\");\n  });\n\n  it(\"should have main.tsx entry point\", async () => {\n    const fs = require(\"fs\");\n    const exists = fs.existsSync(\"src/main.tsx\");\n    expect(exists).toBe(true);\n  });\n\n  it(\"should have App.tsx component\", async () => {\n    const fs = require(\"fs\");\n    const exists = fs.existsSync(\"src/App.tsx\");\n    expect(exists).toBe(true);\n  });\n\n  it(\"should have index.html entry file\", async () => {\n    const fs = require(\"fs\");\n    const exists = fs.existsSync(\"index.html\");\n    expect(exists).toBe(true);\n  });\n});\n",
+  "task_files": [
+    "index.html",
+    "src/main.tsx",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-9542ee89-38ce-4f0b-8e0d-f719cb6d0bd4.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

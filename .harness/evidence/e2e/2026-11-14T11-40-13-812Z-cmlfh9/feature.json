@@ -1,0 +1,1242 @@
+{
+  "id": "c2986021-7fd7-47fe-8856-5dcdec40eff9",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-14T11:40:14.424Z",
+  "updated_at": "2026-11-14T11:57:00.825Z",
+  "model_calls": [
+    {
+      "at": "2026-11-14T11:41:44.943Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 76168,
+        "load_duration": 188493667,
+        "prompt_eval_count": 741,
+        "prompt_eval_duration": 4054600000,
+        "eval_count": 384,
+        "eval_duration": 29412053000,
+        "thinking_chars": 1835,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-14T11:43:40.099Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 113418,
+        "load_duration": 237309250,
+        "prompt_eval_count": 1520,
+        "prompt_eval_duration": 8721845000,
+        "eval_count": 194,
+        "eval_duration": 13936479000,
+        "thinking_chars": 3808,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-14T11:45:42.132Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 121221,
+        "load_duration": 233448750,
+        "prompt_eval_count": 1391,
+        "prompt_eval_duration": 7195763000,
+        "eval_count": 440,
+        "eval_duration": 44747356000,
+        "thinking_chars": 3030,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-14T11:47:23.363Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 2,
+        "wall_ms": 101210,
+        "load_duration": 215033459,
+        "prompt_eval_count": 1806,
+        "prompt_eval_duration": 6226709000,
+        "eval_count": 411,
+        "eval_duration": 32953445000,
+        "thinking_chars": 2664,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-14T11:56:06.923Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 523535,
+        "load_duration": 209505542,
+        "prompt_eval_count": 7396,
+        "prompt_eval_duration": 38622094000,
+        "eval_count": 1117,
+        "eval_duration": 89851380000,
+        "thinking_chars": 15203,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-14T11:57:00.811Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 49994,
+        "load_duration": 238605250,
+        "prompt_eval_count": 892,
+        "prompt_eval_duration": 3504774000,
+        "eval_count": 115,
+        "eval_duration": 9899575000,
+        "thinking_chars": 1583,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which UI framework should the front-end screen use?",
+      "options": [
+        {
+          "label": "React (with Vite)",
+          "suggested": true
+        },
+        {
+          "label": "Vue 3 (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Vanilla HTML/CSS/JS (no framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite)"
+    },
+    {
+      "question": "What should happen when the user submits the text input?",
+      "options": [
+        {
+          "label": "Display a confirmation message (e.g. \"Submitted: <text>\") in place of the input",
+          "suggested": true
+        },
+        {
+          "label": "Send the text to a backend API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Clear the input and show a transient toast/notification",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to another page/route",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Display a confirmation message (e.g. \"Submitted: <text>\") in place of the input"
+    },
+    {
+      "question": "What styling approach should be used?",
+      "options": [
+        {
+          "label": "Plain CSS (single stylesheet or CSS-in-JS via CSS modules)",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        },
+        {
+          "label": "A component library (e.g. Mantine, Chakra, Radix)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS (single stylesheet or CSS-in-JS via CSS modules)"
+    },
+    {
+      "question": "What should the Cucumber scenario primarily verify?",
+      "options": [
+        {
+          "label": "The header text is visible, the input accepts text, and submitting shows the confirmation message",
+          "suggested": true
+        },
+        {
+          "label": "Also includes validation (empty input shows an error, non-empty succeeds)",
+          "suggested": false
+        },
+        {
+          "label": "Only that the three elements (header, input, button) render on page load",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "The header text is visible, the input accepts text, and submitting shows the confirmation message"
+    },
+    {
+      "question": "Which browser-automation tool should drive the Cucumber e2e steps?",
+      "options": [
+        {
+          "label": "Playwright",
+          "suggested": true
+        },
+        {
+          "label": "Cypress",
+          "suggested": false
+        },
+        {
+          "label": "Puppeteer",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What exact header text should the screen display (this will be asserted in the Cucumber scenario)?",
+      "options": [
+        {
+          "label": "\"Welcome\"",
+          "suggested": true
+        },
+        {
+          "label": "\"Enter your text\"",
+          "suggested": false
+        },
+        {
+          "label": "\"Text Submission\"",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What label/text should the submit button show?",
+      "options": [
+        {
+          "label": "\"Submit\"",
+          "suggested": true
+        },
+        {
+          "label": "\"Send\"",
+          "suggested": false
+        },
+        {
+          "label": "\"Go\"",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-14T11:41:44.951Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 76168,
+        "load_duration": 188493667,
+        "prompt_eval_count": 741,
+        "prompt_eval_duration": 4054600000,
+        "eval_count": 384,
+        "eval_duration": 29412053000,
+        "thinking_chars": 1835,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-14T11:41:46.650Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-14T11:43:40.106Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 113418,
+        "load_duration": 237309250,
+        "prompt_eval_count": 1520,
+        "prompt_eval_duration": 8721845000,
+        "eval_count": 194,
+        "eval_duration": 13936479000,
+        "thinking_chars": 3808,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-14T11:43:40.901Z",
+    "by": "owner",
+    "round": 2
+  },
+  "turned_down": [
+    {
+      "at": "2026-11-14T11:45:42.140Z",
+      "step": "plan",
+      "attempt": 1,
+      "answer": "{\"too_big\": false, \"title\": \"Front-end screen with header, input, and submit button\", \"jobs\": [{\"title\": \"Scaffold the React screen with header, input, and button\", \"request\": \"Wire up the Vite + React entry point (index.html, src/main.tsx) and create src/App.tsx that renders a page with a heading (e.g. 'Enter your text'), a single-line text input, and a 'Submit' button. Plain HTML elements, no styling yet. The button should be type='button' for now.\", \"builds_on\": []}, {\"title\": \"Add plain-CSS layout for the screen\", \"request\": \"Create src/App.css with a simple centered layout: a max-width card look, the heading at top, the input and button in a row below it, comfortable padding and a subtle border. Import that stylesheet in App.tsx so the three elements look presentable in the browser.\", \"builds_on\": [1]}, {\"title\": \"Make Submit show a confirmation message\", \"request\": \"In App.tsx, add React state for the input value and a 'submitted' flag. When the user clicks Submit, hide the input and button and show a line that reads 'Submitted: <the text they typed>'. If the input is empty, just show the confirmation with an empty value – no validation needed. Reset the page when they navigate back (not required, just make the state switch clean).\", \"builds_on\": [1, 2]}, {\"title\": \"Add the Cucumber e2e scenario for the screen\", \"request\": \"Write features/screen.feature with one scenario: 'I see the header, type text, and submit it shows my text back'. Then add features/steps/screen.steps.ts that drives a real browser (use whatever the project's test runner supports – Playwright or Puppeteer): assert the heading is visible, type 'hello' into the input, click Submit, and assert the page now shows 'Submitted: hello'. Make sure the feature runs cleanly with the existing cucumber.json config.\", \"builds_on\": [3]}]}",
+      "thinking": "Let me analyze the feature request and break it down into 3-4 small jobs.\n\nThe feature is: A front-end screen with a header, a text input field, and a submit button.\n\nKey details from the owner's answers:\n- React with Vite\n- On submit: display confirmation message in place of the input\n- Plain CSS styling\n- Cucumber scenario verifies: header visible, input accepts text, submitting shows confirmation message\n\nCurrent code map shows:\n- Project scaffolding (package.json, tsconfig.json, biome.json, bun.lock, cucumber.json)\n- src/.gitkeep (empty src directory)\n- features/steps/.gitkeep (empty steps directory)\n- kit-placeholder.test.ts (placeholder test)\n\nSo I need to plan jobs that:\n1. Set up the basic React app structure (App component with header, input, button)\n2. Add the CSS styling\n3. Add the submit behavior (show confirmation message)\n4. Add the Cucumber feature/scenario for e2e testing\n\nLet me think about how to split this into 3-4 small jobs:\n\nJob 1: Create the basic React component with header, text input, and submit button (App.tsx + index.tsx entry point)\nJob 2: Add CSS styling for the screen (App.css or a single stylesheet)\nJob 3: Implement the submit behavior - replace input with confirmation message on submit\nJob 4: Add the Cucumber feature file and step definitions for e2e testing\n\nWait, let me reconsider. The project already has Vite/React scaffolding? Looking at the code map, I see package.json, tsconfig.json, biome.json, bun.lock, cucumber.json. There's src/.gitkeep which means src is empty. There's no vite.config.ts listed, no index.html, no main.tsx. So the React + Vite setup might need to be done as part of this feature, or it might already be in package.json (dependencies) but not yet wired up.\n\nActually, looking more carefully, the project seems to be a testing/e2e project (cucumber.json, kit-placeholder.test.ts, features/steps/.gitkeep). The \"e2e-front-end-screen\" project name suggests this is an e2e testing project that needs a front-end screen to test against.\n\nLet me plan the jobs:\n\nJob 1: Set up the Vite + React entry point and create the App component with header, input, and button\n- Files: src/main.tsx, src/App.tsx, index.html (or similar)\n- This is the skeleton with the three elements\n\nJob 2: Add CSS styling for the screen\n- Files: src/App.css (or src/index.css)\n- Plain CSS for the layout\n\nJob 3: Implement submit behavior - on click, replace input with \"Submitted: <text>\" message\n- Files: src/App.tsx (modify to add state and handler)\n\nJob 4: Add Cucumber feature file and step definitions\n- Files: features/screen.feature, features/steps/screen.steps.ts\n- Verify header visible, input accepts text, submit shows confirmation\n\nThat's 4 jobs, which fits the 3-4 target. Let me check builds_on:\n- Job 1: no dependencies\n- Job 2: builds on Job 1 (needs the component to style)\n- Job 3: builds on Job 1 (needs the component to add behavior to)\n- Job 4: builds on Job 1 and Job 3 (needs the working screen to test)\n\nLet me write the requests in plain owner language.",
+      "reason": "job 4 asks for \"features/screen.feature\", which is in the harness's own checks folder (features/); put the project's own files and tests outside features/, such as \"src/wordCount.test.ts\""
+    }
+  ],
+  "job_list": {
+    "at": "2026-11-14T11:47:23.370Z",
+    "title": "Front-end screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold the React screen with header, input, and button",
+        "request": "Create the Vite + React entry point: index.html referencing /src/main.tsx, and src/main.tsx that mounts a component from src/App.tsx. In App.tsx render a heading (e.g. 'Enter your text'), a single-line text input, and a Submit button (type='button'). No styling yet, just the three elements.",
+        "builds_on": []
+      },
+      {
+        "title": "Add plain-CSS layout for the screen",
+        "request": "Create src/App.css with a simple centered card layout: heading on top, input and button in a row below, comfortable padding, a subtle border, readable font size. Import that stylesheet in App.tsx so the page looks presentable in the browser.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Make Submit show a confirmation message in place of the input",
+        "request": "In App.tsx add React state for the input value and a submitted flag. On Submit click, hide the input and button, and render a line that reads 'Submitted: <the text they typed>'. If the input is empty just show the confirmation with an empty value – no validation. Keep the state switch clean so re-mounting the component resets to the input view.",
+        "builds_on": [
+          1,
+          2
+        ]
+      },
+      {
+        "title": "Add a project-level test for the screen",
+        "request": "Create src/app.test.ts that uses the project's test runner (bun test, matching the existing kit-placeholder.test.ts pattern). Test that App renders the heading, the input, and the button on mount; and that after typing 'hello' into the input and clicking Submit, the rendered output contains the text 'Submitted: hello' and the input/button are no longer present.",
+        "builds_on": [
+          3
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "App renders the heading, text input, and Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "h1",
+                "Enter your text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "index.html references the React entry point and main.tsx mounts App",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "/src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "App"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "App.css provides the layout and is imported by App.tsx",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "App.css"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Typing text and clicking Submit shows the confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "hello",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: hello"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "Submitting with an empty input still shows the confirmation",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted:"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "The test file verifies the heading, input, button, and confirmation flow",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/app.test.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/app.test.ts",
+                "Submitted: hello"
+              ]
+            }
+          ]
+        },
+        "job": 4
+      },
+      {
+        "scenario": {
+          "name": "Running bun test passes",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bun test"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command succeeded",
+              "args": []
+            }
+          ]
+        },
+        "job": 4
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field, and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold the React screen with header, input, and button",
+        "request": "Create the Vite + React entry point: index.html referencing /src/main.tsx, and src/main.tsx that mounts a component from src/App.tsx. In App.tsx render a heading (e.g. 'Enter your text'), a single-line text input, and a Submit button (type='button'). No styling yet, just the three elements.",
+        "builds_on": []
+      },
+      {
+        "title": "Add plain-CSS layout for the screen",
+        "request": "Create src/App.css with a simple centered card layout: heading on top, input and button in a row below, comfortable padding, a subtle border, readable font size. Import that stylesheet in App.tsx so the page looks presentable in the browser.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Make Submit show a confirmation message in place of the input",
+        "request": "In App.tsx add React state for the input value and a submitted flag. On Submit click, hide the input and button, and render a line that reads 'Submitted: <the text they typed>'. If the input is empty just show the confirmation with an empty value – no validation. Keep the state switch clean so re-mounting the component resets to the input view.",
+        "builds_on": [
+          1,
+          2
+        ]
+      },
+      {
+        "title": "Add a project-level test for the screen",
+        "request": "Create src/app.test.ts that uses the project's test runner (bun test, matching the existing kit-placeholder.test.ts pattern). Test that App renders the heading, the input, and the button on mount; and that after typing 'hello' into the input and clicking Submit, the rendered output contains the text 'Submitted: hello' and the input/button are no longer present.",
+        "builds_on": [
+          3
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field, and a submit button",
+      "scenarios": [
+        {
+          "name": "App renders the heading, text input, and Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "h1",
+                "Enter your text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "index.html references the React entry point and main.tsx mounts App",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "/src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "App"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App.css provides the layout and is imported by App.tsx",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "App.css"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Typing text and clicking Submit shows the confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "hello",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: hello"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submitting with an empty input still shows the confirmation",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted:"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The test file verifies the heading, input, button, and confirmation flow",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/app.test.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/app.test.ts",
+                "Submitted: hello"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Running bun test passes",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bun test"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command succeeded",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field, and a submit button\n\n  Scenario: App renders the heading, text input, and Submit button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"h1\" with the text \"Enter your text\"\n    And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n    And the page has an element \"button\" with the text \"Submit\"\n\n  Scenario: index.html references the React entry point and main.tsx mounts App\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"index.html\" contains \"/src/main.tsx\"\n    And the file \"src/main.tsx\" exists\n    And the file \"src/main.tsx\" contains \"App\"\n\n  Scenario: App.css provides the layout and is imported by App.tsx\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.css\" exists\n    And the file \"src/App.tsx\" contains \"App.css\"\n\n  Scenario: Typing text and clicking Submit shows the confirmation message\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"hello\" into \"input[type=text]\"\n    And I click the button with the text \"Submit\"\n    Then the page contains the text \"Submitted: hello\"\n\n  Scenario: Submitting with an empty input still shows the confirmation\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I click the button with the text \"Submit\"\n    Then the page contains the text \"Submitted:\"\n\n  Scenario: The test file verifies the heading, input, button, and confirmation flow\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/app.test.ts\" exists\n    And the file \"src/app.test.ts\" contains \"Submitted: hello\"\n\n  Scenario: Running bun test passes\n    Given the project folder has a package.json\n    When I run the project command \"bun test\"\n    Then the command succeeded\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field, and a submit button\n\nScenario: App renders the heading, text input, and Submit button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"h1\" with the text \"Enter your text\"\n  And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n  And the page has an element \"button\" with the text \"Submit\"\n\nScenario: index.html references the React entry point and main.tsx mounts App (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"index.html\" contains \"/src/main.tsx\"\n  And the file \"src/main.tsx\" exists\n  And the file \"src/main.tsx\" contains \"App\"\n\nScenario: App.css provides the layout and is imported by App.tsx (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.css\" exists\n  And the file \"src/App.tsx\" contains \"App.css\"\n\nScenario: Typing text and clicking Submit shows the confirmation message (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"hello\" into \"input[type=text]\"\n  And I click the button with the text \"Submit\"\n  Then the page contains the text \"Submitted: hello\"\n\nScenario: Submitting with an empty input still shows the confirmation (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I click the button with the text \"Submit\"\n  Then the page contains the text \"Submitted:\"\n\nScenario: The test file verifies the heading, input, button, and confirmation flow (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/app.test.ts\" exists\n  And the file \"src/app.test.ts\" contains \"Submitted: hello\"\n\nScenario: Running bun test passes (new)\n  Given the project folder has a package.json\n  When I run the project command \"bun test\"\n  Then the command succeeded\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-14T11:56:06.947Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Scaffold the React screen with header, input, and button",
+          "request": "Create the Vite + React entry point: index.html referencing /src/main.tsx, and src/main.tsx that mounts a component from src/App.tsx. In App.tsx render a heading (e.g. 'Enter your text'), a single-line text input, and a Submit button (type='button'). No styling yet, just the three elements.",
+          "builds_on": []
+        },
+        {
+          "title": "Add plain-CSS layout for the screen",
+          "request": "Create src/App.css with a simple centered card layout: heading on top, input and button in a row below, comfortable padding, a subtle border, readable font size. Import that stylesheet in App.tsx so the page looks presentable in the browser.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Make Submit show a confirmation message in place of the input",
+          "request": "In App.tsx add React state for the input value and a submitted flag. On Submit click, hide the input and button, and render a line that reads 'Submitted: <the text they typed>'. If the input is empty just show the confirmation with an empty value – no validation. Keep the state switch clean so re-mounting the component resets to the input view.",
+          "builds_on": [
+            1,
+            2
+          ]
+        },
+        {
+          "title": "Add a project-level test for the screen",
+          "request": "Create src/app.test.ts that uses the project's test runner (bun test, matching the existing kit-placeholder.test.ts pattern). Test that App renders the heading, the input, and the button on mount; and that after typing 'hello' into the input and clicking Submit, the rendered output contains the text 'Submitted: hello' and the input/button are no longer present.",
+          "builds_on": [
+            3
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field, and a submit button",
+        "scenarios": [
+          {
+            "name": "App renders the heading, text input, and Submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "h1",
+                  "Enter your text"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "type",
+                  "text"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "button",
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "index.html references the React entry point and main.tsx mounts App",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "index.html",
+                  "/src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.tsx",
+                  "App"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "App.css provides the layout and is imported by App.tsx",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/App.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "App.css"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Typing text and clicking Submit shows the confirmation message",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "hello",
+                  "input[type=text]"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: hello"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Submitting with an empty input still shows the confirmation",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted:"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "The test file verifies the heading, input, button, and confirmation flow",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/app.test.ts"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/app.test.ts",
+                  "Submitted: hello"
+                ]
+              }
+            ],
+            "job": 4
+          },
+          {
+            "name": "Running bun test passes",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I run the project command {string}",
+                "args": [
+                  "bun test"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the command succeeded",
+                "args": []
+              }
+            ],
+            "job": 4
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "base_check_run": {
+    "at": "2026-11-14T11:56:08.627Z",
+    "after_job": 0,
+    "commit": "4c079c12afbdc19af02f8955d95022bdd9425305",
+    "results": [
+      {
+        "name": "App renders the heading, text input, and Submit button",
+        "result": "not_yet_runnable",
+        "detail": "...eading, text input, and Submit button # features/feature-checks-d298cdcd.feature:3\n       Given the project folder has a package.json\n       When I render the component in \"src/App.tsx\"\n       Then the page has an element \"h1\" with the text \"Enter your text\"\n       And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n       And the page has an element \"button\" with the text \"Submit\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I render the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string} with the text {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string} with the attribute {string} set to {string}', function (string, string2, string3) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^App renders the heading, text input, and Submit button\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "index.html references the React entry point and main.tsx mounts App",
+        "result": "not_yet_runnable",
+        "detail": "UUUUU\n\nUndefined scenarios:\n  1) index.html references the React entry point and main.tsx mounts App # features/feature-checks-d298cdcd.feature:10\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"index.html\" contains \"/src/main.tsx\"\n       And the file \"src/main.tsx\" exists\n       And the file \"src/main.tsx\" contains \"App\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} exists', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^index\\\\.html references the React entry point and main\\\\.tsx mounts App\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "App.css provides the layout and is imported by App.tsx",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) App.css provides the layout and is imported by App.tsx # features/feature-checks-d298cdcd.feature:17\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"src/App.css\" exists\n       And the file \"src/App.tsx\" contains \"App.css\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} exists', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^App\\\\.css provides the layout and is imported by App\\\\.tsx\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Typing text and clicking Submit shows the confirmation message",
+        "result": "not_yet_runnable",
+        "detail": "...ation message # features/feature-checks-d298cdcd.feature:23\n       Given the project folder has a package.json\n       When I open the component in \"src/App.tsx\"\n       And I type \"hello\" into \"input[type=text]\"\n       And I click the button with the text \"Submit\"\n       Then the page contains the text \"Submitted: hello\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I type {string} into {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I click the button with the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page contains the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^Typing text and clicking Submit shows the confirmation message\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Submitting with an empty input still shows the confirmation",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) Submitting with an empty input still shows the confirmation # features/feature-checks-d298cdcd.feature:30\n       Given the project folder has a package.json\n       When I open the component in \"src/App.tsx\"\n       And I click the button with the text \"Submit\"\n       Then the page contains the text \"Submitted:\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I click the button with the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page contains the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^Submitting with an empty input still shows the confirmation\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "The test file verifies the heading, input, button, and confirmation flow",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) The test file verifies the heading, input, button, and confirmation flow # features/feature-checks-d298cdcd.feature:36\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"src/app.test.ts\" exists\n       And the file \"src/app.test.ts\" contains \"Submitted: hello\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} exists', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^The test file verifies the heading, input, button, and confirmation flow\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Running bun test passes",
+        "result": "not_yet_runnable",
+        "detail": "UUU\n\nUndefined scenarios:\n  1) Running bun test passes # features/feature-checks-d298cdcd.feature:42\n       Given the project folder has a package.json\n       When I run the project command \"bun test\"\n       Then the command succeeded\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I run the project command {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the command succeeded', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-d298cdcd.feature\" --name \"^Running bun test passes\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      }
+    ],
+    "passed": 0,
+    "total": 7,
+    "summary": "0 of 7 feature checks pass"
+  },
+  "branch": "ken-code/feature-c2986021-7fd7-47fe-8856-5dcdec40eff9",
+  "base_commit": "4c079c12afbdc19af02f8955d95022bdd9425305",
+  "plan_approved_at": "2026-11-14T11:56:10.739Z",
+  "progress": "job 1 of 4",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "d2dd0273-6f10-4438-9f8f-4459b7799bdf",
+      "title": "Scaffold the React screen with header, input, and button"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "d2dd0273-6f10-4438-9f8f-4459b7799bdf",
+      "planned_request": "Create the Vite + React entry point: index.html referencing /src/main.tsx, and src/main.tsx that mounts a component from src/App.tsx. In App.tsx render a heading (e.g. 'Enter your text'), a single-line text input, and a Submit button (type='button'). No styling yet, just the three elements.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which UI framework should the front-end screen use?\nA: React (with Vite)\nQ: What should happen when the user submits the text input?\nA: Display a confirmation message (e.g. \"Submitted: <text>\") in place of the input\nQ: What styling approach should be used?\nA: Plain CSS (single stylesheet or CSS-in-JS via CSS modules)\nQ: What should the Cucumber scenario primarily verify?\nA: The header text is visible, the input accepts text, and submitting shows the confirmation message\n\nApproved job list:\n1. Scaffold the React screen with header, input, and button - next\n2. Add plain-CSS layout for the screen - not made yet\n3. Make Submit show a confirmation message in place of the input - not made yet\n4. Add a project-level test for the screen - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "The tooling (Vite, React, TypeScript, biome) is already in package.json and tsconfig, but src/ is still empty. Add the entry point: create index.html that loads /src/main.tsx, write src/main.tsx to mount the root component, and create src/App.tsx that renders a heading like 'Enter your text', a single-line text input, and a Submit button with type='button'. Just the three elements for now, no styling, no submit handler yet — that comes in a later job.",
+      "at": "2026-11-14T11:57:00.825Z"
+    }
+  ]
+}

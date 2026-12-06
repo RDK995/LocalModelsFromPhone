@@ -1,0 +1,959 @@
+{
+  "id": "59f6167a-2eae-49a6-81ac-b952f0f56ab7",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, text input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-11T08:06:04.791Z",
+  "updated_at": "2026-11-11T08:20:14.111Z",
+  "model_calls": [
+    {
+      "at": "2026-11-11T08:07:21.163Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 72803,
+        "load_duration": 189409167,
+        "prompt_eval_count": 703,
+        "prompt_eval_duration": 3647286000,
+        "eval_count": 452,
+        "eval_duration": 31266508000,
+        "thinking_chars": 1610,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T08:09:09.973Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 108656,
+        "load_duration": 229078083,
+        "prompt_eval_count": 1376,
+        "prompt_eval_duration": 7344744000,
+        "eval_count": 302,
+        "eval_duration": 21790743000,
+        "thinking_chars": 3250,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T08:11:39.330Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 149076,
+        "load_duration": 231770833,
+        "prompt_eval_count": 1964,
+        "prompt_eval_duration": 11326880000,
+        "eval_count": 310,
+        "eval_duration": 23932045000,
+        "thinking_chars": 4983,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T08:19:13.932Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 454587,
+        "load_duration": 204080041,
+        "prompt_eval_count": 7308,
+        "prompt_eval_duration": 37104052000,
+        "eval_count": 560,
+        "eval_duration": 45335592000,
+        "thinking_chars": 14389,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T08:20:14.093Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 58863,
+        "load_duration": 227030625,
+        "prompt_eval_count": 912,
+        "prompt_eval_duration": 3729266000,
+        "eval_count": 173,
+        "eval_duration": 17724918000,
+        "thinking_chars": 1624,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework should I use for this screen?",
+      "options": [
+        {
+          "label": "React (with Vite)",
+          "suggested": true
+        },
+        {
+          "label": "Vue 3 (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Plain HTML + TypeScript (no framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite)"
+    },
+    {
+      "question": "What should happen when the user submits the text input?",
+      "options": [
+        {
+          "label": "Display a confirmation message on the page (e.g. 'Submitted: {text}')",
+          "suggested": true
+        },
+        {
+          "label": "Send the text to a backend API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Redirect to another page",
+          "suggested": false
+        },
+        {
+          "label": "No action yet — just prevent default and clear the field",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Display a confirmation message on the page (e.g. 'Submitted: {text}')"
+    },
+    {
+      "question": "What styling approach do you prefer?",
+      "options": [
+        {
+          "label": "Tailwind CSS",
+          "suggested": true
+        },
+        {
+          "label": "Plain CSS (one stylesheet)",
+          "suggested": false
+        },
+        {
+          "label": "CSS Modules",
+          "suggested": false
+        },
+        {
+          "label": "Styled-components / Emotion",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Tailwind CSS"
+    },
+    {
+      "question": "What should the header display?",
+      "options": [
+        {
+          "label": "A generic title like 'Welcome'",
+          "suggested": true
+        },
+        {
+          "label": "The project name from package.json",
+          "suggested": false
+        },
+        {
+          "label": "A specific text I'll provide",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A generic title like 'Welcome'"
+    },
+    {
+      "question": "What is the text input for, so I can set a sensible placeholder?",
+      "options": [
+        {
+          "label": "General free-text input (placeholder: 'Enter your text…')",
+          "suggested": true
+        },
+        {
+          "label": "Search field (placeholder: 'Search…')",
+          "suggested": false
+        },
+        {
+          "label": "A comment / note (placeholder: 'Write a note…')",
+          "suggested": false
+        },
+        {
+          "label": "A name (placeholder: 'Your name')",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "General free-text input (placeholder: 'Enter your text…')"
+    },
+    {
+      "question": "Should this feature also include Cucumber e2e scaffolding (a .feature file + step definitions), or just the React UI component?",
+      "options": [
+        {
+          "label": "Yes – write one basic scenario: user enters text, clicks submit, sees 'Submitted: {text}'",
+          "suggested": true
+        },
+        {
+          "label": "Yes – write several scenarios (submit with text, submit empty, multiple submissions)",
+          "suggested": false
+        },
+        {
+          "label": "No – just the React UI; I'll handle e2e tests separately",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What should happen if the user submits an empty (or whitespace-only) input?",
+      "options": [
+        {
+          "label": "Do nothing – no message, input stays as-is",
+          "suggested": true
+        },
+        {
+          "label": "Show a validation hint like 'Please enter some text'",
+          "suggested": false
+        },
+        {
+          "label": "Still show 'Submitted:' with an empty value",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should I initialise the Vite + React + Tailwind toolchain as part of this task, or is it assumed to already exist?",
+      "options": [
+        {
+          "label": "Yes – scaffold Vite + React + Tailwind from scratch in this task",
+          "suggested": true
+        },
+        {
+          "label": "No – tooling is already set up; just add the component file",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-11T08:07:21.167Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 72803,
+        "load_duration": 189409167,
+        "prompt_eval_count": 703,
+        "prompt_eval_duration": 3647286000,
+        "eval_count": 452,
+        "eval_duration": 31266508000,
+        "thinking_chars": 1610,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-11T08:07:21.304Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-11T08:09:09.976Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 108656,
+        "load_duration": 229078083,
+        "prompt_eval_count": 1376,
+        "prompt_eval_duration": 7344744000,
+        "eval_count": 302,
+        "eval_duration": 21790743000,
+        "thinking_chars": 3250,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-11T08:09:10.243Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-11T08:11:39.333Z",
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold React + Vite + Tailwind project",
+        "request": "Set up the project to use React with Vite and Tailwind CSS. I need the dev server to start with `bun dev` and serve a blank page. Add the dependencies (react, react-dom, @vitejs/plugin-react, tailwindcss), create the Vite config, an index.html entry, a main.tsx bootstrap, and a base CSS file with the Tailwind directives. The page should render empty for now.",
+        "builds_on": []
+      },
+      {
+        "title": "Render the screen: header, text input, submit button",
+        "request": "In the App component, show a page with: a header that says 'Welcome' at the top, a single-line text input with the placeholder 'Enter your text…', and a 'Submit' button next to it. Style it with Tailwind so it looks clean and centered. No behaviour yet—just the visual layout.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Show a confirmation message on submit",
+        "request": "When the user types something in the input and clicks Submit, display a line below the form that reads 'Submitted: <what they typed>'. Clear the input after submitting. If the input is empty, just ignore the click (no message).",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "React, Vite, and Tailwind dependencies are declared",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react-dom"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "@vitejs/plugin-react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "tailwindcss"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Project has a dev script and core entry files",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json has the script {string}",
+              "args": [
+                "dev"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "vite.config.ts"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Screen shows header, text input, and submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "h1",
+                "Welcome"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "placeholder",
+                "Enter your text…"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submitting typed text shows confirmation and clears the input",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello world",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello world"
+              ]
+            },
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                ""
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold React + Vite + Tailwind project",
+        "request": "Set up the project to use React with Vite and Tailwind CSS. I need the dev server to start with `bun dev` and serve a blank page. Add the dependencies (react, react-dom, @vitejs/plugin-react, tailwindcss), create the Vite config, an index.html entry, a main.tsx bootstrap, and a base CSS file with the Tailwind directives. The page should render empty for now.",
+        "builds_on": []
+      },
+      {
+        "title": "Render the screen: header, text input, submit button",
+        "request": "In the App component, show a page with: a header that says 'Welcome' at the top, a single-line text input with the placeholder 'Enter your text…', and a 'Submit' button next to it. Style it with Tailwind so it looks clean and centered. No behaviour yet—just the visual layout.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Show a confirmation message on submit",
+        "request": "When the user types something in the input and clicks Submit, display a line below the form that reads 'Submitted: <what they typed>'. Clear the input after submitting. If the input is empty, just ignore the click (no message).",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "React, Vite, and Tailwind dependencies are declared",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react-dom"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "@vitejs/plugin-react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "tailwindcss"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Project has a dev script and core entry files",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json has the script {string}",
+              "args": [
+                "dev"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "vite.config.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Screen shows header, text input, and submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "h1",
+                "Welcome"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "placeholder",
+                "Enter your text…"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submitting typed text shows confirmation and clears the input",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello world",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello world"
+              ]
+            },
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                ""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field and a submit button\n\n  Scenario: React, Vite, and Tailwind dependencies are declared\n    Given the project folder has a package.json\n    When I read the project's package.json\n    Then package.json lists the package \"react\"\n    And package.json lists the package \"react-dom\"\n    And package.json lists the package \"@vitejs/plugin-react\"\n    And package.json lists the package \"tailwindcss\"\n\n  Scenario: Project has a dev script and core entry files\n    Given the project folder has a package.json\n    When I look at the project files\n    Then package.json has the script \"dev\"\n    And the file \"index.html\" exists\n    And the file \"src/main.tsx\" exists\n    And the file \"vite.config.ts\" exists\n\n  Scenario: Screen shows header, text input, and submit button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"h1\" with the text \"Welcome\"\n    And the page has an element \"input\" with the attribute \"placeholder\" set to \"Enter your text…\"\n    And the page has an element \"button\" with the text \"Submit\"\n\n  Scenario: Submitting typed text shows confirmation and clears the input\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"Hello world\" into \"input[type=text]\"\n    And I click the button with the text \"Submit\"\n    Then the page contains the text \"Submitted: Hello world\"\n    And the field \"input[type=text]\" has the value \"\"\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field and a submit button\n\nScenario: React, Vite, and Tailwind dependencies are declared (new)\n  Given the project folder has a package.json\n  When I read the project's package.json\n  Then package.json lists the package \"react\"\n  And package.json lists the package \"react-dom\"\n  And package.json lists the package \"@vitejs/plugin-react\"\n  And package.json lists the package \"tailwindcss\"\n\nScenario: Project has a dev script and core entry files (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then package.json has the script \"dev\"\n  And the file \"index.html\" exists\n  And the file \"src/main.tsx\" exists\n  And the file \"vite.config.ts\" exists\n\nScenario: Screen shows header, text input, and submit button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"h1\" with the text \"Welcome\"\n  And the page has an element \"input\" with the attribute \"placeholder\" set to \"Enter your text…\"\n  And the page has an element \"button\" with the text \"Submit\"\n\nScenario: Submitting typed text shows confirmation and clears the input (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"Hello world\" into \"input[type=text]\"\n  And I click the button with the text \"Submit\"\n  Then the page contains the text \"Submitted: Hello world\"\n  And the field \"input[type=text]\" has the value \"\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-11T08:19:13.945Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Scaffold React + Vite + Tailwind project",
+          "request": "Set up the project to use React with Vite and Tailwind CSS. I need the dev server to start with `bun dev` and serve a blank page. Add the dependencies (react, react-dom, @vitejs/plugin-react, tailwindcss), create the Vite config, an index.html entry, a main.tsx bootstrap, and a base CSS file with the Tailwind directives. The page should render empty for now.",
+          "builds_on": []
+        },
+        {
+          "title": "Render the screen: header, text input, submit button",
+          "request": "In the App component, show a page with: a header that says 'Welcome' at the top, a single-line text input with the placeholder 'Enter your text…', and a 'Submit' button next to it. Style it with Tailwind so it looks clean and centered. No behaviour yet—just the visual layout.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Show a confirmation message on submit",
+          "request": "When the user types something in the input and clicks Submit, display a line below the form that reads 'Submitted: <what they typed>'. Clear the input after submitting. If the input is empty, just ignore the click (no message).",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "React, Vite, and Tailwind dependencies are declared",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I read the project's package.json",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "react"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "react-dom"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "@vitejs/plugin-react"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "tailwindcss"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Project has a dev script and core entry files",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "package.json has the script {string}",
+                "args": [
+                  "dev"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "index.html"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "vite.config.ts"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Screen shows header, text input, and submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "h1",
+                  "Welcome"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "placeholder",
+                  "Enter your text…"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "button",
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submitting typed text shows confirmation and clears the input",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello world",
+                  "input[type=text]"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: Hello world"
+                ]
+              },
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text]",
+                  ""
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-59f6167a-2eae-49a6-81ac-b952f0f56ab7",
+  "base_commit": "bd9e6dee5a4b3287a81d2a2ed10dc73316164d79",
+  "plan_approved_at": "2026-11-11T08:19:15.163Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "7b19b353-f33b-4413-985c-dd331e6da994",
+      "title": "Scaffold React + Vite + Tailwind project"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "7b19b353-f33b-4413-985c-dd331e6da994",
+      "planned_request": "Set up the project to use React with Vite and Tailwind CSS. I need the dev server to start with `bun dev` and serve a blank page. Add the dependencies (react, react-dom, @vitejs/plugin-react, tailwindcss), create the Vite config, an index.html entry, a main.tsx bootstrap, and a base CSS file with the Tailwind directives. The page should render empty for now.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework should I use for this screen?\nA: React (with Vite)\nQ: What should happen when the user submits the text input?\nA: Display a confirmation message on the page (e.g. 'Submitted: {text}')\nQ: What styling approach do you prefer?\nA: Tailwind CSS\nQ: What should the header display?\nA: A generic title like 'Welcome'\nQ: What is the text input for, so I can set a sensible placeholder?\nA: General free-text input (placeholder: 'Enter your text…')\n\nApproved job list:\n1. Scaffold React + Vite + Tailwind project - next\n2. Render the screen: header, text input, submit button - not made yet\n3. Show a confirmation message on submit - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "We already have package.json, tsconfig.json, biome.json, and bun set up, but src/ is empty and there's no Vite, React, or Tailwind yet. Wire those in: add react, react-dom, @vitejs/plugin-react, and tailwindcss to the deps, make sure `bun dev` boots the Vite dev server and opens a blank page. Create the Vite config (using the React plugin), an index.html that loads a main.tsx bootstrap in src/, and a base CSS file with the three Tailwind directives imported from main.tsx. The page should just be blank for now—no components yet, just the empty shell. Keep the existing tsconfig and biome config as-is, and make sure `bun dev` is the dev script in package.json.",
+      "at": "2026-11-11T08:20:14.111Z"
+    }
+  ]
+}

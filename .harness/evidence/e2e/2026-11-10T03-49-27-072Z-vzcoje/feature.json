@@ -1,0 +1,1085 @@
+{
+  "id": "5bd2ad88-2bbe-4deb-ab25-7dbf01f7227a",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, text input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-10T03:49:27.365Z",
+  "updated_at": "2026-11-10T04:02:03.675Z",
+  "model_calls": [
+    {
+      "at": "2026-11-10T03:51:06.451Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 95557,
+        "load_duration": 194155584,
+        "prompt_eval_count": 907,
+        "prompt_eval_duration": 5769460000,
+        "eval_count": 413,
+        "eval_duration": 31020649000,
+        "thinking_chars": 2430,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T03:52:37.990Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 89876,
+        "load_duration": 227738083,
+        "prompt_eval_count": 1184,
+        "prompt_eval_duration": 5452688000,
+        "eval_count": 292,
+        "eval_duration": 24664760000,
+        "thinking_chars": 2345,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T03:53:42.055Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 63227,
+        "load_duration": 229762958,
+        "prompt_eval_count": 991,
+        "prompt_eval_duration": 3138399000,
+        "eval_count": 283,
+        "eval_duration": 23512951000,
+        "thinking_chars": 1445,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T04:01:11.704Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 449627,
+        "load_duration": 210584709,
+        "prompt_eval_count": 6852,
+        "prompt_eval_duration": 33509866000,
+        "eval_count": 1003,
+        "eval_duration": 77454892000,
+        "thinking_chars": 13350,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T04:02:03.663Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 50582,
+        "load_duration": 229975500,
+        "prompt_eval_count": 898,
+        "prompt_eval_duration": 3809218000,
+        "eval_count": 92,
+        "eval_duration": 8290706000,
+        "thinking_chars": 1860,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework or approach should the screen be built with?",
+      "options": [
+        {
+          "label": "Vanilla HTML/CSS/JS (no framework, served statically)",
+          "suggested": true
+        },
+        {
+          "label": "React (with a bundler like Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte (with a bundler like Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Vue 3 (with a bundler like Vite)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Vanilla HTML/CSS/JS (no framework, served statically)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Display a confirmation message below the form (e.g. 'Submitted: <text>')",
+          "suggested": true
+        },
+        {
+          "label": "Make an API call to a backend endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to a different page",
+          "suggested": false
+        },
+        {
+          "label": "No action yet – the button just exists for now",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Display a confirmation message below the form (e.g. 'Submitted: <text>')"
+    },
+    {
+      "question": "What text should the header display?",
+      "options": [
+        {
+          "label": "A fixed title like 'My App' or 'Welcome'",
+          "suggested": true
+        },
+        {
+          "label": "The text the user typed, echoed back in the header",
+          "suggested": false
+        },
+        {
+          "label": "A specific label I'll provide in a follow-up",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A fixed title like 'My App' or 'Welcome'"
+    },
+    {
+      "question": "Are there any validation requirements on the text input (e.g. non-empty, max length, pattern)?",
+      "options": [
+        {
+          "label": "Just require it to be non-empty before allowing submit",
+          "suggested": true
+        },
+        {
+          "label": "No validation – any input (including empty) is accepted",
+          "suggested": false
+        },
+        {
+          "label": "Non-empty plus a max character length",
+          "suggested": false
+        },
+        {
+          "label": "I'll specify exact rules in a follow-up",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Just require it to be non-empty before allowing submit"
+    },
+    {
+      "question": "Should the screen files be written as TypeScript (.ts) to match the project's tsconfig, or as plain .js?",
+      "options": [
+        {
+          "label": "TypeScript (.ts) compiled/served by Bun or a simple build step",
+          "suggested": true
+        },
+        {
+          "label": "Plain .js, no compilation step needed",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The project already has Cucumber configured (cucumber.json, features/steps/). Should I include a feature file and step definitions (e.g. verify header text, submit shows confirmation, empty input is blocked) as part of this feature?",
+      "options": [
+        {
+          "label": "Yes – add a .feature file with 2-3 scenarios and matching step definitions",
+          "suggested": true
+        },
+        {
+          "label": "No – just the screen itself, tests later",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "File layout for the screen: should it be a single index.html with inline <style> and <script>, or split into separate index.html, style.css, and main.ts/js files?",
+      "options": [
+        {
+          "label": "Separate files (index.html, style.css, main.ts) in src/ or a new screens/ dir",
+          "suggested": true
+        },
+        {
+          "label": "Single index.html with inline CSS and JS",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-10T03:51:06.456Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 95557,
+        "load_duration": 194155584,
+        "prompt_eval_count": 907,
+        "prompt_eval_duration": 5769460000,
+        "eval_count": 413,
+        "eval_duration": 31020649000,
+        "thinking_chars": 2430,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-10T03:51:08.091Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-10T03:52:37.992Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 89876,
+        "load_duration": 227738083,
+        "prompt_eval_count": 1184,
+        "prompt_eval_duration": 5452688000,
+        "eval_count": 292,
+        "eval_duration": 24664760000,
+        "thinking_chars": 2345,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-10T03:52:38.816Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-10T03:53:42.059Z",
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Create the HTML skeleton for the screen",
+        "request": "Create an index.html file in src/ with a visible header that says 'Welcome', a text input field with a placeholder, and a submit button. Also include an empty <p> element below the form that will later hold the confirmation message. No styling or logic yet, just the structure.",
+        "builds_on": []
+      },
+      {
+        "title": "Style the screen with CSS",
+        "request": "Add a styles.css file in src/ and link it from index.html. Center the content on the page, give the header a larger font, make the input and button sit on a row with a small gap, and style the button with a background color and hover state so it's clearly clickable.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Add submit validation and confirmation message",
+        "request": "Create an app.js file in src/ and load it from index.html. On clicking the submit button, check that the input is not empty. If empty, do nothing (optionally a short alert). If non-empty, set the confirmation <p> below the form to 'Submitted: <the text>' and clear the input field.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "HTML skeleton has header, input, button, and paragraph",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            },
+            {
+              "phrase": "I read the page {string}",
+              "args": [
+                "src/index.html"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/index.html"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Welcome"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "p"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Input field has a placeholder attribute",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/index.html",
+                "placeholder"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "CSS file exists and is linked from index.html",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/index.html",
+                "styles.css"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "CSS styles the button with background color and hover state",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "background"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                ":hover"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "JS file exists and is referenced in index.html",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/app.js"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/index.html",
+                "app.js"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "Submitting non-empty text shows confirmation and clears input",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the page {string}",
+              "args": [
+                "src/index.html"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello World",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click {string}",
+              "args": [
+                "button[type=submit]"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                ""
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello World"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Create the HTML skeleton for the screen",
+        "request": "Create an index.html file in src/ with a visible header that says 'Welcome', a text input field with a placeholder, and a submit button. Also include an empty <p> element below the form that will later hold the confirmation message. No styling or logic yet, just the structure.",
+        "builds_on": []
+      },
+      {
+        "title": "Style the screen with CSS",
+        "request": "Add a styles.css file in src/ and link it from index.html. Center the content on the page, give the header a larger font, make the input and button sit on a row with a small gap, and style the button with a background color and hover state so it's clearly clickable.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Add submit validation and confirmation message",
+        "request": "Create an app.js file in src/ and load it from index.html. On clicking the submit button, check that the input is not empty. If empty, do nothing (optionally a short alert). If non-empty, set the confirmation <p> below the form to 'Submitted: <the text>' and clear the input field.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "HTML skeleton has header, input, button, and paragraph",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            },
+            {
+              "phrase": "I read the page {string}",
+              "args": [
+                "src/index.html"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/index.html"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Welcome"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "p"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Input field has a placeholder attribute",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/index.html",
+                "placeholder"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "CSS file exists and is linked from index.html",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/index.html",
+                "styles.css"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "CSS styles the button with background color and hover state",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "background"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                ":hover"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "JS file exists and is referenced in index.html",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/app.js"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/index.html",
+                "app.js"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submitting non-empty text shows confirmation and clears input",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the page {string}",
+              "args": [
+                "src/index.html"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello World",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click {string}",
+              "args": [
+                "button[type=submit]"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                ""
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello World"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field and a submit button\n\n  Scenario: HTML skeleton has header, input, button, and paragraph\n    Given the project folder has a package.json\n    When I look at the project files\n    And I read the page \"src/index.html\"\n    Then the file \"src/index.html\" exists\n    And the page contains the text \"Welcome\"\n    And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n    And the page has an element \"button\"\n    And the page has an element \"p\"\n\n  Scenario: Input field has a placeholder attribute\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/index.html\" contains \"placeholder\"\n\n  Scenario: CSS file exists and is linked from index.html\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/styles.css\" exists\n    And the file \"src/index.html\" contains \"styles.css\"\n\n  Scenario: CSS styles the button with background color and hover state\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/styles.css\" contains \"background\"\n    And the file \"src/styles.css\" contains \":hover\"\n\n  Scenario: JS file exists and is referenced in index.html\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/app.js\" exists\n    And the file \"src/index.html\" contains \"app.js\"\n\n  Scenario: Submitting non-empty text shows confirmation and clears input\n    Given the project folder has a package.json\n    When I open the page \"src/index.html\"\n    And I type \"Hello World\" into \"input[type=text]\"\n    And I click \"button[type=submit]\"\n    Then the field \"input[type=text]\" has the value \"\"\n    And the page contains the text \"Submitted: Hello World\"\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field and a submit button\n\nScenario: HTML skeleton has header, input, button, and paragraph (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  And I read the page \"src/index.html\"\n  Then the file \"src/index.html\" exists\n  And the page contains the text \"Welcome\"\n  And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n  And the page has an element \"button\"\n  And the page has an element \"p\"\n\nScenario: Input field has a placeholder attribute (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/index.html\" contains \"placeholder\"\n\nScenario: CSS file exists and is linked from index.html (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/styles.css\" exists\n  And the file \"src/index.html\" contains \"styles.css\"\n\nScenario: CSS styles the button with background color and hover state (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/styles.css\" contains \"background\"\n  And the file \"src/styles.css\" contains \":hover\"\n\nScenario: JS file exists and is referenced in index.html (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/app.js\" exists\n  And the file \"src/index.html\" contains \"app.js\"\n\nScenario: Submitting non-empty text shows confirmation and clears input (new)\n  Given the project folder has a package.json\n  When I open the page \"src/index.html\"\n  And I type \"Hello World\" into \"input[type=text]\"\n  And I click \"button[type=submit]\"\n  Then the field \"input[type=text]\" has the value \"\"\n  And the page contains the text \"Submitted: Hello World\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-10T04:01:11.713Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Create the HTML skeleton for the screen",
+          "request": "Create an index.html file in src/ with a visible header that says 'Welcome', a text input field with a placeholder, and a submit button. Also include an empty <p> element below the form that will later hold the confirmation message. No styling or logic yet, just the structure.",
+          "builds_on": []
+        },
+        {
+          "title": "Style the screen with CSS",
+          "request": "Add a styles.css file in src/ and link it from index.html. Center the content on the page, give the header a larger font, make the input and button sit on a row with a small gap, and style the button with a background color and hover state so it's clearly clickable.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Add submit validation and confirmation message",
+          "request": "Create an app.js file in src/ and load it from index.html. On clicking the submit button, check that the input is not empty. If empty, do nothing (optionally a short alert). If non-empty, set the confirmation <p> below the form to 'Submitted: <the text>' and clear the input field.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "HTML skeleton has header, input, button, and paragraph",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              },
+              {
+                "phrase": "I read the page {string}",
+                "args": [
+                  "src/index.html"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/index.html"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Welcome"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "type",
+                  "text"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "button"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "p"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Input field has a placeholder attribute",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/index.html",
+                  "placeholder"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "CSS file exists and is linked from index.html",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/styles.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/index.html",
+                  "styles.css"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "CSS styles the button with background color and hover state",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/styles.css",
+                  "background"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/styles.css",
+                  ":hover"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "JS file exists and is referenced in index.html",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/app.js"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/index.html",
+                  "app.js"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Submitting non-empty text shows confirmation and clears input",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the page {string}",
+                "args": [
+                  "src/index.html"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello World",
+                  "input[type=text]"
+                ]
+              },
+              {
+                "phrase": "I click {string}",
+                "args": [
+                  "button[type=submit]"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text]",
+                  ""
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: Hello World"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-5bd2ad88-2bbe-4deb-ab25-7dbf01f7227a",
+  "base_commit": "2c74ab4e6246f48077791dd65d13f542bffaee6d",
+  "plan_approved_at": "2026-11-10T04:01:13.015Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "85a2fabe-8324-4009-bc12-ce8f227cd54e",
+      "title": "Create the HTML skeleton for the screen"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "85a2fabe-8324-4009-bc12-ce8f227cd54e",
+      "planned_request": "Create an index.html file in src/ with a visible header that says 'Welcome', a text input field with a placeholder, and a submit button. Also include an empty <p> element below the form that will later hold the confirmation message. No styling or logic yet, just the structure.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework or approach should the screen be built with?\nA: Vanilla HTML/CSS/JS (no framework, served statically)\nQ: What should happen when the user clicks the submit button?\nA: Display a confirmation message below the form (e.g. 'Submitted: <text>')\nQ: What text should the header display?\nA: A fixed title like 'My App' or 'Welcome'\nQ: Are there any validation requirements on the text input (e.g. non-empty, max length, pattern)?\nA: Just require it to be non-empty before allowing submit\n\nApproved job list:\n1. Create the HTML skeleton for the screen - next\n2. Style the screen with CSS - not made yet\n3. Add submit validation and confirmation message - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Drop an index.html into src/ (right now it's just the .gitkeep placeholder there). The page needs a header that reads 'Welcome', a single text input with a short placeholder hint, and a submit button next to it. Put an empty <p> tag under the form so we have a spot for the confirmation text later. Keep it bare-bones—no CSS, no JS, just the HTML structure.",
+      "at": "2026-11-10T04:02:03.675Z"
+    }
+  ]
+}

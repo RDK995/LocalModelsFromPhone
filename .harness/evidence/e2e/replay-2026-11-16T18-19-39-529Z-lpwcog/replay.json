@@ -1,0 +1,34 @@
+{
+  "feature": "e2e-word-count",
+  "pass": false,
+  "reason": "the runner did not pass: stopped at the first scripted-model failure: unexpected step: no step matches keys \"request\"",
+  "durationMs": 1570,
+  "port": 51534,
+  "refusals": [],
+  "modelFailures": [
+    {
+      "kind": "unexpected",
+      "keys": "request",
+      "detail": "unexpected step: no step matches keys \"request\""
+    },
+    {
+      "kind": "unexpected",
+      "keys": "request",
+      "detail": "unexpected step: no step matches keys \"request\""
+    }
+  ],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "job checks": 0,
+    "job questions": 1,
+    "scenario proposal": 1,
+    "job plan": 1,
+    "worker turns": 4,
+    "review verdict": 1
+  },
+  "runner": {
+    "pass": false,
+    "reason": "stopped at the first scripted-model failure: unexpected step: no step matches keys \"request\""
+  }
+}

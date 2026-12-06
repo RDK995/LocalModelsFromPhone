@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a4",
+  "run_id": "2026-11-12T20-02-04-832Z-wjb23c",
+  "job_id": "b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-12T20:48:32.070Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { test, expect, describe } from \"bun:test\";\n\ndescribe(\"countWords\", () => {\n  test(\"counts space-separated words\", async () => {\n    // @ts-expect-error - countWords is not implemented yet\n    const { countWords } = await import(\"../index.ts\");\n    expect(countWords(\"hello world foo\")).toBe(3);\n  });\n\n  test(\"returns 0 for empty string\", async () => {\n    // @ts-expect-error - countWords is not implemented yet\n    const { countWords } = await import(\"../index.ts\");\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  test(\"handles multiple spaces between words\", async () => {\n    // @ts-expect-error - countWords is not implemented yet\n    const { countWords } = await import(\"../index.ts\");\n    expect(countWords(\"one   two\")).toBe(2);\n  });\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "process.argv": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

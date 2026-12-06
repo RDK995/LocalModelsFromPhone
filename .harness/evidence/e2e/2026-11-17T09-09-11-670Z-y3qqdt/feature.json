@@ -1,0 +1,264 @@
+{
+  "id": "85d63293-c52f-4caa-901a-0b2d6feddb9a",
+  "project": "e2e-list-screen",
+  "language": "typescript",
+  "description": "A list screen where items can be added and removed",
+  "title": "A list screen where items can be added and removed",
+  "state": "planning",
+  "created_at": "2026-11-17T09:09:12.460Z",
+  "updated_at": "2026-11-17T09:13:53.589Z",
+  "model_calls": [
+    {
+      "at": "2026-11-17T09:10:44.562Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 75835,
+        "load_duration": 193339792,
+        "prompt_eval_count": 744,
+        "prompt_eval_duration": 4077209000,
+        "eval_count": 358,
+        "eval_duration": 26951677000,
+        "thinking_chars": 1759,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-17T09:12:01.961Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 76589,
+        "load_duration": 247786083,
+        "prompt_eval_count": 978,
+        "prompt_eval_duration": 3760242000,
+        "eval_count": 315,
+        "eval_duration": 25695381000,
+        "thinking_chars": 1902,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-17T09:13:53.579Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 109678,
+        "load_duration": 210009833,
+        "prompt_eval_count": 1303,
+        "prompt_eval_duration": 6841064000,
+        "eval_count": 322,
+        "eval_duration": 28056329000,
+        "thinking_chars": 2763,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which framework or library should the screen be built with?",
+      "options": [
+        {
+          "label": "React (screen kit)",
+          "suggested": true
+        }
+      ],
+      "answer": "React (screen kit)",
+      "round": 1,
+      "server_answer": true
+    },
+    {
+      "question": "What should each list item contain?",
+      "options": [
+        {
+          "label": "A simple text string (e.g. 'Buy milk')",
+          "suggested": true
+        },
+        {
+          "label": "A structured object (e.g. name, id, createdAt)",
+          "suggested": false
+        },
+        {
+          "label": "A text string with a boolean 'done' flag",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A simple text string (e.g. 'Buy milk')"
+    },
+    {
+      "question": "How should the list persist between page reloads?",
+      "options": [
+        {
+          "label": "In-memory only (resets on refresh)",
+          "suggested": true
+        },
+        {
+          "label": "localStorage / sessionStorage",
+          "suggested": false
+        },
+        {
+          "label": "A backend API (REST or similar)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "In-memory only (resets on refresh)"
+    },
+    {
+      "question": "What is the interaction model for adding and removing items?",
+      "options": [
+        {
+          "label": "Type in an input + Enter (or Add button) to add; click a ✕ / Remove button next to each item to remove",
+          "suggested": true
+        },
+        {
+          "label": "Type in an input + Enter to add; double-click an item to remove",
+          "suggested": false
+        },
+        {
+          "label": "A form with a 'New item' text field and an Add button; a Remove button appears on hover per item",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Type in an input + Enter (or Add button) to add; click a ✕ / Remove button next to each item to remove"
+    },
+    {
+      "question": "The project is set up with Cucumber (cucumber.json, features/steps/). What acceptance scenarios should the feature file cover?",
+      "options": [
+        {
+          "label": "Standard CRUD: add item, remove item, list is empty initially, multiple items can coexist",
+          "suggested": true
+        },
+        {
+          "label": "Just two: can add an item, can remove an item",
+          "suggested": false
+        },
+        {
+          "label": "Full edge cases: empty input rejected, duplicate items, max item limit, remove non-existent",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What styling approach should the screen use?",
+      "options": [
+        {
+          "label": "Plain CSS via a single stylesheet (e.g. App.css) with minimal visual polish",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        },
+        {
+          "label": "No styling at all – bare HTML elements, unstyled",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "How should the component be structured in src/?",
+      "options": [
+        {
+          "label": "One component (e.g. src/ListScreen.tsx) with the input, list, and item sub-components inline",
+          "suggested": true
+        },
+        {
+          "label": "Separate files: ListScreen.tsx, ListItem.tsx, AddItemForm.tsx",
+          "suggested": false
+        },
+        {
+          "label": "One component + a custom hook (useList) for state logic",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-17T09:10:44.591Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 75835,
+        "load_duration": 193339792,
+        "prompt_eval_count": 744,
+        "prompt_eval_duration": 4077209000,
+        "eval_count": 358,
+        "eval_duration": 26951677000,
+        "thinking_chars": 1759,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-17T09:10:45.322Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-17T09:12:01.979Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 76589,
+        "load_duration": 247786083,
+        "prompt_eval_count": 978,
+        "prompt_eval_duration": 3760242000,
+        "eval_count": 315,
+        "eval_duration": 25695381000,
+        "thinking_chars": 1902,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-17T09:12:03.882Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-17T09:13:53.589Z",
+    "title": "List screen with add and remove",
+    "jobs": [
+      {
+        "title": "Create ListScreen shell with input and Add button",
+        "request": "Make a new React component src/ListScreen.tsx. It should show a text input and an 'Add' button below it. For now the list area can just render an empty <ul>. Hold the items in local state as an empty string array. Don't wire up add or remove yet—just the visible skeleton.",
+        "builds_on": []
+      },
+      {
+        "title": "Wire up adding items to the list",
+        "request": "In ListScreen, make it so that typing a string and pressing Enter (or clicking the Add button) pushes that string into the items array and clears the input. Each item should render as an <li> inside the <ul>. Empty strings should be ignored.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Add a ✕ remove button per item",
+        "request": "Next to each item in the list, show a small ✕ button. Clicking it removes that item from the list. The list should update immediately.",
+        "builds_on": [
+          2
+        ]
+      },
+      {
+        "title": "Add a basic test for add and remove",
+        "request": "Create src/ListScreen.test.tsx. Write a test that renders ListScreen, types 'Buy milk' into the input, presses Enter, asserts the item appears, then clicks the ✕ on it and asserts the list is empty. Use React Testing Library.",
+        "builds_on": [
+          3
+        ]
+      }
+    ]
+  }
+}

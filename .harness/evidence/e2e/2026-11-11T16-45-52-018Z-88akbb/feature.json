@@ -1,0 +1,667 @@
+{
+  "id": "2f4a857b-cc6b-4850-8cad-1ee7931af728",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Implement Basic Input Screen",
+  "state": "running",
+  "created_at": "2026-11-11T16:45:53.014Z",
+  "updated_at": "2026-11-11T17:06:31.592Z",
+  "model_calls": [
+    {
+      "at": "2026-11-11T16:47:45.033Z",
+      "line": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 92464,
+        "load_duration": 294924000,
+        "prompt_eval_count": 840,
+        "prompt_eval_duration": 6594509000,
+        "eval_count": 339,
+        "eval_duration": 30262616000,
+        "thinking_chars": 1927,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T16:48:56.888Z",
+      "line": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 70961,
+        "load_duration": 336887792,
+        "prompt_eval_count": 872,
+        "prompt_eval_duration": 5334716000,
+        "eval_count": 224,
+        "eval_duration": 18130997000,
+        "thinking_chars": 1742,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T16:50:32.037Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 93419,
+        "load_duration": 338399583,
+        "prompt_eval_count": 1151,
+        "prompt_eval_duration": 764980000,
+        "eval_count": 195,
+        "eval_duration": 16776735000,
+        "thinking_chars": 2467,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T16:57:11.028Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 398964,
+        "load_duration": 321607375,
+        "prompt_eval_count": 4755,
+        "prompt_eval_duration": 1096117000,
+        "eval_count": 654,
+        "eval_duration": 95344779000,
+        "thinking_chars": 6020,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-11T16:58:00.890Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 48274,
+        "load_duration": 334958417,
+        "prompt_eval_count": 737,
+        "prompt_eval_duration": 4481730000,
+        "eval_count": 17,
+        "eval_duration": 1806086000,
+        "thinking_chars": 1501,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which frontend framework or library should be used to implement the screen?",
+      "options": [
+        {
+          "label": "React",
+          "suggested": true
+        },
+        {
+          "label": "Vue",
+          "suggested": false
+        },
+        {
+          "label": "Vanilla TypeScript/HTML",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React"
+    },
+    {
+      "question": "Which E2E testing tool is intended to be used with Cucumber?",
+      "options": [
+        {
+          "label": "Playwright",
+          "suggested": true
+        },
+        {
+          "label": "Cypress",
+          "suggested": false
+        },
+        {
+          "label": "Selenium",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Playwright"
+    },
+    {
+      "question": "What should happen when the submit button is clicked?",
+      "options": [
+        {
+          "label": "Show the input value in a success message on the screen",
+          "suggested": true
+        },
+        {
+          "label": "Trigger a browser alert with the input value",
+          "suggested": false
+        },
+        {
+          "label": "Send the input value to a mock API endpoint",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Show the input value in a success message on the screen"
+    },
+    {
+      "question": "Which styling approach should be used for the front end screen?",
+      "options": [
+        {
+          "label": "Tailwind CSS",
+          "suggested": true
+        },
+        {
+          "label": "Plain CSS",
+          "suggested": false
+        },
+        {
+          "label": "Styled Components",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should the input field have any validation before submission?",
+      "options": [
+        {
+          "label": "No validation",
+          "suggested": false
+        },
+        {
+          "label": "Field must not be empty (suggested)",
+          "suggested": true
+        },
+        {
+          "label": "Character length limit",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-11T16:47:45.038Z",
+      "call": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 92464,
+        "load_duration": 294924000,
+        "prompt_eval_count": 840,
+        "prompt_eval_duration": 6594509000,
+        "eval_count": 339,
+        "eval_duration": 30262616000,
+        "thinking_chars": 1927,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-11T16:47:45.910Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-11T16:48:56.890Z",
+      "call": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 70961,
+        "load_duration": 336887792,
+        "prompt_eval_count": 872,
+        "prompt_eval_duration": 5334716000,
+        "eval_count": 224,
+        "eval_duration": 18130997000,
+        "thinking_chars": 1742,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-11T16:48:58.598Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-11T16:50:32.041Z",
+    "title": "Implement Basic Input Screen",
+    "jobs": [
+      {
+        "title": "Create basic screen structure",
+        "request": "Create a React component that renders a page with a header.",
+        "builds_on": []
+      },
+      {
+        "title": "Add input and submit button",
+        "request": "Add a text input field and a submit button to the React component.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Implement success message logic",
+        "request": "Make it so that when the submit button is clicked, the value from the text input is displayed as a success message on the screen.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Screen has a header",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Screen has input and submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submitting input displays the value as a success message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello React",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Hello React"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header a text input field and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Implement Basic Input Screen",
+    "jobs": [
+      {
+        "title": "Create basic screen structure",
+        "request": "Create a React component that renders a page with a header.",
+        "builds_on": []
+      },
+      {
+        "title": "Add input and submit button",
+        "request": "Add a text input field and a submit button to the React component.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Implement success message logic",
+        "request": "Make it so that when the submit button is clicked, the value from the text input is displayed as a success message on the screen.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "Screen has a header",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Screen has input and submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submitting input displays the value as a success message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello React",
+                "input[type=text]"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Hello React"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header a text input field and a submit button\n\n  Scenario: Screen has a header\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"header\"\n\n  Scenario: Screen has input and submit button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"input\" with the attribute \"type\" set to \"text\"\n    And the page has an element \"button\"\n\n  Scenario: Submitting input displays the value as a success message\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"Hello React\" into \"input[type=text]\"\n    And I click the button with the text \"Submit\"\n    Then the page contains the text \"Hello React\"\n",
+    "checks_text": "Feature: Front end screen with a header a text input field and a submit button\n\nScenario: Screen has a header (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"header\"\n\nScenario: Screen has input and submit button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"input\" with the attribute \"type\" set to \"text\"\n  And the page has an element \"button\"\n\nScenario: Submitting input displays the value as a success message (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"Hello React\" into \"input[type=text]\"\n  And I click the button with the text \"Submit\"\n  Then the page contains the text \"Hello React\"\n",
+    "check_jobs": [
+      1,
+      2,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-11T16:57:11.041Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Create basic screen structure",
+          "request": "Create a React component that renders a page with a header.",
+          "builds_on": []
+        },
+        {
+          "title": "Add input and submit button",
+          "request": "Add a text input field and a submit button to the React component.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Implement success message logic",
+          "request": "Make it so that when the submit button is clicked, the value from the text input is displayed as a success message on the screen.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "Screen has a header",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "header"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Screen has input and submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "type",
+                  "text"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "button"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submitting input displays the value as a success message",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello React",
+                  "input[type=text]"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Hello React"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-2f4a857b-cc6b-4850-8cad-1ee7931af728",
+  "base_commit": "91fea918a421e70d99262078b19f0d778a26dfaa",
+  "plan_approved_at": "2026-11-11T16:57:12.555Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "2c0c29e2-088e-4754-b8af-09f3ac7cd2da",
+      "title": "Create basic screen structure"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "2c0c29e2-088e-4754-b8af-09f3ac7cd2da",
+      "planned_request": "Create a React component that renders a page with a header.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which frontend framework or library should be used to implement the screen?\nA: React\nQ: Which E2E testing tool is intended to be used with Cucumber?\nA: Playwright\nQ: What should happen when the submit button is clicked?\nA: Show the input value in a success message on the screen\n\nApproved job list:\n1. Create basic screen structure - next\n2. Add input and submit button - not made yet\n3. Implement success message logic - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Create a basic React page component that renders a header.",
+      "at": "2026-11-11T16:58:00.898Z"
+    }
+  ]
+}

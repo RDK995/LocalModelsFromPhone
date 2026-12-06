@@ -1,0 +1,20 @@
+# M63zzt-T2 verifier log
+date_utc: 2026-11-08T20:09:54Z
+commit: 86aa82ca branch: m63zzw-leftover-project-cleared
+command: cd server && bun run scripts/e2e-driver.ts status; grep -n '^## Run ' ../.harness/evidence/e2e/round-log.md | tail -1
+running: pid 4364, current step: build (milestone M63zzw) since 2026-11-08T20:01:47.005Z
+status_exit=0
+437:## Run 20
+grep_exit=0
+round-log ## Run count: 20
+ps:
+  PID STARTED                      COMMAND
+ 4364 Sun Nov  8 19:58:39 2026     /opt/homebrew/Cellar/bun/1.4.0/bin/bun run scripts/e2e-driver.ts run --round 0 --feature e2e-front-end-screen --test-server-cmd bash /Users/ryankenny/.phone-models-trial/test-server.sh
+driver.pid: 4364
+commands.log driver lines since 2026-11-08T19:57Z:
+2026-11-08T19:58:39.938Z	4364	driver	/opt/homebrew/Cellar/bun/1.4.0/bin/bun run scripts/e2e-driver.ts run --round 0 --feature e2e-front-end-screen --test-server-cmd bash /Users/ryankenny/.phone-models-trial/test-server.sh
+run folder checks_frozen matches:        0
+run folder step_definitions matches:        0
+jobs/ entries:        0
+report stop line:
+6:- Where it stopped: in the project stage, with the feature in state "not started"

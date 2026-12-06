@@ -1,0 +1,29 @@
+{
+  "feature": "e2e-word-count",
+  "pass": false,
+  "reason": "the runner did not pass: stopped at the first scripted-model failure: unexpected step: no step matches keys \"too_big,title,jobs,reason,suggested_split\"",
+  "durationMs": 747,
+  "port": 51383,
+  "refusals": [],
+  "modelFailures": [
+    {
+      "kind": "unexpected",
+      "keys": "too_big,title,jobs,reason,suggested_split",
+      "detail": "unexpected step: no step matches keys \"too_big,title,jobs,reason,suggested_split\""
+    }
+  ],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 1,
+    "job checks": 1,
+    "job questions": 1,
+    "scenario proposal": 1,
+    "job plan": 1,
+    "worker turns": 4,
+    "review verdict": 1
+  },
+  "runner": {
+    "pass": false,
+    "reason": "stopped at the first scripted-model failure: unexpected step: no step matches keys \"too_big,title,jobs,reason,suggested_split\""
+  }
+}

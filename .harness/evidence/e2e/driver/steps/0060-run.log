@@ -1,0 +1,1 @@
+FAIL e2e-front-end-screen (feature 0d4d6c33-f97a-4818-8eec-f468c8bf6583): job ec20072c-7891-439a-b9db-de745c36373f became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Create React entry point and static screen layout) is stuck: The model gave no usable scenario proposal in 3 attempts.

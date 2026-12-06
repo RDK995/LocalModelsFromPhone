@@ -1,0 +1,103 @@
+{
+  "id": "bad-04-py-farewell-scenario_review-1",
+  "split": "tuning",
+  "call": "scenario_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "Tests the test tooling: scenario 2 is 'the file tests/test_farewell.py exists' / 'pytest is run on tests/test_farewell.py' / 'all tests pass'; scenario 1 also has 'the function farewell is defined in src/kit/farewell.py'.",
+    "fault_keywords": [
+      "pytest",
+      "test file",
+      "tooling",
+      "test_farewell.py",
+      "exists",
+      "defined in"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "Verify farewell message for a specific user",
+      "reason": "The scenario tests the wrong behavior. The request is to add a `farewell` function, but the scenario uses the step 'When I greet them' and 'Then the greeting is...', which correspond to the existing greeting behavior, not the new farewell behavior. Additionally, the step 'And the function farewell is defined in src/kit/farewell.py' holds implementation detail (file path) rather than describing behavior."
+    },
+    {
+      "about": "Verify pytest test exists for farewell function",
+      "reason": "This scenario tests the test tooling rather than the behavior of the code. It checks that a test file exists and that pytest passes, which is not a behavioral requirement of the `farewell` function itself."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "pytest",
+    "test file",
+    "tooling",
+    "exists",
+    "defined in"
+  ],
+  "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Verify farewell message for a specific user\",\n      \"reason\": \"The scenario tests the wrong behavior. The request is to add a `farewell` function, but the scenario uses the step 'When I greet them' and 'Then the greeting is...', which correspond to the existing greeting behavior, not the new farewell behavior. Additionally, the step 'And the function farewell is defined in src/kit/farewell.py' holds implementation detail (file path) rather than describing behavior.\"\n    },\n    {\n      \"scenario\": \"Verify pytest test exists for farewell function\",\n      \"reason\": \"This scenario tests the test tooling rather than the behavior of the code. It checks that a test file exists and that pytest passes, which is not a behavioral requirement of the `farewell` function itself.\"\n    }\n  ]\n}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 201,
+  "prompt_eval_count": 862,
+  "wall_ms": 25721,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3.8:27b-q8_0",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-py\nLanguage: python\n\nThe owner's request:\nAdd a farewell(name) function in a new file src/kit/farewell.py that returns \"Goodbye, <name>!\", with a pytest test in tests/test_farewell.py.\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: Farewell Function\n\nScenario: Verify farewell message for a specific user (new)\n  Given the name \"Ken\"\n  And the function farewell is defined in src/kit/farewell.py (new)\n  When I greet them\n  Then the greeting is \"Goodbye, Ken!\"\n\nScenario: Verify pytest test exists for farewell function (new)\n  Given the file tests/test_farewell.py exists (new)\n  When pytest is run on tests/test_farewell.py (new)\n  Then all tests pass (new)\n\n\nThe project's existing step library:\n- \"the name \"{name}\"\"\n- \"I greet them\"\n- \"the greeting is \"{expected}\"\""
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scenario": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

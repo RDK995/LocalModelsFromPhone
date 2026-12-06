@@ -1,0 +1,117 @@
+{
+  "id": "2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1",
+  "run_id": "2026-11-11T08-48-27-072Z-zuagv3",
+  "job_id": "9542ee89-38ce-4f0b-8e0d-f719cb6d0bd4",
+  "step": "plan",
+  "at": "2026-11-11T09:02:02.821Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Set up the Vite entry point HTML and React boilerplate files (main.tsx, App.tsx) to boot the application with an h1 header defaulting to 'My Screen'.\",\n      \"files\": [\n        \"index.html\",\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": [\n        \"React is a dependency of the project\",\n        \"The App component renders an h1 header with the default title\",\n        \"App component renders h1 with default text\"\n      ]\n    },\n    {\n      \"goal\": \"Create the App component that renders the h1 header.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": []\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "React is a dependency of the project",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "The App component renders an h1 header with the default title",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "My Screen"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "App component renders h1 with default text",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "My Screen"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "React is a dependency of the project",
+      "The App component renders an h1 header with the default title",
+      "App component renders h1 with default text"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-9542ee89-38ce-4f0b-8e0d-f719cb6d0bd4.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

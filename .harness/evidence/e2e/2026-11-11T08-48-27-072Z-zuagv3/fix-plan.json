@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzi",
+  "phone_update": "When a step finds that an earlier step already did its work, the app will check that everything passes and count it as done, instead of calling the step's honest test useless. The app will also turn down a test that looks at a screen part that was never drawn, because that kind of test can never pass. If a test like that still gets locked in, the step gets one more chance to rewrite it. Together these should let the second job finish adding the input box and the Submit button.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

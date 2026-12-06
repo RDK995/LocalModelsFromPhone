@@ -1,0 +1,77 @@
+{
+  "id": "2026-11-18T07-20-13-307Z-uuydaz__fd4a4030__plan-1",
+  "run_id": "2026-11-18T07-20-13-307Z-uuydaz",
+  "job_id": "fd4a4030-0226-407d-ad05-8568322bff5a",
+  "step": "plan",
+  "at": "2026-11-18T07:50:58.229Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add a text input and submit button to App and verify rendering with a test.\",\n      \"files\": [\n        \"src/App.tsx\",\n        \"src/App.test.tsx\"\n      ],\n      \"scenarios\": [\n        \"Input field and submit button are rendered\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Input field and submit button are rendered",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Input field and submit button are rendered"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-34548455-5162-4cd1-8e0f-9ff815e72adb.feature",
+      "features/job-fd4a4030-0226-407d-ad05-8568322bff5a.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

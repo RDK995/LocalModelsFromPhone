@@ -1,0 +1,5 @@
+2026-11-07T20:44:47.285Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-07T21:00:26.005Z job ccb172d3-97a9-4b53-b74f-102fb07d9600 asked for package npm @cucumber/cucumber@9.5.0 (Required for running cucumber-js scenarios); the runner allowed it
+2026-11-07T21:02:29.047Z job ccb172d3-97a9-4b53-b74f-102fb07d9600 asked for package npm fs-extra@11.2.0 (Need to create src/index.html file for the test to pass.); the runner allowed it
+2026-11-07T21:02:39.545Z job ccb172d3-97a9-4b53-b74f-102fb07d9600 asked for package npm fs-extra@11.2.0 (Need to create src/index.html file for the test to pass.); the runner allowed it
+2026-11-07T21:02:47.646Z the run failed: job ccb172d3-97a9-4b53-b74f-102fb07d9600 is waiting for task_question, which the runner does not answer

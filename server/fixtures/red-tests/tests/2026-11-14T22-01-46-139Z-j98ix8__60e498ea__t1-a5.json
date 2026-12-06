@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t1-a5",
+  "run_id": "2026-11-14T22-01-46-139Z-j98ix8",
+  "job_id": "60e498ea-f51f-4c95-b800-d21b4fe5ac2d",
+  "task": 1,
+  "attempt": 5,
+  "at": "2026-11-14T22:38:43.257Z",
+  "verdict": "turned down",
+  "reason": "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists.",
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { createElement } from \"react\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  test(\"renders the welcome heading and an input field\", () => {\n    const element = createElement(App);\n    const type = (element as { type?: unknown }).type;\n    expect(typeof type === \"function\").toBe(true);\n    expect((type as { name?: string })?.name).toBe(\"App\");\n  });\n\n  test(\"App is a function component\", () => {\n    expect(typeof App).toBe(\"function\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "tsconfig.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-60e498ea-f51f-4c95-b800-d21b4fe5ac2d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

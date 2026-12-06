@@ -1,0 +1,5 @@
+{"step":"feature questions","keys":"enough,questions","reply":"01-feature-questions-1.json","at":"2026-11-16T18:19:28.245Z"}
+{"step":"feature questions","keys":"enough,questions","reply":"02-feature-questions-2.json","at":"2026-11-16T18:19:28.294Z"}
+{"step":"feature plan","keys":"too_big,title,jobs,reason,suggested_split","reply":"03-feature-plan.json","at":"2026-11-16T18:19:28.297Z"}
+{"step":"job checks","keys":"feature,scenarios","reply":"04-job-checks.json","at":"2026-11-16T18:19:28.302Z"}
+{"step":"job checks","keys":"feature,scenarios","reply":null,"failure":"exhausted step \"job checks\": all 1 saved reply is used","at":"2026-11-16T18:19:28.307Z"}

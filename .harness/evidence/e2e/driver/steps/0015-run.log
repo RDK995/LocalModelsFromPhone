@@ -1,0 +1,2 @@
+fresh run: Run 2026-11-17T02-51-15-527Z-b7jxqq cannot be resumed (the checkpoint has no worktree for job 87d5ed62-3124-4c50-85b8-994eaf391cd6), so a fresh run is done.
+FAIL e2e-list-screen (feature 85d63293-c52f-4caa-901a-0b2d6feddb9a): nothing in the feature's or current job's record changed for 45 minutes

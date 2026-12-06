@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzq",
+  "phone_update": "When the planner writes checks for a feature, it will now turn down any check saying a file must not contain something if a later job is going to change that file. If such a check still gets through, the later job will pause and ask for a re-plan instead of offering a retry that can only fail the same way. This should stop the submit-button job from getting stuck on an old check from the job before it, and the same test runs again once the fix is built.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-18T06-10-34-812Z-p4x11z cannot be resumed (the job is at stage final_checks, which the rewind does not resume)",
+  "fault_stage": "feature_plan"
+}

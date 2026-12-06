@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzm",
+  "phone_update": "Before each fresh test run, the loop will now look for any half-finished job left over from an earlier test that is blocking the test server, and set it aside, keeping its files. Until now it only cleared leftovers from the feature it was about to test, so an old word-count job kept stopping the front-end screen test straight away. This should let fresh test runs start on a clear line, and the start-up check still stops the run at once if anything is left blocking it.",
+  "resume_ok": false,
+  "resume_reason": "no checkpoint for this run",
+  "fault_stage": "other"
+}

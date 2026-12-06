@@ -1,0 +1,950 @@
+{
+  "id": "ed58c96b-625d-4a3c-96c7-3bc683833f11",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "React screen with header, input, and submit button",
+  "state": "paused",
+  "created_at": "2026-11-08T04:42:15.283Z",
+  "updated_at": "2026-11-08T05:12:17.390Z",
+  "model_calls": [
+    {
+      "at": "2026-11-08T04:43:41.870Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 66327,
+        "load_duration": 188168042,
+        "prompt_eval_count": 659,
+        "prompt_eval_duration": 3144202000,
+        "eval_count": 340,
+        "eval_duration": 26686032000,
+        "thinking_chars": 1428,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T04:45:09.499Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 87335,
+        "load_duration": 245122958,
+        "prompt_eval_count": 1071,
+        "prompt_eval_duration": 4751322000,
+        "eval_count": 362,
+        "eval_duration": 27650713000,
+        "thinking_chars": 2080,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T04:47:06.560Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 115517,
+        "load_duration": 243648500,
+        "prompt_eval_count": 1576,
+        "prompt_eval_duration": 9060146000,
+        "eval_count": 259,
+        "eval_duration": 20303859000,
+        "thinking_chars": 3780,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T04:49:55.084Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 168507,
+        "load_duration": 213787291,
+        "prompt_eval_count": 1996,
+        "prompt_eval_duration": 10296193000,
+        "eval_count": 1060,
+        "eval_duration": 71048123000,
+        "thinking_chars": 4325,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T04:50:42.954Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 47330,
+        "load_duration": 230802208,
+        "prompt_eval_count": 816,
+        "prompt_eval_duration": 3163048000,
+        "eval_count": 133,
+        "eval_duration": 11412429000,
+        "thinking_chars": 1486,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework or rendering approach should the screen use?",
+      "options": [
+        {
+          "label": "React (with Vite)",
+          "suggested": true
+        },
+        {
+          "label": "Svelte (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Plain HTML + vanilla TS (no framework)",
+          "suggested": false
+        },
+        {
+          "label": "Vue 3 (with Vite)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Send the text to an API endpoint (fetch POST)",
+          "suggested": true
+        },
+        {
+          "label": "Display the entered text on the page (e.g. below the input)",
+          "suggested": false
+        },
+        {
+          "label": "Just clear the input and show a success message/alert",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Send the text to an API endpoint (fetch POST)"
+    },
+    {
+      "question": "What should the header display?",
+      "options": [
+        {
+          "label": "A static string like \"My App\" (I'll specify exact text)",
+          "suggested": true
+        },
+        {
+          "label": "The project/package name from package.json",
+          "suggested": false
+        },
+        {
+          "label": "Editable text the user can change via a prop or env variable",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A static string like \"My App\" (I'll specify exact text)"
+    },
+    {
+      "question": "How should the screen be styled?",
+      "options": [
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": true
+        },
+        {
+          "label": "Plain CSS in a single stylesheet",
+          "suggested": false
+        },
+        {
+          "label": "CSS Modules (one .module.css per component)",
+          "suggested": false
+        },
+        {
+          "label": "No styling / minimal defaults only",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Tailwind CSS utility classes"
+    },
+    {
+      "question": "What should the POST endpoint be and how should it be configured?",
+      "options": [
+        {
+          "label": "Read from an environment variable (e.g. VITE_API_URL) with a default like /api/submit",
+          "suggested": true
+        },
+        {
+          "label": "Hardcoded relative path like /api/submit",
+          "suggested": false
+        },
+        {
+          "label": "Hardcoded full URL (I'll provide the exact URL)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What should the request body look like?",
+      "options": [
+        {
+          "label": "JSON: { \"text\": \"user input\" }",
+          "suggested": true
+        },
+        {
+          "label": "Raw text body (Content-Type: text/plain)",
+          "suggested": false
+        },
+        {
+          "label": "URL-encoded form: text=user+input",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What should happen after the API call completes (success or failure)?",
+      "options": [
+        {
+          "label": "Success: show a short \"Submitted\" message; Failure: show the error message below the input",
+          "suggested": true
+        },
+        {
+          "label": "Success: clear the input; Failure: keep the input value and alert the user",
+          "suggested": false
+        },
+        {
+          "label": "No visible feedback beyond the browser console",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should the text input be required (block submission if empty)?",
+      "options": [
+        {
+          "label": "Yes – disable the submit button when the field is empty",
+          "suggested": true
+        },
+        {
+          "label": "Yes – allow the click but show an inline validation message",
+          "suggested": false
+        },
+        {
+          "label": "No – allow empty submissions",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-08T04:43:41.870Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 66327,
+        "load_duration": 188168042,
+        "prompt_eval_count": 659,
+        "prompt_eval_duration": 3144202000,
+        "eval_count": 340,
+        "eval_duration": 26686032000,
+        "thinking_chars": 1428,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-08T04:43:42.139Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-08T04:45:09.502Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 87335,
+        "load_duration": 245122958,
+        "prompt_eval_count": 1071,
+        "prompt_eval_duration": 4751322000,
+        "eval_count": 362,
+        "eval_duration": 27650713000,
+        "thinking_chars": 2080,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-08T04:45:11.010Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-08T04:47:06.563Z",
+    "title": "React screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Add Vite, React, and Tailwind dependencies and config",
+        "request": "Add React 18, Vite, and Tailwind CSS as dev/runtime dependencies in package.json. Create a vite.config.ts that wires up the React plugin. The project should start with `bun run dev` and serve on a local port.",
+        "builds_on": []
+      },
+      {
+        "title": "Create the HTML entry point and React mount",
+        "request": "Create an index.html with a <div id=\"root\"> that Vite can load, and a src/main.tsx that calls ReactDOM.createRoot to mount a React tree. The index.html should link to a src/index.css file for styles.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Build the screen: header, text input, submit button with fetch POST",
+        "request": "Create src/App.tsx showing a static header reading 'My App', a text input field, and a submit button — all styled with Tailwind utility classes. On submit, POST the input text to /api/submit using fetch, then clear the input on success. Create src/index.css containing the Tailwind base/components/utilities directives.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "package.json declares React, Vite, and Tailwind CSS dependencies",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project directory containing a package.json file"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I parse the dependencies and devDependencies fields of package.json"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the entry 'react' is present with a major version of 18"
+            },
+            {
+              "new_step": "the entry 'vite' is present"
+            },
+            {
+              "new_step": "the entry 'tailwindcss' is present"
+            },
+            {
+              "new_step": "the entry \"'@vitejs/plugin-react'\" is present"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "vite.config.ts wires up the React plugin",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file vite.config.ts in the project root"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of vite.config.ts"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file imports from \"'@vitejs/plugin-react'\""
+            },
+            {
+              "new_step": "the file calls a function named react and passes it inside a plugins array"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "index.html provides the root div and links to index.css",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file index.html in the project root"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of index.html"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file contains a div element with the id 'root'"
+            },
+            {
+              "new_step": "the file contains a reference to \"'src/index.css'\" via a link or script tag"
+            },
+            {
+              "new_step": "the file contains a reference to \"'src/main.tsx'\" via a script module tag"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "src/main.tsx mounts a React tree via createRoot",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file \"src/main.tsx\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of \"src/main.tsx\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file imports from \"'react-dom/client'\" or 'react-dom'"
+            },
+            {
+              "new_step": "the file calls a function named 'createRoot'"
+            },
+            {
+              "new_step": "the file references the element with id 'root'"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "App.tsx renders a static header, text input, submit button, and POSTs to /api/submit",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file \"src/App.tsx\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of \"src/App.tsx\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file contains the exact string 'My App' as a header or heading element"
+            },
+            {
+              "new_step": "the file contains an input element of type text"
+            },
+            {
+              "new_step": "the file contains a button element with type submit"
+            },
+            {
+              "new_step": "the file contains a call to fetch with the URL \"'/api/submit'\" and method 'POST'"
+            },
+            {
+              "new_step": "the file uses Tailwind utility classes on at least the header, input, or button elements"
+            },
+            {
+              "new_step": "the submit handler clears the input value on a successful response"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "src/index.css contains the three Tailwind directives",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file \"src/index.css\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of \"src/index.css\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file contains the directive '@tailwind base'"
+            },
+            {
+              "new_step": "the file contains the directive '@tailwind components'"
+            },
+            {
+              "new_step": "the file contains the directive '@tailwind utilities'"
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "React screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Add Vite, React, and Tailwind dependencies and config",
+        "request": "Add React 18, Vite, and Tailwind CSS as dev/runtime dependencies in package.json. Create a vite.config.ts that wires up the React plugin. The project should start with `bun run dev` and serve on a local port.",
+        "builds_on": []
+      },
+      {
+        "title": "Create the HTML entry point and React mount",
+        "request": "Create an index.html with a <div id=\"root\"> that Vite can load, and a src/main.tsx that calls ReactDOM.createRoot to mount a React tree. The index.html should link to a src/index.css file for styles.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Build the screen: header, text input, submit button with fetch POST",
+        "request": "Create src/App.tsx showing a static header reading 'My App', a text input field, and a submit button — all styled with Tailwind utility classes. On submit, POST the input text to /api/submit using fetch, then clear the input on success. Create src/index.css containing the Tailwind base/components/utilities directives.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "package.json declares React, Vite, and Tailwind CSS dependencies including @tailwindcss/vite",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project directory containing a package.json file"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I parse the dependencies and devDependencies fields of package.json"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the entry 'react' is present with a major version of 18"
+            },
+            {
+              "new_step": "the entry 'vite' is present"
+            },
+            {
+              "new_step": "the entry 'tailwindcss' is present"
+            },
+            {
+              "new_step": "the entry \"'@vitejs/plugin-react'\" is present"
+            },
+            {
+              "new_step": "the entry \"'@tailwindcss/vite'\" is present in devDependencies"
+            }
+          ]
+        },
+        {
+          "name": "vite.config.ts wires up both React and Tailwind plugins",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file vite.config.ts in the project root"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of vite.config.ts"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file imports from \"'@vitejs/plugin-react'\""
+            },
+            {
+              "new_step": "the file calls a function named react and passes it inside a plugins array"
+            },
+            {
+              "new_step": "the file imports from \"'@tailwindcss/vite'\""
+            },
+            {
+              "new_step": "the file calls a function named tailwind and passes it inside the same plugins array"
+            }
+          ]
+        },
+        {
+          "name": "index.html provides the root div and links to index.css",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file index.html in the project root"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of index.html"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file contains a div element with the id 'root'"
+            },
+            {
+              "new_step": "the file contains a reference to \"'src/index.css'\" via a link or script tag"
+            },
+            {
+              "new_step": "the file contains a reference to \"'src/main.tsx'\" via a script module tag"
+            }
+          ]
+        },
+        {
+          "name": "src/main.tsx mounts a React tree via createRoot",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file \"src/main.tsx\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of \"src/main.tsx\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file imports from \"'react-dom/client'\" or 'react-dom'"
+            },
+            {
+              "new_step": "the file calls a function named 'createRoot'"
+            },
+            {
+              "new_step": "the file references the element with id 'root'"
+            }
+          ]
+        },
+        {
+          "name": "App.tsx renders a static header, text input, submit button, and POSTs to /api/submit",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file \"src/App.tsx\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of \"src/App.tsx\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file contains the exact string 'My App' as a header or heading element"
+            },
+            {
+              "new_step": "the file contains an input element of type text"
+            },
+            {
+              "new_step": "the file contains a button element with type submit"
+            },
+            {
+              "new_step": "the file contains a call to fetch with the URL \"'/api/submit'\" and method 'POST'"
+            },
+            {
+              "new_step": "the file uses Tailwind utility classes on at least the header, input, or button elements"
+            },
+            {
+              "new_step": "the submit handler clears the input value on a successful response"
+            }
+          ]
+        },
+        {
+          "name": "src/index.css contains the three Tailwind directives",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the file \"src/index.css\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the contents of \"src/index.css\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the file contains the directive '@tailwind base'"
+            },
+            {
+              "new_step": "the file contains the directive '@tailwind components'"
+            },
+            {
+              "new_step": "the file contains the directive '@tailwind utilities'"
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field and a submit button\n\n  Scenario: package.json declares React, Vite, and Tailwind CSS dependencies including @tailwindcss/vite\n    Given the project directory containing a package.json file\n    When I parse the dependencies and devDependencies fields of package.json\n    Then the entry 'react' is present with a major version of 18\n    And the entry 'vite' is present\n    And the entry 'tailwindcss' is present\n    And the entry \"'@vitejs/plugin-react'\" is present\n    And the entry \"'@tailwindcss/vite'\" is present in devDependencies\n\n  Scenario: vite.config.ts wires up both React and Tailwind plugins\n    Given the file vite.config.ts in the project root\n    When I read the contents of vite.config.ts\n    Then the file imports from \"'@vitejs/plugin-react'\"\n    And the file calls a function named react and passes it inside a plugins array\n    And the file imports from \"'@tailwindcss/vite'\"\n    And the file calls a function named tailwind and passes it inside the same plugins array\n\n  Scenario: index.html provides the root div and links to index.css\n    Given the file index.html in the project root\n    When I read the contents of index.html\n    Then the file contains a div element with the id 'root'\n    And the file contains a reference to \"'src/index.css'\" via a link or script tag\n    And the file contains a reference to \"'src/main.tsx'\" via a script module tag\n\n  Scenario: src/main.tsx mounts a React tree via createRoot\n    Given the file \"src/main.tsx\"\n    When I read the contents of \"src/main.tsx\"\n    Then the file imports from \"'react-dom/client'\" or 'react-dom'\n    And the file calls a function named 'createRoot'\n    And the file references the element with id 'root'\n\n  Scenario: App.tsx renders a static header, text input, submit button, and POSTs to /api/submit\n    Given the file \"src/App.tsx\"\n    When I read the contents of \"src/App.tsx\"\n    Then the file contains the exact string 'My App' as a header or heading element\n    And the file contains an input element of type text\n    And the file contains a button element with type submit\n    And the file contains a call to fetch with the URL \"'/api/submit'\" and method 'POST'\n    And the file uses Tailwind utility classes on at least the header, input, or button elements\n    And the submit handler clears the input value on a successful response\n\n  Scenario: src/index.css contains the three Tailwind directives\n    Given the file \"src/index.css\"\n    When I read the contents of \"src/index.css\"\n    Then the file contains the directive '@tailwind base'\n    And the file contains the directive '@tailwind components'\n    And the file contains the directive '@tailwind utilities'\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field and a submit button\n\nScenario: package.json declares React, Vite, and Tailwind CSS dependencies including @tailwindcss/vite (new)\n  Given the project directory containing a package.json file (new)\n  When I parse the dependencies and devDependencies fields of package.json (new)\n  Then the entry 'react' is present with a major version of 18 (new)\n  And the entry 'vite' is present (new)\n  And the entry 'tailwindcss' is present (new)\n  And the entry \"'@vitejs/plugin-react'\" is present (new)\n  And the entry \"'@tailwindcss/vite'\" is present in devDependencies (new)\n\nScenario: vite.config.ts wires up both React and Tailwind plugins (new)\n  Given the file vite.config.ts in the project root (new)\n  When I read the contents of vite.config.ts (new)\n  Then the file imports from \"'@vitejs/plugin-react'\" (new)\n  And the file calls a function named react and passes it inside a plugins array (new)\n  And the file imports from \"'@tailwindcss/vite'\" (new)\n  And the file calls a function named tailwind and passes it inside the same plugins array (new)\n\nScenario: index.html provides the root div and links to index.css (new)\n  Given the file index.html in the project root (new)\n  When I read the contents of index.html (new)\n  Then the file contains a div element with the id 'root' (new)\n  And the file contains a reference to \"'src/index.css'\" via a link or script tag (new)\n  And the file contains a reference to \"'src/main.tsx'\" via a script module tag (new)\n\nScenario: src/main.tsx mounts a React tree via createRoot (new)\n  Given the file \"src/main.tsx\" (new)\n  When I read the contents of \"src/main.tsx\" (new)\n  Then the file imports from \"'react-dom/client'\" or 'react-dom' (new)\n  And the file calls a function named 'createRoot' (new)\n  And the file references the element with id 'root' (new)\n\nScenario: App.tsx renders a static header, text input, submit button, and POSTs to /api/submit (new)\n  Given the file \"src/App.tsx\" (new)\n  When I read the contents of \"src/App.tsx\" (new)\n  Then the file contains the exact string 'My App' as a header or heading element (new)\n  And the file contains an input element of type text (new)\n  And the file contains a button element with type submit (new)\n  And the file contains a call to fetch with the URL \"'/api/submit'\" and method 'POST' (new)\n  And the file uses Tailwind utility classes on at least the header, input, or button elements (new)\n  And the submit handler clears the input value on a successful response (new)\n\nScenario: src/index.css contains the three Tailwind directives (new)\n  Given the file \"src/index.css\" (new)\n  When I read the contents of \"src/index.css\" (new)\n  Then the file contains the directive '@tailwind base' (new)\n  And the file contains the directive '@tailwind components' (new)\n  And the file contains the directive '@tailwind utilities' (new)\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-08T04:49:55.093Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Add Vite, React, and Tailwind dependencies and config",
+          "request": "Add React 18, Vite, and Tailwind CSS as dev/runtime dependencies in package.json. Create a vite.config.ts that wires up the React plugin. The project should start with `bun run dev` and serve on a local port.",
+          "builds_on": []
+        },
+        {
+          "title": "Create the HTML entry point and React mount",
+          "request": "Create an index.html with a <div id=\"root\"> that Vite can load, and a src/main.tsx that calls ReactDOM.createRoot to mount a React tree. The index.html should link to a src/index.css file for styles.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Build the screen: header, text input, submit button with fetch POST",
+          "request": "Create src/App.tsx showing a static header reading 'My App', a text input field, and a submit button — all styled with Tailwind utility classes. On submit, POST the input text to /api/submit using fetch, then clear the input on success. Create src/index.css containing the Tailwind base/components/utilities directives.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "package.json declares React, Vite, and Tailwind CSS dependencies",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project directory containing a package.json file"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I parse the dependencies and devDependencies fields of package.json"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the entry 'react' is present with a major version of 18"
+              },
+              {
+                "new_step": "the entry 'vite' is present"
+              },
+              {
+                "new_step": "the entry 'tailwindcss' is present"
+              },
+              {
+                "new_step": "the entry '@vitejs/plugin-react' is present"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "vite.config.ts wires up the React plugin",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the file vite.config.ts in the project root"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the contents of vite.config.ts"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the file imports from '@vitejs/plugin-react'"
+              },
+              {
+                "new_step": "the file calls a function named react and passes it inside a plugins array"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "index.html provides the root div and links to index.css",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the file index.html in the project root"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the contents of index.html"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the file contains a div element with the id 'root'"
+              },
+              {
+                "new_step": "the file contains a reference to 'src/index.css' via a link or script tag"
+              },
+              {
+                "new_step": "the file contains a reference to 'src/main.tsx' via a script module tag"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "src/main.tsx mounts a React tree via createRoot",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the file src/main.tsx"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the contents of src/main.tsx"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the file imports from 'react-dom/client' or 'react-dom'"
+              },
+              {
+                "new_step": "the file calls a function named 'createRoot'"
+              },
+              {
+                "new_step": "the file references the element with id 'root'"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "App.tsx renders a static header, text input, submit button, and POSTs to /api/submit",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the file src/App.tsx"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the contents of src/App.tsx"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the file contains the exact string 'My App' as a header or heading element"
+              },
+              {
+                "new_step": "the file contains an input element of type text"
+              },
+              {
+                "new_step": "the file contains a button element with type submit"
+              },
+              {
+                "new_step": "the file contains a call to fetch with the URL '/api/submit' and method 'POST'"
+              },
+              {
+                "new_step": "the file uses Tailwind utility classes on at least the header, input, or button elements"
+              },
+              {
+                "new_step": "the submit handler clears the input value on a successful response"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "src/index.css contains the three Tailwind directives",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the file src/index.css"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the contents of src/index.css"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the file contains the directive '@tailwind base'"
+              },
+              {
+                "new_step": "the file contains the directive '@tailwind components'"
+              },
+              {
+                "new_step": "the file contains the directive '@tailwind utilities'"
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-ed58c96b-625d-4a3c-96c7-3bc683833f11",
+  "base_commit": "ea361687be3f1e1dd7e8c52693c15ba79e9e107d",
+  "plan_approved_at": "2026-11-08T04:49:55.558Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "21735ef0-dbfd-4590-8178-1bf414465783",
+      "title": "Add Vite, React, and Tailwind dependencies and config",
+      "outcome": "stuck",
+      "ended_at": "2026-11-08T05:12:17.390Z",
+      "stopped_reason": "Stuck: The step definitions failed their checks 4 times; the last failure was the typecheck."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "21735ef0-dbfd-4590-8178-1bf414465783",
+      "planned_request": "Add React 18, Vite, and Tailwind CSS as dev/runtime dependencies in package.json. Create a vite.config.ts that wires up the React plugin. The project should start with `bun run dev` and serve on a local port.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework or rendering approach should the screen use?\nA: React (with Vite)\nQ: What should happen when the user clicks the submit button?\nA: Send the text to an API endpoint (fetch POST)\nQ: What should the header display?\nA: A static string like \"My App\" (I'll specify exact text)\nQ: How should the screen be styled?\nA: Tailwind CSS utility classes\n\nApproved job list:\n1. Add Vite, React, and Tailwind dependencies and config - next\n2. Create the HTML entry point and React mount - not made yet\n3. Build the screen: header, text input, submit button with fetch POST - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "The package.json and tsconfig.json are already there. Add React, Vite, and Tailwind CSS to the dependencies and devDependencies in package.json (use Tailwind v4 with the @tailwindcss/vite plugin since we're on Vite). Create a vite.config.ts that registers the React plugin and the Tailwind plugin. Add a dev script to package.json so `bun run dev` starts the Vite dev server on a local port. Don't create the HTML entry or any React components yet — that's the next job — just get the tooling and config wired up so the dev server can boot.",
+      "at": "2026-11-08T04:50:42.968Z"
+    }
+  ],
+  "pause_reason": "Job 1 (Add Vite, React, and Tailwind dependencies and config) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.",
+  "paused_job": {
+    "index": 1,
+    "job_id": "21735ef0-dbfd-4590-8178-1bf414465783",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

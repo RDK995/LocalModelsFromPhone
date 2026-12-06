@@ -1,0 +1,1118 @@
+{
+  "id": "a6ca9e71-bf86-41d5-bee7-a4ff18ba1a83",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "React screen with header, text input, and POST submit",
+  "state": "running",
+  "created_at": "2026-11-09T23:20:03.025Z",
+  "updated_at": "2026-11-09T23:35:45.918Z",
+  "model_calls": [
+    {
+      "at": "2026-11-09T23:21:30.402Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 72058,
+        "load_duration": 192556291,
+        "prompt_eval_count": 750,
+        "prompt_eval_duration": 4083228000,
+        "eval_count": 278,
+        "eval_duration": 21867117000,
+        "thinking_chars": 1813,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T23:22:43.202Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 71574,
+        "load_duration": 238280167,
+        "prompt_eval_count": 848,
+        "prompt_eval_duration": 2933991000,
+        "eval_count": 394,
+        "eval_duration": 33613322999,
+        "thinking_chars": 1440,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T23:24:44.458Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 120128,
+        "load_duration": 236372333,
+        "prompt_eval_count": 1513,
+        "prompt_eval_duration": 8821352000,
+        "eval_count": 288,
+        "eval_duration": 25878678000,
+        "thinking_chars": 3548,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T23:28:35.818Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 231345,
+        "load_duration": 199504541,
+        "prompt_eval_count": 4674,
+        "prompt_eval_duration": 13971993000,
+        "eval_count": 985,
+        "eval_duration": 69901926000,
+        "thinking_chars": 5844,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T23:30:53.699Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 136403,
+        "load_duration": 225342791,
+        "prompt_eval_count": 1774,
+        "prompt_eval_duration": 11872078000,
+        "eval_count": 78,
+        "eval_duration": 5058178000,
+        "thinking_chars": 5331,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T23:35:45.908Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 47689,
+        "load_duration": 186278834,
+        "prompt_eval_count": 1230,
+        "prompt_eval_duration": 2969853000,
+        "eval_count": 85,
+        "eval_duration": 8196209999,
+        "thinking_chars": 1385,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "What UI framework or approach should the front-end screen use?",
+      "options": [
+        {
+          "label": "React (with Vite or SvelteKit-style setup)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte / SvelteKit",
+          "suggested": false
+        },
+        {
+          "label": "Plain TypeScript + DOM (no framework), served via Bun",
+          "suggested": true
+        },
+        {
+          "label": "Vue",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite or SvelteKit-style setup)"
+    },
+    {
+      "question": "What should happen when the user submits the text input?",
+      "options": [
+        {
+          "label": "Send the text to a backend API endpoint (POST)",
+          "suggested": true
+        },
+        {
+          "label": "Display a confirmation message inline (no network call)",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to a results page",
+          "suggested": false
+        },
+        {
+          "label": "Just log to console for now (placeholder behaviour)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Send the text to a backend API endpoint (POST)"
+    },
+    {
+      "question": "What should the header display?",
+      "options": [
+        {
+          "label": "A configurable title string (e.g. 'My App' or set via props/const)",
+          "suggested": true
+        },
+        {
+          "label": "A fixed brand/logo image",
+          "suggested": false
+        },
+        {
+          "label": "A dynamic greeting based on time of day",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A configurable title string (e.g. 'My App' or set via props/const)"
+    },
+    {
+      "question": "How should the backend API endpoint URL be configured?",
+      "options": [
+        {
+          "label": "Environment variable (e.g. VITE_API_URL) read at build time",
+          "suggested": true
+        },
+        {
+          "label": "Hardcoded relative path like /api/submit",
+          "suggested": false
+        },
+        {
+          "label": "Passed as a prop to the component (useful for testing)",
+          "suggested": false
+        },
+        {
+          "label": "A config file (e.g. src/config.ts) with a constant",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What should the screen do with the API response and errors?",
+      "options": [
+        {
+          "label": "Show a success/error message inline below the input; disable button while waiting",
+          "suggested": true
+        },
+        {
+          "label": "Alert dialog for success/error; no inline messaging",
+          "suggested": false
+        },
+        {
+          "label": "Only handle success (redirect or clear input); ignore errors for now",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What styling approach should the screen use?",
+      "options": [
+        {
+          "label": "CSS Modules (one .module.css per component)",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        },
+        {
+          "label": "A single global CSS file with class names",
+          "suggested": false
+        },
+        {
+          "label": "Styled-components / Emotion (CSS-in-JS)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Are there any validation rules on the text input before submit?",
+      "options": [
+        {
+          "label": "Required + max length (e.g. 200 chars); disable submit when empty",
+          "suggested": true
+        },
+        {
+          "label": "No validation; always allow submit with whatever text is present (even empty)",
+          "suggested": false
+        },
+        {
+          "label": "Required, no max length",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-09T23:21:30.404Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 72058,
+        "load_duration": 192556291,
+        "prompt_eval_count": 750,
+        "prompt_eval_duration": 4083228000,
+        "eval_count": 278,
+        "eval_duration": 21867117000,
+        "thinking_chars": 1813,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-09T23:21:31.616Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-09T23:22:43.204Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 71574,
+        "load_duration": 238280167,
+        "prompt_eval_count": 848,
+        "prompt_eval_duration": 2933991000,
+        "eval_count": 394,
+        "eval_duration": 33613322999,
+        "thinking_chars": 1440,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-09T23:22:44.318Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-09T23:24:44.461Z",
+    "title": "React screen with header, text input, and POST submit",
+    "jobs": [
+      {
+        "title": "Render a header with a configurable title",
+        "request": "Set up the React entry point so the app renders. Create src/main.tsx to mount the app and src/App.tsx to show a header element that displays a title string (e.g. \"My App\"). The title should be a simple constant or prop so it's easy to change later.",
+        "builds_on": []
+      },
+      {
+        "title": "Add a text input field and submit button below the header",
+        "request": "Create a small MessageForm component in src/components/MessageForm.tsx that renders a single text input field and a Submit button side by side. Update src/App.tsx to render this form beneath the header. For now the button doesn't need to do anything yet—just show the form on the page.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Send the input text to the API on submit",
+        "request": "Add a POST call in src/api.ts that takes the submitted text and sends it to the backend endpoint. Wire the Submit button in src/components/MessageForm.tsx to call that function, disable the button while the request is in flight, and show a short inline confirmation or error message after the response.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "App renders a header with the configurable title",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "My App"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Entry point and App source files exist",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "MessageForm renders a text input and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component {string} in {string}",
+              "args": [
+                "MessageForm",
+                "src/components/MessageForm.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "App page shows header above the form",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "api.ts sends a POST request with the submitted text",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/api.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/api.ts",
+                "POST"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "MessageForm disables the button in flight and shows a result message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/components/MessageForm.tsx",
+                "disabled"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/components/MessageForm.tsx",
+                "api"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front-end screen with header, text input, and submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "React screen with header, text input, and POST submit",
+    "jobs": [
+      {
+        "title": "Render a header with a configurable title",
+        "request": "Set up the React entry point so the app renders. Create src/main.tsx to mount the app and src/App.tsx to show a header element that displays a title string (e.g. \"My App\"). The title should be a simple constant or prop so it's easy to change later.",
+        "builds_on": []
+      },
+      {
+        "title": "Add a text input field and submit button below the header",
+        "request": "Create a small MessageForm component in src/components/MessageForm.tsx that renders a single text input field and a Submit button side by side. Update src/App.tsx to render this form beneath the header. For now the button doesn't need to do anything yet—just show the form on the page.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Send the input text to the API on submit",
+        "request": "Add a POST call in src/api.ts that takes the submitted text and sends it to the backend endpoint. Wire the Submit button in src/components/MessageForm.tsx to call that function, disable the button while the request is in flight, and show a short inline confirmation or error message after the response.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front-end screen with header, text input, and submit button",
+      "scenarios": [
+        {
+          "name": "App renders a header with the configurable title",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "My App"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Entry point and App source files exist",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MessageForm renders a text input and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component {string} in {string}",
+              "args": [
+                "MessageForm",
+                "src/components/MessageForm.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App page shows header above the form",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "api.ts sends a POST request with the submitted text",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/api.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/api.ts",
+                "POST"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MessageForm disables the button in flight and shows a result message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/components/MessageForm.tsx",
+                "disabled"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/components/MessageForm.tsx",
+                "api"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front-end screen with header, text input, and submit button\n\n  Scenario: App renders a header with the configurable title\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"header\"\n    And the page contains the text \"My App\"\n\n  Scenario: Entry point and App source files exist\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/main.tsx\" exists\n    And the file \"src/App.tsx\" exists\n\n  Scenario: MessageForm renders a text input and a Submit button\n    Given the project folder has a package.json\n    When I render the component \"MessageForm\" in \"src/components/MessageForm.tsx\"\n    Then the page has an element \"input\"\n    And the page has an element \"button\"\n    And the page contains the text \"Submit\"\n\n  Scenario: App page shows header above the form\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"header\"\n    And the page has an element \"input\"\n    And the page contains the text \"Submit\"\n\n  Scenario: api.ts sends a POST request with the submitted text\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/api.ts\" exists\n    And the file \"src/api.ts\" contains \"POST\"\n\n  Scenario: MessageForm disables the button in flight and shows a result message\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/components/MessageForm.tsx\" contains \"disabled\"\n    And the file \"src/components/MessageForm.tsx\" contains \"api\"\n",
+    "checks_text": "Feature: Front-end screen with header, text input, and submit button\n\nScenario: App renders a header with the configurable title (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"header\"\n  And the page contains the text \"My App\"\n\nScenario: Entry point and App source files exist (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/main.tsx\" exists\n  And the file \"src/App.tsx\" exists\n\nScenario: MessageForm renders a text input and a Submit button (new)\n  Given the project folder has a package.json\n  When I render the component \"MessageForm\" in \"src/components/MessageForm.tsx\"\n  Then the page has an element \"input\"\n  And the page has an element \"button\"\n  And the page contains the text \"Submit\"\n\nScenario: App page shows header above the form (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"header\"\n  And the page has an element \"input\"\n  And the page contains the text \"Submit\"\n\nScenario: api.ts sends a POST request with the submitted text (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/api.ts\" exists\n  And the file \"src/api.ts\" contains \"POST\"\n\nScenario: MessageForm disables the button in flight and shows a result message (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/components/MessageForm.tsx\" contains \"disabled\"\n  And the file \"src/components/MessageForm.tsx\" contains \"api\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-09T23:28:35.831Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Render a header with a configurable title",
+          "request": "Set up the React entry point so the app renders. Create src/main.tsx to mount the app and src/App.tsx to show a header element that displays a title string (e.g. \"My App\"). The title should be a simple constant or prop so it's easy to change later.",
+          "builds_on": []
+        },
+        {
+          "title": "Add a text input field and submit button below the header",
+          "request": "Create a small MessageForm component in src/components/MessageForm.tsx that renders a single text input field and a Submit button side by side. Update src/App.tsx to render this form beneath the header. For now the button doesn't need to do anything yet—just show the form on the page.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Send the input text to the API on submit",
+          "request": "Add a POST call in src/api.ts that takes the submitted text and sends it to the backend endpoint. Wire the Submit button in src/components/MessageForm.tsx to call that function, disable the button while the request is in flight, and show a short inline confirmation or error message after the response.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front-end screen with header, text input, and submit button",
+        "scenarios": [
+          {
+            "name": "App renders a header with the configurable title",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "header"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "My App"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Entry point and App source files exist",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "MessageForm renders a text input and a Submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component {string} in {string}",
+                "args": [
+                  "MessageForm",
+                  "src/components/MessageForm.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "input"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "button"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "App page shows header above the form",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "header"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "input"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "api.ts sends a POST request with the submitted text",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/api.ts"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/api.ts",
+                  "POST"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "MessageForm disables the button in flight and shows a result message",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/components/MessageForm.tsx",
+                  "disabled"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/components/MessageForm.tsx",
+                  "api"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-a6ca9e71-bf86-41d5-bee7-a4ff18ba1a83",
+  "base_commit": "f0fcb748755e632b54933d29c8d5ebe03cc0d673",
+  "plan_approved_at": "2026-11-09T23:28:37.234Z",
+  "progress": "job 2 of 3",
+  "current_job": 2,
+  "jobs": [
+    {
+      "id": "89cb680a-4321-4016-9a1d-474e75ff194b",
+      "title": "Render a header with a configurable title",
+      "outcome": "approved",
+      "ended_at": "2026-11-09T23:34:54.085Z"
+    },
+    {
+      "id": "6ad305b1-a897-45bc-b3de-e26b35a19850",
+      "title": "Add a text input field and submit button below the header"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "89cb680a-4321-4016-9a1d-474e75ff194b",
+      "planned_request": "Set up the React entry point so the app renders. Create src/main.tsx to mount the app and src/App.tsx to show a header element that displays a title string (e.g. \"My App\"). The title should be a simple constant or prop so it's easy to change later.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: What UI framework or approach should the front-end screen use?\nA: React (with Vite or SvelteKit-style setup)\nQ: What should happen when the user submits the text input?\nA: Send the text to a backend API endpoint (POST)\nQ: What should the header display?\nA: A configurable title string (e.g. 'My App' or set via props/const)\n\nApproved job list:\n1. Render a header with a configurable title - next\n2. Add a text input field and submit button below the header - not made yet\n3. Send the input text to the API on submit - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "src is empty right now (just a .gitkeep). Set up the app entry point so the page actually renders in the browser, then put a header element on the page that displays a title string. Keep the title as a simple constant or a prop so it's easy to swap out later — for now just hardcode something like 'My App'.",
+      "at": "2026-11-09T23:30:53.713Z"
+    },
+    {
+      "index": 2,
+      "job_id": "6ad305b1-a897-45bc-b3de-e26b35a19850",
+      "planned_request": "Create a small MessageForm component in src/components/MessageForm.tsx that renders a single text input field and a Submit button side by side. Update src/App.tsx to render this form beneath the header. For now the button doesn't need to do anything yet—just show the form on the page.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: What UI framework or approach should the front-end screen use?\nA: React (with Vite or SvelteKit-style setup)\nQ: What should happen when the user submits the text input?\nA: Send the text to a backend API endpoint (POST)\nQ: What should the header display?\nA: A configurable title string (e.g. 'My App' or set via props/const)\n\nApproved job list:\n1. Render a header with a configurable title - approved\n2. Add a text input field and submit button below the header - next\n3. Send the input text to the API on submit - not made yet\n\nApproved jobs' work:\nJob 1 (Render a header with a configurable title): approved\n  Files changed:\n    bun.lock (+212 -0)\n    bunfig.toml (+2 -0)\n    features/job-89cb680a-4321-4016-9a1d-474e75ff194b.feature (+13 -0)\n    features/steps/ken-menu.steps.ts (+670 -0)\n    package.json (+8 -0)\n    src/App.test.tsx (+12 -0)\n    src/App.tsx (+11 -0)\n    src/main.tsx (+9 -0)\n    test/happydom.ts (+3 -0)\n    tsconfig.json (+16 -4)\n  Added functions, classes and exported items: readManifest, manifestNow, fileTextNow, commandNow, ignoreStyleImports, loadFromProject, renderComponent, readPage, pageNow, elementsOf, attributesOf, jsonNow, valueAt, jsonValueNow, callFunction, resultNow, closeSimulatedPage, loadAsProjectFile, registerSimulatedPage, openComponent, openPage, interact, App\n  Approved scenarios: App renders a header with the configurable title; Entry point and App source files exist\n\nHow the last job ended: Job 1 (Render a header with a configurable title) ended approved at sign-off.",
+      "rewritten_request": "Add a text input field and a Submit button below the header in the App. Put them in a new component at src/components/MessageForm.tsx — just an input and a button sitting side by side, nothing fancy. Wire it into src/App.tsx so it shows up right under the existing header. The button doesn't need to do anything yet, just be there on the page.",
+      "at": "2026-11-09T23:35:45.918Z"
+    }
+  ],
+  "check_runs": [
+    {
+      "at": "2026-11-09T23:34:55.765Z",
+      "after_job": 1,
+      "commit": "089ec1a30e4970044bf936bef9a6623a970c6129",
+      "results": [
+        {
+          "name": "App renders a header with the configurable title",
+          "result": "pass"
+        },
+        {
+          "name": "Entry point and App source files exist",
+          "result": "pass"
+        },
+        {
+          "name": "MessageForm renders a text input and a Submit button",
+          "result": "fail",
+          "detail": "...F--.\n\nFailed scenarios:\n  1) MessageForm renders a text input and a Submit button # features/feature-checks-5384661f.feature:15\n       Then the page has an element \"input\" # features/steps/ken-menu.steps.ts:278\n           AssertionError [ERR_ASSERTION]: the page has an element \"input\": the page could not be read or rendered (Cannot find module \"src/components/MessageForm.tsx\" (no such file in the project folder))\n               at pageNow (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/branch-checkout-wp94Rg/checkout/features/steps/ken-menu.steps.ts:232:12)\n               at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/branch-checkout-wp94Rg/checkout/features/steps/ken-menu.steps.ts:279:16)\n\n1 hook (1 passed)\n1 scenario (1 failed)\n6 steps (3 passed, 2 skipped, 1 failed)\n0m 0.010s (0m 0.001s executing your code)\n$ bun --bun cucumber-js \"features/feature-checks-5384661f.feature\" --name \"^MessageForm renders a text input and a Submit button\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+        },
+        {
+          "name": "App page shows header above the form",
+          "result": "fail",
+          "detail": "....F-.\n\nFailed scenarios:\n  1) App page shows header above the form # features/feature-checks-5384661f.feature:22\n       And the page has an element \"input\" # features/steps/ken-menu.steps.ts:278\n           AssertionError [ERR_ASSERTION]: the page has an element \"input\": the page has no such element (first 300 characters: \"<header><h1>My App</h1></header>\")\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/branch-checkout-wp94Rg/checkout/features/steps/ken-menu.steps.ts:280:10)\n\n1 hook (1 passed)\n1 scenario (1 failed)\n6 steps (4 passed, 1 skipped, 1 failed)\n0m 0.020s (0m 0.011s executing your code)\n$ bun --bun cucumber-js \"features/feature-checks-5384661f.feature\" --name \"^App page shows header above the form\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+        },
+        {
+          "name": "api.ts sends a POST request with the submitted text",
+          "result": "fail",
+          "detail": "...F-.\n\nFailed scenarios:\n  1) api.ts sends a POST request with the submitted text # features/feature-checks-5384661f.feature:29\n       Then the file \"src/api.ts\" exists # features/steps/ken-menu.steps.ts:111\n           AssertionError [ERR_ASSERTION]: the file \"src/api.ts\" exists: found no such file in the project folder\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/branch-checkout-wp94Rg/checkout/features/steps/ken-menu.steps.ts:112:10)\n\n1 hook (1 passed)\n1 scenario (1 failed)\n5 steps (3 passed, 1 skipped, 1 failed)\n0m 0.033s (0m 0.023s executing your code)\n$ bun --bun cucumber-js \"features/feature-checks-5384661f.feature\" --name \"^api\\\\.ts sends a POST request with the submitted text\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+        },
+        {
+          "name": "MessageForm disables the button in flight and shows a result message",
+          "result": "fail",
+          "detail": "...F-.\n\nFailed scenarios:\n  1) MessageForm disables the button in flight and shows a result message # features/feature-checks-5384661f.feature:35\n       Then the file \"src/components/MessageForm.tsx\" contains \"disabled\" # features/steps/ken-menu.steps.ts:119\n           AssertionError [ERR_ASSERTION]: the file \"src/components/MessageForm.tsx\" contains \"disabled\": found no such file\n               + expected - actual\n           \n               -false\n               +true\n           \n               at fileTextNow (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/branch-checkout-wp94Rg/checkout/features/steps/ken-menu.steps.ts:66:10)\n               at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/branch-checkout-wp94Rg/checkout/features/steps/ken-menu.steps.ts:120:19)\n\n1 hook (1 passed)\n1 scenario (1 failed)\n5 steps (3 passed, 1 skipped, 1 failed)\n0m 0.032s (0m 0.023s executing your code)\n$ bun --bun cucumber-js \"features/feature-checks-5384661f.feature\" --name \"^MessageForm disables the button in flight and shows a result message\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+        }
+      ],
+      "passed": 2,
+      "total": 6,
+      "summary": "2 of 6 feature checks pass"
+    }
+  ],
+  "checks_progress": "2 of 6 feature checks pass"
+}

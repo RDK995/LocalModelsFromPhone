@@ -1,0 +1,2 @@
+2026-11-08T00:54:34.989Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-08T01:25:32.077Z the run failed: job f7c84f44-17df-423b-95b7-01f8e8fb7d9a became stuck: The step definitions failed their checks 4 times; the last failure was the red gate.; the feature became paused: Job 1 (Add Vite + React toolchain) is stuck: The step definitions failed their checks 4 times; the last failure was the red gate.

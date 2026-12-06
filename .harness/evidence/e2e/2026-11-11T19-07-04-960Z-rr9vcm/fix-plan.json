@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzm",
+  "phone_update": "The server will now notice when a job adds a browser test file and tell the quick unit test run to skip that file, while keeping the file in place. Until now the quick run tried to run the browser test, failed on it every time, and the job got stuck asking a question nobody answers. This should let the last job's normal tests pass so the whole test feature can finish.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

@@ -1,0 +1,1 @@
+{"milestone": "M63zzo", "phone_update": "When a job in the test run stops to ask a few questions of its own, the test robot will now pick the answer the job itself suggested, the way you most likely would, and list those answers in the run report. This should let the test get past the first job's questions and on to the actual coding, instead of stopping before any work starts."}

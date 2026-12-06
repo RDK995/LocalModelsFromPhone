@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-18T08-00-01-049Z-sjusmv__f9f23589__t0-a1",
+  "run_id": "2026-11-18T08-00-01-049Z-sjusmv",
+  "job_id": "f9f23589-fb9d-4c9a-b08e-46ade1d32cb0",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-18T08:29:07.997Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/word-count.test.ts",
+  "text": "import { expect, test } from \"bun:test\";\nimport { countWords } from \"./word-count.ts\";\n\ntest(\"counts words in a simple sentence\", () => {\n  expect(countWords(\"hello world\")).toBe(2);\n});\n\ntest(\"counts words with multiple whitespace separators\", () => {\n  expect(countWords(\"hello   world\\n\\tfoo\")).toBe(3);\n});\n\ntest(\"counts words in an empty string\", () => {\n  expect(countWords(\"\")).toBe(0);\n});\n",
+  "task_files": [
+    "src/word-count.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-f9f23589-fb9d-4c9a-b08e-46ade1d32cb0.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

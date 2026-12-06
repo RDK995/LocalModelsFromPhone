@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzw",
+  "phone_update": "The server will now turn down a check that can never pass as soon as it is written, such as one that looks for a command's printed result when no command was run, or one that types and clicks before the screen is open. When the screen-opening step is just in the wrong place, the server moves it to the front instead. The check list also gains a way to check what the screen prints, and a task whose check says it cannot run stops straight away instead of using up every try.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

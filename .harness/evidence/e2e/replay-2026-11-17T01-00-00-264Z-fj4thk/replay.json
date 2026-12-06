@@ -1,0 +1,33 @@
+{
+  "feature": "e2e-front-end-screen",
+  "pass": true,
+  "reason": "the feature reached done with no refusal and no scripted-model failure",
+  "durationMs": 10849,
+  "port": 59508,
+  "refusals": [],
+  "modelFailures": [],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "feature checks": 0,
+    "feature checks rewrite": 0,
+    "feature re-plan": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "scenario review": 0,
+    "step definitions": 0,
+    "step definition review": 0,
+    "job plan": 0,
+    "task split": 0,
+    "worker turns": 0,
+    "task question": 0,
+    "locked test dispute review": 0,
+    "off-limits review decision": 0
+  },
+  "runner": {
+    "pass": true,
+    "reason": "the feature is done with all 1 planned jobs approved",
+    "featureId": "a0434459-181a-4471-be54-2bd55cdb89a6"
+  }
+}

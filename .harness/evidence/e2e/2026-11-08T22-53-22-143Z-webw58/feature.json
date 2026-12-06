@@ -1,0 +1,1298 @@
+{
+  "id": "6c3fc006-e4ad-4847-860a-1b41b42e598c",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Submit Form screen with header, input, and confirmation",
+  "state": "running",
+  "created_at": "2026-11-08T22:53:22.447Z",
+  "updated_at": "2026-11-08T23:10:13.680Z",
+  "model_calls": [
+    {
+      "at": "2026-11-08T22:54:39.883Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 73592,
+        "load_duration": 189797167,
+        "prompt_eval_count": 742,
+        "prompt_eval_duration": 4056596000,
+        "eval_count": 377,
+        "eval_duration": 27061924000,
+        "thinking_chars": 1819,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T22:56:25.174Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 104179,
+        "load_duration": 239227000,
+        "prompt_eval_count": 1297,
+        "prompt_eval_duration": 7054307000,
+        "eval_count": 300,
+        "eval_duration": 24920763000,
+        "thinking_chars": 3088,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T22:57:50.213Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 84301,
+        "load_duration": 225682209,
+        "prompt_eval_count": 1146,
+        "prompt_eval_duration": 5090019000,
+        "eval_count": 331,
+        "eval_duration": 28796601000,
+        "thinking_chars": 2168,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T23:03:08.461Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 318230,
+        "load_duration": 211594084,
+        "prompt_eval_count": 5669,
+        "prompt_eval_duration": 24093120000,
+        "eval_count": 665,
+        "eval_duration": 51004824000,
+        "thinking_chars": 9316,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T23:06:05.591Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 2,
+        "wall_ms": 177105,
+        "load_duration": 215377708,
+        "prompt_eval_count": 4933,
+        "prompt_eval_duration": 12847211000,
+        "eval_count": 258,
+        "eval_duration": 19101141000,
+        "thinking_chars": 5058,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T23:09:12.329Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 3,
+        "wall_ms": 186717,
+        "load_duration": 208887416,
+        "prompt_eval_count": 4975,
+        "prompt_eval_duration": 13217488000,
+        "eval_count": 212,
+        "eval_duration": 15446568000,
+        "thinking_chars": 5807,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T23:10:13.673Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 61133,
+        "load_duration": 226904750,
+        "prompt_eval_count": 980,
+        "prompt_eval_duration": 4702859000,
+        "eval_count": 134,
+        "eval_duration": 9365775000,
+        "thinking_chars": 2043,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework or approach should the screen use?",
+      "options": [
+        {
+          "label": "React (Vite + React + TypeScript)",
+          "suggested": true
+        },
+        {
+          "label": "Vue 3 (Vite + Vue + TypeScript)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte (Vite + Svelte + TypeScript)",
+          "suggested": false
+        },
+        {
+          "label": "Plain HTML/CSS/TypeScript (no framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (Vite + React + TypeScript)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Display a confirmation message on the page (e.g. 'Submitted: <value>')",
+          "suggested": true
+        },
+        {
+          "label": "Navigate to a different page/route",
+          "suggested": false
+        },
+        {
+          "label": "Send the value to a backend API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Just log the value to the browser console",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Display a confirmation message on the page (e.g. 'Submitted: <value>')"
+    },
+    {
+      "question": "What text should appear in the header?",
+      "options": [
+        {
+          "label": "A generic title like 'Submit Form' or 'Quick Entry'",
+          "suggested": true
+        },
+        {
+          "label": "The owner will provide specific text",
+          "suggested": false
+        },
+        {
+          "label": "No header text, just a horizontal rule/styling",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A generic title like 'Submit Form' or 'Quick Entry'"
+    },
+    {
+      "question": "How should the screen be styled?",
+      "options": [
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": true
+        },
+        {
+          "label": "A single CSS file with plain selectors",
+          "suggested": false
+        },
+        {
+          "label": "CSS Modules / CSS-in-JS",
+          "suggested": false
+        },
+        {
+          "label": "No styling needed, just functional elements",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Tailwind CSS utility classes"
+    },
+    {
+      "question": "Should the input field be cleared after a successful submission?",
+      "options": [
+        {
+          "label": "Yes, clear the input and show the message alongside an empty field",
+          "suggested": true
+        },
+        {
+          "label": "No, keep the value in the field",
+          "suggested": false
+        },
+        {
+          "label": "Replace the form entirely with the confirmation message",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should submitting an empty input value be prevented (e.g. disable the button or show a hint), or is it fine to display 'Submitted: ' with an empty value?",
+      "options": [
+        {
+          "label": "Allow empty submission, just display 'Submitted: ' as-is",
+          "suggested": true
+        },
+        {
+          "label": "Disable the submit button when the field is empty",
+          "suggested": false
+        },
+        {
+          "label": "Show a validation hint like 'Please enter text' instead",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The project has Cucumber infrastructure (cucumber.json, features/steps). Should this feature also include a Gherkin scenario file and step definitions for e2e testing the screen, or is this round strictly about building the React UI?",
+      "options": [
+        {
+          "label": "UI only — no scenarios or steps in this round",
+          "suggested": true
+        },
+        {
+          "label": "Include a basic Cucumber feature file and step definitions as well",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-08T22:54:39.889Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 73592,
+        "load_duration": 189797167,
+        "prompt_eval_count": 742,
+        "prompt_eval_duration": 4056596000,
+        "eval_count": 377,
+        "eval_duration": 27061924000,
+        "thinking_chars": 1819,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-08T22:54:40.988Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-08T22:56:25.176Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 104179,
+        "load_duration": 239227000,
+        "prompt_eval_count": 1297,
+        "prompt_eval_duration": 7054307000,
+        "eval_count": 300,
+        "eval_duration": 24920763000,
+        "thinking_chars": 3088,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-08T22:56:25.898Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-08T22:57:50.217Z",
+    "title": "Submit Form screen with header, input, and confirmation",
+    "jobs": [
+      {
+        "title": "Scaffold Vite + React entry points",
+        "request": "Set up the Vite + React + TypeScript entry so the app actually boots: add an index.html that loads the React root, and a src/main.tsx that mounts an (empty for now) App component from src/App.tsx. Tailwind CSS should be wired in so utility classes are available. When I run the dev server I should see a blank page with no errors.",
+        "builds_on": []
+      },
+      {
+        "title": "Build the static form UI with Tailwind",
+        "request": "In src/App.tsx, lay out the screen: a header that says 'Submit Form' (styled as an h1), a single-line text input with a placeholder, and a 'Submit' button next to or below it. Style everything with Tailwind utility classes – centered card, nice spacing, a visible border on the input, and a coloured button. No behaviour yet, just the visual layout.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up submit to show a confirmation message",
+        "request": "In src/App.tsx, make the input controlled (React state) and when the user clicks Submit, clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'. If the input is empty, show 'Submitted: ' or just don't render the message. Keep it in the same component, no new files.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Scaffold files exist and Tailwind is wired in",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "tailwindcss"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "The project builds without errors",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bun run build"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command succeeded",
+              "args": []
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "The rendered screen shows a header, an input and a submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "h1",
+                "Submit Form"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "The form UI is styled with Tailwind utility classes",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "border"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submitting a typed value shows the confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello World",
+                "input"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello World"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "The input is controlled with React state",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "useState"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field and a submit button"
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-08T23:03:08.473Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Scaffold Vite + React entry points",
+          "request": "Set up the Vite + React + TypeScript entry so the app actually boots: add an index.html that loads the React root, and a src/main.tsx that mounts an (empty for now) App component from src/App.tsx. Tailwind CSS should be wired in so utility classes are available. When I run the dev server I should see a blank page with no errors.",
+          "builds_on": []
+        },
+        {
+          "title": "Build the static form UI with Tailwind",
+          "request": "In src/App.tsx, lay out the screen: a header that says 'Submit Form' (styled as an h1), a single-line text input with a placeholder, and a 'Submit' button next to or below it. Style everything with Tailwind utility classes – centered card, nice spacing, a visible border on the input, and a coloured button. No behaviour yet, just the visual layout.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up submit to show a confirmation message",
+          "request": "In src/App.tsx, make the input controlled (React state) and when the user clicks Submit, clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'. If the input is empty, show 'Submitted: ' or just don't render the message. Keep it in the same component, no new files.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "Scaffold files exist and Tailwind is wired in",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "index.html"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "tailwindcss"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "The project builds without errors",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I run the project command {string}",
+                "args": [
+                  "bun run build"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the command succeeded",
+                "args": []
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "The rendered screen shows a header, an input and a submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "h1",
+                  "Submit Form"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "input"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "button",
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "The form UI is styled with Tailwind utility classes",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "border"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submitting a value shows a confirmation and clears the input",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "hello world",
+                  "input[type=text]"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: hello world"
+                ]
+              },
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text],"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Typing into the input updates its value (controlled component)",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Ada",
+                  "input[type=text]"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text]",
+                  "Ada"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": false,
+      "detail": "the feature checks do not fit the scenario form: Scenario \"Submitting a value shows a confirmation and clears the input\", Then step \"the field {string} has the value {string}\": this phrase has 2 {placeholders}, so it takes exactly 2 values, but 1 was given."
+    },
+    {
+      "at": "2026-11-08T23:06:05.598Z",
+      "attempt": 2,
+      "jobs": [
+        {
+          "title": "Scaffold Vite + React entry points",
+          "request": "Set up the Vite + React + TypeScript entry so the app actually boots: add an index.html that loads the React root, and a src/main.tsx that mounts an (empty for now) App component from src/App.tsx. Tailwind CSS should be wired in so utility classes are available. When I run the dev server I should see a blank page with no errors.",
+          "builds_on": []
+        },
+        {
+          "title": "Build the static form UI with Tailwind",
+          "request": "In src/App.tsx, lay out the screen: a header that says 'Submit Form' (styled as an h1), a single-line text input with a placeholder, and a 'Submit' button next to or below it. Style everything with Tailwind utility classes – centered card, nice spacing, a visible border on the input, and a coloured button. No behaviour yet, just the visual layout.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up submit to show a confirmation message",
+          "request": "In src/App.tsx, make the input controlled (React state) and when the user clicks Submit, clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'. If the input is empty, show 'Submitted: ' or just don't render the message. Keep it in the same component, no new files.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header a text input field and a…",
+        "scenarios": [
+          {
+            "name": "Submitting a value shows the confirmation and clears the input",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello World",
+                  "input"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: Hello World"
+                ]
+              },
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input",
+                  ""
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "The input is wired to React state for controlled behaviour",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "useState"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "onChange"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": false,
+      "detail": "the feature checks do not fit the scenario form: Scenario \"Submitting a value shows the confirmation and clears the input\", step \"Then the field {string} has the value {string}\": \"\" is not usable text; use one line of text, not empty, at most 200 characters",
+      "asked_jobs": [
+        3
+      ]
+    },
+    {
+      "at": "2026-11-08T23:09:12.338Z",
+      "attempt": 3,
+      "jobs": [
+        {
+          "title": "Scaffold Vite + React entry points",
+          "request": "Set up the Vite + React + TypeScript entry so the app actually boots: add an index.html that loads the React root, and a src/main.tsx that mounts an (empty for now) App component from src/App.tsx. Tailwind CSS should be wired in so utility classes are available. When I run the dev server I should see a blank page with no errors.",
+          "builds_on": []
+        },
+        {
+          "title": "Build the static form UI with Tailwind",
+          "request": "In src/App.tsx, lay out the screen: a header that says 'Submit Form' (styled as an h1), a single-line text input with a placeholder, and a 'Submit' button next to or below it. Style everything with Tailwind utility classes – centered card, nice spacing, a visible border on the input, and a coloured button. No behaviour yet, just the visual layout.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up submit to show a confirmation message",
+          "request": "In src/App.tsx, make the input controlled (React state) and when the user clicks Submit, clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'. If the input is empty, show 'Submitted: ' or just don't render the message. Keep it in the same component, no new files.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "Submitting a typed value shows the confirmation message",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello World",
+                  "input"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: Hello World"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "The input is controlled with React state",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "useState"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true,
+      "asked_jobs": [
+        3
+      ]
+    }
+  ],
+  "turned_down": [
+    {
+      "at": "2026-11-08T23:03:08.474Z",
+      "step": "checks",
+      "attempt": 1,
+      "answer": "{\"feature\":\"Front end screen with a header, a text input field and a submit button\",\"scenarios\":[{\"name\":\"Scaffold files exist and Tailwind is wired in\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I look at the project files\",\"args\":[]}],\"then\":[{\"phrase\":\"the file {string} exists\",\"args\":[\"index.html\"]},{\"phrase\":\"the file {string} exists\",\"args\":[\"src/main.tsx\"]},{\"phrase\":\"the file {string} exists\",\"args\":[\"src/App.tsx\"]},{\"phrase\":\"package.json lists the package {string}\",\"args\":[\"tailwindcss\"]}],\"job\":1},{\"name\":\"The project builds without errors\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I run the project command {string}\",\"args\":[\"bun run build\"]}],\"then\":[{\"phrase\":\"the command succeeded\",\"args\":[]}],\"job\":1},{\"name\":\"The rendered screen shows a header, an input and a submit button\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I render the component in {string}\",\"args\":[\"src/App.tsx\"]}],\"then\":[{\"phrase\":\"the page has an element {string} with the text {string}\",\"args\":[\"h1\",\"Submit Form\"]},{\"phrase\":\"the page has an element {string}\",\"args\":[\"input\"]},{\"phrase\":\"the page has an element {string} with the text {string}\",\"args\":[\"button\",\"Submit\"]}],\"job\":2},{\"name\":\"The form UI is styled with Tailwind utility classes\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I look at the project files\",\"args\":[]}],\"then\":[{\"phrase\":\"the file {string} contains {string}\",\"args\":[\"src/App.tsx\",\"border\"]}],\"job\":2},{\"name\":\"Submitting a value shows a confirmation and clears the input\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I open the component in {string}\",\"args\":[\"src/App.tsx\"]},{\"phrase\":\"I type {string} into {string}\",\"args\":[\"hello world\",\"input[type=text]\"]},{\"phrase\":\"I click the button with the text {string}\",\"args\":[\"Submit\"]}],\"then\":[{\"phrase\":\"the page contains the text {string}\",\"args\":[\"Submitted: hello world\"]},{\"phrase\":\"the field {string} has the value {string}\",\"args\":[\"input[type=text],\"]}],\"job\":3},{\"name\":\"Typing into the input updates its value (controlled component)\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I open the component in {string}\",\"args\":[\"src/App.tsx\"]},{\"phrase\":\"I type {string} into {string}\",\"args\":[\"Ada\",\"input[type=text]\"]}],\"then\":[{\"phrase\":\"the field {string} has the value {string}\",\"args\":[\"input[type=text]\",\"Ada\"]}],\"job\":3}]}",
+      "thinking": "Let me analyze the job list and create feature checks for each job.\n\n**Job 1: Scaffold Vite + React entry points**\n- Set up Vite + React + TypeScript entry\n- Add index.html that loads the React root\n- src/main.tsx that mounts App component from src/App.tsx\n- Tailwind CSS wired in\n- Running dev server shows blank page with no errors\n\nFor this job, I need to check:\n- index.html exists\n- src/main.tsx exists\n- src/App.tsx exists\n- Tailwind is wired in (package.json lists tailwindcss or similar)\n- The project builds successfully\n\n**Job 2: Build the static form UI with Tailwind**\n- Header says 'Submit Form' (h1)\n- Single-line text input with placeholder\n- 'Submit' button\n- Styled with Tailwind utility classes\n- Centered card, visible border on input, coloured button\n\nFor this job:\n- Render App.tsx and check h1 with text 'Submit Form'\n- Check there's an input element\n- Check there's a button with text 'Submit'\n- Check Tailwind classes are used (maybe check the file contains tailwind class names)\n\n**Job 3: Wire up submit to show a confirmation message**\n- Controlled input (React state)\n- On Submit click: clear input and show 'Submitted: <value>'\n- If empty, don't render message or show 'Submitted: '\n\nFor this job:\n- Open component, type text, click Submit, check confirmation message appears\n- Check input is cleared after submit\n\nLet me now write the scenarios using only the allowed steps:\n\n**Job 1 checks:**\nScenario 1a: Check files exist and project builds\n- Given: the project folder has a package.json\n- When: I look at the project files\n- Then: the file \"index.html\" exists\n- Then: the file \"src/main.tsx\" exists\n- Then: the file \"src/App.tsx\" exists\n\nScenario 1b: Check Tailwind is wired in\n- Given: the project folder has a package.json\n- When: I read the project's package.json\n- Then: package.json lists the package \"tailwindcss\"\n\nWait, I need to be careful. Let me re-read the check menu steps.\n\nStep 1: Given \"the project folder has a package.json\" - takes no values\nStep 3: When \"I look at the project files\" - takes no values\nStep 5: Then \"the file {string} exists\" - takes 1 value\nStep 9: Then \"package.json lists the package {string}\" - takes 1 value\nStep 4: When \"I run the project command {string}\" - takes 1 value\nStep 12: Then \"the command succeeded\" - takes no values\n\nFor Job 1, I could check:\n- Files exist (index.html, src/main.tsx, src/App.tsx)\n- Tailwind is in package.json\n- The project builds (run \"bun run build\" or similar)\n\nActually, let me think about what's provable. The job says \"When I run the dev server I should see a blank page with no errors.\" But I can't run a dev server (needs to be left running). However, I can run the build command.\n\nLet me write 1-2 scenarios per job.\n\n**Job 1 (2 scenarios):**\n1. Check scaffold files exist and Tailwind is listed\n2. Check the project builds successfully\n\n**Job 2 (1-2 scenarios):**\n1. Render App.tsx and check h1, input, button with Tailwind classes\n2. Maybe check specific Tailwind styling\n\n**Job 3 (1-2 scenarios):**\n1. Type text, click submit, check confirmation message\n2. Type empty, click submit, check no message (or check input cleared)\n\nLet me now write these out properly.\n\nFor Job 1, Scenario 1:\n- Given: the project folder has a package.json (step 1)\n- When: I look at the project files (step 3)\n- Then: the file \"index.html\" exists (step 5)\n- Then: the file \"src/main.tsx\" exists (step 5)\n- Then: the file \"src/App.tsx\" exists (step 5)\n- Then: package.json lists the package \"tailwindcss\" (step 9)\n\nWait, but step 9 is a \"Then\" step. Can I mix \"Then\" steps after a \"When\"? Let me re-read... The steps are Given/When/Then. I think multiple Thens are fine.\n\nActually, looking more carefully, I think I can have multiple steps in each category. Let me structure it as:\n\nScenario 1 for Job 1:\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [{\"phrase\": \"I look at the project files\", \"args\": []}]\n- then: [\n    {\"phrase\": \"the file index.html exists\", \"args\": [\"index.html\"]},\n    {\"phrase\": \"the file src/main.tsx exists\", \"args\": [\"src/main.tsx\"]},\n    {\"phrase\": \"the file src/App.tsx exists\", \"args\": [\"src/App.tsx\"]},\n    {\"phrase\": \"package.json lists the package tailwindcss\", \"args\": [\"tailwindcss\"]}\n  ]\n\nScenario 2 for Job 1:\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [{\"phrase\": \"I run the project command bun run build\", \"args\": [\"bun run build\"]}]\n- then: [{\"phrase\": \"the command succeeded\", \"args\": []}]\n\nFor Job 2:\nScenario 1:\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [{\"phrase\": \"I render the component in src/App.tsx\", \"args\": [\"src/App.tsx\"]}]\n- then: [\n    {\"phrase\": \"the page has an element h1 with the text Submit Form\", \"args\": [\"h1\", \"Submit Form\"]},\n    {\"phrase\": \"the page has an element input\", \"args\": [\"input\"]},\n    {\"phrase\": \"the page has an element button with the text Submit\", \"args\": [\"button\", \"Submit\"]}\n  ]\n\nScenario 2 for Job 2 (check Tailwind classes):\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [{\"phrase\": \"I render the component in src/App.tsx\", \"args\": [\"src/App.tsx\"]}]\n- then: [\n    {\"phrase\": \"the page has an element input with the attribute placeholder set to ...\", \"args\": [...]}\n  ]\n\nHmm, but I don't know the exact placeholder text. The job says \"a single-line text input with a placeholder\" but doesn't specify the exact text. Let me check... The job says \"a single-line text input with a placeholder\" - it doesn't give specific text. I'll just check for the input element existing.\n\nActually, for the Tailwind check, I could check that the file contains Tailwind class names. Let me use step 7: \"the file {string} contains {string}\".\n\nScenario 2 for Job 2:\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [{\"phrase\": \"I look at the project files\", \"args\": []}]\n- then: [{\"phrase\": \"the file src/App.tsx contains flex\", \"args\": [\"src/App.tsx\", \"flex\"]}]\n\nHmm, but I'm not sure what specific Tailwind classes will be used. The job says \"centered card, nice spacing, a visible border on the input, and a coloured button\". Common Tailwind classes for these would be \"flex\", \"justify-center\", \"border\", \"bg-blue-500\" or similar. But I can't be sure of the exact class names.\n\nLet me think of something more reliable. The job says \"styled as an h1\" - that's in scenario 1. For Tailwind, maybe I can check for \"border\" since the job says \"a visible border on the input\". Or \"bg-\" prefix for the coloured button.\n\nActually, let me be more conservative. I'll check for \"border\" since the job explicitly says \"a visible border on the input\".\n\nFor Job 3:\nScenario 1: Type text, click submit, check confirmation\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [\n    {\"phrase\": \"I open the component in src/App.tsx\", \"args\": [\"src/App.tsx\"]},\n    {\"phrase\": \"I type hello into input[type=text]\", \"args\": [\"hello\", \"input[type=text]\"]},\n    {\"phrase\": \"I click the button with the text Submit\", \"args\": [\"Submit\"]}\n  ]\n- then: [\n    {\"phrase\": \"the page contains the text Submitted: hello\", \"args\": [\"Submitted: hello\"]},\n    {\"phrase\": \"the field input[type=text] has the value \", \"args\": [\"input[type=text]\", \"\"]}\n  ]\n\nWait, the job says \"clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'\". So after clicking submit, the input should be empty and the message should show.\n\nScenario 2 for Job 3: Empty input\n- given: [{\"phrase\": \"the project folder has a package.json\", \"args\": []}]\n- when: [\n    {\"phrase\": \"I open the component in src/App.tsx\", \"args\": [\"src/App.tsx\"]},\n    {\"phrase\": \"I click the button with the text Submit\", \"args\": [\"Submit\"]}\n  ]\n- then: [\n    {\"phrase\": \"the page does not contain the text Submitted:\", \"args\": [\"Submitted:\"]}\n  ]\n\nWait, the job says \"If the input is empty, show 'Submitted: ' or just don't render the message.\" So it could go either way. Let me not check this case since it's ambiguous. Instead, let me check the input clearing behavior with a non-empty value.\n\nActually, re-reading: \"If the input is empty, show 'Submitted: ' or just don't render the message.\" This is ambiguous - the owner is saying either behavior is acceptable. So I should NOT write a check for the empty case since I can't determine which behavior to expect.\n\nLet me revise Job 3 to just have one scenario (or two different aspects of the same behavior).\n\nLet me finalize:\n\n**Job 1 - Scenario 1:** Check scaffold files and Tailwind dependency\n**Job 1 - Scenario 2:** Check build succeeds\n**Job 2 - Scenario 1:** Check rendered UI has h1, input, button\n**Job 2 - Scenario 2:** Check Tailwind classes in source\n**Job 3 - Scenario 1:** Type and submit, check message and cleared input\n**Job 3 - Scenario 2:** (Maybe just one scenario is enough, or I could check that the input is controlled)\n\nActually, for Job 3, I could do:\n- Scenario 1: Type \"hello world\", click Submit, check \"Submitted: hello world\" appears and input is cleared\n- Scenario 2: I could check that before clicking submit, the input has the typed value (to verify it's controlled)\n\nLet me go with 1-2 per job as instructed. Let me do 2 for job 1, 1-2 for job 2, 1-2 for job 3.\n\nLet me finalize my JSON:",
+      "reason": "the feature checks do not fit the scenario form: Scenario \"Submitting a value shows a confirmation and clears the input\", Then step \"the field {string} has the value {string}\": this phrase has 2 {placeholders}, so it takes exactly 2 values, but 1 was given."
+    },
+    {
+      "at": "2026-11-08T23:06:05.601Z",
+      "step": "checks",
+      "attempt": 2,
+      "answer": "{\"feature\":\"Front end screen with a header a text input field and a…\",\"scenarios\":[{\"name\":\"Submitting a value shows the confirmation and clears the input\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I open the component in {string}\",\"args\":[\"src/App.tsx\"]},{\"phrase\":\"I type {string} into {string}\",\"args\":[\"Hello World\",\"input\"]},{\"phrase\":\"I click the button with the text {string}\",\"args\":[\"Submit\"]}],\"then\":[{\"phrase\":\"the page contains the text {string}\",\"args\":[\"Submitted: Hello World\"]},{\"phrase\":\"the field {string} has the value {string}\",\"args\":[\"input\",\"\"]}],\"job\":3},{\"name\":\"The input is wired to React state for controlled behaviour\",\"label\":\"new\",\"given\":[{\"phrase\":\"the project folder has a package.json\",\"args\":[]}],\"when\":[{\"phrase\":\"I look at the project files\",\"args\":[]}],\"then\":[{\"phrase\":\"the file {string} contains {string}\",\"args\":[\"src/App.tsx\",\"useState\"]},{\"phrase\":\"the file {string} contains {string}\",\"args\":[\"src/App.tsx\",\"onChange\"]}],\"job\":3}]}",
+      "thinking": "Let me analyze what I need to do:\n\n1. Write feature checks for job 3 only\n2. Job 3: \"Wire up submit to show a confirmation message: In src/App.tsx, make the input controlled (React state) and when the user clicks Submit, clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'. If the input is empty, show 'Submitted: ' or just don't render the message. Keep it in the same component, no new files.\"\n\nThe check menu gives me steps I can use. I need to write 1-2 scenarios for job 3.\n\nLet me think about what I can check for job 3:\n\nThe key behaviors of job 3:\n- Input is controlled (React state)\n- When user clicks Submit, input is cleared\n- A confirmation line shows \"Submitted: <value>\"\n- If input is empty, show \"Submitted: \" or don't render the message\n\nAvailable steps that are relevant:\n- \"I open the component in {string}\" - opens component in simulated browser\n- \"I type {string} into {string}\" - types text into a field\n- \"I click the button with the text {string}\" - clicks a button\n- \"the field {string} has the value {string}\" - checks field value\n- \"the page contains the text {string}\" - checks page text\n- \"the file {string} contains {string}\" - checks file content\n\nLet me write scenarios:\n\nScenario 1: Submitting a value shows confirmation and clears the input\n- Given the project folder has a package.json\n- When I open the component in \"src/App.tsx\"\n- When I type \"Hello World\" into \"input\"\n- When I click the button with the text \"Submit\"\n- Then the page contains the text \"Submitted: Hello World\"\n- And the field \"input\" has the value \"\"\n\nWait, the \"the field {string} has the value {string}\" takes 2 values. So I need to give 2 args. The selector and the value. So \"input\" and \"\" would work.\n\nActually, let me re-read the error message: \"Then step \"the field {string} has the value {string}\": this phrase has 2 {placeholders}, so it takes exactly 2 values, but 1 was given.\"\n\nSo I need to make sure I give exactly 2 values for that step. Let me be careful.\n\nStep 35: \"the field {string} has the value {string}\" - takes 2 values (args: 2 strings). So I need args: [\"input\", \"\"].\n\nLet me write two scenarios:\n\nScenario 1: \"Submitting a value shows the confirmation message and clears the input\"\n- Given: the project folder has a package.json\n- When: I open the component in \"src/App.tsx\"\n- When: I type \"Hello World\" into \"input\"\n- When: I click the button with the text \"Submit\"\n- Then: the page contains the text \"Submitted: Hello World\"\n- And: the field \"input\" has the value \"\"\n\nScenario 2: \"Submitting an empty input does not show a confirmation with a value\"\n- Given: the project folder has a package.json\n- When: I open the component in \"src/App.tsx\"\n- When: I click the button with the text \"Submit\"\n- Then: the page contains the text \"Submitted:\"\n\nWait, the spec says \"If the input is empty, show 'Submitted: ' or just don't render the message.\" So either behavior is acceptable. Let me check for \"Submitted:\" which would cover both cases... actually no. If they don't render the message, then \"Submitted:\" won't be on the page. Let me think about this differently.\n\nActually, the spec says \"show 'Submitted: ' or just don't render the message\" - so either is fine. I can't easily check for \"either of two things\" with the available steps. Let me focus on the positive case instead.\n\nLet me reconsider scenario 2. Maybe I should check that the file contains the controlled input pattern (useState, onChange, etc.) to verify it's actually controlled state.\n\nActually, let me think about what's provable:\n\nFor job 3, the key things are:\n1. When you type something and click submit, you see \"Submitted: <value>\"\n2. The input is cleared after submit\n3. The input is controlled (uses React state)\n\nLet me write:\n\nScenario 1: \"Submitting a value shows the confirmation and clears the input\" (job 3)\n- Given: the project folder has a package.json\n- When: I open the component in \"src/App.tsx\"\n- When: I type \"Hello World\" into \"input\"\n- When: I click the button with the text \"Submit\"\n- Then: the page contains the text \"Submitted: Hello World\"\n- And: the field \"input\" has the value \"\"\n\nScenario 2: \"The input is wired to React state for controlled behaviour\" (job 3)\n- Given: the project folder has a package.json\n- When: I look at the project files\n- Then: the file \"src/App.tsx\" contains \"useState\"\n- And: the file \"src/App.tsx\" contains \"onChange\"\n\nThese seem reasonable and provable. Let me make sure all steps are from the check menu.\n\nStep 1: \"the project folder has a package.json\" - ✓ (step 1)\nStep 30: \"I open the component in {string}\" - ✓ (step 30)\nStep 32: \"I type {string} into {string}\" - ✓ (step 32)\nStep 34: \"I click the button with the text {string}\" - ✓ (step 34)\nStep 21: \"the page contains the text {string}\" - ✓ (step 21)\nStep 35: \"the field {string} has the value {string}\" - ✓ (step 35) - needs 2 args\nStep 3: \"I look at the project files\" - ✓ (step 3)\nStep 7: \"the file {string} contains {string}\" - ✓ (step 7) - needs 2 args\n\nAll good. Let me format the JSON.",
+      "reason": "the feature checks do not fit the scenario form: Scenario \"Submitting a value shows the confirmation and clears the input\", step \"Then the field {string} has the value {string}\": \"\" is not usable text; use one line of text, not empty, at most 200 characters"
+    }
+  ],
+  "plan": {
+    "too_big": false,
+    "title": "Submit Form screen with header, input, and confirmation",
+    "jobs": [
+      {
+        "title": "Scaffold Vite + React entry points",
+        "request": "Set up the Vite + React + TypeScript entry so the app actually boots: add an index.html that loads the React root, and a src/main.tsx that mounts an (empty for now) App component from src/App.tsx. Tailwind CSS should be wired in so utility classes are available. When I run the dev server I should see a blank page with no errors.",
+        "builds_on": []
+      },
+      {
+        "title": "Build the static form UI with Tailwind",
+        "request": "In src/App.tsx, lay out the screen: a header that says 'Submit Form' (styled as an h1), a single-line text input with a placeholder, and a 'Submit' button next to or below it. Style everything with Tailwind utility classes – centered card, nice spacing, a visible border on the input, and a coloured button. No behaviour yet, just the visual layout.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up submit to show a confirmation message",
+        "request": "In src/App.tsx, make the input controlled (React state) and when the user clicks Submit, clear the input and show a small confirmation line below it that reads 'Submitted: <whatever they typed>'. If the input is empty, show 'Submitted: ' or just don't render the message. Keep it in the same component, no new files.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "Scaffold files exist and Tailwind is wired in",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "tailwindcss"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The project builds without errors",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I run the project command {string}",
+              "args": [
+                "bun run build"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the command succeeded",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "The rendered screen shows a header, an input and a submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "h1",
+                "Submit Form"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The form UI is styled with Tailwind utility classes",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "border"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submitting a typed value shows the confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello World",
+                "input"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello World"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The input is controlled with React state",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "useState"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field and a submit button\n\n  Scenario: Scaffold files exist and Tailwind is wired in\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"index.html\" exists\n    And the file \"src/main.tsx\" exists\n    And the file \"src/App.tsx\" exists\n    And package.json lists the package \"tailwindcss\"\n\n  Scenario: The project builds without errors\n    Given the project folder has a package.json\n    When I run the project command \"bun run build\"\n    Then the command succeeded\n\n  Scenario: The rendered screen shows a header, an input and a submit button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"h1\" with the text \"Submit Form\"\n    And the page has an element \"input\"\n    And the page has an element \"button\" with the text \"Submit\"\n\n  Scenario: The form UI is styled with Tailwind utility classes\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.tsx\" contains \"border\"\n\n  Scenario: Submitting a typed value shows the confirmation message\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"Hello World\" into \"input\"\n    And I click the button with the text \"Submit\"\n    Then the page contains the text \"Submitted: Hello World\"\n\n  Scenario: The input is controlled with React state\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.tsx\" contains \"useState\"\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field and a submit button\n\nScenario: Scaffold files exist and Tailwind is wired in (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"index.html\" exists\n  And the file \"src/main.tsx\" exists\n  And the file \"src/App.tsx\" exists\n  And package.json lists the package \"tailwindcss\"\n\nScenario: The project builds without errors (new)\n  Given the project folder has a package.json\n  When I run the project command \"bun run build\"\n  Then the command succeeded\n\nScenario: The rendered screen shows a header, an input and a submit button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"h1\" with the text \"Submit Form\"\n  And the page has an element \"input\"\n  And the page has an element \"button\" with the text \"Submit\"\n\nScenario: The form UI is styled with Tailwind utility classes (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.tsx\" contains \"border\"\n\nScenario: Submitting a typed value shows the confirmation message (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"Hello World\" into \"input\"\n  And I click the button with the text \"Submit\"\n  Then the page contains the text \"Submitted: Hello World\"\n\nScenario: The input is controlled with React state (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.tsx\" contains \"useState\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "branch": "ken-code/feature-6c3fc006-e4ad-4847-860a-1b41b42e598c",
+  "base_commit": "3f7bb6b8fbb729b0e152f6a0a844388a1f85ed20",
+  "plan_approved_at": "2026-11-08T23:09:12.472Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "38c43666-3a84-4aa9-981f-c321a2322bfb",
+      "title": "Scaffold Vite + React entry points"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "38c43666-3a84-4aa9-981f-c321a2322bfb",
+      "planned_request": "Set up the Vite + React + TypeScript entry so the app actually boots: add an index.html that loads the React root, and a src/main.tsx that mounts an (empty for now) App component from src/App.tsx. Tailwind CSS should be wired in so utility classes are available. When I run the dev server I should see a blank page with no errors.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework or approach should the screen use?\nA: React (Vite + React + TypeScript)\nQ: What should happen when the user clicks the submit button?\nA: Display a confirmation message on the page (e.g. 'Submitted: <value>')\nQ: What text should appear in the header?\nA: A generic title like 'Submit Form' or 'Quick Entry'\nQ: How should the screen be styled?\nA: Tailwind CSS utility classes\n\nApproved job list:\n1. Scaffold Vite + React entry points - next\n2. Build the static form UI with Tailwind - not made yet\n3. Wire up submit to show a confirmation message - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Add the Vite + React + TypeScript boot files so the dev server actually runs. I need a vite.config.ts with the React plugin, an index.html at the project root that loads src/main.tsx, a src/main.tsx that mounts an App component, and a src/App.tsx that just returns a blank div for now. Add the missing deps (react, react-dom, vite, @vitejs/plugin-react, tailwindcss, postcss, autoprefixer) to package.json and wire up Tailwind so utility classes work. When I run the dev server I should see a blank white page with no console errors.",
+      "at": "2026-11-08T23:10:13.679Z"
+    }
+  ]
+}

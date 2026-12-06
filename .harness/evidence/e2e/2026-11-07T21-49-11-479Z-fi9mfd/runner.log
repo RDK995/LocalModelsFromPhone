@@ -1,0 +1,2 @@
+2026-11-07T21:49:11.799Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-07T22:10:32.686Z the run failed: job f356819d-3673-47d8-b3d9-af3586d1d4e2 became stuck: The step definitions failed their checks 4 times; the last failure was the step matching check.; the feature became paused: Job 1 (Set up Vite and HTML entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the step matching check.

@@ -1,0 +1,4 @@
+{
+  "milestone": null,
+  "stop": "The fix would let the test runner say yes when a job asks to install a package. But two existing runner tests check that the runner never uses the 'allow package' step: it is on their list of steps the runner must never take, and missing from their list of steps it may take. Making this fix means changing what those tests check, which the loop's rules say must go back to the owner instead of being done automatically."
+}

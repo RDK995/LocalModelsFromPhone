@@ -1,0 +1,25 @@
+{
+  "feature": "e2e-word-count",
+  "pass": true,
+  "reason": "the feature reached done with no refusal and no scripted-model failure",
+  "durationMs": 7354,
+  "port": 51596,
+  "refusals": [],
+  "modelFailures": [],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "job checks": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "job plan": 0,
+    "worker turns": 0,
+    "scenario review": 0
+  },
+  "runner": {
+    "pass": true,
+    "reason": "the feature is done with all 1 planned jobs approved",
+    "featureId": "6ad68cb3-eabb-4353-8905-788171894935"
+  }
+}

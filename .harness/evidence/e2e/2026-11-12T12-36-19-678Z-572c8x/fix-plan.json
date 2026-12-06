@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzt",
+  "phone_update": "The planning step will now refuse a plan where one job only adds tests for work an earlier job already built, and ask for those test cases to go into the earlier job instead. And if a job turns out to be already fully done when it starts, because its checks already pass, it will be closed as done and the feature will carry on. That should stop the word-count test getting stuck on a second job that has nothing left to do.",
+  "resume_ok": false,
+  "resume_reason": "fault is in feature_plan, before the resume point",
+  "fault_stage": "feature_plan"
+}

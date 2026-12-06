@@ -1,0 +1,14 @@
+{"step":"feature questions","keys":"enough,questions","reply":"01-feature-questions-1.json","at":"2026-11-16T18:21:23.058Z"}
+{"step":"feature questions","keys":"enough,questions","reply":"02-feature-questions-2.json","at":"2026-11-16T18:21:23.107Z"}
+{"step":"feature plan","keys":"too_big,title,jobs,reason,suggested_split","reply":"03-feature-plan.json","at":"2026-11-16T18:21:23.110Z"}
+{"step":"job checks","keys":"feature,scenarios","reply":"04-job-checks.json","at":"2026-11-16T18:21:23.114Z"}
+{"step":"job request rewrite","keys":"request","reply":"05a-job-request.json","at":"2026-11-16T18:21:24.078Z"}
+{"step":"job questions","keys":"questions","reply":"05-job-questions.json","at":"2026-11-16T18:21:24.081Z"}
+{"step":"scenario proposal","keys":"feature,scenarios,not_checked","reply":"06-scenario-proposal.json","at":"2026-11-16T18:21:24.085Z"}
+{"step":"scenario review","keys":"verdict,reasons","reply":"06a-scenario-review.json","at":"2026-11-16T18:21:24.087Z"}
+{"step":"job plan","keys":"tasks","reply":"07-job-plan.json","at":"2026-11-16T18:21:25.638Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"08-worker-turn-1.json","at":"2026-11-16T18:21:25.647Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"09-worker-turn-2.json","at":"2026-11-16T18:21:27.603Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"10-worker-turn-3.json","at":"2026-11-16T18:21:28.201Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"11-worker-turn-4.json","at":"2026-11-16T18:21:28.716Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"12-worker-turn-5.json","at":"2026-11-16T18:21:29.545Z"}

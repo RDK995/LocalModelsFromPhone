@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-15T10-36-12-123Z-j390un__6a5a2b45__t0-a1",
+  "run_id": "2026-11-15T10-36-12-123Z-j390un",
+  "job_id": "6a5a2b45-1d62-43f2-84a0-e2b9e437186c",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-15T11:05:10.021Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { render, screen, fireEvent } from \"@testing-library/react\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  test(\"renders a header\", () => {\n    render(<App />);\n    const header = screen.getByRole(\"heading\", { level: 1 });\n    expect(header).toBeDefined();\n  });\n\n  test(\"renders a text input field\", () => {\n    render(<App />);\n    const input = screen.getByRole(\"textbox\");\n    expect(input).toBeDefined();\n  });\n\n  test(\"tracks text input value with useState\", () => {\n    render(<App />);\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    fireEvent.change(input, { target: { value: \"hello world\" } });\n    expect(input.value).toBe(\"hello world\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-6a5a2b45-1d62-43f2-84a0-e2b9e437186c.feature",
+    "features/job-aa692f68-7314-4347-b950-d6d6320e17e5.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

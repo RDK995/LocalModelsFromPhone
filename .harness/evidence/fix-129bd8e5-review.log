@@ -1,0 +1,119 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsCheckMenu.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+src/http/jobsMenuStepMoved.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+src/http/featureRetryKeepsChecks.test.ts:
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-AC1: the new try carries the approved checks exactly, proposes nothing, waits for no approval and runs its step definitions with fresh attempts [60024.26ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:165:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:287:33)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-AC1: with a note the new try still carries the checks, the note reaches its calls and does not reopen the checks; a third try carries the most recent set [60008.36ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-AC1: after an earlier try used its 4 step-definition attempts and its send-back, the carried new try gets 4 fresh attempts and its own send-back [60022.29ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:165:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:359:33)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-AC2: with no earlier try approved, the new try proposes as before and waits for approval [60008.01ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:165:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:370:33)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-AC2: a carried new try is rewritten and asks its questions first; once answered it is queued with the carried checks and makes no proposal [60014.57ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-AC3: re-plan the rest on a paused job with approved checks makes a fresh proposal for its new job and carries no checks [60029.37ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:165:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:444:33)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-C1: a try again of a replanned job that had no approved checks of its own does not carry the checks of the pre-replan job [60016.42ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:136:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetryKeepsChecks.test.ts:466:33)
+(fail) a retry keeps the approved checks (M63zg-T1, FR132) > M63zg-C1: a try again after a re-plan still carries the checks the replanned job itself had approved [60009.98ms]
+
+ 101 pass
+ 8 fail
+ 487 expect() calls
+Ran 109 tests across 8 files. [503.22s]

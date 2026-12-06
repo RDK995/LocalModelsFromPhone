@@ -1,0 +1,92 @@
+{
+  "id": "2026-11-17T01-56-54-302Z-r8vdg2__d3b0839b__plan-1",
+  "run_id": "2026-11-17T01-56-54-302Z-r8vdg2",
+  "job_id": "d3b0839b-b8fc-4bb4-8ec5-87a7dd325cf5",
+  "step": "plan",
+  "at": "2026-11-17T02:46:11.806Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the CLI entry point and integration test\",\n      \"files\": [\n        \"src/index.ts\",\n        \"src/index.test.ts\"\n      ],\n      \"scenarios\": [\n        \"CLI integration file\",\n        \"CLI integration test\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "CLI integration file",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/index.ts"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "CLI integration test",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I run the project command {string}",
+            "args": [
+              "bun run test"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the command succeeded",
+            "args": []
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "CLI integration file",
+      "CLI integration test"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-d3b0839b-b8fc-4bb4-8ec5-87a7dd325cf5.feature",
+      "features/job-d5f72e89-da0d-45b4-8392-09eb170dbae9.feature",
+      "features/job-d95c46b2-c729-422a-99ab-b84644c0bd56.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/cli.test.ts",
+      "src/cli.ts",
+      "src/word-counter.test.ts",
+      "src/word-counter.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

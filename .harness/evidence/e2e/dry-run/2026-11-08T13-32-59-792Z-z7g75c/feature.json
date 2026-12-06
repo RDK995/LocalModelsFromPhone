@@ -1,0 +1,346 @@
+{
+  "id": "0396c927-e7ac-48cf-9a8c-426eb3161d39",
+  "project": "e2e-word-count",
+  "language": "typescript",
+  "description": "A small word-count tool with no screen: it counts the words in a text given to it, with tests",
+  "title": "Shout option",
+  "state": "paused",
+  "created_at": "2026-11-08T13:32:59.949Z",
+  "updated_at": "2026-11-08T13:33:00.216Z",
+  "model_calls": [
+    {
+      "at": "2026-11-08T13:32:59.953Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 0,
+        "load_duration": 0,
+        "prompt_eval_count": 470,
+        "prompt_eval_duration": 470000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T13:33:00.005Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 66,
+        "prompt_eval_duration": 66000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T13:33:00.057Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 587,
+        "prompt_eval_duration": 587000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T13:33:00.060Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 1994,
+        "prompt_eval_duration": 1994000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T13:33:00.210Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 368,
+        "prompt_eval_duration": 368000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which style?",
+      "options": [
+        {
+          "label": "First choice",
+          "suggested": false
+        },
+        {
+          "label": "Second choice",
+          "suggested": true
+        }
+      ],
+      "round": 1,
+      "answer": "First choice"
+    },
+    {
+      "question": "Anything else?",
+      "options": [
+        {
+          "label": "First choice",
+          "suggested": false
+        },
+        {
+          "label": "Second choice",
+          "suggested": true
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-08T13:32:59.954Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 0,
+        "load_duration": 0,
+        "prompt_eval_count": 470,
+        "prompt_eval_duration": 470000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-08T13:33:00.002Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-08T13:33:00.005Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 66,
+        "prompt_eval_duration": 66000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-08T13:33:00.054Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-08T13:33:00.057Z",
+    "title": "Shout option",
+    "jobs": [
+      {
+        "title": "Job 1",
+        "request": "Do the change number 1",
+        "builds_on": []
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Shout loudly at Ann",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/greet.ts",
+                "toUpperCase"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      }
+    ],
+    "feature_title": "Shout option"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Shout option",
+    "jobs": [
+      {
+        "title": "Job 1",
+        "request": "Do the change number 1",
+        "builds_on": []
+      }
+    ],
+    "checks": {
+      "feature": "Shout option",
+      "scenarios": [
+        {
+          "name": "Shout loudly at Ann",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/greet.ts",
+                "toUpperCase"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Shout option\n\n  Scenario: Shout loudly at Ann\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/greet.ts\" contains \"toUpperCase\"\n",
+    "checks_text": "Feature: Shout option\n\nScenario: Shout loudly at Ann (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/greet.ts\" contains \"toUpperCase\"\n",
+    "check_jobs": [
+      1
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-08T13:33:00.061Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Job 1",
+          "request": "Do the change number 1",
+          "builds_on": []
+        }
+      ],
+      "answer": {
+        "feature": "Shout option",
+        "scenarios": [
+          {
+            "name": "Shout loudly at Ann",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/greet.ts",
+                  "toUpperCase"
+                ]
+              }
+            ],
+            "job": 1
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-0396c927-e7ac-48cf-9a8c-426eb3161d39",
+  "base_commit": "2a45176cae58ee8fc857049a0b9153b5458ccbb1",
+  "plan_approved_at": "2026-11-08T13:33:00.142Z",
+  "progress": "job 1 of 1",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "c391f031-4059-40d8-8005-f60c359ef253",
+      "title": "Job 1",
+      "outcome": "stuck",
+      "ended_at": "2026-11-08T13:33:00.216Z",
+      "stopped_reason": "Stuck: The model gave no usable scenario proposal in 3 attempts."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "c391f031-4059-40d8-8005-f60c359ef253",
+      "planned_request": "Do the change number 1",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nA small word-count tool with no screen: it counts the words in a text given to it, with tests\n\nQ: Which style?\nA: First choice\n\nApproved job list:\n1. Job 1 - next\n\nThis is the feature's first job.",
+      "rewritten_request": "Make greet() able to shout",
+      "at": "2026-11-08T13:33:00.211Z"
+    }
+  ],
+  "pause_reason": "Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.",
+  "paused_job": {
+    "index": 1,
+    "job_id": "c391f031-4059-40d8-8005-f60c359ef253",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "skip",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

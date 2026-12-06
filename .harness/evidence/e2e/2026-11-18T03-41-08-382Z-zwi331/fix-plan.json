@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzo",
+  "phone_update": "The checks will get a proper way to say that an item on the screen has no such setting, such as no hint text in a text box. When a check wrongly says a setting equals the word false to mean it is missing, the server will now turn it into the right check by itself before it is reviewed. This should stop the text box job from getting stuck on a check that could never pass, and the same test will run again once the fix is built.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

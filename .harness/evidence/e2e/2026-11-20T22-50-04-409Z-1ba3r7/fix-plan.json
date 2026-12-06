@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzy",
+  "phone_update": "The list screen test got stuck because two of its checks tried to click buttons using a made-up kind of address that a web page can never match, so no code could ever pass them. The server will now turn that kind of address down when the checks are first written and point to the proper way to click a button by its words. If one is already locked in, the server will stop that job straight away instead of wasting every try on it.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

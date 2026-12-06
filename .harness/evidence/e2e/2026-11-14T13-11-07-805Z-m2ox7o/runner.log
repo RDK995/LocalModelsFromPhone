@@ -1,0 +1,3 @@
+2026-11-14T13:11:08.126Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-14T13:31:24.809Z job 71a068fb-77e3-48dc-b481-fc551114ce36 asked question 0 "How should the header content be structured in the layout?"; the runner picked option 0 "Simple title text only"
+2026-11-14T14:19:24.521Z the run failed: nothing in the feature's or current job's record changed for 45 minutes

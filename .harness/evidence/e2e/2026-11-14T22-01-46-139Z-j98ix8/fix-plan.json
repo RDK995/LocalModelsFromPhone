@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzq",
+  "phone_update": "When an earlier step has already half built a task's work, the task will now go straight to fixing the one page check that is still failing, instead of having its new test rejected over and over. When a test is still rejected, the model will be told exactly what is missing. This should stop the front end screen test from getting stuck the way it did. The change that would have stopped setup steps from building later steps' work is left out, as you chose.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

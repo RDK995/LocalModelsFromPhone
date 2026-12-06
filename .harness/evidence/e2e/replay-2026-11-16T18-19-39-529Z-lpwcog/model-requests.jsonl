@@ -1,0 +1,6 @@
+{"step":"feature questions","keys":"enough,questions","reply":"01-feature-questions-1.json","at":"2026-11-16T18:19:39.875Z"}
+{"step":"feature questions","keys":"enough,questions","reply":"02-feature-questions-2.json","at":"2026-11-16T18:19:39.923Z"}
+{"step":"feature plan","keys":"too_big,title,jobs,reason,suggested_split","reply":"03-feature-plan.json","at":"2026-11-16T18:19:39.927Z"}
+{"step":"job checks","keys":"feature,scenarios","reply":"04-job-checks.json","at":"2026-11-16T18:19:39.931Z"}
+{"step":null,"keys":"request","reply":null,"failure":"unexpected step: no step matches keys \"request\"","at":"2026-11-16T18:19:41.100Z"}
+{"step":null,"keys":"request","reply":null,"failure":"unexpected step: no step matches keys \"request\"","at":"2026-11-16T18:19:41.102Z"}

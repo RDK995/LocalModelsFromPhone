@@ -2924,3 +2924,40 @@ One entry per run. Written by the coordinating session. Dry-run entries live in 
 - Date: 2026-11-21T00:45:08.269Z
 - Step: diagnose attempt 1: finished
 - Phone update (problem): sent: The list screen run failed on its second job: the app's add-item code was right and passed its own tests, but the screen check kept seeing the page as first drawn, with no item added. The likely cause is our own check code: when it opens a whole page, it takes its picture before the app has finished updating after the typing and the click. Five tries, a split and one stand-in answer to retry all hit the same wall. The fix is to let the page finish updating before the check looks, and to point at the check instead of asking for another retry when this happens.
+- Step: plan-fix attempt 1: finished
+- Phone update (fix): sent: The list screen test got stuck because the screen check looked at the page before it had finished updating after typing and clicking, so it never saw the added item even though the app was right. The fix makes that check wait for the page to settle before it looks. It also stops offering question choices the system cannot act on, and stops the work with a clear reason when the same check keeps failing the same way. The same test runs again once this is built.
+- Step: build attempt 1: finished
+- Step: review attempt 1: finished
+- Step: restart attempt 1: finished
+
+## Replay 26
+- Round: 5
+- Feature: e2e-list-screen
+- Run id: replay-2026-11-21T01-13-34-899Z-31vvpv
+- Run folder: .harness/evidence/e2e/replay-2026-11-21T01-13-34-899Z-31vvpv/
+- Code commit: 5f472f2af1f547acc81fcc2ec507883311cbb737
+- Result: pass
+- Duration: 10.8 s
+- Replay's reason: the feature reached done with no refusal and no scripted-model failure
+- Diagnosis: -
+- Fix milestone: -
+- Date: 2026-11-21T01:13:46.026Z
+
+## Run 114
+- Round: 5
+- Feature: e2e-list-screen
+- Run id: 2026-11-21T01-13-46-154Z-lfw7h0
+- Run folder: .harness/evidence/e2e/2026-11-21T01-13-46-154Z-lfw7h0/
+- Code commit: 5f472f2af1f547acc81fcc2ec507883311cbb737
+- Result: fail
+- Runner's reason: FAIL e2e-list-screen (feature bcc8f081-c03e-4306-87ad-a4b47f821a8e): job 338492ba-9d9e-4e3b-8087-b8d486553acd became stuck: The approved check "Verify basic HTML structure" failed twice at the same step "Then the page has an element "input" with the attribute "type" set to "text"" with the same message "AssertionError [ERR_ASSERTION]: the page has an element "input" with the attribute "type" set to "text": the page has no "input" element"; it cannot be passed by changing the code.; the feature became paused: Job 1 (Create HTML structure) is stuck: The approved check "Verify basic HTML structure" failed twice at the same step "Then the page has an element "input" with the attribute "type" set to "text"" with the same message "AssertionError [ERR_ASSERTION]: the page has an element "input" with the attribute "type" set to "text": the page has no "input" element"; it cannot be passed by changing the code.
+- Diagnosis: .harness/evidence/e2e/2026-11-21T01-13-46-154Z-lfw7h0/diagnosis.md
+- Question to owner (word for word): -
+- Owner's answer (word for word): -
+- Question 2 to owner (word for word): -
+- Owner's answer 2 (word for word): -
+- Fix milestone: -
+- Date: 2026-11-21T01:50:44.038Z
+- Step: diagnose attempt 1: finished
+- Phone update (problem): sent: The list screen test stopped on its first piece of work, building the screen's basic layout. The check opened the web page and looked for a text box, but the page never loaded the screen the model was building, because the small linking file that joins the two was never on the list of files the model was allowed to change. The model tried four times and ended up deleting the link instead, so the same failure repeated and the run stopped. The fix is for the server to add that linking file, or write a ready-made one, whenever a check opens a page for a screen.
+- Loop ended (last entry only): round limit 5 reached, 2026-11-21T01:52:36.765Z

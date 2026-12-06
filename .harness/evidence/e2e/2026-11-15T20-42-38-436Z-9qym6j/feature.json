@@ -1,0 +1,720 @@
+{
+  "id": "0b212472-3cb8-4e7a-bf6d-12487485cda2",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front end screen with input and alert",
+  "state": "paused",
+  "created_at": "2026-11-15T20:42:39.375Z",
+  "updated_at": "2026-11-15T21:14:56.098Z",
+  "model_calls": [
+    {
+      "at": "2026-11-15T20:43:59.006Z",
+      "line": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 58662,
+        "load_duration": 300986542,
+        "prompt_eval_count": 586,
+        "prompt_eval_duration": 3341705000,
+        "eval_count": 323,
+        "eval_duration": 25770814000,
+        "thinking_chars": 1044,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-15T20:47:06.726Z",
+      "line": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 186568,
+        "load_duration": 358096167,
+        "prompt_eval_count": 1752,
+        "prompt_eval_duration": 1734122000,
+        "eval_count": 192,
+        "eval_duration": 21032264000,
+        "thinking_chars": 4854,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-15T20:49:53.766Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 165991,
+        "load_duration": 341530708,
+        "prompt_eval_count": 1659,
+        "prompt_eval_duration": 822438000,
+        "eval_count": 215,
+        "eval_duration": 20703309000,
+        "thinking_chars": 4339,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-15T20:57:10.566Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 436780,
+        "load_duration": 342396708,
+        "prompt_eval_count": 4852,
+        "prompt_eval_duration": 1117200000,
+        "eval_count": 640,
+        "eval_duration": 98177592000,
+        "thinking_chars": 6671,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-15T20:57:53.792Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 41012,
+        "load_duration": 344189833,
+        "prompt_eval_count": 682,
+        "prompt_eval_duration": 3754241000,
+        "eval_count": 36,
+        "eval_duration": 2990665000,
+        "thinking_chars": 1178,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which frontend framework should be used for this screen?",
+      "options": [
+        {
+          "label": "React",
+          "suggested": true
+        },
+        {
+          "label": "Vue",
+          "suggested": false
+        },
+        {
+          "label": "Vanilla TypeScript",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React"
+    },
+    {
+      "question": "What is the expected behavior when the submit button is clicked?",
+      "options": [
+        {
+          "label": "Display the input value in an alert",
+          "suggested": true
+        },
+        {
+          "label": "Log the value to the console",
+          "suggested": false
+        },
+        {
+          "label": "Send a POST request to an API",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Display the input value in an alert"
+    },
+    {
+      "question": "Which styling method should be applied?",
+      "options": [
+        {
+          "label": "Tailwind CSS",
+          "suggested": true
+        },
+        {
+          "label": "CSS Modules",
+          "suggested": false
+        },
+        {
+          "label": "Plain CSS",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Tailwind CSS"
+    },
+    {
+      "question": "Which build tool or framework variant should be used?",
+      "options": [
+        {
+          "label": "Vite",
+          "suggested": true
+        },
+        {
+          "label": "Next.js",
+          "suggested": false
+        },
+        {
+          "label": "Create React App",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should the input field have any validation before submission?",
+      "options": [
+        {
+          "label": "Prevent empty submissions",
+          "suggested": true
+        },
+        {
+          "label": "No validation",
+          "suggested": false
+        },
+        {
+          "label": "Specific format (e.g., email)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What layout style should be used for the screen?",
+      "options": [
+        {
+          "label": "Centered card",
+          "suggested": true
+        },
+        {
+          "label": "Top-aligned simple list",
+          "suggested": false
+        },
+        {
+          "label": "Full-screen split",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-15T20:43:59.008Z",
+      "call": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 58662,
+        "load_duration": 300986542,
+        "prompt_eval_count": 586,
+        "prompt_eval_duration": 3341705000,
+        "eval_count": 323,
+        "eval_duration": 25770814000,
+        "thinking_chars": 1044,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-15T20:44:00.148Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-15T20:47:06.727Z",
+      "call": {
+        "step": "feature_question",
+        "model": "gemma4:31b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 186568,
+        "load_duration": 358096167,
+        "prompt_eval_count": 1752,
+        "prompt_eval_duration": 1734122000,
+        "eval_count": 192,
+        "eval_duration": 21032264000,
+        "thinking_chars": 4854,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-15T20:47:07.765Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-15T20:49:53.779Z",
+    "title": "Front end screen with input and alert",
+    "jobs": [
+      {
+        "title": "Create static UI layout",
+        "request": "Create a React component in src/App.tsx that includes a header, a text input field, and a submit button, styled with Tailwind CSS.",
+        "builds_on": []
+      },
+      {
+        "title": "Implement input state",
+        "request": "Add state management to src/App.tsx to track the value of the text input field.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Implement submit alert",
+        "request": "Add a click handler to the submit button in src/App.tsx that displays the current input value in an alert.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Static UI layout includes header, input, and button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Input state tracks typed values",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello React",
+                "input[type=text]"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                "Hello React"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submit button implementation contains alert call",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "alert"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, text input, and submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front end screen with input and alert",
+    "jobs": [
+      {
+        "title": "Create static UI layout",
+        "request": "Create a React component in src/App.tsx that includes a header, a text input field, and a submit button, styled with Tailwind CSS.",
+        "builds_on": []
+      },
+      {
+        "title": "Implement input state",
+        "request": "Add state management to src/App.tsx to track the value of the text input field.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Implement submit alert",
+        "request": "Add a click handler to the submit button in src/App.tsx that displays the current input value in an alert.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, text input, and submit button",
+      "scenarios": [
+        {
+          "name": "Static UI layout includes header, input, and button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "header"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Input state tracks typed values",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello React",
+                "input[type=text]"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                "Hello React"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submit button implementation contains alert call",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "alert"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, text input, and submit button\n\n  Scenario: Static UI layout includes header, input, and button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"header\"\n    And the page has an element \"input\"\n    And the page has an element \"button\"\n\n  Scenario: Input state tracks typed values\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"Hello React\" into \"input[type=text]\"\n    Then the field \"input[type=text]\" has the value \"Hello React\"\n\n  Scenario: Submit button implementation contains alert call\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.tsx\" contains \"alert\"\n",
+    "checks_text": "Feature: Front end screen with a header, text input, and submit button\n\nScenario: Static UI layout includes header, input, and button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"header\"\n  And the page has an element \"input\"\n  And the page has an element \"button\"\n\nScenario: Input state tracks typed values (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"Hello React\" into \"input[type=text]\"\n  Then the field \"input[type=text]\" has the value \"Hello React\"\n\nScenario: Submit button implementation contains alert call (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.tsx\" contains \"alert\"\n",
+    "check_jobs": [
+      1,
+      2,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-15T20:57:10.576Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Create static UI layout",
+          "request": "Create a React component in src/App.tsx that includes a header, a text input field, and a submit button, styled with Tailwind CSS.",
+          "builds_on": []
+        },
+        {
+          "title": "Implement input state",
+          "request": "Add state management to src/App.tsx to track the value of the text input field.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Implement submit alert",
+          "request": "Add a click handler to the submit button in src/App.tsx that displays the current input value in an alert.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, text input, and submit button",
+        "scenarios": [
+          {
+            "name": "Static UI layout includes header, input, and button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "header"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "input"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "button"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Input state tracks typed values",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello React",
+                  "input[type=text]"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text]",
+                  "Hello React"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submit button implementation contains alert call",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "alert"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "base_check_run": {
+    "at": "2026-11-15T20:57:11.694Z",
+    "after_job": 0,
+    "commit": "0d2e88f5bd69a38c2de634a17499e42d7292c697",
+    "results": [
+      {
+        "name": "Static UI layout includes header, input, and button",
+        "result": "not_yet_runnable",
+        "detail": "UUUUU\n\nUndefined scenarios:\n  1) Static UI layout includes header, input, and button # features/feature-checks-2182ad90.feature:3\n       Given the project folder has a package.json\n       When I render the component in \"src/App.tsx\"\n       Then the page has an element \"header\"\n       And the page has an element \"input\"\n       And the page has an element \"button\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I render the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-2182ad90.feature\" --name \"^Static UI layout includes header, input, and button\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Input state tracks typed values",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) Input state tracks typed values # features/feature-checks-2182ad90.feature:10\n       Given the project folder has a package.json\n       When I open the component in \"src/App.tsx\"\n       And I type \"Hello React\" into \"input[type=text]\"\n       Then the field \"input[type=text]\" has the value \"Hello React\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I type {string} into {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the field {string} has the value {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-2182ad90.feature\" --name \"^Input state tracks typed values\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Submit button implementation contains alert call",
+        "result": "not_yet_runnable",
+        "detail": "UUU\n\nUndefined scenarios:\n  1) Submit button implementation contains alert call # features/feature-checks-2182ad90.feature:16\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"src/App.tsx\" contains \"alert\"\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-2182ad90.feature\" --name \"^Submit button implementation contains alert call\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      }
+    ],
+    "passed": 0,
+    "total": 3,
+    "summary": "0 of 3 feature checks pass"
+  },
+  "branch": "ken-code/feature-0b212472-3cb8-4e7a-bf6d-12487485cda2",
+  "base_commit": "0d2e88f5bd69a38c2de634a17499e42d7292c697",
+  "plan_approved_at": "2026-11-15T20:57:12.706Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "621e1707-281f-48fa-b38e-0741c7431847",
+      "title": "Create static UI layout",
+      "outcome": "stuck",
+      "ended_at": "2026-11-15T21:14:56.097Z",
+      "stopped_reason": "Stuck: Task 2 (\"Implement the React component in src/App.tsx with header, input, and button, and add a test verifying the static UI layout renders these elements\") reached its attempt cap (5 attempts). The last failure: Task 2 (\"Implement the React component in src/App.tsx with header, input, and button, and add a test verifying the static UI layout renders these elements\") did not pass its checks within 12 turns."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "621e1707-281f-48fa-b38e-0741c7431847",
+      "planned_request": "Create a React component in src/App.tsx that includes a header, a text input field, and a submit button, styled with Tailwind CSS.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which frontend framework should be used for this screen?\nA: React\nQ: What is the expected behavior when the submit button is clicked?\nA: Display the input value in an alert\nQ: Which styling method should be applied?\nA: Tailwind CSS\n\nApproved job list:\n1. Create static UI layout - next\n2. Implement input state - not made yet\n3. Implement submit alert - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Create a React component in src/App.tsx that includes a header, a text input field, and a submit button, styled with Tailwind CSS.",
+      "at": "2026-11-15T20:57:53.799Z"
+    }
+  ],
+  "pause_reason": "Job 1 (Create static UI layout) is stuck: Task 2 (\"Implement the React component in src/App.tsx with header, input, and button, and add a test verifying the static UI layout renders these elements\") reached its attempt cap (5 attempts). The last failure: Task 2 (\"Implement the React component in src/App.tsx with header, input, and button, and add a test verifying the static UI layout renders these elements\") did not pass its checks within 12 turns.",
+  "paused_job": {
+    "index": 1,
+    "job_id": "621e1707-281f-48fa-b38e-0741c7431847",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

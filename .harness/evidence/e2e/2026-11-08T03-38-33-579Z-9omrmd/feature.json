@@ -1,0 +1,821 @@
+{
+  "id": "0d4d6c33-f97a-4818-8eec-f468c8bf6583",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, input, and submit button",
+  "state": "paused",
+  "created_at": "2026-11-08T03:38:34.043Z",
+  "updated_at": "2026-11-08T04:11:59.848Z",
+  "model_calls": [
+    {
+      "at": "2026-11-08T03:39:55.783Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 61081,
+        "load_duration": 187924458,
+        "prompt_eval_count": 695,
+        "prompt_eval_duration": 3492426000,
+        "eval_count": 266,
+        "eval_duration": 19030868000,
+        "thinking_chars": 1720,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T03:41:19.283Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 82497,
+        "load_duration": 232421083,
+        "prompt_eval_count": 1234,
+        "prompt_eval_duration": 7523784000,
+        "eval_count": 7,
+        "eval_duration": 561234000,
+        "thinking_chars": 3326,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T03:42:33.068Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 73769,
+        "load_duration": 208140583,
+        "prompt_eval_count": 1006,
+        "prompt_eval_duration": 4681686000,
+        "eval_count": 250,
+        "eval_duration": 20961142000,
+        "thinking_chars": 2103,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T03:46:02.365Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 209269,
+        "load_duration": 215204667,
+        "prompt_eval_count": 1970,
+        "prompt_eval_duration": 10784032000,
+        "eval_count": 1264,
+        "eval_duration": 94340239000,
+        "thinking_chars": 5040,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T03:46:53.649Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 49839,
+        "load_duration": 230924000,
+        "prompt_eval_count": 773,
+        "prompt_eval_duration": 3146136000,
+        "eval_count": 155,
+        "eval_duration": 14295007000,
+        "thinking_chars": 1504,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework or library should this screen be built with?",
+      "options": [
+        {
+          "label": "React (with Vite)",
+          "suggested": true
+        },
+        {
+          "label": "Svelte (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Vanilla TypeScript + no framework",
+          "suggested": false
+        },
+        {
+          "label": "Next.js (React)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Show a confirmation message on the same screen",
+          "suggested": true
+        },
+        {
+          "label": "Navigate to a new page",
+          "suggested": false
+        },
+        {
+          "label": "Send the text to an API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Do nothing yet (UI only for now)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Show a confirmation message on the same screen"
+    },
+    {
+      "question": "What styling approach should be used?",
+      "options": [
+        {
+          "label": "Plain CSS file (e.g. index.css)",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS",
+          "suggested": false
+        },
+        {
+          "label": "CSS Modules",
+          "suggested": false
+        },
+        {
+          "label": "Styled-components / Emotion",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS file (e.g. index.css)"
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-08T03:39:55.785Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 61081,
+        "load_duration": 187924458,
+        "prompt_eval_count": 695,
+        "prompt_eval_duration": 3492426000,
+        "eval_count": 266,
+        "eval_duration": 19030868000,
+        "thinking_chars": 1720,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-08T03:39:56.763Z"
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-08T03:41:19.285Z",
+    "by": "model",
+    "round": 1
+  },
+  "job_list": {
+    "at": "2026-11-08T03:42:33.073Z",
+    "title": "Front-end screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Create React entry point and static screen layout",
+        "request": "Set up the React app entry point in src/main.tsx and create src/App.tsx with a visible header (e.g. 'My Form'), a text input field, and a 'Submit' button. No interactivity yet—just the static layout rendered in the browser via Vite dev server.",
+        "builds_on": []
+      },
+      {
+        "title": "Add plain CSS styling for the screen",
+        "request": "Create src/index.css with basic styling: center the form, give the header a nice size, make the input full-width with padding, and style the submit button. Import index.css from main.tsx so it applies to the screen.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up submit to show a confirmation message",
+        "request": "In src/App.tsx, add React state for the input text and a submitted message. When the user clicks Submit, capture the text from the input and display a small confirmation line below the button (e.g. 'You said: <text>'). Clear or update the message on each submit.",
+        "builds_on": [
+          1,
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Entry point and App component contain the required static layout",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project directory contains a src folder with main.tsx and App.tsx"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the contents of \"src/main.tsx\" are read"
+            },
+            {
+              "new_step": "the contents of \"src/App.tsx\" are read"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "\"src/main.tsx\" contains an import that references \"'./App'\" and a ReactDOM or createRoot call that mounts the App component"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains a heading element \"(h1,\" h2, or \"equivalent)\" whose text content includes 'My Form'"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains an input element with type text or a text input field"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains a button element whose visible label is 'Submit'"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Project compiles with the static layout in place",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project has \"src/main.tsx\" and \"src/App.tsx\" defining the static screen layout"
+            },
+            {
+              "new_step": "package.json declares a build or typecheck script"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build or typecheck command is run from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with a zero exit code and no TypeScript errors are reported"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "CSS file exists, is imported by the entry point, and styles the required elements",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project already contains \"src/main.tsx\" and \"src/App.tsx\" from the static layout job"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the contents of \"src/index.css\" are read"
+            },
+            {
+              "new_step": "the contents of \"src/main.tsx\" are read for a CSS import statement"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "\"src/main.tsx\" contains an import statement that references 'index.css'"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule targeting a heading or header element that sets font-size or a similar typographic property"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule for the input or form element that sets width to 100 percent or an equivalent full-width value and a padding value"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule for the button element that sets at least one visual property such as padding, background, or border"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule that applies a centering property such as text-align center or margin auto to the form or container"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Build succeeds with the CSS import included",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/index.css\" exists and \"src/main.tsx\" imports it"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build or typecheck command is run from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with a zero exit code and no errors are reported"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "App component captures input on submit and renders a confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/App.tsx\" already contains the static layout with a header, input, and Submit button"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the contents of \"src/App.tsx\" are read and inspected for state management and submit logic"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "\"src/App.tsx\" contains a call to useState for a value representing the submitted confirmation message"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains a call to useState or a controlled input mechanism for the text input value"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains an event handler \"(onClick\" or \"equivalent)\" on the Submit button that reads the current input value"
+            },
+            {
+              "new_step": "\"src/App.tsx\" renders a confirmation string that includes the phrase 'You said' or an equivalent pattern followed by the captured input text"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "Project compiles with the interactive submit logic",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/App.tsx\" contains useState hooks, a Submit click handler, and confirmation message rendering"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build or typecheck command is run from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with a zero exit code and no TypeScript errors are reported"
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field, and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Create React entry point and static screen layout",
+        "request": "Set up the React app entry point in src/main.tsx and create src/App.tsx with a visible header (e.g. 'My Form'), a text input field, and a 'Submit' button. No interactivity yet—just the static layout rendered in the browser via Vite dev server.",
+        "builds_on": []
+      },
+      {
+        "title": "Add plain CSS styling for the screen",
+        "request": "Create src/index.css with basic styling: center the form, give the header a nice size, make the input full-width with padding, and style the submit button. Import index.css from main.tsx so it applies to the screen.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up submit to show a confirmation message",
+        "request": "In src/App.tsx, add React state for the input text and a submitted message. When the user clicks Submit, capture the text from the input and display a small confirmation line below the button (e.g. 'You said: <text>'). Clear or update the message on each submit.",
+        "builds_on": [
+          1,
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field, and a submit button",
+      "scenarios": [
+        {
+          "name": "Entry point and App component contain the required static layout",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project directory contains an empty src folder"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the contents of \"src/main.tsx\" are read"
+            },
+            {
+              "new_step": "the contents of \"src/App.tsx\" are read"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "\"src/main.tsx\" contains an import that references \"'./App'\" and a ReactDOM or createRoot call that mounts the App component"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains a heading element whose text content includes 'My Form'"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains an input element with type text"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains a button element whose visible label is 'Submit'"
+            }
+          ]
+        },
+        {
+          "name": "Project compiles with the static layout in place",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "package.json declares a build or typecheck script"
+            },
+            {
+              "new_step": "the project contains \"src/main.tsx\" and \"src/App.tsx\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build or typecheck command is run from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with a zero exit code and no TypeScript errors are reported"
+            }
+          ]
+        },
+        {
+          "name": "CSS file exists, is imported by the entry point, and styles the required elements",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project already contains \"src/main.tsx\" and \"src/App.tsx\" from the static layout job"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the contents of \"src/index.css\" are read"
+            },
+            {
+              "new_step": "the contents of \"src/main.tsx\" are read for a CSS import statement"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "\"src/main.tsx\" contains an import statement that references 'index.css'"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule targeting a heading or header element that sets font-size or a similar typographic property"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule for the input or form element that sets width to 100 percent or an equivalent full-width value and a padding value"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule for the button element that sets at least one visual property such as padding, background, or border"
+            },
+            {
+              "new_step": "\"src/index.css\" contains a rule that applies a centering property such as text-align center or margin auto to the form or container"
+            }
+          ]
+        },
+        {
+          "name": "Build succeeds with the CSS import included",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/index.css\" exists and \"src/main.tsx\" imports it"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build or typecheck command is run from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with a zero exit code and no errors are reported"
+            }
+          ]
+        },
+        {
+          "name": "App component captures input on submit and renders a confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/App.tsx\" already contains the static layout with a header, input, and Submit button"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the contents of \"src/App.tsx\" are read and inspected for state management and submit logic"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "\"src/App.tsx\" contains a call to useState for a value representing the submitted confirmation message"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains a call to useState or a controlled input mechanism for the text input value"
+            },
+            {
+              "new_step": "\"src/App.tsx\" contains an event handler \"(onClick\" or \"equivalent)\" on the Submit button that reads the current input value"
+            },
+            {
+              "new_step": "\"src/App.tsx\" renders a confirmation string that includes the phrase 'You said' or an equivalent pattern followed by the captured input text"
+            }
+          ]
+        },
+        {
+          "name": "Project compiles with the interactive submit logic",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/App.tsx\" contains useState hooks, a Submit click handler, and confirmation message rendering"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build or typecheck command is run from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with a zero exit code and no TypeScript errors are reported"
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field, and a submit button\n\n  Scenario: Entry point and App component contain the required static layout\n    Given the project directory contains an empty src folder\n    When the contents of \"src/main.tsx\" are read\n    And the contents of \"src/App.tsx\" are read\n    Then \"src/main.tsx\" contains an import that references \"'./App'\" and a ReactDOM or createRoot call that mounts the App component\n    And \"src/App.tsx\" contains a heading element whose text content includes 'My Form'\n    And \"src/App.tsx\" contains an input element with type text\n    And \"src/App.tsx\" contains a button element whose visible label is 'Submit'\n\n  Scenario: Project compiles with the static layout in place\n    Given package.json declares a build or typecheck script\n    And the project contains \"src/main.tsx\" and \"src/App.tsx\"\n    When the project's build or typecheck command is run from the project root\n    Then the command exits with a zero exit code and no TypeScript errors are reported\n\n  Scenario: CSS file exists, is imported by the entry point, and styles the required elements\n    Given the project already contains \"src/main.tsx\" and \"src/App.tsx\" from the static layout job\n    When the contents of \"src/index.css\" are read\n    And the contents of \"src/main.tsx\" are read for a CSS import statement\n    Then \"src/main.tsx\" contains an import statement that references 'index.css'\n    And \"src/index.css\" contains a rule targeting a heading or header element that sets font-size or a similar typographic property\n    And \"src/index.css\" contains a rule for the input or form element that sets width to 100 percent or an equivalent full-width value and a padding value\n    And \"src/index.css\" contains a rule for the button element that sets at least one visual property such as padding, background, or border\n    And \"src/index.css\" contains a rule that applies a centering property such as text-align center or margin auto to the form or container\n\n  Scenario: Build succeeds with the CSS import included\n    Given \"src/index.css\" exists and \"src/main.tsx\" imports it\n    When the project's build or typecheck command is run from the project root\n    Then the command exits with a zero exit code and no errors are reported\n\n  Scenario: App component captures input on submit and renders a confirmation message\n    Given \"src/App.tsx\" already contains the static layout with a header, input, and Submit button\n    When the contents of \"src/App.tsx\" are read and inspected for state management and submit logic\n    Then \"src/App.tsx\" contains a call to useState for a value representing the submitted confirmation message\n    And \"src/App.tsx\" contains a call to useState or a controlled input mechanism for the text input value\n    And \"src/App.tsx\" contains an event handler \"(onClick\" or \"equivalent)\" on the Submit button that reads the current input value\n    And \"src/App.tsx\" renders a confirmation string that includes the phrase 'You said' or an equivalent pattern followed by the captured input text\n\n  Scenario: Project compiles with the interactive submit logic\n    Given \"src/App.tsx\" contains useState hooks, a Submit click handler, and confirmation message rendering\n    When the project's build or typecheck command is run from the project root\n    Then the command exits with a zero exit code and no TypeScript errors are reported\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field, and a submit button\n\nScenario: Entry point and App component contain the required static layout (new)\n  Given the project directory contains an empty src folder (new)\n  When the contents of \"src/main.tsx\" are read (new)\n  And the contents of \"src/App.tsx\" are read (new)\n  Then \"src/main.tsx\" contains an import that references \"'./App'\" and a ReactDOM or createRoot call that mounts the App component (new)\n  And \"src/App.tsx\" contains a heading element whose text content includes 'My Form' (new)\n  And \"src/App.tsx\" contains an input element with type text (new)\n  And \"src/App.tsx\" contains a button element whose visible label is 'Submit' (new)\n\nScenario: Project compiles with the static layout in place (new)\n  Given package.json declares a build or typecheck script (new)\n  And the project contains \"src/main.tsx\" and \"src/App.tsx\" (new)\n  When the project's build or typecheck command is run from the project root (new)\n  Then the command exits with a zero exit code and no TypeScript errors are reported (new)\n\nScenario: CSS file exists, is imported by the entry point, and styles the required elements (new)\n  Given the project already contains \"src/main.tsx\" and \"src/App.tsx\" from the static layout job (new)\n  When the contents of \"src/index.css\" are read (new)\n  And the contents of \"src/main.tsx\" are read for a CSS import statement (new)\n  Then \"src/main.tsx\" contains an import statement that references 'index.css' (new)\n  And \"src/index.css\" contains a rule targeting a heading or header element that sets font-size or a similar typographic property (new)\n  And \"src/index.css\" contains a rule for the input or form element that sets width to 100 percent or an equivalent full-width value and a padding value (new)\n  And \"src/index.css\" contains a rule for the button element that sets at least one visual property such as padding, background, or border (new)\n  And \"src/index.css\" contains a rule that applies a centering property such as text-align center or margin auto to the form or container (new)\n\nScenario: Build succeeds with the CSS import included (new)\n  Given \"src/index.css\" exists and \"src/main.tsx\" imports it (new)\n  When the project's build or typecheck command is run from the project root (new)\n  Then the command exits with a zero exit code and no errors are reported (new)\n\nScenario: App component captures input on submit and renders a confirmation message (new)\n  Given \"src/App.tsx\" already contains the static layout with a header, input, and Submit button (new)\n  When the contents of \"src/App.tsx\" are read and inspected for state management and submit logic (new)\n  Then \"src/App.tsx\" contains a call to useState for a value representing the submitted confirmation message (new)\n  And \"src/App.tsx\" contains a call to useState or a controlled input mechanism for the text input value (new)\n  And \"src/App.tsx\" contains an event handler \"(onClick\" or \"equivalent)\" on the Submit button that reads the current input value (new)\n  And \"src/App.tsx\" renders a confirmation string that includes the phrase 'You said' or an equivalent pattern followed by the captured input text (new)\n\nScenario: Project compiles with the interactive submit logic (new)\n  Given \"src/App.tsx\" contains useState hooks, a Submit click handler, and confirmation message rendering (new)\n  When the project's build or typecheck command is run from the project root (new)\n  Then the command exits with a zero exit code and no TypeScript errors are reported (new)\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-08T03:46:02.376Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Create React entry point and static screen layout",
+          "request": "Set up the React app entry point in src/main.tsx and create src/App.tsx with a visible header (e.g. 'My Form'), a text input field, and a 'Submit' button. No interactivity yet—just the static layout rendered in the browser via Vite dev server.",
+          "builds_on": []
+        },
+        {
+          "title": "Add plain CSS styling for the screen",
+          "request": "Create src/index.css with basic styling: center the form, give the header a nice size, make the input full-width with padding, and style the submit button. Import index.css from main.tsx so it applies to the screen.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up submit to show a confirmation message",
+          "request": "In src/App.tsx, add React state for the input text and a submitted message. When the user clicks Submit, capture the text from the input and display a small confirmation line below the button (e.g. 'You said: <text>'). Clear or update the message on each submit.",
+          "builds_on": [
+            1,
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field, and a submit button",
+        "scenarios": [
+          {
+            "name": "Entry point and App component contain the required static layout",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project directory contains a src folder with main.tsx and App.tsx"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the contents of src/main.tsx are read"
+              },
+              {
+                "new_step": "the contents of src/App.tsx are read"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "src/main.tsx contains an import that references './App' and a ReactDOM or createRoot call that mounts the App component"
+              },
+              {
+                "new_step": "src/App.tsx contains a heading element (h1, h2, or equivalent) whose text content includes 'My Form'"
+              },
+              {
+                "new_step": "src/App.tsx contains an input element with type text or a text input field"
+              },
+              {
+                "new_step": "src/App.tsx contains a button element whose visible label is 'Submit'"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Project compiles with the static layout in place",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project has src/main.tsx and src/App.tsx defining the static screen layout"
+              },
+              {
+                "new_step": "package.json declares a build or typecheck script"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the project's build or typecheck command is run from the project root"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the command exits with a zero exit code and no TypeScript errors are reported"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "CSS file exists, is imported by the entry point, and styles the required elements",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project already contains src/main.tsx and src/App.tsx from the static layout job"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the contents of src/index.css are read"
+              },
+              {
+                "new_step": "the contents of src/main.tsx are read for a CSS import statement"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "src/main.tsx contains an import statement that references 'index.css'"
+              },
+              {
+                "new_step": "src/index.css contains a rule targeting a heading or header element that sets font-size or a similar typographic property"
+              },
+              {
+                "new_step": "src/index.css contains a rule for the input or form element that sets width to 100 percent or an equivalent full-width value and a padding value"
+              },
+              {
+                "new_step": "src/index.css contains a rule for the button element that sets at least one visual property such as padding, background, or border"
+              },
+              {
+                "new_step": "src/index.css contains a rule that applies a centering property such as text-align center or margin auto to the form or container"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Build succeeds with the CSS import included",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "src/index.css exists and src/main.tsx imports it"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the project's build or typecheck command is run from the project root"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the command exits with a zero exit code and no errors are reported"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "App component captures input on submit and renders a confirmation message",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "src/App.tsx already contains the static layout with a header, input, and Submit button"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the contents of src/App.tsx are read and inspected for state management and submit logic"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "src/App.tsx contains a call to useState for a value representing the submitted confirmation message"
+              },
+              {
+                "new_step": "src/App.tsx contains a call to useState or a controlled input mechanism for the text input value"
+              },
+              {
+                "new_step": "src/App.tsx contains an event handler (onClick or equivalent) on the Submit button that reads the current input value"
+              },
+              {
+                "new_step": "src/App.tsx renders a confirmation string that includes the phrase 'You said' or an equivalent pattern followed by the captured input text"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Project compiles with the interactive submit logic",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "src/App.tsx contains useState hooks, a Submit click handler, and confirmation message rendering"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the project's build or typecheck command is run from the project root"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the command exits with a zero exit code and no TypeScript errors are reported"
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-0d4d6c33-f97a-4818-8eec-f468c8bf6583",
+  "base_commit": "ab6dac1398a7959ef37d06efb2f02257de0554b1",
+  "plan_approved_at": "2026-11-08T03:46:03.749Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "ec20072c-7891-439a-b9db-de745c36373f",
+      "title": "Create React entry point and static screen layout",
+      "outcome": "stuck",
+      "ended_at": "2026-11-08T04:11:59.847Z",
+      "stopped_reason": "Stuck: The model gave no usable scenario proposal in 3 attempts."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "ec20072c-7891-439a-b9db-de745c36373f",
+      "planned_request": "Set up the React app entry point in src/main.tsx and create src/App.tsx with a visible header (e.g. 'My Form'), a text input field, and a 'Submit' button. No interactivity yet—just the static layout rendered in the browser via Vite dev server.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework or library should this screen be built with?\nA: React (with Vite)\nQ: What should happen when the user clicks the submit button?\nA: Show a confirmation message on the same screen\nQ: What styling approach should be used?\nA: Plain CSS file (e.g. index.css)\n\nApproved job list:\n1. Create React entry point and static screen layout - next\n2. Add plain CSS styling for the screen - not made yet\n3. Wire up submit to show a confirmation message - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Scaffold the React + Vite app from the current empty src/ folder. Add the missing Vite config, an index.html, and the React dependencies (react, react-dom, @vitejs/plugin-react) so `bun run dev` actually serves a page. Then create src/main.tsx to mount a <React.StrictMode> root, and src/App.tsx that renders a static layout: a visible <h1> header saying 'My Form', a single text input field, and a button labelled 'Submit'. No state, no event handlers, no CSS classes yet — just the three elements laid out in the browser so we can see the screen before we style it or wire up the click in the next jobs.",
+      "at": "2026-11-08T03:46:53.654Z"
+    }
+  ],
+  "pause_reason": "Job 1 (Create React entry point and static screen layout) is stuck: The model gave no usable scenario proposal in 3 attempts.",
+  "paused_job": {
+    "index": 1,
+    "job_id": "ec20072c-7891-439a-b9db-de745c36373f",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

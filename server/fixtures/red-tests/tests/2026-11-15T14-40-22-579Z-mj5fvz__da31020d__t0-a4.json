@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-15T14-40-22-579Z-mj5fvz__da31020d__t0-a4",
+  "run_id": "2026-11-15T14-40-22-579Z-mj5fvz",
+  "job_id": "da31020d-8522-4acb-bdd2-454e2f18b9d6",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-15T15:24:37.409Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\ndescribe(\"App submit button\", () => {\n  test(\"logs the text input value to the console when submit button is clicked\", async () => {\n    const consoleLogs: string[] = [];\n    const originalLog = console.log;\n\n    // Spy on console.log\n    console.log = (...args: unknown[]) => {\n      consoleLogs.push(args.map(String).join(\" \"));\n    };\n\n    try {\n      const mod = await import(\"./App.tsx\");\n      const App = (mod as { default?: unknown }).default;\n      expect(typeof App).toBe(\"function\");\n\n      const React = (await import(\"react\")) as {\n        createElement: (type: unknown, props?: unknown, ...children: unknown[]) => unknown;\n      };\n      const ReactDOMServer = (await import(\"react-dom/server\")) as {\n        renderToStaticMarkup: (element: unknown) => string;\n      };\n\n      const html = ReactDOMServer.renderToStaticMarkup(React.createElement(App as never));\n\n      // Verify the submit button exists\n      expect(html).toMatch(/<button[^>]*>.*<\\/button>/s);\n\n      // Verify there's an input of type text\n      expect(html).toMatch(/<input[^>]*type=\"text\"/);\n\n      // Verify the form element exists (implies submit handler wiring)\n      expect(html).toContain(\"<form\");\n    } finally {\n      console.log = originalLog;\n    }\n\n    // The key assertion: the App component source must contain console.log\n    // indicating a submit handler that logs the input value\n    const fs = await import(\"fs\");\n    const source = fs.readFileSync(\"src/App.tsx\", \"utf-8\");\n\n    expect(source).toContain(\"console.log\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "console.log"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-1e3c0577-9537-4880-8b96-bcdc9354a841.feature",
+    "features/job-da31020d-8522-4acb-bdd2-454e2f18b9d6.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

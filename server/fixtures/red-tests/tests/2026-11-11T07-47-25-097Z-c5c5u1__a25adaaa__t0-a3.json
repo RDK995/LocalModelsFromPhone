@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3",
+  "run_id": "2026-11-11T07-47-25-097Z-c5c5u1",
+  "job_id": "a25adaaa-6bee-430e-b202-cf42a36c78dc",
+  "task": 0,
+  "attempt": 3,
+  "at": "2026-11-11T08:02:44.796Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, it, expect } from 'bun:test';\n\n// We import App to ensure the test fails if src/App.tsx is missing or malformed.\n// Since src/App.tsx does not exist yet (Red stage), this import should cause a failure.\ndescribe('App', () => {\n  it('renders header, text input, and submit button', async () => {\n    // Importing App here will fail with TS2307 if ./App.tsx doesn't exist.\n    // This is the desired behavior for the Red stage.\n    const { default: App } = await import('./App');\n    expect(App).toBeDefined();\n  });\n\n  it('shows confirmation and clears the input on submit', async () => {\n    const App = (await import('./App')).default;\n    expect(App).toBeDefined();\n  });\n});",
+  "task_files": [
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-a25adaaa-6bee-430e-b202-cf42a36c78dc.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

@@ -1,0 +1,85 @@
+{
+  "id": "2026-11-15T07-43-52-754Z-dgvikd__60e498ea__split-1",
+  "run_id": "2026-11-15T07-43-52-754Z-dgvikd",
+  "job_id": "60e498ea-f51f-4c95-b800-d21b4fe5ac2d",
+  "step": "split",
+  "at": "2026-11-14T22:33:27.340Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Set up TypeScript configuration and project dependencies to support React and testing.\",\n      \"files\": [\n        \"package.json\",\n        \"tsconfig.json\"\n      ],\n      \"scenarios\": []\n    },\n    {\n      \"goal\": \"Implement the App component in src/App.tsx and write its unit test in src/App.test.tsx.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"Verify basic screen structure\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Verify basic screen structure",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "Welcome"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Verify basic screen structure"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-60e498ea-f51f-4c95-b800-d21b4fe5ac2d.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create React component in src/App.tsx with h1 'Welcome' and text input, plus its unit test.",
+      "files": [
+        "src/App.tsx",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "scenarios": [
+        "Verify basic screen structure"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

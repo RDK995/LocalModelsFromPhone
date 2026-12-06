@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzze",
+  "phone_update": "When a locked test keeps failing, the app will now re-run each failing check on its own to see if the test itself is broken. If a check passes alone but fails next to the others, or if the builder keeps asking to change the locked test, that test is sent back once to be rewritten instead of the job stopping to ask a question. This should stop the message-sending step from getting stuck on a test that no version of the app could pass.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-11T00-26-16-109Z-ipthuz cannot be resumed (the saved state holds 2 features, not one)",
+  "fault_stage": "task"
+}

@@ -1,0 +1,19 @@
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 12 expect() calls
+Ran 3 tests across 1 file. [10.17s]
+---V2
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 184 expect() calls
+Ran 27 tests across 4 files. [132.90s]
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8404.98ms]
+ 24 pass
+ 1 fail
+ 16 pass
+ 0 fail
+$ tsc --noEmit

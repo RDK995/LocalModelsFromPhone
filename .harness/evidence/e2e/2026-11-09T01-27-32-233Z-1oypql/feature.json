@@ -1,0 +1,1095 @@
+{
+  "id": "4bd54300-c9f5-4099-81bf-30c467d9dd82",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Message form screen with header, input, and submit confirmation",
+  "state": "running",
+  "created_at": "2026-11-09T01:27:33.034Z",
+  "updated_at": "2026-11-09T01:44:11.349Z",
+  "model_calls": [
+    {
+      "at": "2026-11-09T01:28:54.695Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 81385,
+        "load_duration": 185345291,
+        "prompt_eval_count": 832,
+        "prompt_eval_duration": 4796918000,
+        "eval_count": 336,
+        "eval_duration": 24719460000,
+        "thinking_chars": 2139,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T01:30:04.646Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 69047,
+        "load_duration": 245834833,
+        "prompt_eval_count": 1183,
+        "prompt_eval_duration": 5534625000,
+        "eval_count": 7,
+        "eval_duration": 556304000,
+        "thinking_chars": 2678,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T01:32:17.291Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 132621,
+        "load_duration": 210455125,
+        "prompt_eval_count": 1606,
+        "prompt_eval_duration": 8599524000,
+        "eval_count": 319,
+        "eval_duration": 27264233000,
+        "thinking_chars": 4067,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T01:43:19.763Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 662456,
+        "load_duration": 208559667,
+        "prompt_eval_count": 8368,
+        "prompt_eval_duration": 45622379000,
+        "eval_count": 1217,
+        "eval_duration": 102348032000,
+        "thinking_chars": 18915,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T01:44:11.348Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 50520,
+        "load_duration": 230500583,
+        "prompt_eval_count": 887,
+        "prompt_eval_duration": 3796544000,
+        "eval_count": 107,
+        "eval_duration": 7147983000,
+        "thinking_chars": 1766,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which UI framework should the screen use?",
+      "options": [
+        {
+          "label": "React (with Vite or similar bundler)",
+          "suggested": true
+        },
+        {
+          "label": "Svelte (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Vue 3 (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "No framework — plain HTML + TypeScript modules",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite or similar bundler)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Display a simple confirmation message (e.g. 'Submitted: <value>') below the form",
+          "suggested": true
+        },
+        {
+          "label": "Clear the input and show a toast/banner",
+          "suggested": false
+        },
+        {
+          "label": "POST the value to a backend API endpoint",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Display a simple confirmation message (e.g. 'Submitted: <value>') below the form"
+    },
+    {
+      "question": "What styling approach do you prefer?",
+      "options": [
+        {
+          "label": "Plain CSS file imported by the component",
+          "suggested": true
+        },
+        {
+          "label": "CSS Modules",
+          "suggested": false
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS file imported by the component"
+    },
+    {
+      "question": "What is the text input for, and what header text should appear?",
+      "options": [
+        {
+          "label": "A free-text 'message' field; header reads 'Enter a message'",
+          "suggested": true
+        },
+        {
+          "label": "A search field; header reads 'Search'",
+          "suggested": false
+        },
+        {
+          "label": "A name/email field; header reads 'Your name'",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A free-text 'message' field; header reads 'Enter a message'"
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-09T01:28:54.699Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 81385,
+        "load_duration": 185345291,
+        "prompt_eval_count": 832,
+        "prompt_eval_duration": 4796918000,
+        "eval_count": 336,
+        "eval_duration": 24719460000,
+        "thinking_chars": 2139,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-09T01:28:55.582Z"
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-09T01:30:04.647Z",
+    "by": "model",
+    "round": 1
+  },
+  "job_list": {
+    "at": "2026-11-09T01:32:17.294Z",
+    "title": "Message form screen with header, input, and submit confirmation",
+    "jobs": [
+      {
+        "title": "Add Vite entry point",
+        "request": "Create an index.html at the project root with a #root div and a script tag pointing to src/main.tsx. Then create src/main.tsx that imports React and ReactDOM, renders a placeholder <div>hello</div> into #root. This gets the Vite dev server showing something in the browser.",
+        "builds_on": []
+      },
+      {
+        "title": "Create the message form screen",
+        "request": "Create src/App.tsx with a component that renders an h1 with the text 'Enter a message', a text input field (free-text, no label needed beyond the header), and a submit button labelled 'Submit'. Also create src/App.css with simple styling: a centered container with max-width 400px, some padding, the input at full width with a small margin-bottom, and a styled submit button. Import App.css in App.tsx. Update src/main.tsx to render <App /> instead of the placeholder div.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up submit to show confirmation message",
+        "request": "Update src/App.tsx to use useState for the input value and a submitted-message string. When the user clicks the submit button, set the message to 'Submitted: ' followed by the current input value, and render that message below the form. Reset the input to empty after submitting. If the message is empty or null, render nothing extra below the form.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "index.html has a root div and a module script pointing to src/main.tsx",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "id=\"root\""
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "src/main.tsx"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "src/main.tsx mounts a hello placeholder via ReactDOM",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "ReactDOM"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "hello"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "App renders an h1 header, a text input, and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the element {string} has the text {string}",
+              "args": [
+                "h1",
+                "Enter a message"
+              ]
+            },
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input",
+                ""
+              ]
+            },
+            {
+              "phrase": "the element {string} has the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "App.css styles the container and main.tsx renders App instead of the placeholder",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.css",
+                "max-width"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.css",
+                "400px"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "<App"
+              ]
+            },
+            {
+              "phrase": "the file {string} does not contain {string}",
+              "args": [
+                "src/main.tsx",
+                "hello"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Typing a message and clicking Submit shows 'Submitted: <value>' and clears the input",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello world",
+                "input"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello world"
+              ]
+            },
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input",
+                ""
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "App.tsx manages input and confirmation with useState and the Submitted prefix",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "useState"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "Submitted: "
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field, and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Message form screen with header, input, and submit confirmation",
+    "jobs": [
+      {
+        "title": "Add Vite entry point",
+        "request": "Create an index.html at the project root with a #root div and a script tag pointing to src/main.tsx. Then create src/main.tsx that imports React and ReactDOM, renders a placeholder <div>hello</div> into #root. This gets the Vite dev server showing something in the browser.",
+        "builds_on": []
+      },
+      {
+        "title": "Create the message form screen",
+        "request": "Create src/App.tsx with a component that renders an h1 with the text 'Enter a message', a text input field (free-text, no label needed beyond the header), and a submit button labelled 'Submit'. Also create src/App.css with simple styling: a centered container with max-width 400px, some padding, the input at full width with a small margin-bottom, and a styled submit button. Import App.css in App.tsx. Update src/main.tsx to render <App /> instead of the placeholder div.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up submit to show confirmation message",
+        "request": "Update src/App.tsx to use useState for the input value and a submitted-message string. When the user clicks the submit button, set the message to 'Submitted: ' followed by the current input value, and render that message below the form. Reset the input to empty after submitting. If the message is empty or null, render nothing extra below the form.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field, and a submit button",
+      "scenarios": [
+        {
+          "name": "index.html has a root div and a module script pointing to src/main.tsx",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "id=\"root\""
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "src/main.tsx"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "src/main.tsx mounts a hello placeholder via ReactDOM",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "ReactDOM"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "hello"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App renders an h1 header, a text input, and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the element {string} has the text {string}",
+              "args": [
+                "h1",
+                "Enter a message"
+              ]
+            },
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input",
+                ""
+              ]
+            },
+            {
+              "phrase": "the element {string} has the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App.css styles the container and main.tsx renders App instead of the placeholder",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.css",
+                "max-width"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.css",
+                "400px"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "<App"
+              ]
+            },
+            {
+              "phrase": "the file {string} does not contain {string}",
+              "args": [
+                "src/main.tsx",
+                "hello"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Typing a message and clicking Submit shows 'Submitted: <value>' and clears the input",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello world",
+                "input"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Submit"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Submitted: Hello world"
+              ]
+            },
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App.tsx manages input and confirmation with useState and the Submitted prefix",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "useState"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "Submitted: "
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field, and a submit button\n\n  Scenario: index.html has a root div and a module script pointing to src/main.tsx\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"index.html\" exists\n    And the file \"index.html\" contains \"id=\\\"root\\\"\"\n    And the file \"index.html\" contains \"src/main.tsx\"\n\n  Scenario: src/main.tsx mounts a hello placeholder via ReactDOM\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/main.tsx\" exists\n    And the file \"src/main.tsx\" contains \"ReactDOM\"\n    And the file \"src/main.tsx\" contains \"hello\"\n\n  Scenario: App renders an h1 header, a text input, and a Submit button\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    Then the element \"h1\" has the text \"Enter a message\"\n    And the field \"input\" has the value \"\"\n    And the element \"button\" has the text \"Submit\"\n\n  Scenario: App.css styles the container and main.tsx renders App instead of the placeholder\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.css\" exists\n    And the file \"src/App.css\" contains \"max-width\"\n    And the file \"src/App.css\" contains \"400px\"\n    And the file \"src/main.tsx\" contains \"<App\"\n    And the file \"src/main.tsx\" does not contain \"hello\"\n\n  Scenario: Typing a message and clicking Submit shows 'Submitted: <value>' and clears the input\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"Hello world\" into \"input\"\n    And I click the button with the text \"Submit\"\n    Then the page contains the text \"Submitted: Hello world\"\n    And the field \"input\" has the value \"\"\n\n  Scenario: App.tsx manages input and confirmation with useState and the Submitted prefix\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.tsx\" contains \"useState\"\n    And the file \"src/App.tsx\" contains \"Submitted: \"\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field, and a submit button\n\nScenario: index.html has a root div and a module script pointing to src/main.tsx (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"index.html\" exists\n  And the file \"index.html\" contains \"id=\\\"root\\\"\"\n  And the file \"index.html\" contains \"src/main.tsx\"\n\nScenario: src/main.tsx mounts a hello placeholder via ReactDOM (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/main.tsx\" exists\n  And the file \"src/main.tsx\" contains \"ReactDOM\"\n  And the file \"src/main.tsx\" contains \"hello\"\n\nScenario: App renders an h1 header, a text input, and a Submit button (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  Then the element \"h1\" has the text \"Enter a message\"\n  And the field \"input\" has the value \"\"\n  And the element \"button\" has the text \"Submit\"\n\nScenario: App.css styles the container and main.tsx renders App instead of the placeholder (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.css\" exists\n  And the file \"src/App.css\" contains \"max-width\"\n  And the file \"src/App.css\" contains \"400px\"\n  And the file \"src/main.tsx\" contains \"<App\"\n  And the file \"src/main.tsx\" does not contain \"hello\"\n\nScenario: Typing a message and clicking Submit shows 'Submitted: <value>' and clears the input (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"Hello world\" into \"input\"\n  And I click the button with the text \"Submit\"\n  Then the page contains the text \"Submitted: Hello world\"\n  And the field \"input\" has the value \"\"\n\nScenario: App.tsx manages input and confirmation with useState and the Submitted prefix (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.tsx\" contains \"useState\"\n  And the file \"src/App.tsx\" contains \"Submitted: \"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-09T01:43:19.780Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Add Vite entry point",
+          "request": "Create an index.html at the project root with a #root div and a script tag pointing to src/main.tsx. Then create src/main.tsx that imports React and ReactDOM, renders a placeholder <div>hello</div> into #root. This gets the Vite dev server showing something in the browser.",
+          "builds_on": []
+        },
+        {
+          "title": "Create the message form screen",
+          "request": "Create src/App.tsx with a component that renders an h1 with the text 'Enter a message', a text input field (free-text, no label needed beyond the header), and a submit button labelled 'Submit'. Also create src/App.css with simple styling: a centered container with max-width 400px, some padding, the input at full width with a small margin-bottom, and a styled submit button. Import App.css in App.tsx. Update src/main.tsx to render <App /> instead of the placeholder div.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up submit to show confirmation message",
+          "request": "Update src/App.tsx to use useState for the input value and a submitted-message string. When the user clicks the submit button, set the message to 'Submitted: ' followed by the current input value, and render that message below the form. Reset the input to empty after submitting. If the message is empty or null, render nothing extra below the form.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field, and a submit button",
+        "scenarios": [
+          {
+            "name": "index.html has a root div and a module script pointing to src/main.tsx",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "index.html"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "index.html",
+                  "id=\"root\""
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "index.html",
+                  "src/main.tsx"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "src/main.tsx mounts a hello placeholder via ReactDOM",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.tsx",
+                  "ReactDOM"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.tsx",
+                  "hello"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "App renders an h1 header, a text input, and a Submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the element {string} has the text {string}",
+                "args": [
+                  "h1",
+                  "Enter a message"
+                ]
+              },
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input",
+                  ""
+                ]
+              },
+              {
+                "phrase": "the element {string} has the text {string}",
+                "args": [
+                  "button",
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "App.css styles the container and main.tsx renders App instead of the placeholder",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/App.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.css",
+                  "max-width"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.css",
+                  "400px"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.tsx",
+                  "<App"
+                ]
+              },
+              {
+                "phrase": "the file {string} does not contain {string}",
+                "args": [
+                  "src/main.tsx",
+                  "hello"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Typing a message and clicking Submit shows 'Submitted: <value>' and clears the input",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello world",
+                  "input"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Submit"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Submitted: Hello world"
+                ]
+              },
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input",
+                  ""
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "App.tsx manages input and confirmation with useState and the Submitted prefix",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "useState"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "Submitted: "
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-4bd54300-c9f5-4099-81bf-30c467d9dd82",
+  "base_commit": "cc3c3e248c52dc02c0e7c3ec40f9499095d44d3a",
+  "plan_approved_at": "2026-11-09T01:43:20.758Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf",
+      "title": "Add Vite entry point"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf",
+      "planned_request": "Create an index.html at the project root with a #root div and a script tag pointing to src/main.tsx. Then create src/main.tsx that imports React and ReactDOM, renders a placeholder <div>hello</div> into #root. This gets the Vite dev server showing something in the browser.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which UI framework should the screen use?\nA: React (with Vite or similar bundler)\nQ: What should happen when the user clicks the submit button?\nA: Display a simple confirmation message (e.g. 'Submitted: <value>') below the form\nQ: What styling approach do you prefer?\nA: Plain CSS file imported by the component\nQ: What is the text input for, and what header text should appear?\nA: A free-text 'message' field; header reads 'Enter a message'\n\nApproved job list:\n1. Add Vite entry point - next\n2. Create the message form screen - not made yet\n3. Wire up submit to show confirmation message - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Add an index.html at the project root with a #root div and a script tag pointing to /src/main.tsx. Then create src/main.tsx that imports React and ReactDOM/client and renders a simple placeholder <div>hello</div> into #root. Right now src/ only has a .gitkeep, so this is the first real code in the project. Once this is in place, running the Vite dev server (bun dev) should show 'hello' in the browser.",
+      "at": "2026-11-09T01:44:11.349Z"
+    }
+  ]
+}

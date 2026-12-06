@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__t0-a1",
+  "run_id": "2026-11-15T09-18-52-186Z-se8wof",
+  "job_id": "d9ec55c9-b9aa-4b37-b16f-9e8c764aa668",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-15T10:07:22.288Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\nimport App from \"./App\";\n\nfunction renderApp(): string {\n  const React = require(\"react\");\n  const ReactDOMServer = require(\"react-dom/server\");\n  const element = React.createElement(App);\n  return ReactDOMServer.renderToStaticMarkup(element);\n}\n\ndescribe(\"App\", () => {\n  test(\"renders a header section\", () => {\n    const html = renderApp();\n    expect(html).toContain(\"<header\");\n  });\n\n  test(\"uses a centered layout\", () => {\n    const html = renderApp();\n    expect(html).toContain(\"items-center\");\n    expect(html).toContain(\"justify-center\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.test.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-7abed797-46a5-4cf4-a7af-a8bbf6be799a.feature",
+    "features/job-d9ec55c9-b9aa-4b37-b16f-9e8c764aa668.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

@@ -1,0 +1,8 @@
+2026-11-09T09:27:37.826Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-09T09:48:51.304Z the run failed: job 7f64b023-7cad-423d-95b6-211753e3e3b7 became stuck: Could not create the job's worktree: bun install --frozen-lockfile failed (exit 1): Resolving dependencies
+Resolved, downloaded and extracted [0]
+error: lockfile had changes, but lockfile is frozen
+note: try re-running without --frozen-lockfile and commit the updated lockfile; the feature became paused: Job 2 (Add HTML entry point and React mount) is stuck: Could not create the job's worktree: bun install --frozen-lockfile failed (exit 1): Resolving dependencies
+Resolved, downloaded and extracted [0]
+error: lockfile had changes, but lockfile is frozen
+note: try re-running without --frozen-lockfile and commit the updated lockfile

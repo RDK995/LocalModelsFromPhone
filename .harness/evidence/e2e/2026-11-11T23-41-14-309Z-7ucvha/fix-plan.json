@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzo",
+  "phone_update": "When a test loads code under a name that does not exist, the server will now fix the name if exactly one existing file has that code, and otherwise send the test back before work starts. The server will also stop mixing up a loaded name with a plain text file that happens to share it. This should stop a job from getting stuck on a test it can never pass, which is what stopped the second job this time.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

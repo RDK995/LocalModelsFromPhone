@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsJobWideFiles.test.ts:
+252 |     expect((await post(`/v1/jobs/${id}/send-back`, { note: "add c" })).status).toBe(200);
+253 |     const AT_ONCE = "task 2: Red stage: the new test passed before any code was written";
+254 |     // the job still reads ready_for_sign_off for a moment after the send-back, so wait for round 2's own outcome
+255 |     await waitUntil(id, (j) => j.state === "stuck" || only(j, "task_already_done").length > 0 || only(j, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE)), "the turn-down");
+256 |     const job = await waitUntil(id, (j) => settled(j) && j.state !== "waiting_for_you", "the job to settle");
+257 |     expect(only(job, "check_failed").some((e: any) => e.detail.startsWith(AT_ONCE))).toBe(true);
+                                                                                           ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobWideFiles.test.ts:257:86)
+(fail) a task may change and read any file its job may change (FR224) > M63zzzzze-C2 F3: in a send-back fix round, a red test that passes at once is not already-done because of the PREVIOUS round's commit [10732.32ms]
+
+ 7 pass
+ 1 fail
+ 40 expect() calls
+Ran 8 tests across 1 file. [55.02s]

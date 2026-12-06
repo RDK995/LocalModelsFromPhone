@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzn",
+  "phone_update": "When a plan glues several file names into one long garbled name, the server will now pull it apart or send the plan back to be redone. Any files the job's own request names will always be allowed for the job, and the starter project's style checker will accept the styling lines the job has to write. This should stop the first job from being blocked out of the files it needs, which is what stopped it this time.",
+  "resume_ok": false,
+  "resume_reason": "fault is in job_plan but the stuck job is already past planning",
+  "fault_stage": "job_plan"
+}

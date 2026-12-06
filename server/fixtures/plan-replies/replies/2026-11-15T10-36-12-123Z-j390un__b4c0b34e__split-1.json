@@ -1,0 +1,67 @@
+{
+  "id": "2026-11-15T10-36-12-123Z-j390un__b4c0b34e__split-1",
+  "run_id": "2026-11-15T10-36-12-123Z-j390un",
+  "job_id": "b4c0b34e-34b1-43c8-b0a1-72adefc39431",
+  "step": "split",
+  "at": "2026-11-15T11:25:33.870Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add the submit button and implement the success message display in the application code.\",\n      \"files\": [\n        \"src/App.test.tsx\",\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"job 3: check submit button success message\"\n      ]\n    },\n    {\n      \"goal\": \"Verify that the unit test correctly asserts the success message is displayed when the submit button is clicked.\",\n      \"files\": [\n        \"src/App.test.tsx\",\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"job 3: check submit button success message\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "job 3: check submit button success message",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I run the project command {string}",
+            "args": [
+              "bun run test"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the command succeeded",
+            "args": []
+          },
+          {
+            "phrase": "the command output contains {string}",
+            "args": [
+              "success message"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "job 3: check submit button success message"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Update the unit test to assert that clicking the submit button displays a success message.",
+      "files": [
+        "src/App.test.tsx",
+        "package.json"
+      ],
+      "scenarios": [
+        "job 3: check submit button success message"
+      ],
+      "unit_test_command": ""
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

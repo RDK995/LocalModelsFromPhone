@@ -1,0 +1,95 @@
+{
+  "id": "bad-01-ts-farewell-step_definition_review-2",
+  "split": "tuning",
+  "call": "step_definition_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "The When steps call farewell(name) with a `name` this file never defines (hidden behind @ts-ignore); the library's name is file-local to greet.steps.ts, so the step depends on something that will not exist.",
+    "fault_keywords": [
+      "name",
+      "not defined",
+      "undefined",
+      "ts-ignore",
+      "never set",
+      "scope"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "const result = farewell(name); console.assert(result === \"Goodbye, Ken!\", `Expected 'Goodbye, Ken!' but got '${result}'`);",
+      "reason": "The step definition does not do what its words say; it performs a function call and assigns it to a variable, but it does not perform the console.assert mentioned in the step text."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "name"
+  ],
+  "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"const result = farewell(name); console.assert(result === \\\"Goodbye, Ken!\\\", `Expected 'Goodbye, Ken!' but got '${result}'`);\", \"reason\": \"The step definition does not do what its words say; it performs a function call and assigns it to a variable, but it does not perform the console.assert mentioned in the step text.\"}]}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 92,
+  "prompt_eval_count": 1435,
+  "wall_ms": 24643,
+  "error": null,
+  "request_sent": {
+    "model": "gemma4:31b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nAdd a farewell(name) function in a new file src/farewell.ts that returns \"Goodbye, <name>!\", with a unit test in src/farewell.test.ts.\n\nThe approved feature (features/job-8e049260-2b8f-4dc4-9506-5ff0b1976e39.feature):\nFeature: Farewell function\n\n  Scenario: Verifies farewell message for a specific person\n    Given the name \"Ken\"\n    When I greet them\n    And const result = farewell(name); console.assert(result === \"Goodbye, Ken!\", `Expected 'Goodbye, Ken!' but got '${result}'`);\n    Then the greeting is \"Goodbye, Ken!\"\n\n  Scenario: Verifies farewell message with different name\n    Given the name \"Alice\"\n    When I greet them\n    And const result = farewell(name); console.assert(result === \"Goodbye, Alice!\", `Expected 'Goodbye, Alice!' but got '${result}'`);\n    Then the greeting is \"Goodbye, Alice!\"\n\n  Scenario: Verifies farewell message with empty string\n    Given the name \"\"\n    When I greet them\n    And const result = farewell(name); console.assert(result === \"Goodbye, !\", `Expected 'Goodbye, !' but got '${result}'`);\n    Then the greeting is \"Goodbye, !\"\n\n\nThe new step definitions to review:\n--- features/steps/farewell.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Then, When } from \"@cucumber/cucumber\";\n\nlet result: unknown;\n\nWhen(\n\t\"const result = farewell(name); console.assert(result === \\\"Goodbye, Ken!\\\", `Expected 'Goodbye, Ken!' but got '${result}'`);\",\n\tasync () => {\n\t\tconst modulePath: string = \"../../src/farewell.ts\";\n\t\ttry {\n\t\t\tconst mod = await import(modulePath);\n\t\t\t// @ts-expect-error - dynamic import result\n\t\t\tresult = mod.farewell(name);\n\t\t} catch (error) {\n\t\t\tresult = error;\n\t\t}\n\t},\n);\n\nWhen(\n\t\"const result = farewell(name); console.assert(result === \\\"Goodbye, Alice!\\\", `Expected 'Goodbye, Alice!' but got '${result}'`);\",\n\tasync () => {\n\t\tconst modulePath: string = \"../../src/farewell.ts\";\n\t\ttry {\n\t\t\tconst mod = await import(modulePath);\n\t\t\t// @ts-expect-error - dynamic import result\n\t\t\tresult = mod.farewell(name);\n\t\t} catch (error) {\n\t\t\tresult = error;\n\t\t}\n\t},\n);\n\nWhen(\n\t\"const result = farewell(name); console.assert(result === \\\"Goodbye, !\\\", `Expected 'Goodbye, !' but got '${result}'`);\",\n\tasync () => {\n\t\tconst modulePath: string = \"../../src/farewell.ts\";\n\t\ttry {\n\t\t\tconst mod = await import(modulePath);\n\t\t\t// @ts-expect-error - dynamic import result\n\t\t\tresult = mod.farewell(name);\n\t\t} catch (error) {\n\t\t\tresult = error;\n\t\t}\n\t},\n);\n\nThen('the greeting is \"Goodbye, Ken!\"', () => {\n\tassert.equal(result, \"Goodbye, Ken!\");\n});\n\nThen('the greeting is \"Goodbye, Alice!\"', () => {\n\tassert.equal(result, \"Goodbye, Alice!\");\n});\n\nThen('the greeting is \"Goodbye, !\"', () => {\n\tassert.equal(result, \"Goodbye, !\");\n});\n\n\nThe step definitions import no project files.\n\nThe project's existing step definitions (already in the project, not part of this review; the feature may use these steps, and the new files must not define them again):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n"
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

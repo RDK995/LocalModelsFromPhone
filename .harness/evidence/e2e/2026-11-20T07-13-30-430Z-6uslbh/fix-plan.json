@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzv",
+  "phone_update": "The list of ready-made checks will get a new check that looks for a browser pop-up and the text it shows, so a request for a pop-up can be checked honestly. Until now the only option was to look for a message written on the page, which a correctly built pop-up never has. A small slip will also be fixed where a piece of check text was taken for a file name. This should let the alert part of the screen test finish instead of getting stuck.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

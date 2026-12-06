@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-20T18-08-52-055Z-gi42ou__60ba3c88__t0-a1",
+  "run_id": "2026-11-20T18-08-52-055Z-gi42ou",
+  "job_id": "60ba3c88-8ab5-4fbe-9920-5c1a60afdfe6",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T18:34:38.609Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App shows its heading\", () => {\n  const { getByText } = render(<App />);\n  expect(getByText(\"Hello from the screen kit\")).toBeTruthy();\n});\n\ntest(\"App renders a header element\", () => {\n  const { container } = render(<App />);\n  const header = container.querySelector(\"header\");\n  expect(header).not.toBeNull();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-60ba3c88-8ab5-4fbe-9920-5c1a60afdfe6.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

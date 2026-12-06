@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzw",
+  "phone_update": "The server will now type-check a test the model writes before it locks that test, and send it back for fixing if it has mistakes of its own. It will also remove the extra message the model kept adding to each check, so that common slip no longer causes trouble. And if a locked test is the only thing failing the type check later on, it goes straight back to be rewritten instead of wasting every remaining try. This should stop a job getting stuck on a test nobody is allowed to change.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

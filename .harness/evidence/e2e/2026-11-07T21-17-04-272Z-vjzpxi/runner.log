@@ -1,0 +1,2 @@
+2026-11-07T21:17:04.602Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-07T21:37:21.410Z the run failed: job 72660f04-11f4-4d66-a093-1d3392b6c526 is waiting for task_question, which the runner does not answer

@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzn",
+  "phone_update": "When a step's work was already built by an earlier step, the server will now save it even if its new tests went into a test file the earlier step had locked. If the server still refuses to save such a step, the refusal will say plainly what blocked it instead of asking for a test that fails first. This should stop the list screen's delete job from getting stuck after it is split in two, and the same test will run again once the fix is built.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

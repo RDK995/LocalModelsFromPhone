@@ -1,0 +1,2 @@
+2026-11-14T16:27:59.746Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-14T16:27:59.752Z the run failed: the test server was not cleared: job b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2 of project e2e-word-count is interrupted and holds the queue

@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-16T20-36-38-752Z-9f3bvp__dff13501__t0-a1",
+  "run_id": "2026-11-16T20-36-38-752Z-9f3bvp",
+  "job_id": "dff13501-74c0-4c29-a2c7-26faaa61f2fa",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-16T21:03:42.308Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/word-count.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { countWords } from \"./word-count.ts\";\n\ndescribe(\"countWords\", () => {\n  test(\"counts words in a multi-word string\", () => {\n    expect(countWords(\"The quick brown fox\")).toBe(4);\n  });\n\n  test(\"counts words in an empty string\", () => {\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  test(\"counts words in a single-word string\", () => {\n    expect(countWords(\"Hello\")).toBe(1);\n  });\n});\n",
+  "task_files": [
+    "src/word-count.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-dff13501-74c0-4c29-a2c7-26faaa61f2fa.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

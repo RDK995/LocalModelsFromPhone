@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-15T14-40-22-579Z-mj5fvz__da31020d__t0-a1",
+  "run_id": "2026-11-15T14-40-22-579Z-mj5fvz",
+  "job_id": "da31020d-8522-4acb-bdd2-454e2f18b9d6",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-15T15:17:13.794Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test, beforeEach, afterEach } from \"bun:test\";\nimport React from \"react\";\n\ndescribe(\"App submit logging\", () => {\n  let originalLog: typeof console.log;\n\n  beforeEach(() => {\n    // Register happy-dom for DOM APIs\n    // @ts-ignore - global registrator may not have type declarations\n    const { GlobalRegistrator } = require(\"@happy-dom/global-registrator\");\n    GlobalRegistrator.register();\n    originalLog = console.log;\n  });\n\n  afterEach(() => {\n    console.log = originalLog;\n  });\n\n  test(\"logs the text input value to console when submit is clicked\", async () => {\n    const mod = await import(\"./App.tsx\");\n    const App = (mod as { default?: unknown }).default;\n    expect(typeof App).toBe(\"function\");\n\n    // Render the app into the DOM using react-dom/client\n    const { createRoot } = await import(\"react-dom/client\");\n    const container = document.createElement(\"div\");\n    document.body.appendChild(container);\n\n    const root = createRoot(container);\n    root.render(React.createElement(App as never));\n\n    // Wait for the component to render\n    await new Promise((resolve) => setTimeout(resolve, 50));\n\n    // Find the input and button\n    const input = container.querySelector(\"input[type='text']\");\n    expect(input).not.toBeNull();\n\n    const button = container.querySelector(\"button[type='submit']\");\n    expect(button).not.toBeNull();\n\n    // Set the input value using native setter to trigger React's onChange\n    const inputEl = input as HTMLInputElement;\n    const nativeInputValueSetter = Object.getOwnPropertyDescriptor(\n      window.HTMLInputElement.prototype,\n      \"value\"\n    )?.set;\n    if (nativeInputValueSetter) {\n      nativeInputValueSetter.call(inputEl, \"Hello World\");\n    }\n    inputEl.dispatchEvent(new Event(\"input\", { bubbles: true }));\n\n    // Wait for React to process the state update\n    await new Promise((resolve) => setTimeout(resolve, 50));\n\n    // Find the form and spy on console.log\n    const form = container.querySelector(\"form\");\n    expect(form).not.toBeNull();\n\n    const logCalls: unknown[][] = [];\n    const originalConsoleLog = console.log;\n    console.log = (...args: unknown[]) => {\n      logCalls.push(args);\n    };\n\n    // Click the submit button\n    const btn = button as HTMLButtonElement;\n    btn.click();\n\n    // Restore console.log\n    console.log = originalConsoleLog;\n\n    // Check that console.log was called with the input value\n    expect(logCalls.length).toBeGreaterThan(0);\n    const flatArgs = logCalls.flat();\n    expect(flatArgs).toContain(\"Hello World\");\n\n    // Cleanup\n    root.unmount();\n    document.body.removeChild(container);\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "console.log",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-1e3c0577-9537-4880-8b96-bcdc9354a841.feature",
+    "features/job-da31020d-8522-4acb-bdd2-454e2f18b9d6.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}
