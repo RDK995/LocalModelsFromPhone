@@ -4,7 +4,7 @@
  * should already be the whole prompt; an Ollama version that leaves out tokens
  * reused from its cache would report only the new ones, so the whole prompt is
  * rebuilt from the previous call to the same model when this call's messages
- * extend that call's messages.
+ * strictly extend that call's messages.
  */
 
 export interface UsageMessage {
@@ -37,7 +37,14 @@ export function startsWith(messages: UsageMessage[], prefix: UsageMessage[]): bo
 
 /** The whole prompt of a call, given its reported prompt_eval_count. */
 export function wholePrompt(previous: CallMemory | undefined, messages: UsageMessage[], reported: number): number {
-  if (previous && reported < previous.total && startsWith(messages, previous.messages)) {
+  // A continuation always adds messages; an identical list is a fresh call (for
+  // example the same first prompt in a new conversation), whose count is whole.
+  if (
+    previous &&
+    reported < previous.total &&
+    messages.length > previous.messages.length &&
+    startsWith(messages, previous.messages)
+  ) {
     return previous.total + reported;
   }
   return reported;

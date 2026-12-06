@@ -40,4 +40,11 @@ describe("context usage (FR61)", () => {
     m.record("m", [u("hi"), call], 500, 10);
     expect(m.record("m", [u("hi"), call, { role: "tool", content: "r", tool_name: "web_search" }], 40, 5)).toBe(555);
   });
+
+  it("the same first prompt again (a fresh conversation) is not topped up", () => {
+    const m = new ContextUsageMemory();
+    expect(m.record("m", [u("hi")], 100, 20)).toBe(120);
+    expect(m.record("m", [u("hi")], 100, 20)).toBe(120);
+    expect(m.record("m", [u("hi")], 100, 20)).toBe(120);
+  });
 });

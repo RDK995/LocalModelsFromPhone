@@ -109,6 +109,12 @@ export class GenerationManager {
   /** FR61: the previous model call per model name, for the whole-prompt correction. */
   private contextMemory = new ContextUsageMemory();
 
+  /**
+   * FR61: longest wait for the optional /api/ps lookup behind the context figure.
+   * A stalled lookup must not hold the reply slot or the terminal event.
+   */
+  contextLookupTimeoutMs = 2000;
+
   constructor(
     ollamaClient: OllamaChatClient,
     webTools: GenerationWebTools & Partial<ResearchWebTools> = createWebTools(),
@@ -396,7 +402,7 @@ export class GenerationManager {
       }
 
       const stats = this.completeStats(request.model, evalCountSum, evalDurationSum, contentChunks, startTime);
-      const context = await this.contextFigure(request.model, lastUsed);
+      const context = await this.contextFigure(request.model, lastUsed, signal);
       if (context) stats.context = context;
       terminal = { type: "done", data: JSON.stringify(stats) };
     } catch (error) {
@@ -448,14 +454,35 @@ export class GenerationManager {
    * reports for the model; undefined (nothing shown) when `used` is not known or
    * ps fails, does not list the model, or has no context_length.
    */
-  private async contextFigure(model: string, used: number | undefined): Promise<DoneEvent["context"]> {
+  private async contextFigure(
+    model: string,
+    used: number | undefined,
+    signal?: AbortSignal
+  ): Promise<DoneEvent["context"]> {
     if (used === undefined || !this.ollamaClient.ps) return undefined;
-    try {
-      const ps = await this.ollamaClient.ps();
+    // Bounded, and cut short by a Stop that arrives while it is pending: the figure
+    // is optional, the slot release and the terminal event are not.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let onAbort: (() => void) | undefined;
+    const giveUp = new Promise<undefined>((resolve) => {
+      timer = setTimeout(() => resolve(undefined), this.contextLookupTimeoutMs);
+      if (signal && !signal.aborted) {
+        onAbort = () => resolve(undefined);
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+    });
+    const lookup = this.ollamaClient.ps().then((ps) => {
       const size = ps.models.find((m) => m.name === model || m.model === model)?.context_length;
       return typeof size === "number" && size > 0 ? { used, size } : undefined;
+    });
+    lookup.catch(() => {});
+    try {
+      return await Promise.race([lookup, giveUp]);
     } catch {
       return undefined;
+    } finally {
+      clearTimeout(timer);
+      if (onAbort) signal?.removeEventListener("abort", onAbort);
     }
   }
 
