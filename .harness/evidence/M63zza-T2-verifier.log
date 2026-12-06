@@ -1,0 +1,10 @@
+commit: f15a82d8277689c2a020c6901c52a265707b1ed7
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/loopGuards.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 21 expect() calls
+Ran 9 tests across 1 file. [8.00ms]
+$ tsc --noEmit
+exit status: 0

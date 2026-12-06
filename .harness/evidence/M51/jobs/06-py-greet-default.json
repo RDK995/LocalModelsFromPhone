@@ -1,0 +1,15 @@
+{
+  "job": "06-py-greet-default",
+  "project": "py",
+  "request": "Let greet be called with no name: greet() returns \"Hello, friend!\". greet(\"Ken\") must keep returning \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.",
+  "answers": [{ "suggested": true }, { "suggested": true }, { "suggested": true }],
+  "fallback_answer": "Use your judgement; keep it minimal.",
+  "expected_checks": [
+    "Unit: greet() == \"Hello, friend!\"; greet(\"Ken\") == \"Hello, Ken!\" (existing tests/test_greet.py unchanged and passing).",
+    "Scenario: greeting with no name says \"Hello, friend!\"; the kit scenario still passes.",
+    "ruff, pyright, pytest and behave all exit 0; at most 2 files touched."
+  ],
+  "package_decision": "refuse",
+  "task_question_choice": 0,
+  "expected": "ready_for_sign_off"
+}

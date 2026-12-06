@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-10T21-57-38-393Z-3lrcym__0255bb28__t1-a3",
+  "run_id": "2026-11-10T21-57-38-393Z-3lrcym",
+  "job_id": "0255bb28-8780-4083-b206-9633046b6c34",
+  "task": 1,
+  "attempt": 3,
+  "at": "2026-11-10T22:23:54.624Z",
+  "verdict": "turned down",
+  "reason": "Red stage: there was no test change; index.test.ts is the same as before. Write or extend the test in index.test.ts so it fails until the task's code exists.",
+  "test_file": "index.test.ts",
+  "text": "import { describe, it, expect } from \"bun:test\";\nimport { readFileSync, existsSync } from \"fs\";\n\ndescribe(\"index.html\", () => {\n  const filePath = \"index.html\";\n\n  it(\"HTML file should exist\", () => {\n    expect(existsSync(filePath)).toBe(true);\n  });\n\n  it(\"HTML file should reference the stylesheet\", () => {\n    const content = readFileSync(filePath, \"utf-8\");\n    expect(content).toContain(\"<link\");\n    expect(content).toContain(\"src/styles.css\");\n  });\n\n  it(\"HTML file should reference the script\", () => {\n    const content = readFileSync(filePath, \"utf-8\");\n    expect(content).toContain(\"<script\");\n    expect(content).toContain(\"src/main.js\");\n  });\n\n  it(\"HTML page should have a header\", () => {\n    const content = readFileSync(filePath, \"utf-8\");\n    // Check for an <h1> tag (common header)\n    expect(content).toMatch(/<h1[\\s>]/i);\n  });\n\n  it(\"HTML page should have a text input\", () => {\n    const content = readFileSync(filePath, \"utf-8\");\n    // Check for an <input type=\"text\"> or similar\n    expect(content).toMatch(/<input/i);\n    expect(content).toContain('type=\"text\"');\n  });\n\n  it(\"HTML page should have a Submit button\", () => {\n    const content = readFileSync(filePath, \"utf-8\");\n    // Check for a <button> or <input type=\"submit\">\n    expect(content).toMatch(/<button/i);\n    expect(content).toContain(\"Submit\");\n  });\n\n  it(\"HTML page should have an output paragraph\", () => {\n    const content = readFileSync(filePath, \"utf-8\");\n    // Check for a <p> tag with an ID commonly used for output, e.g., 'output'\n    expect(content).toMatch(/<p\\s+id=['\"]?output['\"]?/i);\n  });\n});\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/styles.css": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-0255bb28-8780-4083-b206-9633046b6c34.feature",
+    "features/job-f128be5b-f494-4053-a966-902600cfc4a3.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "index.html",
+    "index.test.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/main.js",
+    "src/styles.css",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

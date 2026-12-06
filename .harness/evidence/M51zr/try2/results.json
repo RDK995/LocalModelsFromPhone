@@ -1,0 +1,33 @@
+{
+  "started_at": "2026-10-19T14:08:45.980Z",
+  "pass": {
+    "possible": 1,
+    "ready": 1,
+    "rate": 1
+  },
+  "jobs": [
+    {
+      "job": "06-py-greet-default",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 492.1,
+      "model_calls": 42,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 4,
+        "scenario_review": 2,
+        "step_definitions": 2,
+        "step_definition_review": 2,
+        "plan": 1,
+        "worker": 30
+      },
+      "branch": "ken-code/25fae74b-d950-440d-9867-8118b2cd6fcc",
+      "job_id": "25fae74b-d950-440d-9867-8118b2cd6fcc",
+      "error": null,
+      "met_expectation": true
+    }
+  ]
+}

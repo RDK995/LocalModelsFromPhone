@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-09T20-40-12-856Z-44zbdm__4b3f4261__t0-a2",
+  "run_id": "2026-11-09T20-40-12-856Z-44zbdm",
+  "job_id": "4b3f4261-dfd3-4ce3-9582-4b463fbd0a71",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-09T20:53:20.044Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { describe, it, expect } from 'bun:test';\n\n// The test verifies that index.html and vite.config.ts exist as files in the project root.\n// These files are required scaffolding for a Vite + React project.\n// Currently they do not exist, so this test must fail.\ndescribe('Vite + React scaffolding', () => {\n  it('index.html should exist', async () => {\n    let content: string;\n    try {\n      content = await Bun.file('./index.html').text();\n    } catch {\n      throw new Error('index.html does not exist');\n    }\n    expect(typeof content).toBe('string');\n    expect(content.length).toBeGreaterThan(0);\n  });\n\n  it('vite.config.ts should exist', async () => {\n    let content: string;\n    try {\n      content = await Bun.file('./vite.config.ts').text();\n    } catch {\n      throw new Error('vite.config.ts does not exist');\n    }\n    expect(typeof content).toBe('string');\n    expect(content.length).toBeGreaterThan(0);\n  });\n});\n",
+  "task_files": [
+    "index.html",
+    "vite.config.ts"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/main.tsx": 2,
+    "tsconfig.json": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-4b3f4261-dfd3-4ce3-9582-4b463fbd0a71.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

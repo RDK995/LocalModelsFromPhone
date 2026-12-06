@@ -1,0 +1,10 @@
+commit: 4bbf65edf9358410febd661f83e0c880df0d306d
+command: bun run typecheck && bun test src/http/featureRetryKeepsChecks.test.ts src/http/featureRetrySkip.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureReplan.test.ts
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 528 expect() calls
+Ran 25 tests across 5 files. [94.22s]
+exit status: 0

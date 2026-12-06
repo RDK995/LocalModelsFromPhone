@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The front-end screen run got stuck on its second step and ran out of tries. The screen was already built by the set-up step, and its checks all passed, so the step should have been counted as done. But our own safety check then refused the test helper files that the server had just added itself, so nothing was saved and the step kept retrying until it gave up. The fix is to let that safety check accept the server's own helper files in this case."
+}

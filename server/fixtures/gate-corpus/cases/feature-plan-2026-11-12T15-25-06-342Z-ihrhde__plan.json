@@ -1,0 +1,52 @@
+{
+  "id": "feature-plan-2026-11-12T15-25-06-342Z-ihrhde__plan",
+  "gate": "feature-plan",
+  "kind": "acceptance",
+  "run_id": "2026-11-12T15-25-06-342Z-ihrhde",
+  "job_id": "6f230ae8-999b-40e2-9421-6650db8b108e",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "accepted",
+    "at": "2026-11-12T15:38:02.353Z"
+  },
+  "replay": "feature_plan",
+  "input": {
+    "plan": {
+      "too_big": false,
+      "title": "Word Count Tool",
+      "jobs": [
+        {
+          "title": "Implement word count logic",
+          "request": "Create src/word-count.ts and implement a countWords function that takes a string and returns the number of words separated by whitespace.",
+          "builds_on": []
+        },
+        {
+          "title": "Add basic word count tests",
+          "request": "Create src/word-count.test.ts and add unit tests to verify the countWords function with basic strings.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Add edge case tests",
+          "request": "Update src/word-count.test.ts to include tests for edge cases such as empty strings, strings with only whitespace, and multiple consecutive spaces or tabs.",
+          "builds_on": [
+            2
+          ]
+        }
+      ]
+    },
+    "language": "typescript",
+    "note": "the saved job_list (the plan call's answer after the server accepted and trimmed it); the raw reply is not saved"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T15-25-06-342Z-ihrhde/diagnosis.md",
+    "quote": "The questions, scenarios, feature plan and job plan all went through."
+  }
+}

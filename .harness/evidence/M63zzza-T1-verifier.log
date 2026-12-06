@@ -1,0 +1,20 @@
+Commit: b457c1fb8bbc5562c5288b2f303865cc8a39cfbe
+Date: 2026-11-09T00:06:25Z
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskGuards.test.ts src/jobs/taskPlan.test.ts src/jobs/taskFailFirst.test.ts src/jobs/allowList.test.ts && bun run typecheck
+----- OUTPUT -----
+bun test v1.4.0 (1381054db)
+
+ 118 pass
+ 0 fail
+ 394 expect() calls
+Ran 118 tests across 5 files. [2.37s]
+$ tsc --noEmit
+----- EXIT STATUS: 0 -----
+
+----- VERIFIER CHECKS (appended) -----
+Tracked changes outside .harness vs HEAD: server/src/jobs/taskGuards.ts, server/src/jobs/taskPlan.ts
+Untracked outside .harness: server/src/jobs/taskGuardsTestFileExt.test.ts (task file, allowed); also pre-existing and not this task: server/scripts/e2e-runner-package.test.ts, reports/*, research_notes/*
+Existing test files modified: none (git diff --stat HEAD on taskGuards.test.ts, taskPlan.test.ts, taskFailFirst.test.ts, allowList.test.ts empty)
+Removed expect/assert lines in server/src diff: none
+taskGuards.ts imports: crypto, fs, path only (no taskPlan import)
+SOURCE_EXT: new RegExp(`\.(py|${JS_TS_EXTS.join("|")})$`) => py + ts|tsx|js|jsx|mjs|cjs

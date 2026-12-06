@@ -1,0 +1,41 @@
+COMMIT: c31d1b7e8eb827e9e9629d717b1f92b695f5c08c
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenuPage.test.ts src/jobs/checkMenu.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenu.test.ts:
+17 |   it("has the 14 first-menu entries in order, found by language", () => {
+18 |     expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU);
+19 |     expect(menuFor("python")).toBeUndefined();
+20 |     expect(menuStepFileContent("python")).toBeUndefined();
+21 |     expect(MENU_STEP_FILE).toBe("features/steps/ken-menu.steps.ts");
+22 |     expect(TYPESCRIPT_MENU.map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
+                                                                        ^
+error: expect(received).toEqual(expected)
+
+@@ -15,2 +15,9 @@
+    "Then the command output contains {string}",
++   "When I render the component in {string}",
++   "When I render the component {string} in {string}",
++   "When I read the page {string}",
++   "Then the page has an element {string}",
++   "Then the page has an element {string} with the text {string}",
++   "Then the page has an element {string} with the attribute {string} set to {string}",
++   "Then the page contains the text {string}",
+  ]
+
+- Expected  - 0
++ Received  + 7
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenu.test.ts:22:68)
+(fail) the TypeScript check menu catalogue (FR163) > has the 14 first-menu entries in order, found by language [0.27ms]
+
+ 19 pass
+ 1 fail
+ 533 expect() calls
+Ran 20 tests across 2 files. [9.88s]
+EXIT STATUS: 1
+
+--- SEPARATE RUN (verifier added; the chained command above skipped typecheck after bun test exited 1):
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+EXIT STATUS: 0

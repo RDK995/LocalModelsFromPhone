@@ -1,0 +1,10 @@
+commit: b9a64cf56c6247ba903060cf4772657b4d42a9ae
+command: cd server && bun test src/jobs/packageInstall.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 65 expect() calls
+Ran 13 tests across 1 file. [338.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

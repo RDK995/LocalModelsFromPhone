@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a2",
+  "run_id": "2026-11-10T10-31-13-818Z-9hursh",
+  "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+  "task": 1,
+  "attempt": 2,
+  "at": "2026-11-10T10:42:27.827Z",
+  "verdict": "turned down",
+  "reason": "Red stage: vite.config.test.ts reads src/main.tsx, which this task may not create. Test only this task's files: vite.config.ts, index.html, /src/main.tsx, tsconfig.json.",
+  "test_file": "vite.config.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { expect } from \"bun:test\";\nimport { readFileSync } from \"fs\";\n\ndescribe(\"Vite config and entry HTML\", () => {\n  it(\"vite.config.ts exists and configures React\", () => {\n    const content = readFileSync(\"vite.config.ts\", \"utf-8\");\n    expect(content).toContain(\"@vitejs/plugin-react\");\n  });\n\n  it(\"index.html exists and references src/main.tsx\", () => {\n    const content = readFileSync(\"index.html\", \"utf-8\");\n    expect(content).toContain(\"src/main.tsx\");\n  });\n});\n",
+  "task_files": [
+    "vite.config.ts",
+    "index.html",
+    "/src/main.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-f88d18c6-0c28-44e5-afc5-f54f56f00ab9.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

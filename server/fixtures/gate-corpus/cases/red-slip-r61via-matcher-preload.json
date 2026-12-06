@@ -1,0 +1,30 @@
+{
+  "id": "red-slip-r61via-matcher-preload",
+  "gate": "red",
+  "kind": "set-up",
+  "run_id": "2026-11-11T12-22-07-557Z-r61via",
+  "job_id": "1c44f603-4042-4df9-8df7-ed1a8fa4c0df",
+  "task": 0,
+  "attempt": 2,
+  "slip": "jest-dom matcher preload lost after a fresh retry",
+  "saved": {
+    "event": "task_retry_fresh (12:23:49) then packages_restored: happy-dom preload set again, jest-dom matcher preload not set"
+  },
+  "replay": "set_up_after_reset",
+  "input": {
+    "red_fixture": "2026-11-11T12-22-07-557Z-r61via__1c44f603__t0-a2-2",
+    "language": "typescript",
+    "red_test_restored": true,
+    "after_reset": true,
+    "note": "covers: which test set-up workTask writes back after the reset of a fresh retry, before the first prompt (testSetupAfterReset), for the protected red test of attempt 2; a regression that drops the matcher preload there makes this case wrong. Does not cover: the package re-installs themselves (restoreAllowedPackages), whether the files are written correctly on disk, or the set-up written on a finish"
+  },
+  "right_answer": {
+    "outcomes": [
+      "dom preload + jest-dom matchers"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T12-22-07-557Z-r61via/diagnosis.md",
+    "quote": "re-installed the allowed packages (`packages_restored`, including `@testing-library/jest-dom@6.4.0`) and the happy-dom preload, but **not** the jest-dom matcher preload"
+  }
+}

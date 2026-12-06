@@ -1,0 +1,11 @@
+commit: 21ec5e36e2a6c28bbfec9242ef9909705a731c91
+=== CMD 1: cd server && bun test src/jobs/featureChecks.test.ts src/jobs/taskChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 76 expect() calls
+Ran 21 tests across 2 files. [3.93s]
+EXIT=0
+=== CMD 2: cd server && bunx tsc --noEmit -p .
+EXIT=0

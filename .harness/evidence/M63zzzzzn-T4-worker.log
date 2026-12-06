@@ -1,0 +1,4 @@
+T4 diagnosis (commit baseline c4869e2c; HEAD d11b10b3)
+D3 practice script: reproduces alone (1 pass 6 fail) AND fails identically at baseline c4869e2c (separate worktree). Fake judgement step output rejected: "no result: diagnosis.json is not valid" -> pre-existing, not caused by T1/T2. Not fixed.
+D1 e2e-driver.test.ts: 74 pass 0 fail alone (once at HEAD); e2e-driver.test.ts + sessions 174 pass at both baseline and HEAD. Timing/load flake of the short-time-limit kill test.
+No source changes.

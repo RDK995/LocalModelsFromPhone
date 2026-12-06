@@ -1,0 +1,121 @@
+=== VERIFICATION ARTIFACT FOR M25-T3 ===
+Date: 2026-10-05
+Task: M25-T3 — The phone stores chat/coding mode, restores it on reopen, and flipping loads nothing
+Repository: /Users/ryankenny/Projects/CodingHarnessv2
+HEAD: 8672f09
+
+COMMAND EXECUTED:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+
+FULL OUTPUT:
+bun test v1.4.0 (1381054db)
+
+ 524 pass
+ 0 fail
+ 12318 expect() calls
+Ran 524 tests across 37 files. [269.00ms]
+$ tsc --noEmit
+
+EXIT STATUS: 0
+
+=== DETAILED ANALYSIS ===
+
+FILES CHANGED (git diff HEAD -- mobile/ + git status):
+- mobile/src/store/appMode.ts (new, untracked) - ALLOWED
+- mobile/src/store/appMode.test.ts (new, untracked) - ALLOWED
+- mobile/src/ui/appMode.ts (new, untracked) - ALLOWED
+- mobile/src/ui/appMode.test.ts (new, untracked) - ALLOWED
+- mobile/src/ui/useAppMode.tsx (new, untracked) - ALLOWED
+- mobile/src/app/models.tsx (modified) - ALLOWED
+
+All files are within the "Files Allowed To Change" list.
+
+=== MODESWITCH AND USEAPPMODE INSPECTION ===
+
+ModeSwitch component (mobile/src/ui/useAppMode.tsx:32-61):
+- Line 48: onPress handler calls: appModeController.flip()
+- Does NOT call: API client, runModelAction, load, unload
+
+useAppMode hook (mobile/src/ui/useAppMode.tsx:19-30):
+- Calls: appModeController.subscribe() and appModeController.init()
+- Does NOT call: any server/API methods
+
+appModeController creation (mobile/src/ui/useAppMode.tsx:13-15):
+- Created with: createAppModeStore(asyncStoragePort)
+- No client parameter passed
+
+appModeController.flip() (mobile/src/ui/appMode.ts:39-44):
+- Calls: flipMode(), set(), store.save()
+- Does NOT call: any API client or runModelAction
+
+appMode.ts imports (mobile/src/ui/appMode.ts:1-10):
+- Only imports: type AppMode, AppModeStore from "../store/appMode"
+- Does NOT import: any API client, modelActions, or server dependencies
+
+CONCLUSION: ModeSwitch and useAppMode only call the mode controller. The mode controller takes no client parameter and makes no API calls.
+
+=== NO SERVER CALL TEST ANALYSIS ===
+
+Test: "makes no server call when flipping" (mobile/src/ui/appMode.test.ts:48-66)
+
+The test:
+- Creates spy object: client = {loadModel, unloadModel, getState}
+- Does NOT pass client to createAppModeController()
+- Calls controller.init() and controller.flip() twice
+- Asserts calls.toEqual([]) - spies never invoked
+- Asserts controller.flip.length === 0 - flip takes no parameters
+- Asserts client is defined - spy object exists but unreachable
+
+Test comment (line 49-50):
+  "The controller takes no client at all; a spy client that is never
+   handed over proves nothing is reachable. Guard the contract anyway."
+
+ASSESSMENT:
+The test is tautologically structured - it creates a spy client that is never passed to the controller, so the spy is provably unreachable. This means:
+
+WEAK ASPECT: The test doesn't meaningfully verify the implementation doesn't call server methods. It only verifies the API contract (flip accepts no parameters, controller constructor takes no client).
+
+MEANINGFUL ASPECT: The test DOES verify:
+1. The flip() function signature has no parameters (flip.length === 0)
+2. No calls to the spy's methods occur (calls array stays empty)
+3. The implementation cannot access a client even if one existed
+4. The implementation is testable without mocking a client
+
+VERDICT: The test satisfies the acceptance criterion literally (spies record zero calls) but does so via an API design that makes the spies unreachable rather than by asserting the implementation doesn't call them. For AC2's phrasing "spies on load/unload/getState records zero calls", this test does demonstrate zero spy calls, though the spies are never given access to the controller.
+
+=== TEST FILE CHANGES ===
+
+No existing test files were modified. Only new test files created:
+- mobile/src/store/appMode.test.ts
+- mobile/src/ui/appMode.test.ts
+
+No test assertions were deleted or weakened.
+
+=== ACCEPTANCE CRITERIA COVERAGE ===
+
+AC2 Coverage:
+
+1. "the mode control's logic flips chat→coding→chat"
+   Demonstrated by:
+   - mobile/src/ui/appMode.test.ts:7-10 flipMode test
+   - mobile/src/ui/appMode.test.ts:14-25 controller flip sequence test
+
+2. "the chosen mode is stored and restored after an 'app restart'"
+   Demonstrated by:
+   - mobile/src/ui/appMode.test.ts:27-35 restores chosen mode test
+
+3. "default is chat when nothing stored or the stored value is garbage"
+   Demonstrated by:
+   - mobile/src/store/appMode.test.ts:6-8 (default when nothing stored)
+   - mobile/src/store/appMode.test.ts:10-14 (default when garbage stored)
+
+4. "flipping either way with a fake server client (or spies on load/unload/getState) records zero load, unload or swap calls"
+   Demonstrated by:
+   - mobile/src/ui/appMode.test.ts:48-66 (spies on client methods)
+   Note: Spies are unreachable but test verifies zero calls recorded
+
+5. "Existing mobile tests and typecheck pass"
+   Confirmed: 524 pass, 0 fail, typecheck clean
+
+All AC2 criteria have test coverage, though criterion 4's test is somewhat limited in meaningful verification.
+

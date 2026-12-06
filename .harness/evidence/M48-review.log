@@ -1,0 +1,16 @@
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"partial","elapsed_ms":21}
+
+ 975 pass
+ 0 fail
+ 8795 expect() calls
+Ran 975 tests across 87 files. [439.25s]
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 886 pass
+ 0 fail
+ 14515 expect() calls
+Ran 886 tests across 61 files. [2.76s]
+$ tsc --noEmit

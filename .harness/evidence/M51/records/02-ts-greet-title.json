@@ -1,0 +1,287 @@
+{
+  "id": "f5400332-98a3-4716-8cc6-30fe02898590",
+  "project": "m51-ts",
+  "request": "Let greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-11T15:13:17.645Z",
+  "updated_at": "2026-10-11T15:13:46.867Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-11T15:13:23.714Z",
+      "proposal": {
+        "feature": "greet with optional title",
+        "scenarios": [
+          {
+            "name": "Greet with title and name",
+            "given": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name 'Ada' and title 'Dr'"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the result is 'Hello, Dr Ada!'"
+              }
+            ]
+          },
+          {
+            "name": "Greet with name only",
+            "given": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name 'Ada'"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the result is 'Hello, Ada!'"
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: greet with optional title\n\n  Scenario: Greet with title and name\n    Given I greet them\n    When I call greet with name 'Ada' and title 'Dr'\n    Then the result is 'Hello, Dr Ada!'\n\n  Scenario: Greet with name only\n    Given I greet them\n    When I call greet with name 'Ada'\n    Then the result is 'Hello, Ada!'\n",
+      "plain_text": {
+        "text": "Feature: greet with optional title\n\nScenario: Greet with title and name\n  Given I greet them\n  When I call greet with name 'Ada' and title 'Dr' (new)\n  Then the result is 'Hello, Dr Ada!' (new)\n\nScenario: Greet with name only\n  Given I greet them\n  When I call greet with name 'Ada' (new)\n  Then the result is 'Hello, Ada!' (new)\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name 'Ada' and title 'Dr'",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the result is 'Hello, Dr Ada!'",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name 'Ada'",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the result is 'Hello, Ada!'",
+            "new": true
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-11T15:13:25.664Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "greet with optional title",
+      "scenarios": [
+        {
+          "name": "Greet with title and name",
+          "given": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I call greet with name 'Ada' and title 'Dr'"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the result is 'Hello, Dr Ada!'"
+            }
+          ]
+        },
+        {
+          "name": "Greet with name only",
+          "given": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I call greet with name 'Ada'"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the result is 'Hello, Ada!'"
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: greet with optional title\n\n  Scenario: Greet with title and name\n    Given I greet them\n    When I call greet with name 'Ada' and title 'Dr'\n    Then the result is 'Hello, Dr Ada!'\n\n  Scenario: Greet with name only\n    Given I greet them\n    When I call greet with name 'Ada'\n    Then the result is 'Hello, Ada!'\n",
+    "plain_text": {
+      "text": "Feature: greet with optional title\n\nScenario: Greet with title and name\n  Given I greet them\n  When I call greet with name 'Ada' and title 'Dr' (new)\n  Then the result is 'Hello, Dr Ada!' (new)\n\nScenario: Greet with name only\n  Given I greet them\n  When I call greet with name 'Ada' (new)\n  Then the result is 'Hello, Ada!' (new)\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I call greet with name 'Ada' and title 'Dr'",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the result is 'Hello, Dr Ada!'",
+          "new": true
+        },
+        {
+          "keyword": "Given",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I call greet with name 'Ada'",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the result is 'Hello, Ada!'",
+          "new": true
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/Users/ryankenny/.phone-models/worktrees/f5400332-98a3-4716-8cc6-30fe02898590",
+    "branch": "ken-code/f5400332-98a3-4716-8cc6-30fe02898590",
+    "base_commit": "41adcdb2bfee2ea7bd9b85947fed4c5d619c601e"
+  },
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-11T15:13:25.664Z",
+  "stage": "checking",
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": null,
+  "model_calls": [
+    {
+      "at": "2026-10-11T15:13:18.600Z",
+      "step": "questions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 953,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T15:13:23.714Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 5111,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T15:13:31.632Z",
+      "step": "step_definitions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 5823,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T15:13:38.999Z",
+      "step": "step_definitions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 6010,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T15:13:46.292Z",
+      "step": "step_definitions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 6581,
+      "outcome": "ok"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-11T15:13:17.645Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-11T15:13:18.600Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-11T15:13:23.714Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-11T15:13:25.664Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-10-11T15:13:25.809Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/f5400332-98a3-4716-8cc6-30fe02898590 at 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e"
+    },
+    {
+      "at": "2026-10-11T15:13:25.809Z",
+      "kind": "feature_written",
+      "detail": "features/job-f5400332-98a3-4716-8cc6-30fe02898590.feature"
+    },
+    {
+      "at": "2026-10-11T15:13:32.989Z",
+      "kind": "red_gate",
+      "detail": "attempt 1: failed\n- given_when_error: Step \"I call greet with name 'Ada' and title 'Dr'\" failed before any Then step: Not implemented: I call greet with name 'Ada' and title 'Dr'\n- given_when_error: Step \"I call greet with name 'Ada'\" failed before any Then step: Not implemented: I call greet with name 'Ada'"
+    },
+    {
+      "at": "2026-10-11T15:13:39.710Z",
+      "kind": "red_gate",
+      "detail": "attempt 2: failed\n- passed: Scenario \"Greet with title and name\" passed. It must fail first.\n- passed: Scenario \"Greet with name only\" passed. It must fail first."
+    },
+    {
+      "at": "2026-10-11T15:13:46.867Z",
+      "kind": "red_gate",
+      "detail": "attempt 3: failed\n- dry_run: Step \"I call greet with name 'Ada' and title 'Dr'\" is undefined.\n- dry_run: Step \"the result is 'Hello, Dr Ada!'\" is undefined.\n- dry_run: Step \"I call greet with name 'Ada'\" is undefined.\n- dry_run: Step \"the result is 'Hello, Ada!'\" is undefined."
+    },
+    {
+      "at": "2026-10-11T15:13:46.867Z",
+      "kind": "stuck",
+      "detail": "The step definitions failed the red gate 3 times."
+    }
+  ]
+}

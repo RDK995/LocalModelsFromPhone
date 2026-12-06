@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test run stopped while setting up the styling for the new screen, on the step that creates the style sheet. The style sheet itself ended up correct, but the plan left that step's test command blank, and the app counts a blank test command as a failure every time. After several retries it gave up and waited for a reply that never came. The fix is to have the app use the project's normal test command whenever a step leaves it blank."
+}

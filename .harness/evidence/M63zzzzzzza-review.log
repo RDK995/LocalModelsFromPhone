@@ -1,0 +1,82 @@
+== group1 4e29deea
+157 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+158 |   const deadline = Date.now() + 60000;
+159 |   for (;;) {
+160 |     const v = (await (await get(path)).json()) as any;
+161 |     if (ok(v)) return v;
+162 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:162:42)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC2 (FR132): Try again after approved checks: getting_ready before the reply; the same job then carries the approved checks, proposes nothing and is queued [60014.99ms]
+
+ 10 pass
+ 6 fail
+ 78 expect() calls
+Ran 16 tests across 4 files. [364.68s]
+bun test ./src/http/featureGettingReadyStop.test.ts    2>&1  6.35s user 7.28s system 3% cpu 6:04.69 total
+tail -15  0.00s user 0.00s system 0% cpu 6:04.69 total
+exit 0
+== typecheck
+$ tsc --noEmit
+exit 0
+== mobile typecheck
+$ tsc --noEmit
+exit 0
+== group1 4e29deea
+157 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+158 |   const deadline = Date.now() + 60000;
+159 |   for (;;) {
+160 |     const v = (await (await get(path)).json()) as any;
+161 |     if (ok(v)) return v;
+162 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model fake-review:latest could not be loaded: Unable to reach Ollama undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReady.test.ts:162:42)
+(fail) a feature job appears at once as getting_ready; the rewrite runs inside it (M63zzzzzzza-T2, FR263) > M63zzzzzzza-AC2 (FR132): Try again after approved checks: getting_ready before the reply; the same job then carries the approved checks, proposes nothing and is queued [60014.99ms]
+
+ 10 pass
+ 6 fail
+ 78 expect() calls
+Ran 16 tests across 4 files. [364.68s]
+bun test ./src/http/featureGettingReadyStop.test.ts    2>&1  6.35s user 7.28s system 3% cpu 6:04.69 total
+tail -15  0.00s user 0.00s system 0% cpu 6:04.69 total
+exit 0
+== typecheck
+$ tsc --noEmit
+exit 0
+== mobile typecheck
+$ tsc --noEmit
+exit 0
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 103 expect() calls
+Ran 7 tests across 1 file. [10.47s]
+exit 0
+== G1 verifier group
+ 15 pass
+ 0 fail
+Ran 15 tests across 3 files. [13.81s]
+G1 exit 0
+== G2 queue
+ 39 pass
+ 0 fail
+Ran 39 tests across 7 files. [79.95s]
+G2 exit 0
+== G3 feature
+ 39 pass
+ 0 fail
+Ran 39 tests across 8 files. [187.80s]
+G3 exit 0
+== G4 replay
+ 17 pass
+ 0 fail
+Ran 17 tests across 3 files. [411.00ms]
+G4 exit 0
+== ALLDONE
+ 16 pass
+ 0 fail
+Ran 16 tests across 4 files. [14.42s]
+R4 exit

@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t2-a1",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-09T19-44-39-431Z-rbu9pd",
+  "job_id": "30a7f91b-f92d-4cd4-bfc0-c473957d5e48",
+  "task": 2,
+  "attempt": 1,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t2-a1"
+  },
+  "right_answer": {
+    "outcomes": [
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "labels_json": "fake",
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T19-44-39-431Z-rbu9pd/diagnosis.md",
+    "quote": "src/main.test.tsx always throws (throw new Error after the import), so it can never pass."
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "id": "db46920f-a200-4c45-8f3e-0b725100fe5f",
+  "project": "m51-py",
+  "request": "Let greet be called with no name: greet() returns \"Hello, friend!\". greet(\"Ken\") must keep returning \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.",
+  "state": "queued",
+  "waiting_for": null,
+  "created_at": "2026-10-11T16:51:23.124Z",
+  "updated_at": "2026-10-11T16:51:31.143Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-11T16:51:30.559Z",
+      "proposal": {
+        "feature": "Greet function default behavior",
+        "scenarios": [
+          {
+            "name": "Greet with no argument returns default string",
+            "given": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "new_step": "greet()"
+              },
+              {
+                "new_step": "assert the returned value is \"Hello, friend!\""
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the function returns \"Hello, friend!\""
+              }
+            ]
+          },
+          {
+            "name": "Greet with argument still works",
+            "given": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "new_step": "greet(\"Ken\")"
+              },
+              {
+                "new_step": "assert the returned value is \"Hello, Ken!\""
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the function returns \"Hello, Ken!\""
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Greet function default behavior\n\n  Scenario: Greet with no argument returns default string\n    Given I greet them\n    When greet()\n    And assert the returned value is \"Hello, friend!\"\n    Then the function returns \"Hello, friend!\"\n\n  Scenario: Greet with argument still works\n    Given I greet them\n    When greet(\"Ken\")\n    And assert the returned value is \"Hello, Ken!\"\n    Then the function returns \"Hello, Ken!\"\n",
+      "plain_text": {
+        "text": "Feature: Greet function default behavior\n\nScenario: Greet with no argument returns default string\n  Given I greet them\n  When greet() (new)\n  And assert the returned value is \"Hello, friend!\" (new)\n  Then the function returns \"Hello, friend!\" (new)\n\nScenario: Greet with argument still works\n  Given I greet them\n  When greet(\"Ken\") (new)\n  And assert the returned value is \"Hello, Ken!\" (new)\n  Then the function returns \"Hello, Ken!\" (new)\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "greet()",
+            "new": true
+          },
+          {
+            "keyword": "And",
+            "text": "assert the returned value is \"Hello, friend!\"",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the function returns \"Hello, friend!\"",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "greet(\"Ken\")",
+            "new": true
+          },
+          {
+            "keyword": "And",
+            "text": "assert the returned value is \"Hello, Ken!\"",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the function returns \"Hello, Ken!\"",
+            "new": true
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-11T16:51:31.143Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Greet function default behavior",
+      "scenarios": [
+        {
+          "name": "Greet with no argument returns default string",
+          "given": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "new_step": "greet()"
+            },
+            {
+              "new_step": "assert the returned value is \"Hello, friend!\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the function returns \"Hello, friend!\""
+            }
+          ]
+        },
+        {
+          "name": "Greet with argument still works",
+          "given": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "new_step": "greet(\"Ken\")"
+            },
+            {
+              "new_step": "assert the returned value is \"Hello, Ken!\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the function returns \"Hello, Ken!\""
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Greet function default behavior\n\n  Scenario: Greet with no argument returns default string\n    Given I greet them\n    When greet()\n    And assert the returned value is \"Hello, friend!\"\n    Then the function returns \"Hello, friend!\"\n\n  Scenario: Greet with argument still works\n    Given I greet them\n    When greet(\"Ken\")\n    And assert the returned value is \"Hello, Ken!\"\n    Then the function returns \"Hello, Ken!\"\n",
+    "plain_text": {
+      "text": "Feature: Greet function default behavior\n\nScenario: Greet with no argument returns default string\n  Given I greet them\n  When greet() (new)\n  And assert the returned value is \"Hello, friend!\" (new)\n  Then the function returns \"Hello, friend!\" (new)\n\nScenario: Greet with argument still works\n  Given I greet them\n  When greet(\"Ken\") (new)\n  And assert the returned value is \"Hello, Ken!\" (new)\n  Then the function returns \"Hello, Ken!\" (new)\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "greet()",
+          "new": true
+        },
+        {
+          "keyword": "And",
+          "text": "assert the returned value is \"Hello, friend!\"",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the function returns \"Hello, friend!\"",
+          "new": true
+        },
+        {
+          "keyword": "Given",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "greet(\"Ken\")",
+          "new": true
+        },
+        {
+          "keyword": "And",
+          "text": "assert the returned value is \"Hello, Ken!\"",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the function returns \"Hello, Ken!\"",
+          "new": true
+        }
+      ]
+    }
+  },
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-11T16:51:31.143Z",
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": null,
+  "model_calls": [
+    {
+      "at": "2026-10-11T16:51:24.246Z",
+      "step": "questions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 1121,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T16:51:30.559Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 6308,
+      "outcome": "ok"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-11T16:51:23.124Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-11T16:51:24.246Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-11T16:51:30.559Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-11T16:51:31.143Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    }
+  ]
+}

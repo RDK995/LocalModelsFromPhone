@@ -1,0 +1,11 @@
+VERIFIER M63zzzzzk-T1 2026-11-14T11:39:25Z
+HEAD 232ef1a906dac09d3f5db9436d985179bef48aa5
+Tests command: test -s .../readiness.md && grep -E '^Readiness: ' .../readiness.md
+exit=0
+Readiness: OK to run
+item1: all 11 DONE (python3 state.json)
+item2: pgrep e2e-runner exit=1; pgrep e2e-driver exit=1; driver status: not running (last outcome: stop-requested: stop requested) exit=0
+item3: test-server status: running: pid 64031, port 7799; ps: 64031 Thu 12 Nov 20:02:04 2026; HEAD 232ef1a9 2026-11-14T11:25:27Z => current commit: NO
+item4: lsof 7789 LISTEN pid 54255; ps: Thu 5 Nov 22:13:12 2026 /opt/homebrew/bin/bun src/index.ts (no HTTP)
+item5: branch m63zzzzzk-front-end-screen-live-run; HEAD 232ef1a9; main 04bb92b7
+item6: feature line 4 in .harness/e2e/test-features.json; featuresPath default .harness/e2e/test-features.json (e2e-driver.ts:701)

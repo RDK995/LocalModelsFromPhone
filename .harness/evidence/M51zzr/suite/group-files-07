@@ -1,0 +1,8 @@
+./src/http/jobsOllamaVersion.test.ts
+./src/http/jobsPackages.test.ts
+./src/http/jobsPlan.test.ts
+./src/http/jobsPlanAllowList.test.ts
+./src/http/jobsPlanReplay01.test.ts
+./src/http/jobsPlanTestFile.test.ts
+./src/http/jobsPlanTestOnlyTask.test.ts
+./src/http/jobsPlanThirdAttempt.test.ts

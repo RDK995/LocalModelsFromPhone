@@ -1,0 +1,20 @@
+# M63zzzw-T0 worker log (archive M63zzzu detail)
+HEAD: 4e1a4af38e331626eeaf45a4e42d03cf3d830270
+
+$ git show HEAD:.harness/milestones.md | sed -n '3393,3454p' | cmp - .harness/archive/M63zzzu.md
+exit 0 (identical)
+
+$ wc -l .harness/milestones.md (before, HEAD copy) / (after, working copy)
+before:     3970  (working copy before edit: 3972)
+after:     3922
+archive lines:       62; retained lines in milestones: 12; expected shrink: 62-12=50; observed shrink: 3972-3922=50
+
+$ git diff --numstat .harness/milestones.md
+4	52	.harness/milestones.md
+
+$ git diff -U0 .harness/milestones.md (hunks)
+@@ -3403,51 +3403 @@ Owns: FR191. Traces to: FR191, AC190, FR181, FR185, FR186, FR137, FR150, FR70. D
+@@ -3516 +3466 @@ C16
+@@ -3538,0 +3489,2 @@ C16
+
+Tests: none run (mechanical move, no code changed; no bun test invoked)

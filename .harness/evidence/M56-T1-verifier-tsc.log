@@ -1,0 +1,3 @@
+=== tsc ===
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bunx tsc --noEmit -p .
+EXIT STATUS: 0

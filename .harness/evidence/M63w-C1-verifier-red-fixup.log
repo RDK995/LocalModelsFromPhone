@@ -1,0 +1,31 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureTurnedDown.test.ts:
+326 | 
+327 |   it("M63w-C1: a fix-up answer turned down as a whole that still leaves every asked job with saved checks is kept", async () => {
+328 |     const extra = checksOf([["A three", 3], ["Stray", 9]]);
+329 |     const id = await startFeature([ENOUGH, PLAN3, MISSING3, MISSING3, MISSING3, extra]);
+330 |     const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+331 |     expect(f.turned_down.map((e: any) => [e.step, e.attempt])).toEqual([["checks", 1], ["checks", 2], ["checks", 3], ["fixup", 1]]);
+                                                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -13,6 +13,2 @@
+    ],
+-   [
+-     "fixup",
+-     1,
+-   ],
+  ]
+
+- Expected  - 4
++ Received  + 0
+
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/507e290c-b7f2-4b06-9dfb-12cd1a178011/scratchpad/c1-red/server/src/http/featureTurnedDown.test.ts:331:64)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-C1: a fix-up answer turned down as a whole that still leaves every asked job with saved checks is kept [24.57ms]
+
+ 1 pass
+ 8 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 2 tests across 1 file. [451.00ms]

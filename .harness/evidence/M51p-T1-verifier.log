@@ -1,0 +1,13 @@
+commit: d31118b94ca6d57fe046dcacd73adf70bc6e99b6
+command: cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsProposals.test.ts src/http/jobsScenarioLabels.test.ts
+ 28 pass
+ 0 fail
+ 229 expect() calls
+Ran 28 tests across 3 files. [2.94s]
+EXIT_STATUS=0
+command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0 (see first run; rerun in the same session)
+command: cd mobile && bun run typecheck
+EXIT_STATUS=0
+full bun test: still running at verifier report time (pid 94842), see .harness/evidence/M51p-T1-verifier-full.log

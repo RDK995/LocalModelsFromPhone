@@ -21,6 +21,10 @@ import {
   ConfirmationRequiredError,
 } from "../models/manager";
 import type { IconResult } from "../web/tools";
+import { DEFAULT_CODING_MODELS, type CodingModelsConfig } from "../codingModels";
+import { buildProjectRoutes, type ProjectsOptions } from "./projectRoutes";
+import { buildJobRoutes, type JobsOptions } from "./jobRoutes";
+import { buildFeatureRoutes } from "./featureRoutes";
 import type {
   ErrorResponse,
   ChatRequest,
@@ -40,6 +44,8 @@ export interface OllamaStateClient extends OllamaChatClient {
   load(name: string, options?: { num_ctx?: number }): Promise<void>;
   unload(name: string): Promise<void>;
   show(name: string): Promise<{ capabilities?: string[] }>;
+  /** FR77: the installed Ollama version. When present, every job start is checked against the pinned version. */
+  version?(): Promise<string>;
 }
 
 /** FR34: the one model deep research runs on unless the server setting overrides it. */
@@ -55,8 +61,14 @@ export interface CreateServerOptions {
   port?: number;
   /** FR34 deep-research model name; defaults to DEFAULT_RESEARCH_MODEL. */
   researchModel?: string;
+  /** FR50 coding-model list reported on /v1/state; defaults to DEFAULT_CODING_MODELS. */
+  codingModels?: CodingModelsConfig;
   /** FR45 SSE keep-alive comment interval in ms; defaults to DEFAULT_KEEP_ALIVE_MS. */
   keepAliveMs?: number;
+  /** FR63 projects registry for GET /v1/projects; when absent the list is empty. */
+  projects?: ProjectsOptions;
+  /** FR65 jobs store for /v1/jobs; when absent the job routes are not served. */
+  jobs?: JobsOptions;
   /** C12 icon lookup; when absent, /v1/icon answers 502 icon_unavailable. */
   icon?: (host: string, signal: AbortSignal) => Promise<IconResult>;
 }
@@ -73,7 +85,7 @@ interface RouteHandler {
   ): Response | Promise<Response>;
 }
 
-interface Route {
+export interface Route {
   method: string;
   path: string;
   handler: RouteHandler;
@@ -433,20 +445,36 @@ function isValidIconHost(host: string): boolean {
 }
 
 /**
- * Create the HTTP server
+ * Build the route table for the HTTP server.
+ * Takes all dependencies that route handlers close over.
  */
-export function createServer({
+export interface BuildRoutesOptions {
+  genManager: GenerationManager;
+  modelManager: ModelManager;
+  ollama: OllamaStateClient;
+  icon?: (host: string, signal: AbortSignal) => Promise<IconResult>;
+  researchModel?: string;
+  codingModels?: CodingModelsConfig;
+  keepAliveMs?: number;
+  /** FR73: true while some coding job is running; chat and model load/unload are refused then. Defaults to never. */
+  jobRunning?: () => boolean;
+}
+
+/** FR73: the refusal for chat and model load/unload while a job's state is "running". */
+function jobRunningResponse(): Response {
+  return errorResponse("job_running", "A coding job is running \u2014 wait for it or stop it", 409);
+}
+
+export function buildRoutes({
+  genManager,
+  modelManager,
   ollama,
-  manager,
-  models,
-  port = DEFAULT_PORT,
   icon,
   researchModel = DEFAULT_RESEARCH_MODEL,
+  codingModels = DEFAULT_CODING_MODELS,
   keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
-}: CreateServerOptions): ReturnType<typeof Bun.serve> {
-  const genManager = manager ?? new GenerationManager(ollama);
-  const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
-
+  jobRunning = () => false,
+}: BuildRoutesOptions): Route[] {
   const routes: Route[] = [
     {
       method: "GET",
@@ -487,7 +515,15 @@ export function createServer({
       handler: async () => {
         try {
           const state = await modelManager.state();
-          return jsonResponse({ ...state, deep_research_model: researchModel });
+          return jsonResponse({
+            ...state,
+            models: state.models.map((model) => ({
+              ...model,
+              coding: codingModels.models.includes(model.name),
+              coding_suggested: model.name === codingModels.suggested,
+            })),
+            deep_research_model: researchModel,
+          });
         } catch (error) {
           if (error instanceof OllamaDownError) {
             return errorResponse("ollama_down", error.message, 503);
@@ -511,6 +547,7 @@ export function createServer({
           return errorResponse("bad_request", parsed, 400);
         }
 
+        if (jobRunning()) return jobRunningResponse();
         try {
           const operation = await modelManager.load(parsed.name, { confirm: parsed.confirm });
           return jsonResponse({ operation }, 202);
@@ -542,6 +579,7 @@ export function createServer({
           return errorResponse("bad_request", parsed, 400);
         }
 
+        if (jobRunning()) return jobRunningResponse();
         try {
           const operation = await modelManager.unload({ confirm: parsed.confirm });
           return jsonResponse({ operation }, 202);
@@ -581,6 +619,7 @@ export function createServer({
             400
           );
         }
+        if (jobRunning()) return jobRunningResponse();
         if (modelManager.isBusy()) {
           return errorResponse(
             "operation_in_progress",
@@ -632,6 +671,8 @@ export function createServer({
         // Re-check in the same tick as starting: a load/unload may have been
         // claimed during the ps() await above. The model manager relies on
         // this - once it has claimed, no reply can start behind its back.
+        // Likewise a job may have become running during those awaits (FR73).
+        if (jobRunning()) return jobRunningResponse();
         if (modelManager.isBusy()) {
           return errorResponse(
             "operation_in_progress",
@@ -687,6 +728,48 @@ export function createServer({
       },
     },
   ];
+
+  return routes;
+}
+
+/**
+ * Create the HTTP server
+ */
+export function createServer({
+  ollama,
+  manager,
+  models,
+  port = DEFAULT_PORT,
+  icon,
+  researchModel = DEFAULT_RESEARCH_MODEL,
+  codingModels = DEFAULT_CODING_MODELS,
+  keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
+  projects,
+  jobs,
+}: CreateServerOptions): ReturnType<typeof Bun.serve> {
+  const genManager = manager ?? new GenerationManager(ollama);
+  const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
+
+  const jobRoutes = buildJobRoutes(jobs, projects, ollama, {
+    // FR73 / FR3: a running job's model is swap-loaded through the model manager. The owner already
+    // confirmed at the job route (FR6), and while a job runs no chat can start, so this load is confirmed.
+    jobModel: { ensureLoaded: (name, numCtx) => modelManager.loadAndWait(name, { confirm: true, numCtx }) },
+    replyInProgress: () => genManager.getActiveGeneration() !== null,
+    // FR77: the real client reads Ollama's version; fakes without version() start jobs unchecked.
+    ollamaVersion: ollama.version ? () => ollama.version!() : undefined,
+    // FR82: the review model must be installed before a job starts.
+    installedModels: async () => (await ollama.tags()).models.map((m) => m.name),
+  });
+  const routes = [...buildRoutes({
+    genManager,
+    modelManager,
+    ollama,
+    icon,
+    researchModel,
+    codingModels,
+    keepAliveMs,
+    jobRunning: jobRoutes.jobRunning,
+  }), ...buildProjectRoutes(projects), ...jobRoutes.routes, ...buildFeatureRoutes(jobs, projects, jobRoutes.featureModel, jobRoutes.service)];
 
   return Bun.serve({
     hostname: LISTEN_HOST,

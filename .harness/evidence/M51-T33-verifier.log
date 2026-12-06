@@ -1,0 +1,7 @@
+commit: 5d9ed42f5f3f63e5986c0a75797c451435e95977
+command: test -s .harness/evidence/M51/run6-diagnosis/b-step-definitions.md && grep -c '^## ' .harness/evidence/M51/run6-diagnosis/b-step-definitions.md ; echo "exit=$?"; echo; git status --porcelain; echo "exit=$?"
+6
+grep-test exit=0
+?? .harness/evidence/M51-T33-verifier.log
+?? .harness/evidence/M51/run6-diagnosis/b-step-definitions.md
+status exit=0

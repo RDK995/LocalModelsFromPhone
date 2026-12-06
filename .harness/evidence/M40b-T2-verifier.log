@@ -1,0 +1,123 @@
+VERIFICATION FOR M40b-T2
+
+Date: 2026-10-08
+Current commit: 71c9fcbbfbb8e4ad23df7c519990b526f3724573 (HEAD)
+Branch: m40b-guard-commit-signoff
+
+Test Command Run:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskGuards.test.ts src/jobs/taskFailFirst.test.ts && bun test src/http/jobsFailFirst.test.ts && bun test src/http/jobsGuards.test.ts && bun test src/http/jobsChecks.test.ts src/http/jobsPlan.test.ts && bun run typecheck
+
+Test Results:
+1. bun test src/jobs/taskGuards.test.ts src/jobs/taskFailFirst.test.ts
+   Output: 14 pass, 0 fail, 39 expect() calls [1.75s]
+   Exit Status: 0
+
+2. bun test src/http/jobsFailFirst.test.ts
+   Output: 4 pass, 0 fail, 30 expect() calls [18.14s]
+   Exit Status: 0
+
+3. bun test src/http/jobsGuards.test.ts
+   Output: 7 pass, 0 fail, 46 expect() calls [31.58s]
+   Exit Status: 0
+
+4. bun test src/http/jobsChecks.test.ts src/http/jobsPlan.test.ts
+   Output: 20 pass, 0 fail, 151 expect() calls [50.94s]
+   Exit Status: 0
+
+5. bun run typecheck
+   Output: (no errors)
+   Exit Status: 0
+
+Total Test Results: 45 tests passed, 0 failed
+Overall Exit Status: 0
+
+ACCEPTANCE CRITERIA VERIFICATION:
+
+AC1 - API test: new test that already passes before change is rejected
+Evidence:
+- Test: server/src/http/jobsFailFirst.test.ts "M40b-AC1: a new test that already passes..."
+- Asserts: fail_first check exists with exit_status 0, command recorded
+- Asserts: output contains "passed before the change"
+- Asserts: check_failed event recorded
+- Asserts: no task_committed event
+- Asserts: no commit made (gitCount unchanged)
+- Asserts: protected_tests empty
+- Asserts: worker files restored exactly (src/greet.ts and src/loud.test.ts verified)
+- Asserts: worker request contains the rejection text
+Status: EXERCISED ✓
+
+AC2 - API test: new test that fails first is committed and protected
+Evidence:
+- Test: server/src/http/jobsFailFirst.test.ts "M40b-AC1: a new test that fails first..."
+- Asserts: fail_first check exists with non-zero exit_status
+- Asserts: no check_failed event
+- Asserts: exactly one commit made (gitCount +1)
+- Asserts: protected_tests contains path and correct sha256
+- Asserts: both files in commit
+- Asserts: worker files restored exactly to what was written
+- Asserts: working tree is clean
+Status: EXERCISED ✓
+
+AC3 - API test: two-task plan where task 2 modifies protected test is rejected
+Evidence:
+- Test: server/src/http/jobsFailFirst.test.ts "M40b-AC1: a later task that changes..."
+- Asserts: guard rule (c) rejects the modification
+- Asserts: violation output contains path of protected test file
+- Asserts: no commit made for task 2
+- Asserts: protected_tests still contains original test
+- Asserts: worker informed via request
+- Asserts: git counts correct (no task 2 commit)
+Status: EXERCISED ✓
+
+AC4 - Unit tests for fail-first helper functions
+Evidence:
+- Test file: server/src/jobs/taskFailFirst.test.ts with 5 tests:
+  1. "counts only new (untracked) test files as new tests" - verifies pattern matching
+  2. "puts the other files back to HEAD and restores byte-identical" - verifies swap/restore with binary files
+  3. "restores even when body throws" - verifies exception safety
+  4. "does nothing when no new test file" - verifies no-op case
+  5. "rejects passing test, accepts failing test" - verifies core logic
+Status: EXERCISED ✓
+
+FILES CHANGED VERIFICATION:
+
+Modified files:
+- server/src/jobs/jobs.ts - ALLOWED
+- server/src/jobs/taskChecks.ts - ALLOWED (added "fail_first" to CheckName, exported run)
+- server/src/jobs/taskGuards.ts - ALLOWED (exported sha256Of, isTracked)
+
+New files:
+- server/src/jobs/taskFailFirst.ts - ALLOWED
+- server/src/jobs/taskFailFirst.test.ts - ALLOWED
+- server/src/http/jobsFailFirst.test.ts - ALLOWED
+
+All changed files are within the allowed list. ✓
+
+TESTS WEAKENED VERIFICATION:
+
+Checked git diffs for all existing test files:
+- server/src/jobs/taskGuards.test.ts - NOT MODIFIED ✓
+- server/src/http/jobsGuards.test.ts - NOT MODIFIED ✓
+- server/src/http/jobsChecks.test.ts - NOT MODIFIED ✓
+- server/src/http/jobsPlan.test.ts - NOT MODIFIED ✓
+
+No existing tests were weakened. ✓
+
+IMPLEMENTATION NOTES:
+
+The fail-first feature is integrated into the task workflow as specified:
+1. After guard passes, runFailFirst is called
+2. If new tests exist, they are run with other files at HEAD state
+3. Fail-first failure triggers check_failed event and rejects task
+4. Fail-first success allows commit and adds test to protected_tests
+5. Guard rule (c) prevents later tasks from modifying/deleting protected tests
+
+The implementation correctly:
+- Uses git show HEAD:<path> to restore file content
+- Safely swaps files (read worker content, write HEAD, restore in finally)
+- Handles binary files and deleted files correctly
+- Trims output like other checks
+- Uses same timeout as other checks
+- Reuses existing helper functions (isTestFile, run, trimFailureOutput)
+
+OVERALL RESULT: PASS ✓

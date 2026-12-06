@@ -1,0 +1,36 @@
+== verifier run 2026-10-12 10:34:35 BST ; commit 6b36c3fcd4c8b171c801e7d9cb2deb5cd3a831b5
+== git status --porcelain
+?? .harness/evidence/M51-T12-verifier.log
+?? .harness/evidence/M51/run3/
+== git diff --name-only 6b36c3f (tracked)
+== Test 1: bash server/scripts/m51-readiness.sh
+OK launchd: state=running pid=41173
+OK process-start: Mon 12 Oct 10:33:59 2026 (epoch 1791797639)
+OK commit: HEAD 6b36c3fcd4c8b171c801e7d9cb2deb5cd3a831b5 descends from 5f73b8d
+OK started-after-head: process start 1791797639 > HEAD commit time 1791797626
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+exit=0
+== Test 2: git merge-base --is-ancestor d4e995c HEAD
+exit=0
+== launchctl print
+	state = running
+	runs = 5
+	pid = 41173
+		state = active
+		state = active
+== ps 41173
+41173 Mon 12 Oct 10:33:59 2026     /opt/homebrew/bin/bun src/index.ts
+== pgrep -fl m51-live-jobs
+pgrep_exit=1 (1 = none)
+== GET /v1/jobs (curl --max-time 30, bearer redacted)
+http=200 curl_exit=0
+jobs total 12 counts {'stuck': 9, 'thrown_away': 3}; top-level keys ['jobs','queue_mode']
+== final git status
+?? .harness/evidence/M51-T12-verifier.log
+?? .harness/evidence/M51/run3/
+== final tracked diff vs 6b36c3f
+(end)

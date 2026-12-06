@@ -1,0 +1,78 @@
+RED RUN (baseline 4d6331a, filtered to setup + 3 non-pending tests) 4d6331a80c64201e735e4d0fa0da400b24152aa9
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLibraryStepRefusedByCode.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+128 |   }, 240000);
+129 | 
+130 |   it("an unused step is refused by code: own record kind, true reason, not an owner request, no attempt used", async () => {
+131 |     const id = await approved("pydemo", pyProposal, [ask('Then I never greet anyone "{x}"', PY_CODE), pyGood]);
+132 |     const job = await waitForFrozen(id);
+133 |     expect(job.library_step_requests ?? []).toHaveLength(0);
+                                                  ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 0
+Received length: 1
+
+      at <anonymous> (/private/tmp/claude-501/m51zzv-red/server/src/http/jobsLibraryStepRefusedByCode.test.ts:133:45)
+(fail) M51zzv-AC3 library-step requests refused by code > an unused step is refused by code: own record kind, true reason, not an owner request, no attempt used [3222.95ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+146 |     // The proposal's new_step ('the greeting shouts "HELLO, ANN!"') is approved but has no library definition yet.
+147 |     const from = requests.length;
+148 |     const id = await approved("pydemo", pyProposal, [ask('Then the greeting shouts "HELLO, ANN!"', PY_CODE), pyGood]);
+149 |     const job = await waitForFrozen(id);
+150 |     expect(job.library_step_requests ?? []).toHaveLength(0);
+151 |     expect(job.library_step_refusals).toHaveLength(1);
+                                            ^
+error: Received value does not have a length property: undefined
+      at <anonymous> (/private/tmp/claude-501/m51zzv-red/server/src/http/jobsLibraryStepRefusedByCode.test.ts:151:39)
+(fail) M51zzv-AC3 library-step requests refused by code > a step with no library definition is refused by code in the same attempt (no attempt used), with its own kind [2940.48ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+202 |     ]);
+203 |     const job = await waitForFrozen(id);
+204 |     const rejected = eventKinds(job, "step_definitions_rejected");
+205 |     expect(rejected).toHaveLength(1);
+206 |     expect(rejected[0].detail).toContain("attempt 1:");
+207 |     expect(rejected[0].detail).toContain("in one step-definition attempt");
+                                     ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "in one step-definition attempt"
+Received: "attempt 1: At most 2 library-step replacement requests are allowed in a job, and this job has used them. Keep the library definition and reply with your step files without replacing it."
+
+      at <anonymous> (/private/tmp/claude-501/m51zzv-red/server/src/http/jobsLibraryStepRefusedByCode.test.ts:207:32)
+(fail) M51zzv-AC3 library-step requests refused by code > the per-attempt reply cap's refusal names the per-attempt cap, not the per-job one [3012.34ms]
+
+ 1 pass
+ 2 filtered out
+ 3 fail
+ 10 expect() calls
+Ran 4 tests across 1 file. [11.99s]
+EXIT STATUS: 1
+                                                                                                                                                                                                                                                                                                                                           (fail) M51zzv-AC3 library-step requests refused by code > the per-attempt reply cap's refusal names the per-attempt cap, not the per-job one [240000.13ms]
+  ^ this test timed out after 240000ms.
+
+ 1 pass
+ 5 fail
+ 2 errors
+ 9 expect() calls
+Ran 6 tests across 1 file. [728.88s]

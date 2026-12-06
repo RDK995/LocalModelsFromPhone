@@ -1,0 +1,1 @@
+Import `join` from "node:path" at the top and use it in `configPath` instead of string concatenation.

@@ -1,0 +1,8 @@
+./src/http/jobsSplitReplay04.test.ts
+./src/http/jobsStepDefinitionReview.test.ts
+./src/http/jobsStepDefinitionReviewPython.test.ts
+./src/http/jobsStepFileChecks.test.ts
+./src/http/jobsStepGuidance.test.ts
+./src/http/jobsStepParameterReplay01.test.ts
+./src/http/jobsStepTrapReplay05.test.ts
+./src/http/jobsStepTraps.test.ts

@@ -1,0 +1,11 @@
+COMMIT: 727625e24c810e3407e5da20d90523fa0acde94f
+COMMAND: cd server && bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 828 expect() calls
+Ran 11 tests across 2 files. [8.03s]
+BUN_TEST_EXIT=0
+$ tsc --noEmit
+TYPECHECK_EXIT=0

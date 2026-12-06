@@ -1,0 +1,8 @@
+./src/http/jobsScenarioLabels.test.ts
+./src/http/jobsScenarioReview.test.ts
+./src/http/jobsSendBack.test.ts
+./src/http/jobsSettledLabels.test.ts
+./src/http/jobsSettledLabelsReplay02.test.ts
+./src/http/jobsSetupLimit.test.ts
+./src/http/jobsSignOff.test.ts
+./src/http/jobsSignOffApprove.test.ts

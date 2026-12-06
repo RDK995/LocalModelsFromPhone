@@ -1,0 +1,77 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/redContainerText.test.ts:
+85 |     expect(widenContainerText(source).changes).toEqual([]);
+86 |   });
+87 | 
+88 |   it("(g) an empty or whitespace-only exact check on a container is left alone (review F1)", () => {
+89 |     const empty = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe("");');
+90 |     expect(widenContainerText(empty)).toEqual({ source: empty, changes: [] });
+                                           ^
+error: expect(received).toEqual(expected)
+
+@@ -1,3 +1,11 @@
+  {
+-   "changes": [],
++   "changes": [
++     {
++       "after": "expect(list?.textContent).toContain("")",
++       "before": "expect(list?.textContent).toBe("")",
++       "correctedLine": 6,
++       "endLine": 6,
++       "line": 6,
++     },
++   ],
+    "source": 
+@@ -8,3 +16,3 @@
+    const list = container.querySelector("ul");
+-   expect(list?.textContent).toBe("");
++   expect(list?.textContent).toContain("");
+  });
+
+- Expected  - 2
++ Received  + 10
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerText.test.ts:90:39)
+(fail) container-text-widened (FR247 (1)) > (g) an empty or whitespace-only exact check on a container is left alone (review F1) [0.30ms]
+94 | 
+95 |   it("(g) the guard is per check: an empty check stays and a non-empty li check in the same test is widened", () => {
+96 |     const before = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe("");\n  const items = container.querySelectorAll("li");\n  expect(items?.[0].textContent).toBe("Buy milk");');
+97 |     const after = body('  const list = container.querySelector("ul");\n  expect(list?.textContent).toBe("");\n  const items = container.querySelectorAll("li");\n  expect(items?.[0].textContent).toContain("Buy milk");');
+98 |     const r = widenContainerText(before);
+99 |     expect(r.source).toBe(after);
+                          ^
+error: expect(received).toBe(expected)
+
+@@ -5,3 +5,3 @@
+    const list = container.querySelector("ul");
+-   expect(list?.textContent).toBe("");
++   expect(list?.textContent).toContain("");
+    const items = container.querySelectorAll("li");
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redContainerText.test.ts:99:22)
+(fail) container-text-widened (FR247 (1)) > (g) the guard is per check: an empty check stays and a non-empty li check in the same test is widened [0.11ms]
+
+src/jobs/knownRepairsContainerText.test.ts:
+168 |     const failing = `5 | ${EMPTY_SRC.split("\n")[4]}\n                                      ^\nerror: expect(received).toBe(expected)\n\nExpected: ""\nReceived: "Delete"\n\n      at <anonymous> (${WT}/src/ListScreen.test.tsx:5:31)\n(fail) the list starts empty [1.00ms]\n`;
+169 |     const output = run(failing);
+170 |     const worktree = setup(EMPTY_SRC);
+171 |     const decision = decisionOf(output);
+172 |     const ctx = ctxOf(worktree, output);
+173 |     expect(repair.applies(FILE, decision, ctx)).toBe(false);
+                                                      ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:173:49)
+(fail) container-text-widened known repair (FR247 (2)) > does not apply when the failing check is an exact empty-text check (review F1): the extra text is not a widenable check [0.48ms]
+
+ 19 pass
+ 3 fail
+ 237 expect() calls
+Ran 22 tests across 2 files. [43.00ms]

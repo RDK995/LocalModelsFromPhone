@@ -1,0 +1,2 @@
+2026-11-07T14:14:05.721Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-07T14:36:48.368Z the run failed: job a90c3bc7-365e-4d3c-8909-b8f785a825cc became stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.; the feature became paused: Job 1 (React app entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.

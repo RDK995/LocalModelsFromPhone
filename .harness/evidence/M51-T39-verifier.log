@@ -1,0 +1,38 @@
+VERIFIER REPORT - M51-T39 (run-7 diagnosis b-task-cap.md)
+Commit at verification: 5f2b4bba665d17be72cd04bb0edf2cf78554e8e8
+Result: PASS (packet Tests and scope met); discrepancies recorded below.
+
+1. Packet Tests
+   $ test -s .harness/evidence/M51/run7-diagnosis/b-task-cap.md && grep -c '^## ' .harness/evidence/M51/run7-diagnosis/b-task-cap.md
+   6  (exit 0)
+   Headings: Failure (l5), Evidence (l12), Reproduction (l83), Cause and category (l112), Repeat of an earlier run? (l120), Fix options (l126)
+   $ git status --porcelain
+   ?? .harness/evidence/M51-T39-verifier.log   (this verifier's own log)
+   ?? .harness/evidence/M51/run7-diagnosis/b-task-cap.md
+   ?? .harness/tasks/M51-T41.md                (orchestrator's, excluded)
+   No tracked file changed (git diff HEAD --name-only: empty).
+
+2. Quote check: 28 quoted record strings searched across all string fields of 04/06/03 records; 26 exact hits at the cited paths; the 2 misses were escaping errors in my own search strings (the reply texts exist verbatim as JSON-escaped text; confirmed separately).
+   Confirmed: checks[0] 'uv run pytest tests/test_farewell.py' exit 4; stuck.output; 18 unit checks all exit 4, 18 lint and 18 typecheck pass; events[20]/[21] pypi pytest@7.4.0; model_calls[24],[54] 'Rejected: "tests/test_farewell.py" does not exist.'; [33] Refused ls tests/; [39],[40] split refusal; events[33]; task_question.options[0]; events[18],[32] same_error; 06 checks[4],[12] ASSERT FAILED block exact; checks[13] ConfigError; events[12] 'attempt 1: review: passed'; events[22] owner answer "Define greet(name='friend') to use 'friend' as default"; model_calls[10],[24],[25],[32],[34],[47],[65] contents; [33] check unit; [41] behave 2>&1; [63] Rejected test edit; 03 plan and toBe("Hello, World!") text.
+   Code (file:line): workerTurn.ts:129, jobs.ts:1534, jobs.ts:1645, allowList.ts:138, workerActions.ts:86 match. Line drift: planner prompt text "the command that runs its unit tests" is at jobs.ts:1333 (report cites 1327-1332); FAILURE regex is trimOutput.ts:19-20 (report cites 21-22). taskPlan.ts validatePlan starts ~l.54 (report 55-113 ok).
+
+3. Reproduction (scratch clones under mktemp; no model, no server, no ~/Projects/ken-code or ~/.phone-models writes)
+   a) git clone /Users/ryankenny/.phone-models/worktrees/5b53ab9e-... -> /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/tmp.KSyYlbrYvN/c04 (HEAD ec2a6a6). Wrote correct src/kit/farewell.py only.
+      $ uv run pytest tests/test_farewell.py  -> exit 4; "ERROR: file or directory not found: tests/test_farewell.py"; "no tests ran in 0.00s"
+      $ uv run ruff check -> exit 0 "All checks passed!"
+      $ uv run pyright -> exit 0 "0 errors, 0 warnings, 0 informations"
+      $ uv run behave --name '^new$' --name '^new_also$' -> exit 0 "2 scenarios passed, 0 failed, 1 skipped"
+      (An earlier attempt using `timeout` failed with exit 127 because macOS has no timeout binary; not a result, rerun without it.)
+   b) git clone worktrees/dd1c653e-... -> /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/tmp.4P65DXqKvC/c06 (HEAD b712322; frozen steps at HEAD).
+      friend-default greet.py: $ uv run behave --name '^new$' --name '^keeps_working$' -> exit 1; "0 features passed, 1 failed, 1 skipped" / "1 scenario passed, 1 failed, 1 skipped" / "5 steps passed, 1 failed, 3 skipped"; step says 'Then the greeting is "Hello, friend!"' and 'Given no name is provided to greet' (greet_steps_new.py:6).
+      None-aware greet.py: $ uv run behave ... -> exit 0 "2 scenarios passed, 0 failed, 1 skipped"; ruff exit 0; pyright exit 0; pytest tests/test_greet.py exit 0.
+   c) bun run <scratch>/trim.ts (imports server/src/jobs/trimOutput.ts) on the saved friend-default behave output -> exit 0; output byte-identical to record checks[4].output (153 chars: True).
+
+4. Omissions in b-task-cap.md (not wrong, but missing):
+   - 06 owner answer: events[22] / task_question chose "Define greet(name='friend') to use 'friend' as default" (the owner picked the very form that fails the frozen check). The report calls it "the worker's usual fix" and omits the answer.
+   - 06 post-split unit commands: after the task_split (events[20]) the worker ran `uv run pytest tests/test_greet.py::test_greet_no_name -v` and `...::test_greet_with_name -v`, each exit 4 "ERROR: not found" (checks[14],[18],[20],[22]). This is the 04 mechanism (unit command naming a test the task may not create) recurring after the split. The report notes only "test names that exist nowhere". The gate never ran for those split tasks (attempts 4-5 ended on the turn cap).
+   - Report cites 06 "rec06 plan.tasks, before the split". The pre-split plan is in task_splits[0].original (unit_test_command 'uv run pytest tests/test_greet.py -v'); plan.tasks is the post-split plan.
+
+5. Scope: no file outside .harness/evidence/M51/run7-diagnosis/ changed by the worker task; this log is the verifier's own required artifact.
+
+Unresolved: none of the packet checks; 04 gate-stuck mechanism and 06 frozen-contract mechanism are demonstrated by reproduction; the reason the worker overwrote the passing 06 version at model_calls[34] remains inference (as the report says).

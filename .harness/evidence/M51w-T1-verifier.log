@@ -1,0 +1,32 @@
+VERIFIER M51w-T1
+commit: ddb65382127d1e8ad54e0166e8e7532098768ed3
+date: 2026-10-16T09:40:04Z
+command: tail -5 .harness/evidence/M51w/live-run.log && ls .harness/evidence/M51w && cat .harness/evidence/M51w/job-model-before.json .harness/evidence/M51w/job-model-after.json && cat ~/.phone-models/job-model.json
+--- output
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T09:25:10.649Z 06-py-greet-default/good: stuck/-/planning
+2026-10-16T09:25:10.652Z 06-py-greet-default/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+done: 12 job run(s) written to ../.harness/evidence/M51w
+EXIT=0
+bad
+digest.md
+good
+job-model-after.json
+job-model-before.json
+live-run.log
+ollama-ps-before.json
+summary.json
+summary.md
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+
+exit status of Tests command: 0
+--- git status --porcelain
+?? .harness/evidence/M51w-T1-verifier.log
+?? .harness/evidence/M51w/
+--- EXIT lines: 1; job-model-in-use lines: 1
+--- still-running proof process: none
+--- leftover waiter tails on M51w log (not killed by verifier):
+82783 tail -n +1 -f /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51w/live-run.log
+83671 tail -n +1 -f /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51w/live-run.log

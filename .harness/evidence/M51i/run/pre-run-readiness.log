@@ -1,0 +1,23 @@
+== 1a: pgrep empty, live-run.log absent
+== 1b readiness
+OK launchd: state=running pid=78016
+OK process-start: Tue 13 Oct 10:06:49 2026 (epoch 1791882409)
+OK commit: HEAD 0fd57739360e39fe3ebf2441aa3dc6a66e014215 descends from 5f73b8d
+FAIL started-after-head: process start 1791882409 not after HEAD commit time 1791882496
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+exit 1
+== diff names 3ec2cac..HEAD
+.harness/evidence/M51i-T2-verifier.log
+.harness/evidence/M51i/job-model.before.json
+.harness/evidence/M51i/readiness.exit
+.harness/evidence/M51i/readiness.log
+.harness/milestones.md
+.harness/state.json
+== 1c GET /v1/jobs
+
+== 1c GET /v1/jobs (127.0.0.1:7789): states {'stuck': 21, 'thrown_away': 3}
+== launched at 2026-10-13T09:08:45Z (1791882525)

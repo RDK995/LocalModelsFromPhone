@@ -1,0 +1,106 @@
+{
+  "id": "2026-11-18T04-37-26-380Z-1j656t__b6e3e6d7__plan-1",
+  "run_id": "2026-11-18T04-37-26-380Z-1j656t",
+  "job_id": "b6e3e6d7-792c-4dc6-86e9-4681db7a8b7a",
+  "step": "plan",
+  "at": "2026-11-18T05:05:51.263Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add a controlled text input field to src/App.tsx and create tests to verify its existence and functionality\",\n      \"files\": [\"src/App.tsx\", \"src/App.test.tsx\"],\n      \"scenarios\": [\n        \"Check screen has a text input field\",\n        \"Rendered component includes a usable text field\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Check screen has a text input field",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Rendered component includes a usable text field",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "hello",
+              "input[type=text]"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the field {string} has the value {string}",
+            "args": [
+              "input[type=text]",
+              "hello"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Check screen has a text input field",
+      "Rendered component includes a usable text field"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-58478b50-8e68-45f7-b128-ed05b33ab40d.feature",
+      "features/job-b6e3e6d7-792c-4dc6-86e9-4681db7a8b7a.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

@@ -1,0 +1,11 @@
+Commit: 6e8529525b2cdd508a9c7070434b2cd743dd10b2
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsLockedCheckResume.test.ts src/http/jobsLockedCheckSendBack.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 168 expect() calls
+Ran 18 tests across 2 files. [150.52s]
+$ tsc --noEmit
+Exit status: 0

@@ -1,0 +1,5 @@
+launched 2026-10-20T21:28:08Z
+12094 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc > ../.harness/evidence/M51zzc/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzc/live-run.exit
+12097 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc
+job 28cc86f5 state clarifying waiting_for None events 4 last ('proposal_rejected', '2026-10-20T21:28:26.923Z')
+drivers: bash 12094, bun 12097

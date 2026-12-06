@@ -1,0 +1,21 @@
+SESSION RULES for every M63zzzzzn task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzn-driver-fresh-copy (already checked out). Baseline c4869e2c.
+
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch. Never touch main/master. The orchestrator commits.
+- Leave every pre-existing modified/untracked file alone (e.g. the modified .harness/evidence/e2e/driver/* files, untracked files anywhere). Do not edit anything under .harness/ except an evidence file your packet names.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only (GET only, and you should not need it at all). 127.0.0.1:7799 is the test server: do not start/stop it either; tests must use fake test-server/runner commands. Never start the fix-loop driver (scripts/e2e-driver.ts start/run) for real.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Never copy tokens into any file, commit, log or message.
+- Focused tests only, never the whole suite (`bun test` with no file list is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call.
+- Existing tests' assertions (`expect` lines existing at c4869e2c) must stay unchanged. Setup-only edits to an existing test are allowed but must be listed in your return (file, line, old, new). If a fix needs an existing expect line changed, STOP and return BLOCKED naming the test.
+- Prompts and schemas unchanged: do not edit any prompt text file or schema (server/src/**/prompts*, *.schema.json, schema definitions).
+- If `bun run typecheck` fails only in a file you did not touch that was already untracked/modified before you started, report it, do not touch it.
+
+TEST GROUPS (cd /Users/ryankenny/Projects/CodingHarnessv2/server first)
+D1: bun test scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts
+D2: bun test scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-max-rounds.test.ts
+D3: bun test scripts/e2e-driver-practice.test.ts scripts/e2e-driver-sessions.test.ts
+R: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+TC: bun run typecheck
+(A file in D1 that does not exist yet is simply left out of the command until it exists.)

@@ -1,0 +1,105 @@
+VERIFY M63zzzzzza-C1 run 1 (of 3) at HEAD
+commit: a0130cac6712f0f1d74f99e2ac23ad9fb5df8985
+command: cd server && bun test src/http/jobsDelete.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsDelete.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+275 |     expect(body.deleted).toBe(expected.length);
+276 |     expect([...body.ids].sort()).toEqual(expected);
+277 |     expect(body.ids).not.toContain(already);
+278 |     expect(bytes(already)).toBe(alreadyBytes);
+279 |     for (const id of dead) expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+280 |     rest.forEach((id, i) => expect(bytes(id)).toBe(restBefore[i]!));
+                ^
+error: expect(received).toBe(expected)
+
+@@ -35,2 +35,7 @@
+        "kind": "created"
++     },
++     {
++       "at": "2026-11-16T10:06:26.989Z",
++       "kind": "waiting_to_start",
++       "detail": "job 6f92a243-989b-4759-93e0-67e37f8828d0 (pb) is interrupted"
+      }
+
+- Expected  - 0
++ Received  + 5
+
+      at forEach (1:11)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsDelete.test.ts:280:10)
+(fail) delete all dead jobs (FR96) > M51zzzi-AC4: with no project, every dead job (and only those) is deleted and counted; the rest are byte-for-byte unchanged and still listed [19.87ms]
+
+ 14 pass
+ 1 fail
+ 242 expect() calls
+Ran 15 tests across 1 file. [1320.00ms]
+EXIT 1
+----
+VERIFY M63zzzzzza-C1 run 2 (of 3) at HEAD
+commit: a0130cac6712f0f1d74f99e2ac23ad9fb5df8985
+command: cd server && bun test src/http/jobsDelete.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsDelete.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+275 |     expect(body.deleted).toBe(expected.length);
+276 |     expect([...body.ids].sort()).toEqual(expected);
+277 |     expect(body.ids).not.toContain(already);
+278 |     expect(bytes(already)).toBe(alreadyBytes);
+279 |     for (const id of dead) expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+280 |     rest.forEach((id, i) => expect(bytes(id)).toBe(restBefore[i]!));
+                ^
+error: expect(received).toBe(expected)
+
+@@ -35,2 +35,7 @@
+        "kind": "created"
++     },
++     {
++       "at": "2026-11-16T10:06:31.766Z",
++       "kind": "waiting_to_start",
++       "detail": "job 2a6dac4b-425a-4463-8b44-8fe7cab4738b (pb) is interrupted"
+      }
+
+- Expected  - 0
++ Received  + 5
+
+      at forEach (1:11)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsDelete.test.ts:280:10)
+(fail) delete all dead jobs (FR96) > M51zzzi-AC4: with no project, every dead job (and only those) is deleted and counted; the rest are byte-for-byte unchanged and still listed [21.35ms]
+
+ 14 pass
+ 1 fail
+ 242 expect() calls
+Ran 15 tests across 1 file. [1346.00ms]
+EXIT 1
+----
+VERIFY M63zzzzzza-C1 run 3 (of 3) at HEAD
+commit: a0130cac6712f0f1d74f99e2ac23ad9fb5df8985
+command: cd server && bun test src/http/jobsDelete.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsDelete.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 15 pass
+ 0 fail
+ 261 expect() calls
+Ran 15 tests across 1 file. [1334.00ms]
+EXIT 0
+----
+== static checks (run after the three HEAD runs)
+git worktree list:
+/Users/ryankenny/Projects/CodingHarnessv2 a0130cac [m63zzzzzza-screen-kit-lay-on]
+/private/tmp/m63y-bis-ded842ef            ded842ef (detached HEAD)
+git diff e168c1f2 a0130cac --name-only | grep -E 'jobs.ts|jobQueue.ts|jobStore.ts|jobsDelete.test.ts' -> no output (grep exit 1)
+grep-exit=1
+tracked modifications outside .harness:
+(end)
+new .harness evidence from C1: ?? .harness/evidence/M63zzzzzza-C1-diagnosis.log

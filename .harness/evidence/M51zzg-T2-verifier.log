@@ -1,0 +1,18 @@
+VERIFIER LOG - M51zzg-T2 (try 1 evidence checks)
+Repo HEAD: af0a6a7741d08405726fa9ab4b3357eb84c2b4df
+Packet: .harness/tasks/M51zzg-T2.md
+
+Command (Tests):
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzg/try1 && test "$(cat branch-checks.exit)" = 0 && test "$(grep -c "^CHECK-FAIL\|^FROZEN-CHANGE" branch-checks.log)" = 0 && grep "^CHECK 04-py-farewell final_.* exit 0" branch-checks.log && grep "^OK no frozen" branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = 1 && test "$(awk "{print \$2}" branch-tip.log | sort -u | wc -l | tr -d " ")" = 1 && tail -1 record-calls.log'
+Exit Status: 0
+Output:
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+OK no frozen/protected change 04-py-farewell
+TOTAL 23 calls; request+reply complete: 23/23
+
+Independent checks:
+- git -C ~/Projects/ken-code/m51-py rev-parse ken-code/675b466d-f182-4201-80c3-9a2eb13c4463 -> 62572482dcff02ca0d8b456598b1e7a37bf7959f (exit 0)
+- GET http://127.0.0.1:7789/v1/jobs/675b466d-f182-4201-80c3-9a2eb13c4463 (read only) -> state ready_for_sign_off, waiting_for null
+- records/04-py-farewell.json: model_calls list length 23; 23 with non-empty request and reply; driver model_calls 23
+- git status --porcelain / git diff --name-only af0a6a7: only .harness/ paths changed

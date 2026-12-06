@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-04-off-by-one",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Fix the off-by-one error in `sum` so it does not read past the end of the array.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function sum(items: number[]): number {\n  let total = 0;\n  for (let i = 0; i <= items.length; i++) {\n    total += items[i]!;\n  }\n  return total;\n}\n\nexport function mean(items: number[]): number {\n  return items.length === 0 ? 0 : sum(items) / items.length;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:07:16.320519Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function sum(items: number[]): number {\n  let total = 0;\n  for (let i = 0; i < items.length; i++) {\n    total += items[i]!;\n  }\n  return total;\n}\n\nexport function mean(items: number[]): number {\n  return items.length === 0 ? 0 : sum(items) / items.length;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1620349667,
+    "load_duration": 111946417,
+    "prompt_eval_count": 126,
+    "prompt_eval_duration": 297797000,
+    "eval_count": 76,
+    "eval_duration": 1207528000
+  },
+  "status": 200,
+  "wall_ms": 1621,
+  "started_at": "2026-10-07T21:07:14.699Z"
+}

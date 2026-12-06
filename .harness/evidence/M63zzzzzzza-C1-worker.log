@@ -1,0 +1,30 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureGettingReadyStop.test.ts:
+355 |     const ready = await expectGettingReady(id, 1, "Do the change number 1", jobId);
+356 |     expect((await post(`/v1/features/${id}/stop`)).status).toBe(200);
+357 |     expect((await job(ready)).state).toBe("stopped");
+358 | 
+359 |     // F1: it never started, so it is not offered a resume, and a resume is refused.
+360 |     expect((await job(ready)).actions.resume).toBe(false);
+                                                    ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyStop.test.ts:360:47)
+(fail) a getting_ready job is never left getting_ready (M63zzzzzzza-T3, FR263 (6)) > M63zzzzzzza-AC3/AC5 (review F1, F2): a job stopped while getting ready cannot be resumed, and a repeat feature stop answers 409 and leaves it stopped [735.86ms]
+
+ 4 pass
+ 1 fail
+ 73 expect() calls
+Ran 5 tests across 1 file. [4.73s]
+=== GREEN ===
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 277 expect() calls
+Ran 27 tests across 5 files. [53.71s]
+$ tsc --noEmit

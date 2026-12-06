@@ -1,0 +1,26 @@
+HEAD a77b41c080d63ce36a23cb7baf655307c73fcae7
+  records/01-ts-farewell.json: ok
+  records/02-ts-greet-title.json: ok
+  records/03-ts-greet-hi-impossible.json: ok
+  records/04-py-farewell.json: ok
+  records/05-py-greet-shout.json: ok
+  records/06-py-greet-default.json: ok
+OK   run1 (server 4090970, no M51b prompt sentence): 0 invalid of 6 proposal calls
+  rerun/records/01-ts-farewell.json: invalid ok
+  rerun/records/02-ts-greet-title.json: invalid invalid ok
+  rerun/records/03-ts-greet-hi-impossible.json: invalid invalid ok
+  rerun/records/04-py-farewell.json: ok
+  rerun/records/05-py-greet-shout.json: invalid ok ok invalid invalid invalid
+  rerun/records/06-py-greet-default.json: ok
+OK   rerun (server 6cdaa80, M51b prompt sentence): 9 invalid of 16 proposal calls
+  run3/records/01-ts-farewell.json: invalid invalid invalid
+  run3/records/02-ts-greet-title.json: ok
+  run3/records/03-ts-greet-hi-impossible.json: ok
+  run3/records/04-py-farewell.json: ok invalid ok
+  run3/records/05-py-greet-shout.json: ok
+  run3/records/06-py-greet-default.json: invalid invalid ok
+OK   run3 (server 6b36c3f, same proposal prompt as rerun): 6 invalid of 12 proposal calls
+OK   01-ts-farewell's request text is identical in all three runs
+
+ALL CLAIMS HOLD
+EXIT 0

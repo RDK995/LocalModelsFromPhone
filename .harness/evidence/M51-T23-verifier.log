@@ -1,0 +1,29 @@
+commit: fec3e6cb3ece6e33499be62c751defbac33bc189
+date: Tue 13 Oct 2026 10:00:00 BST
+command: test -s .harness/evidence/M51/run4/live-run.exit && cat .harness/evidence/M51/run4/live-run.exit
+0
+exit_status=0
+command: python3 -c (results.json jobs summary)
+[('01-ts-farewell', 'stuck', 2545.9, 56, 'ken-code/3eaaad4e-5a35-4d8e-987c-30b22160ef72'), ('02-ts-greet-title', 'stuck', 84.2, 9, 'ken-code/5c1ba4ef-64ee-4241-be62-8fecb1051314'), ('03-ts-greet-hi-impossible', 'stuck', 38.1, 5, 'ken-code/96e75ff2-0ea4-41c2-ac03-640e09b236bf'), ('04-py-farewell', 'stuck', 56.2, 6, 'ken-code/c33fcc27-4e71-43f7-8b57-5d14ad572b09'), ('05-py-greet-shout', 'stuck', 30.1, 4, None), ('06-py-greet-default', 'stuck', 1700.7, 56, 'ken-code/30f7b659-0cfa-444a-82da-f80afafaae85')]
+exit_status=0
+command: pgrep -fl m51-live-jobs
+pgrep_exit=1
+command: git status --porcelain -- .harness/evidence/M51 ':!.harness/evidence/M51/run4'
+status_exit=0
+command: ls run4/records
+total 472
+drwxr-xr-x   8 ryankenny  staff    256 13 Oct 07:33 .
+drwxr-xr-x  12 ryankenny  staff    384 13 Oct 09:59 ..
+-rw-r--r--   1 ryankenny  staff  59122 13 Oct 07:02 01-ts-farewell.json
+-rw-r--r--   1 ryankenny  staff  34438 13 Oct 07:03 02-ts-greet-title.json
+-rw-r--r--   1 ryankenny  staff  21753 13 Oct 07:04 03-ts-greet-hi-impossible.json
+-rw-r--r--   1 ryankenny  staff  30900 13 Oct 07:05 04-py-farewell.json
+-rw-r--r--   1 ryankenny  staff  11658 13 Oct 07:05 05-py-greet-shout.json
+-rw-r--r--   1 ryankenny  staff  70866 13 Oct 07:33 06-py-greet-default.json
+command: grep -c 'driver' live-run.log
+
+== second batch (appended by verifier)
+git diff --name-only f7608cb HEAD: .harness/evidence/M51-T22-verifier.log .harness/evidence/M51/run4/pre-run-readiness.log .harness/evidence/M51/run4/readiness.exit .harness/evidence/M51/run4/readiness.log .harness/milestones.md .harness/state.json .harness/tasks/M51-T23.handoff.md 
+git diff --name-only fec3e6c HEAD -- . ':!.harness': (empty)
+pre-run-readiness.log has sections: == 1a == 1b == restart head  (no 1c GET /v1/jobs section)
+live-run.log lines:       71; 'asked for' count: 6; 'already present' lines: 2

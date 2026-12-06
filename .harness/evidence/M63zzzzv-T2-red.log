@@ -1,0 +1,62 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/planAcceptSplitScenarios.test.ts:
+42 |       expect(r.ok).toBe(true);
+43 |       if (!r.ok) return;
+44 |       expect(r.tasks[0].scenarios).toEqual([]);
+45 |       expect(r.tasks[1].scenarios).toEqual([A, B, C]);
+46 |       const ev = movedEvents(r);
+47 |       expect(ev.length).toBe(1);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/planAcceptSplitScenarios.test.ts:47:25)
+(fail) split scenarios stay only where they can pass (FR218 (2)) > replays the ihrhde split: all three scenarios end on sub-task 2 (src/word-count.ts absent) [3.56ms]
+39 |   for (const present of [false, true]) {
+40 |     it(`replays the ihrhde split: all three scenarios end on sub-task 2 (src/word-count.ts ${present ? "present" : "absent"})`, () => {
+41 |       const r = acceptPlanReply(fixture.reply, ctx({}, present ? ["src/word-count.ts"] : []));
+42 |       expect(r.ok).toBe(true);
+43 |       if (!r.ok) return;
+44 |       expect(r.tasks[0].scenarios).toEqual([]);
+                                        ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "count words in basic string",
++   "empty string counts zero words",
++   "string with leading trailing and multiple whitespace counts words",
++ ]
+
+- Expected  - 1
++ Received  + 5
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/planAcceptSplitScenarios.test.ts:44:36)
+(fail) split scenarios stay only where they can pass (FR218 (2)) > replays the ihrhde split: all three scenarios end on sub-task 2 (src/word-count.ts present) [0.42ms]
+57 |       ]),
+58 |       ctx({}, ["src/word-count.ts"]),
+59 |     );
+60 |     expect(r.ok ? [] : r.reasons).toEqual([]);
+61 |     if (!r.ok) return;
+62 |     expect(r.tasks[0].scenarios).toEqual([]);
+                                      ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "count words in basic string",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/planAcceptSplitScenarios.test.ts:62:34)
+(fail) split scenarios stay only where they can pass (FR218 (2)) > (b) moves a scenario naming a later sub-task's parent file when no scenario is shared [0.38ms]
+
+ 2 pass
+ 3 fail
+ 13 expect() calls
+Ran 5 tests across 1 file. [113.00ms]

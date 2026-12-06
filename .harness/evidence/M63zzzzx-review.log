@@ -1,0 +1,30 @@
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 239 expect() calls
+Ran 25 tests across 5 files. [136.72s]
+bun test v1.4.0 (1381054db)
+
+ 29 pass
+ 0 fail
+ 329 expect() calls
+Ran 29 tests across 6 files. [57.41s]
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [131.00ms]
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 15 pass
+ 0 fail
+ 46 expect() calls
+Ran 15 tests across 2 files. [164.00ms]
+$ tsc --noEmit
+tc=0

@@ -1,0 +1,64 @@
+{
+  "id": "2026-11-15T15-26-35-483Z-ot6gs3__2060e02b__plan-3",
+  "run_id": "2026-11-15T15-26-35-483Z-ot6gs3",
+  "job_id": "2060e02b-8d9a-4a6f-a5c2-ad664537391e",
+  "step": "plan",
+  "at": "2026-11-15T15:50:35.498Z",
+  "outcome": "invalid",
+  "detail": "Task 1 has no test_file. Give task 1 a test_file: the unit test file for its change, separate from its files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the App component with a header and verify it renders correctly\",\n      \"files\": [\"src/App.tsx\", \"src/App.test.tsx\"],\n      \"scenarios\": [\"Header is displayed on the screen\"]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Header is displayed on the screen",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Header is displayed on the screen"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-2060e02b-8d9a-4a6f-a5c2-ad664537391e.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

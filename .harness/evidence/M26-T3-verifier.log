@@ -1,0 +1,14 @@
+=== Git commit ===
+1fce9f8 M26 T2: coding chats are full streamed chats that never ask for web search or deep research; chat screen hides both for them (FR51)
+
+=== Command ===
+bun test && bun run typecheck
+
+=== Output ===
+bun test v1.4.0 (1381054db)
+
+ 553 pass
+ 0 fail
+ 12395 expect() calls
+Ran 553 tests across 43 files. [274.00ms]
+$ tsc --noEmit

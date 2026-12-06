@@ -1,0 +1,168 @@
+{
+  "id": "2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__split-2",
+  "run_id": "2026-11-11T00-26-16-109Z-ipthuz",
+  "job_id": "962ab0f9-056b-4737-898e-eaf0430a7320",
+  "step": "split",
+  "at": "2026-11-11T00:57:29.398Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Implement the state management (useState) for the input field and wire up the submit button's onClick handler in src/App.tsx.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"Input field is managed with React state and cleared after submit\"\n      ]\n    },\n    {\n      \"goal\": \"Implement the fetch logic in the submit handler in src/App.tsx to POST data to /api/message and clear the input on success.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"Submit handler POSTs message to /api/message\",\n        \"Submit handler clears input on success\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Submit handler POSTs message to /api/message",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "fetch"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "/api/message"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "POST"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Input field is managed with React state and cleared after submit",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "useState"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "setInput"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Submit handler clears input on success",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "hello",
+              "input[type=text]"
+            ]
+          },
+          {
+            "phrase": "I click the button with the text {string}",
+            "args": [
+              "Submit"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the field {string} has the value {string}",
+            "args": [
+              "input[type=text]",
+              ""
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Submit handler POSTs message to /api/message",
+      "Input field is managed with React state and cleared after submit",
+      "Submit handler clears input on success"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-962ab0f9-056b-4737-898e-eaf0430a7320.feature",
+      "features/job-9cac240a-b2cd-49f0-8a87-e16f3407f9b5.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "src/main.tsx",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Implement the submit handler logic in src/App.tsx to manage input state with React useState, send a POST request to /api/message using fetch, and clear the input field upon successful response.",
+      "files": [
+        "src/App.tsx",
+        "api/message"
+      ],
+      "scenarios": [
+        "Submit handler POSTs message to /api/message",
+        "Input field is managed with React state and cleared after submit",
+        "Submit handler clears input on success"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

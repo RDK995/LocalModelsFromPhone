@@ -1,0 +1,43 @@
+VERIFIER REPORT M51zzi-T13 (try 4) - verified 2026-10-22, read-only checks only
+Commit at verification: 2f67041a42e1d10b2c26d5bcd0fce974def9e98b (branch m51zzi-try4), HEAD commit time 2026-10-22T17:00:10+01:00 (16:00:10Z)
+
+== Packet Tests command (run exactly as written) ==
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try4 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+Exit status: 0
+Output:
+2026-10-22T16:00:53.097Z 01-ts-farewell: job 2924f157-e0fe-44f3-b07b-87a6b4f5bc92 asked for
+53497 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts ... live-run.exit
+53499 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try4
+
+== git status --porcelain ==
+?? .harness/evidence/M51zzi/try1/.watch-seen.json   (pre-existing, not this task)
+?? .harness/evidence/M51zzi/try3/.watch-seen.json   (pre-existing, not this task)
+?? .harness/evidence/M51zzi/try4/                    (this task's evidence)
+Nothing outside .harness/.
+
+== restart.log ==
+kickstart exit 0 at 2026-10-22T16:00:34Z
+old pid 48651 (runs 19) -> new pid 53362 start Thu 22 Oct 17:00:34 2026 (local, +01:00) runs 20; kickstart calls: 1
+launchctl print now: pid = 53362, runs = 20
+
+== readiness.exit ==
+0
+
+== readiness.log (no FAIL lines; grep ^FAIL matched none) ==
+OK started-after-head: process start 1792684834 > HEAD commit time 1792684810
+OK job-model-config: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK ollama list: qwen3-coder-next:latest  ca06e9e4087c  51 GB
+OK ollama list: qwen3.8:27b  22130167c4c2  17 GB
+job-model.json: {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+failures: 0
+OK post-restart jobs 107 {'stuck': 66, 'ready_for_sign_off': 34, 'thrown_away': 7}
+
+== launch.log / driver.pid ==
+launch time (UTC) 2026-10-22T16:00:53Z; driver pids 53497 (bash wrapper), 53499 (bun); driver.pid = 53499
+GET first job (worker-recorded, not re-queried by verifier): 2924f157-e0fe-44f3-b07b-87a6b4f5bc92 state clarifying, waiting_for None, events 4, last scenario_review 2026-10-22T16:01:38.315Z
+
+== Pre-check (pre-restart.log) ==
+pre-check 2026-10-22T16:00:29Z; pgrep m51-live-jobs empty at pre-check; live-run.log absent at pre-check; 107 jobs {'stuck': 66, 'ready_for_sign_off': 34, 'thrown_away': 7}; ollama ps: qwen3-coder-next:latest loaded, context_length 32768
+
+Result: PASS (all packet checks observed; no test files touched; no commit between restart and readiness, HEAD unchanged at 2f67041)

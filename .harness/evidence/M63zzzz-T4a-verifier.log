@@ -1,0 +1,29 @@
+COMMIT: 604c020c31a0f4967efb9ac8889b5707e9d44d71
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-resume.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-run-table.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 234 pass
+ 0 fail
+ 1037 expect() calls
+Ran 234 tests across 5 files. [38.40s]
+$ tsc --noEmit
+EXIT STATUS: 0
+
+=== VERIFIER REPORT M63zzzz-T4a (revised Tests, verifier run) ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-resume.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-run-table.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts && bun run typecheck
+Exit Status: 0
+Result lines: " 234 pass" / " 0 fail" / "Ran 234 tests across 5 files." / "$ tsc --noEmit"
+
+Second command (run once, foreground): cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+Exit Status: 0
+Result lines: " 16 pass" / " 0 fail" / "Ran 16 tests across 2 files."
+
+Planning stage string: "planning" (server/src/jobs/jobStore.ts:267; e2e-checkpoint.ts:240).
+EARLIER_STAGE_FILES all resolve under server/src/jobs: featureQuestions.ts, featurePlan.ts, featureChecks.ts (featureChecks*.ts), featureJobChecks.ts, checkMenu.ts, scenarios.ts, settledCommandScenarios.ts. PLAN_FILES: planAccept.ts, taskPlan*.ts (several) exist.
+Files changed (this task): server/scripts/e2e-driver-sessions.ts (allowed, 4 insertions, 0 deletions), server/scripts/e2e-driver-resume.ts (new, allowed), server/scripts/e2e-driver-resume.test.ts (new, allowed).
+Run-table files: server/scripts/e2e-run-table.ts and server/scripts/e2e-run-table.test.ts identical to HEAD (git status clean).
+Test files: no existing test file in server/scripts shows a diff vs HEAD.
+Not this task (ignored): server/fixtures/** untracked, server/scripts/e2e-runner-package.test.ts untracked, .harness/** .
+Tests Weakened: NO.
+Criteria: decideResume/parseFaultStage/prompt criteria exercised by e2e-driver-resume.test.ts lines 9-67; run-table criterion DEFERRED by scope change (not exercised, by design).
+VERIFIER RESULT: PASS (for parts i and ii, per the SCOPE CHANGE).

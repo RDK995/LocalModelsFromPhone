@@ -1,0 +1,10 @@
+commit: 632df1b6715b17a13e98bc3c6b77bbe9edf2e146
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/stepAndColour.test.ts src/ui/stepKeywords.test.ts src/ui/lookDirectionD.test.ts src/ui/look.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 148 pass
+ 0 fail
+ 884 expect() calls
+Ran 148 tests across 4 files. [15.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0

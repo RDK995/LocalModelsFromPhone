@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "feature_plan",
+  "phone_update": "The word-count test run failed at the last of its three jobs. That job was meant to write the code linking the plain-language tests to the word counter. The app closed it as already done without writing anything. Its only check was 'the test command succeeds', which already passed before any work began, so the app was fooled by a check that could never fail."
+}

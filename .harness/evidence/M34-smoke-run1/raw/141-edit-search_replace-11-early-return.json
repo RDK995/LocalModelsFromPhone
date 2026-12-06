@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-11-early-return",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Make `firstWord` return an empty string early when `text` is empty.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function firstWord(text: string): string {\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n\nexport function wordCount(text: string): number {\n  return text.trim() === \"\" ? 0 : text.trim().split(/\\s+/).length;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:07:39.409745Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function firstWord(text: string): string {\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n=======\nexport function firstWord(text: string): string {\n  if (text === \"\") {\n    return \"\";\n  }\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1671909792,
+    "load_duration": 111667959,
+    "prompt_eval_count": 132,
+    "prompt_eval_duration": 303734000,
+    "eval_count": 79,
+    "eval_duration": 1253980000
+  },
+  "status": 200,
+  "wall_ms": 1673,
+  "started_at": "2026-10-07T21:07:37.737Z"
+}

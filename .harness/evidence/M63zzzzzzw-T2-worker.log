@@ -1,0 +1,15 @@
+(fail) the menu entries (FR258 (1)) > ends with the two pop-up entries, each defined once in the step file [0.32ms]
+ 48 pass
+ 1 fail
+Ran 49 tests across 6 files. [17.07s]
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+ 38 pass
+ 0 fail
+Ran 38 tests across 6 files. [6.99s]
+$ tsc --noEmit
+tc=0

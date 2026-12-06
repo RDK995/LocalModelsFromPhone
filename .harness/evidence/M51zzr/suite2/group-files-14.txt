@@ -1,0 +1,8 @@
+./src/http/streamKeepAlive.test.ts
+./src/http/webFailure.test.ts
+./src/http/webQuiet.test.ts
+./src/http/webReplyInProgress.test.ts
+./src/http/webStop.test.ts
+./src/http/webUnreadable.test.ts
+./src/index.test.ts
+./src/jobs/allowList.test.ts

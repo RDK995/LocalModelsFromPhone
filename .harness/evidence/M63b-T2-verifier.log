@@ -1,0 +1,9 @@
+commit: 55463d3b32fef2931c9413eb48503097b85adbe7
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/jobsTabs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 75 pass
+ 0 fail
+ 709 expect() calls
+Ran 75 tests across 11 files. [22.00ms]
+EXIT_STATUS=0

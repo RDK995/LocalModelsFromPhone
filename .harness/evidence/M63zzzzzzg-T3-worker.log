@@ -1,0 +1,19 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-replay.test.ts:
+2026-11-16T19:40:47.902Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-replay-step-aczxP4/repo/.harness/evidence/e2e/run-table.md'
+
+ 146 pass
+ 0 fail
+ 613 expect() calls
+Ran 146 tests across 5 files. [39.87s]
+EXIT 0
+bun test v1.4.0 (1381054db)
+
+ 157 pass
+ 0 fail
+ 737 expect() calls
+Ran 157 tests across 6 files. [1.64s]
+EXIT 0
+$ tsc --noEmit
+TYPECHECK 0

@@ -1,0 +1,17 @@
+COMMIT: 2e66e68ccb66f251645e7dd07d27486c74da463e
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobProgress.test.ts src/ui/jobsScreen.test.ts && bun run typecheck && cd ../server && bun test src/http/jobsProgressFields.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 65 pass
+ 0 fail
+ 227 expect() calls
+Ran 65 tests across 2 files. [22.00ms]
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 2 pass
+ 0 fail
+ 31 expect() calls
+Ran 2 tests across 1 file. [389.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0

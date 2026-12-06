@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test run for the simple welcome page got stuck on its very first step and ended up waiting for an answer nobody gives. The helper wrote a good test for the page three times, but our own checker wrongly said the test never looked at the page. The checker only understands the page's full location, not the short name a test uses when it sits right next to the page. The fix is to teach the checker the short name too, the same way a sister check already does."
+}

@@ -1,0 +1,8 @@
+fc8024a906ab5389214926ce0ee93509933c77fe
+bun test v1.4.0 (1381054db)
+fatal: not a git repository (or any of the parent directories): .git
+
+ 13 pass
+ 0 fail
+ 1469 expect() calls
+Ran 13 tests across 2 files. [7.92s]

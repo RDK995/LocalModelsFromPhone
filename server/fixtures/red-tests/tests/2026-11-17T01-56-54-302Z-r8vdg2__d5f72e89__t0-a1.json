@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-17T01-56-54-302Z-r8vdg2__d5f72e89__t0-a1",
+  "run_id": "2026-11-17T01-56-54-302Z-r8vdg2",
+  "job_id": "d5f72e89-da0d-45b4-8392-09eb170dbae9",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-17T02:40:04.694Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/cli.test.ts",
+  "text": "import { describe, expect, it } from \"bun:test\";\n\nimport { extractText } from \"./cli.ts\";\n\ndescribe(\"extractText\", () => {\n  it(\"returns the string passed as a command-line argument\", () => {\n    expect(extractText(\"Hello World\")).toBe(\"Hello World\");\n  });\n\n  it(\"returns an empty string when no argument is provided\", () => {\n    expect(extractText(\"\")).toBe(\"\");\n  });\n});\n",
+  "task_files": [
+    "src/cli.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-d5f72e89-da0d-45b4-8392-09eb170dbae9.feature",
+    "features/job-d95c46b2-c729-422a-99ab-b84644c0bd56.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/word-counter.test.ts",
+    "src/word-counter.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

@@ -1,0 +1,9 @@
+commit: 4cbaf4c705123abe0054159d72949eed06001b80
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-core.test.ts
+bun test v1.4.0 (1381054db)
+
+ 20 pass
+ 0 fail
+ 112 expect() calls
+Ran 20 tests across 1 file. [10.00ms]
+exit status: 0

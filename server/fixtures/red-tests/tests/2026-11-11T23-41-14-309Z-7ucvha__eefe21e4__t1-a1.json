@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1",
+  "run_id": "2026-11-11T23-41-14-309Z-7ucvha",
+  "job_id": "eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-12T01:14:43.941Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "features/word_count.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\ndescribe(\"word count feature\", () => {\n  test(\"feature file exists\", async () => {\n    const featurePath = new URL(\"./word_count.feature\", import.meta.url);\n    const feature = await Bun.file(featurePath).text();\n    expect(feature).toBeDefined();\n  });\n\n  test(\"feature has word count scenarios\", async () => {\n    const featurePath = new URL(\"./word_count.feature\", import.meta.url);\n    const feature = await Bun.file(featurePath).text();\n    expect(feature).toContain(\"Feature: Word Count\");\n  });\n\n  test(\"counting multiple words\", async () => {\n    const mod = await import(\"./word_count\");\n    const countWords = (mod as Record<string, unknown>)[\"countWords\"] as\n      | ((text: string) => number)\n      | undefined;\n    expect(countWords).toBeDefined();\n    expect(countWords!(\"hello world\")).toBe(2);\n  });\n\n  test(\"count single word\", async () => {\n    const mod = await import(\"./word_count\");\n    const countWords = (mod as Record<string, unknown>)[\"countWords\"] as\n      | ((text: string) => number)\n      | undefined;\n    expect(countWords).toBeDefined();\n    expect(countWords!(\"hello\")).toBe(1);\n  });\n});\n",
+  "task_files": [
+    "features/word_count.feature",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-da59b177-5343-4d03-baf4-0484e9b1946a.feature",
+    "features/job-eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/word-counter.test.ts",
+    "src/word-counter.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

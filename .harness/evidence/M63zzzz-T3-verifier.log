@@ -1,0 +1,14 @@
+commit: ef093217d59dbcaac6cff4abd32bc76023236de1
+branch: m63zzzz-resume-from-saved-run
+command: cd server && bun test scripts/e2e-runner-resume.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-runner-job-questions.test.ts scripts/e2e-run-table.test.ts scripts/e2e-checkpoint.test.ts && bun run typecheck
+---- output ----
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 52 pass
+ 0 fail
+ 2041 expect() calls
+Ran 52 tests across 7 files. [45.43s]
+$ tsc --noEmit
+---- exit status: 0 ----

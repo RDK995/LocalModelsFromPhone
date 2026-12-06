@@ -1,0 +1,18 @@
+# M64-T7 bundle check (GET only) 2026-10-28T08:10:11Z; manifest 200 createdAt 2026-10-28T08:10:03.089Z; bundle host pid 39863 runs 2 (unchanged)
+last mobile commit c930db8d 2026-10-28T07:59:49Z
+bundle size:  4164111
+-- new M63d/M63e markers (absent at de9e6cd4)
+jobs-tab-bar	1
+feature-card-arrow-	1
+feature-card-hint-	1
+feature-card-request-	1
+feature-card-status-row-	1
+Tap to hide its jobs	1
+Tap to show its	2
+-- T5 markers
+jobs-tab-features	1
+jobs-tab-jobs	1
+feature-card-toggle-	1
+feature-card-open-	1
+Open feature	2
+Pick a project to start a feature	1

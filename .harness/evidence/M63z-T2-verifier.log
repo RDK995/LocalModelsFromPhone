@@ -1,0 +1,10 @@
+commit: c4de3a4deec17c3dcf1883fc7e3309ae8208ff7d
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureRetrySkip.test.ts src/http/featureRewrite.test.ts src/http/featureJobs.test.ts src/http/featurePauseWayOn.test.ts src/http/featureJobHandoffPrompts.test.ts
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 563 expect() calls
+Ran 35 tests across 7 files. [90.03s]
+exit status: 0

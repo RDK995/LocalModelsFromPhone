@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-20T21-23-29-586Z-tzi90o__441025b8__t0-a1",
+  "run_id": "2026-11-20T21-23-29-586Z-tzi90o",
+  "job_id": "441025b8-d95e-457e-8a6c-8e3d0b9a634e",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T22:49:10.716Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\ndescribe(\"CLI entry point (src/index.ts)\", () => {\n  test(\"module src/index.ts can be imported successfully\", async () => {\n    // In the green stage, src/index.ts will exist and be importable.\n    // If importing it would have side effects, we guard against that by\n    // only checking the file's presence and that it does not throw.\n    const mod = await import(\"./index.ts\").catch((err: unknown) => err);\n    expect(mod).not.toBeInstanceOf(Error);\n  });\n\n  test(\"src/index.ts is a non-empty file\", async () => {\n    const { readFileSync } = await import(\"node:fs\");\n    const content = readFileSync(new URL(\"./index.ts\", import.meta.url), \"utf-8\");\n    expect(content.trim().length).toBeGreaterThan(0);\n  });\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "package.json",
+    "src/word-count.ts"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-441025b8-d95e-457e-8a6c-8e3d0b9a634e.feature",
+    "features/job-7b563a66-9cda-4921-9d89-395758f41564.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/word-count.test.ts",
+    "src/word-count.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

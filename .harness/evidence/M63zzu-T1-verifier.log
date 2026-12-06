@@ -1,0 +1,12 @@
+commit: ebb18d3b5d8eaa1d512eec4afb33e626aea5d615
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuProposal.test.ts && bun run typecheck
+Sun Nov  8 18:43:32 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 164 expect() calls
+Ran 39 tests across 3 files. [102.00ms]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0

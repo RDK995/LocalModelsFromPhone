@@ -1,0 +1,8 @@
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 156 expect() calls
+Ran 18 tests across 4 files. [65.39s]
+bun exit 0
+tsc exit 0

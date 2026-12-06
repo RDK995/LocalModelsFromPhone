@@ -1,0 +1,54 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsDecisionOnce.test.ts:
+184 |         [verdict("right", "a correct greet could pass it")],
+185 |       );
+186 |       currentJobId = id;
+187 |       await waitUntil(id, (j) => hasLadderMove(j) || j.state === "ready_for_sign_off", "a ladder step");
+188 |       const done = await stopAsked(id);
+189 |       expect(disputes(done).length).toBe(1);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionOnce.test.ts:189:37)
+      at async withBadTsconfig (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionOnce.test.ts:138:11)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionOnce.test.ts:180:11)
+(fail) an off-limits decision is once per task and never the worker's (FR243 (4), (5)) > (g) reverse: a dispute first, then a tsconfig-only block no repair clears: no decision, no off-limits request, the edit is still refused [3943.04ms]
+211 |         [verdict("keep", "the code is at fault")],
+212 |       );
+213 |       currentJobId = id;
+214 |       await waitUntil(id, hasLadderMove, "a ladder step");
+215 |       const done = await stopAsked(id);
+216 |       expect(decisions(done).length).toBe(1);
+                                           ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionOnce.test.ts:216:38)
+      at async withBadTsconfig (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionOnce.test.ts:138:11)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionOnce.test.ts:206:11)
+(fail) an off-limits decision is once per task and never the worker's (FR243 (4), (5)) > (h) the worker cannot win: allow-looking worker text, a keep decision: one event saying keep, and the next tsconfig.json edit is refused [3945.12ms]
+
+ 1 pass
+ 2 fail
+ 8 expect() calls
+Ran 3 tests across 1 file. [8.63s]
+== normal
+bun test v1.4.0 (1381054db)
+ 21 pass
+ 0 fail
+ 123 expect() calls
+Ran 21 tests across 3 files. [34.46s]
+== typecheck
+$ tsc --noEmit
+exit 0
+== inverted
+(fail) an off-limits decision is once per task and never the worker's (FR243 (4), (5)) > (g) reverse: a dispute first, then a tsconfig-only block no repair clears: no decision, no off-limits request, the edit is still refused [3534.24ms]
+(fail) an off-limits decision is once per task and never the worker's (FR243 (4), (5)) > (h) the worker cannot win: allow-looking worker text, a keep decision: one event saying keep, and the next tsconfig.json edit is refused [3708.92ms]
+ 1 pass
+ 2 fail

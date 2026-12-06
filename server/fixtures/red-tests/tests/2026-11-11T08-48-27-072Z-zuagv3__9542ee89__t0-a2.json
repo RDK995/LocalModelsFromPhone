@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a2",
+  "run_id": "2026-11-11T08-48-27-072Z-zuagv3",
+  "job_id": "9542ee89-38ce-4f0b-8e0d-f719cb6d0bd4",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-11T09:02:49.297Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { readFileSync, existsSync } from \"node:fs\";\nimport { join } from \"node:path\";\n\ndescribe(\"Vite entry point setup\", () => {\n  it(\"should have index.html in project root\", () => {\n    const indexPath = join(process.cwd(), \"index.html\");\n    if (!existsSync(indexPath)) {\n      throw new Error(\"index.html not found in project root\");\n    }\n  });\n\n  it(\"should have src/main.tsx\", () => {\n    const mainPath = join(process.cwd(), \"src\", \"main.tsx\");\n    if (!existsSync(mainPath)) {\n      throw new Error(\"src/main.tsx not found\");\n    }\n  });\n\n  it(\"should have index.html with correct Vite script tag structure\", () => {\n    const indexPath = join(process.cwd(), \"index.html\");\n    const content = readFileSync(indexPath, \"utf-8\");\n    if (!content.includes(\"<!DOCTYPE html>\")) {\n      throw new Error(\"index.html missing DOCTYPE\");\n    }\n    // Use a regex to avoid single quote issues inside double quoted string\n    const scriptTagPattern = /<script type=['\"]module['\"] src=['\"]\\/src\\/main\\.tsx['\"]><\\/script>/;\n    if (!scriptTagPattern.test(content)) {\n      throw new Error(\"index.html missing correct Vite script tag pointing to /src/main.tsx\");\n    }\n  });\n\n  it(\"should have src/main.tsx with React imports\", () => {\n    const mainPath = join(process.cwd(), \"src\", \"main.tsx\");\n    const content = readFileSync(mainPath, \"utf-8\");\n    if (!content.includes(\"import React\")) {\n      throw new Error(\"src/main.tsx missing React import\");\n    }\n    if (!content.includes(\"from 'react-dom/client'\") && !content.includes(\"from \\\"react-dom/client\\\"\")) {\n      throw new Error(\"src/main.tsx missing createRoot import from react-dom/client\");\n    }\n  });\n});\n",
+  "task_files": [
+    "index.html",
+    "src/main.tsx",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-9542ee89-38ce-4f0b-8e0d-f719cb6d0bd4.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

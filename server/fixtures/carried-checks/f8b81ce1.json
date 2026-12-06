@@ -1,0 +1,153 @@
+{
+  "proposal": {
+    "feature": "Feature: Feature checks",
+    "scenarios": [
+      {
+        "name": "Scaffold contains all required files and dependencies",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the test-frontend-react project root directory is available"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I read package.json for its dependencies and devDependencies"
+          },
+          {
+            "new_step": "I read index.html for its DOM structure and script tag"
+          },
+          {
+            "new_step": "I read \"src/main.tsx\" for its render target and entry point"
+          },
+          {
+            "new_step": "I read \"src/index.css\" for Tailwind directives"
+          },
+          {
+            "new_step": "I check for the existence of a Tailwind config file in the project root"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "package.json lists vite, react, react-dom, \"@vitejs/plugin-react,\" and tailwindcss among its dependencies or devDependencies"
+          },
+          {
+            "new_step": "index.html contains a div element with id \"root\" and a script tag whose src attribute references \"/src/main.tsx\""
+          },
+          {
+            "new_step": "\"src/main.tsx\" calls ReactDOM.createRoot or createRoot targeting the element with id \"root\""
+          },
+          {
+            "new_step": "\"src/index.css\" contains the lines @tailwind base, @tailwind components, and @tailwind utilities"
+          },
+          {
+            "new_step": "a file matching tailwind.config.js or tailwind.config.ts exists in the project root"
+          }
+        ]
+      },
+      {
+        "name": "Scaffolded project builds successfully with no errors",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the Vite + React + Tailwind scaffold files are in place"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I run the project build command \"(bun\" run \"build)\" in the project root"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the build command exits with status code 0"
+          },
+          {
+            "new_step": "a dist directory is produced containing at least an index.html file"
+          }
+        ]
+      }
+    ]
+  },
+  "feature": "Feature: Feature: Feature checks\n\n  Scenario: Scaffold contains all required files and dependencies\n    Given the test-frontend-react project root directory is available\n    When I read package.json for its dependencies and devDependencies\n    And I read index.html for its DOM structure and script tag\n    And I read \"src/main.tsx\" for its render target and entry point\n    And I read \"src/index.css\" for Tailwind directives\n    And I check for the existence of a Tailwind config file in the project root\n    Then package.json lists vite, react, react-dom, \"@vitejs/plugin-react,\" and tailwindcss among its dependencies or devDependencies\n    And index.html contains a div element with id \"root\" and a script tag whose src attribute references \"/src/main.tsx\"\n    And \"src/main.tsx\" calls ReactDOM.createRoot or createRoot targeting the element with id \"root\"\n    And \"src/index.css\" contains the lines @tailwind base, @tailwind components, and @tailwind utilities\n    And a file matching tailwind.config.js or tailwind.config.ts exists in the project root\n\n  Scenario: Scaffolded project builds successfully with no errors\n    Given the Vite + React + Tailwind scaffold files are in place\n    When I run the project build command \"(bun\" run \"build)\" in the project root\n    Then the build command exits with status code 0\n    And a dist directory is produced containing at least an index.html file\n",
+  "plain_text": {
+    "text": "Feature: Feature: Feature checks\n\nScenario: Scaffold contains all required files and dependencies (new)\n  Given the test-frontend-react project root directory is available (new)\n  When I read package.json for its dependencies and devDependencies (new)\n  And I read index.html for its DOM structure and script tag (new)\n  And I read \"src/main.tsx\" for its render target and entry point (new)\n  And I read \"src/index.css\" for Tailwind directives (new)\n  And I check for the existence of a Tailwind config file in the project root (new)\n  Then package.json lists vite, react, react-dom, \"@vitejs/plugin-react,\" and tailwindcss among its dependencies or devDependencies (new)\n  And index.html contains a div element with id \"root\" and a script tag whose src attribute references \"/src/main.tsx\" (new)\n  And \"src/main.tsx\" calls ReactDOM.createRoot or createRoot targeting the element with id \"root\" (new)\n  And \"src/index.css\" contains the lines @tailwind base, @tailwind components, and @tailwind utilities (new)\n  And a file matching tailwind.config.js or tailwind.config.ts exists in the project root (new)\n\nScenario: Scaffolded project builds successfully with no errors (new)\n  Given the Vite + React + Tailwind scaffold files are in place (new)\n  When I run the project build command \"(bun\" run \"build)\" in the project root (new)\n  Then the build command exits with status code 0 (new)\n  And a dist directory is produced containing at least an index.html file (new)\n",
+    "steps": [
+      {
+        "keyword": "Given",
+        "text": "the test-frontend-react project root directory is available",
+        "new": true
+      },
+      {
+        "keyword": "When",
+        "text": "I read package.json for its dependencies and devDependencies",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "I read index.html for its DOM structure and script tag",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "I read \"src/main.tsx\" for its render target and entry point",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "I read \"src/index.css\" for Tailwind directives",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "I check for the existence of a Tailwind config file in the project root",
+        "new": true
+      },
+      {
+        "keyword": "Then",
+        "text": "package.json lists vite, react, react-dom, \"@vitejs/plugin-react,\" and tailwindcss among its dependencies or devDependencies",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "index.html contains a div element with id \"root\" and a script tag whose src attribute references \"/src/main.tsx\"",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "\"src/main.tsx\" calls ReactDOM.createRoot or createRoot targeting the element with id \"root\"",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "\"src/index.css\" contains the lines @tailwind base, @tailwind components, and @tailwind utilities",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "a file matching tailwind.config.js or tailwind.config.ts exists in the project root",
+        "new": true
+      },
+      {
+        "keyword": "Given",
+        "text": "the Vite + React + Tailwind scaffold files are in place",
+        "new": true
+      },
+      {
+        "keyword": "When",
+        "text": "I run the project build command \"(bun\" run \"build)\" in the project root",
+        "new": true
+      },
+      {
+        "keyword": "Then",
+        "text": "the build command exits with status code 0",
+        "new": true
+      },
+      {
+        "keyword": "And",
+        "text": "a dist directory is produced containing at least an index.html file",
+        "new": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "feature": "e2e-word-count",
+  "pass": false,
+  "reason": "the runner did not pass: stopped at the first scripted-model failure: exhausted step \"worker turns\": all 5 saved replies are used",
+  "durationMs": 7579,
+  "port": 53872,
+  "refusals": [
+    {
+      "gate": "check_failed",
+      "step": "worker turns",
+      "reason": "task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1).",
+      "job": "7d05fe79-ef56-4da7-a837-238b4610af18",
+      "task": 1,
+      "at": "2026-11-16T18:54:01.260Z"
+    },
+    {
+      "gate": "check_failed",
+      "step": "worker turns",
+      "reason": "task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1).",
+      "job": "7d05fe79-ef56-4da7-a837-238b4610af18",
+      "task": 1,
+      "at": "2026-11-16T18:54:02.006Z"
+    }
+  ],
+  "modelFailures": [
+    {
+      "kind": "exhausted",
+      "step": "worker turns",
+      "keys": "action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason",
+      "detail": "exhausted step \"worker turns\": all 5 saved replies are used"
+    },
+    {
+      "kind": "exhausted",
+      "step": "worker turns",
+      "keys": "action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason",
+      "detail": "exhausted step \"worker turns\": all 5 saved replies are used"
+    }
+  ],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "feature checks": 0,
+    "feature checks rewrite": 0,
+    "feature re-plan": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "scenario review": 0,
+    "step definitions": 0,
+    "step definition review": 0,
+    "job plan": 0,
+    "task split": 0,
+    "worker turns": 0,
+    "task question": 0,
+    "locked test dispute review": 0,
+    "off-limits review decision": 0
+  },
+  "runner": {
+    "pass": false,
+    "reason": "stopped at the first scripted-model failure: exhausted step \"worker turns\": all 5 saved replies are used"
+  }
+}

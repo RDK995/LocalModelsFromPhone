@@ -1,0 +1,314 @@
+== GROUP 1
+files: src/http/jobsCheckOnlyTask.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsAllowList.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsLadder.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsPlanFillTestFile.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsFreshRetryTestSetup.test.ts:
+243 |       marking(api, unitCheck),
+244 |       readingCheck,
+245 |       finish,
+246 |     ]);
+247 |     const job = await stopAfterCheck(api, id);
+248 |     expect(kinds(job)).toContain("task_split");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task_split"
+Received: [
+  "created", "no_questions", "proposed", "approved", "worktree_created", "feature_written", "step_file_checks",
+  "red_gate", "checks_frozen", "plan_accepted", "red_no_test_change", "check_failed", "task_retry",
+  "red_passed", "task_retry_fresh", "stopped"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsFreshRetryTestSetup.test.ts:248:24)
+(fail) the test set-up is back at the start of an attempt after a reset (FR207 (1)) > (b) after a split the sub-task's first request finds the preloads for its committed matcher test in place [4153.78ms]
+
+src/http/jobsCheckOnlyTask.test.ts:
+141 |   it("M63zzzzc-AC3: its checks pass already, so it is done with no worker turn, no red stage and no commit", async () => {
+142 |     // 3 turns before the split, then 4 for the build task (red, then green); the keeps-working-only task gets none
+143 |     const id = await approved([...toSplit(buildTask, keepsTask), edit(LOUD, FAILING_TEST), finish, edit("src/greet.ts", GREET_LOUD), finish]);
+144 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+145 |     expect(job.state).toBe("ready_for_sign_off");
+146 |     expect(only(job, "task_check_only_passed").map((e: any) => e.detail)).toEqual(["task 2: its keeps-working scenarios pass already; nothing to build"]);
+                                                                                ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "task 2: its keeps-working scenarios pass already; nothing to build",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsCheckOnlyTask.test.ts:146:75)
+(fail) a keeps-working-only task in a red/green job runs as a check-only task (FR199 (2)) > M63zzzzc-AC3: its checks pass already, so it is done with no worker turn, no red stage and no commit [5162.86ms]
+160 |     const BROKEN = "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hi, ${name}!`;\n}\n";
+161 |     const id = await approved([...toSplit(buildTask, keepsTask), edit(LOUD, FAILING_TEST), finish, edit("src/greet.ts", BROKEN), finish, edit("src/greet.ts", GREET_LOUD), finish]);
+162 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off", "ready_for_sign_off");
+163 |     expect(job.state).toBe("ready_for_sign_off");
+164 |     expect(only(job, "task_check_only_passed")).toEqual([]);
+165 |     expect(workerRequests().length).toBe(9);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 9
+Received: 10
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsCheckOnlyTask.test.ts:165:37)
+(fail) a keeps-working-only task in a red/green job runs as a check-only task (FR199 (2)) > M63zzzzc-AC3: a check that fails on the starting commit sends the task through the single flow: a worker turn, no red stage [6087.28ms]
+
+ 37 pass
+ 3 fail
+ 337 expect() calls
+Ran 40 tests across 8 files. [165.36s]
+exit=1
+== GROUP 2
+files: src/http/jobsPackagesRestore.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsOutOfTaskFault.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedCrash.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanDerive.test.ts:
+171 |     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
+172 |     await end(api, id);
+173 |     const calls = job.model_calls.filter((c: any) => c.step === "plan");
+174 |     expect(calls.length).toBe(1);
+175 |     expect(calls[0].outcome).toBe("ok");
+176 |     expect(planRequests().length).toBe(1);
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanDerive.test.ts:176:35)
+(fail) the plan and split send the smaller form and the server derives test_file and unit_test_command (M63zzzj) > M63zzzj-AC179b: a red/green plan of goal, files and scenarios only is accepted on the first call, filled, with one event [3223.36ms]
+
+src/http/jobsPlanAllowList.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+src/http/jobsPackagesRestore.test.ts:
+197 |       goodSplit,
+198 |       marking(api, edit(SUB_TEST, failingTest)),
+199 |     ]);
+200 |     await answer(api, id, "allow");
+201 |     const job = await stopAfterMark(api, id);
+202 |     expect(kinds(job)).toContain("task_split");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task_split"
+Received: [
+  "created", "no_questions", "proposed", "approved", "worktree_created", "feature_written", "step_file_checks",
+  "red_gate", "checks_frozen", "plan_accepted", "red_no_test_change", "check_failed", "task_retry",
+  "package_requested", "package_allowed", "red_passed", "task_retry_fresh", "packages_restored",
+  "stopped"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPackagesRestore.test.ts:202:24)
+(fail) allowed packages come back after a reset (FR206 (2)) > (a) after a split the allowed package is installed again before the sub-task's first request, with one event and the prompt line [4216.60ms]
+221 |       finish,
+222 |       marking(api, edit(NEW_TEST, failingTest)),
+223 |     ]);
+224 |     await answer(api, id, "allow");
+225 |     const job = await stopAfterMark(api, id);
+226 |     expect(kinds(job)).toContain("task_retry_fresh");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task_retry_fresh"
+Received: [
+  "created", "no_questions", "proposed", "approved", "worktree_created", "feature_written", "step_file_checks",
+  "red_gate", "checks_frozen", "plan_accepted", "package_requested", "package_allowed", "red_no_test_change",
+  "check_failed", "task_retry", "stopped"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPackagesRestore.test.ts:226:24)
+(fail) allowed packages come back after a reset (FR206 (2)) > (b) after the fresh-conversation retry the allowed package is installed again before the first request, with one event and the prompt line [3390.93ms]
+78 | async function waitUntil(api: Api, id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+79 |   const deadline = Date.now() + 120000;
+80 |   for (;;) {
+81 |     const job = (await (await api.get(`/v1/jobs/${id}`)).json()) as any;
+82 |     if (ok(job)) return job;
+83 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify([job.events.slice(-4), job.model_calls.slice(-3)])}`);
+                                              ^
+error: job stayed waiting_for_you/working, wanted an end state [[{"at":"2026-11-11T17:27:44.996Z","kind":"red_no_test_change","detail":"task 1: src/shout.test.ts was not written; the worker was told and goes on"},{"at":"2026-11-11T17:27:45.046Z","kind":"check_failed","detail":"task 1: Red stage: there was no test change; src/shout.test.ts is the same as before. Write or extend the test in src/shout.test.ts so it fails until the task's code exists."},{"at":"2026-11-11T17:27:45.047Z","kind":"task_retry","detail":"task 1: retried with the failure output"},{"at":"2026-11-11T17:27:45.048Z","kind":"package_requested","detail":"npm left-pad@1.3.0: it pads strings"}],[{"at":"2026-11-11T17:27:44.977Z","step":"worker","model":"qwen3.6:35b-a3b","duration_ms":0,"outcome":"ok","request":{"model":"qwen3.6:35b-a3b","messages":[{"role":"system","content":"You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."},{"role":"user","content":"This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/shout.test.ts\nScenarios: Shout at Ann\nWrite or extend only the task's test file src/shout.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/shout.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/shout.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"}],"format":{"type":"object","properties":{"action":{"type":"string","enum":["read","search","edit","check","finish","add_package"]},"path":{"type":"string"},"start_line":{"type":"integer"},"end_line":{"type":"integer"},"query":{"type":"string"},"search":{"type":"string"},"replace":{"type":"string"},"content":{"type":"string"},"check":{"type":"string","enum":["lint","typecheck","unit","scenarios"]},"command":{"type":"string"},"summary":{"type":"string"},"registry":{"type":"string","enum":["npm","pypi"]},"package":{"type":"string"},"version":{"type":"string"},"reason":{"type":"string"}},"required":["action"]},"options":{"num_ctx":32768,"num_predict":4096},"think":false,"keep_alive":-1},"reply":"{\"action\":\"add_package\",\"registry\":\"npm\",\"package\":\"left-pad\",\"version\":\"1.3.0\",\"reason\":\"it pads strings\"}","reply_chars":107,"reply_clipped":false,"thinking_chars":0},{"at":"2026-11-11T17:27:44.977Z","step":"worker","model":"qwen3.6:35b-a3b","duration_ms":0,"outcome":"ok","request":{"model":"qwen3.6:35b-a3b","messages":[{"role":"system","content":"You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."},{"role":"user","content":"This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/shout.test.ts\nScenarios: Shout at Ann\nWrite or extend only the task's test file src/shout.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/shout.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/shout.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"},{"role":"assistant","content":"{\"action\":\"add_package\",\"registry\":\"npm\",\"package\":\"left-pad\",\"version\":\"1.3.0\",\"reason\":\"it pads strings\"}"},{"role":"user","content":"The owner allowed left-pad@1.3.0; install exit 0:\ninstalled left-pad@1.3.0"}],"format":{"type":"object","properties":{"action":{"type":"string","enum":["read","search","edit","check","finish","add_package"]},"path":{"type":"string"},"start_line":{"type":"integer"},"end_line":{"type":"integer"},"query":{"type":"string"},"search":{"type":"string"},"replace":{"type":"string"},"content":{"type":"string"},"check":{"type":"string","enum":["lint","typecheck","unit","scenarios"]},"command":{"type":"string"},"summary":{"type":"string"},"registry":{"type":"string","enum":["npm","pypi"]},"package":{"type":"string"},"version":{"type":"string"},"reason":{"type":"string"}},"required":["action"]},"options":{"num_ctx":32768,"num_predict":4096},"think":false,"keep_alive":-1},"reply":"{\"action\":\"finish\",\"summary\":\"done\"}","reply_chars":36,"reply_clipped":false,"thinking_chars":0},{"at":"2026-11-11T17:27:44.996Z","step":"worker","model":"qwen3.6:35b-a3b","duration_ms":0,"outcome":"ok","request":{"model":"qwen3.6:35b-a3b","messages":[{"role":"system","content":"You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."},{"role":"user","content":"This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/shout.test.ts\nScenarios: Shout at Ann\nWrite or extend only the task's test file src/shout.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/shout.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/shout.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"},{"role":"assistant","content":"{\"action\":\"add_package\",\"registry\":\"npm\",\"package\":\"left-pad\",\"version\":\"1.3.0\",\"reason\":\"it pads strings\"}"},{"role":"user","content":"The owner allowed left-pad@1.3.0; install exit 0:\ninstalled left-pad@1.3.0"},{"role":"assistant","content":"{\"action\":\"finish\",\"summary\":\"done\"}"},{"role":"user","content":"Red stage: there was no test change; src/shout.test.ts is the same as before. Write or extend the test in src/shout.test.ts so it fails until the task's code exists.\nsrc/shout.test.ts has not been written yet. Send an edit action for src/shout.test.ts with a failing test, then send finish.\nEdit form: src/shout.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}"}],"format":{"type":"object","properties":{"action":{"type":"string","enum":["read","search","edit","check","finish","add_package"]},"path":{"type":"string"},"start_line":{"type":"integer"},"end_line":{"type":"integer"},"query":{"type":"string"},"search":{"type":"string"},"replace":{"type":"string"},"content":{"type":"string"},"check":{"type":"string","enum":["lint","typecheck","unit","scenarios"]},"command":{"type":"string"},"summary":{"type":"string"},"registry":{"type":"string","enum":["npm","pypi"]},"package":{"type":"string"},"version":{"type":"string"},"reason":{"type":"string"}},"required":["action"]},"options":{"num_ctx":32768,"num_predict":4096},"think":false,"keep_alive":-1},"reply":"{\"action\":\"finish\",\"summary\":\"done\"}","reply_chars":36,"reply_clipped":false,"thinking_chars":0}]]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPackagesRestore.test.ts:83:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPackagesRestore.test.ts:252:23)
+(fail) allowed packages come back after a reset (FR206 (2)) > (c) a repeat add_package for a restored package is answered at once, asks nothing and uses no turn [123173.48ms]
+269 |       finish,
+270 |       marking(api, edit(NEW_TEST, failingTest)),
+271 |     ]);
+272 |     await answer(api, id, "refuse");
+273 |     const job = await stopAfterMark(api, id);
+274 |     expect(kinds(job)).toContain("task_retry_fresh");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task_retry_fresh"
+Received: [
+  "created", "no_questions", "proposed", "approved", "worktree_created", "feature_written", "step_file_checks",
+  "red_gate", "checks_frozen", "plan_accepted", "package_requested", "package_refused", "red_no_test_change",
+  "check_failed", "task_retry", "stopped"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPackagesRestore.test.ts:274:24)
+(fail) allowed packages come back after a reset (FR206 (2)) > (d) a refused package is not restored [3457.99ms]
+
+src/http/jobsPlanRedGreen.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 29 pass
+ 5 fail
+ 244 expect() calls
+Ran 34 tests across 8 files. [219.54s]
+exit=1
+== GROUP 3
+files: src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedInstall.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedTestShape.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGreen.test.ts:
+217 |   }, 240000);
+218 | 
+219 |   it("M63p-AC2: a red stage that leaves the test file unchanged fails the attempt as no test change", async () => {
+220 |     const id = await approved([sourcePlan, finish, edit(LOUD, "", FAILING_TEST), finish, fix, finish]);
+221 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+222 |     expect(checkFailedEvents(job).some((d) => d.includes("no test change"))).toBe(true);
+                                                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedGreen.test.ts:222:78)
+(fail) red and green in the task loop (FR118) > M63p-AC2: a red stage that leaves the test file unchanged fails the attempt as no test change [5080.56ms]
+
+ 36 pass
+ 1 fail
+ 242 expect() calls
+Ran 37 tests across 8 files. [171.37s]
+exit=1
+== GROUP 4
+files: src/http/jobsRedEndings.test.ts src/http/jobsRedOutOfTaskWarning.test.ts src/http/jobsRefactor.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsSplitReset.test.ts:
+167 |     const api = serverWith("reset");
+168 |     let atStart: string | null = null;
+169 |     const waiting = await run(api, goodSplit, () => {
+170 |       atStart = statusIn(worktreeOf(api));
+171 |     });
+172 |     expect(kinds(waiting)).toContain("task_split");
+                                 ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task_split"
+Received: [
+  "created", "no_questions", "proposed", "approved", "worktree_created", "feature_written", "step_file_checks",
+  "red_gate", "checks_frozen", "plan_accepted", "red_no_test_change", "check_failed", "task_retry",
+  "red_passed", "task_retry_fresh", "check_failed", "task_split_skipped", "task_question"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSplitReset.test.ts:172:28)
+(fail) the FR71 split resets the job worktree to the last commit (M63zzp) > M63zzp-AC1: the first sub-task starts with no uncommitted changes and its red stage does not name the leftover files [4855.01ms]
+188 |   it("M63zzp-AC1: the first sub-task is committed, and the original task's deleted red test does not trip the protected-test guard", async () => {
+189 |     const api = serverWith("commit", 4);
+190 |     const committedOrEnded = (a: Api, id: string) =>
+191 |       waitUntil(a, id, (j) => j.events.some((e: any) => e.kind === "task_committed") || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "task 1 committed");
+192 |     const job = await run(api, goodSplit, () => {}, [edit("src/greet.ts", GREET_LOUD), finish], committedOrEnded);
+193 |     expect(kinds(job)).toContain("task_split");
+                             ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task_split"
+Received: [
+  "created", "no_questions", "proposed", "approved", "worktree_created", "feature_written", "step_file_checks",
+  "red_gate", "checks_frozen", "plan_accepted", "red_no_test_change", "check_failed", "task_retry",
+  "red_passed", "task_retry_fresh", "check_failed", "task_split_skipped", "task_question"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSplitReset.test.ts:193:24)
+(fail) the FR71 split resets the job worktree to the last commit (M63zzp) > M63zzp-AC1: the first sub-task is committed, and the original task's deleted red test does not trip the protected-test guard [5662.07ms]
+
+src/http/jobsSplitFreshLadder.test.ts:
+142 |         return j.state === "stuck" || (splitAt >= 0 && j.events.slice(splitAt).some((e: any) => e.kind === "task_retry" || e.kind === "task_question")) || (j.state === "waiting_for_you" && j.waiting_for === "task_question");
+143 |       },
+144 |       "sub-task 2's first failure"
+145 |     );
+146 |     const splitAt = done.events.findIndex((e: any) => e.kind === "task_split");
+147 |     expect(splitAt).toBeGreaterThanOrEqual(0);
+                          ^
+error: expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 0
+Received: -1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSplitFreshLadder.test.ts:147:21)
+(fail) only the first sub-task of a split inherits the parent's ladder (M63zzze) > M63zzze-AC3: sub-task 1 carries the parent's failure; sub-task 2 starts clean and one failed attempt is a retry, not a question [5664.38ms]
+
+ 37 pass
+ 3 fail
+ 269 expect() calls
+Ran 40 tests across 8 files. [162.10s]
+exit=1
+== GROUP 5
+files: src/http/jobsStages.test.ts src/http/jobsTurnCapFinish.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/redEndings.test.ts src/jobs/redReplay.test.ts src/jobs/redIsolationFixture.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 40 of 63, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 55 pass
+ 0 fail
+ 163 expect() calls
+Ran 55 tests across 8 files. [50.41s]
+exit=0
+== GROUP 6
+files: src/jobs/redTestShapeRootSlash.test.ts src/jobs/redUnrenderedPropsReplay.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/taskPlanTestOnlyRedGreen.test.ts
+bun test v1.4.0 (1381054db)
+
+ 135 pass
+ 0 fail
+ 315 expect() calls
+Ran 135 tests across 8 files. [185.00ms]
+exit=0
+== GROUP 7
+files: src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/taskRedGreen.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts
+bun test v1.4.0 (1381054db)
+
+ 66 pass
+ 0 fail
+ 180 expect() calls
+Ran 66 tests across 4 files. [2.73s]
+exit=0

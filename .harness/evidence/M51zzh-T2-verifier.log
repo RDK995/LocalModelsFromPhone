@@ -1,0 +1,39 @@
+VERIFIER LOG - M51zzh-T2 (try 1 evidence)
+Commit (HEAD): 4c0e593a0f6be632af080039ff0760c3ff1e214b
+Branch: m51zzh-job06-alone
+Packet: .harness/tasks/M51zzh-T2.md
+
+== Command 1: packet Tests command (verbatim), run in foreground ==
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzh/try1 && test "$(cat branch-checks.exit)" = 0 && test "$(grep -c "^CHECK-FAIL\|^FROZEN-CHANGE" branch-checks.log)" = 0 && grep "^CHECK 06-py-greet-default final_.* exit 0" branch-checks.log && grep "^OK no frozen" branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = 1 && test "$(awk "{print \$2}" branch-tip.log | sort -u | wc -l | tr -d " ")" = 1 && tail -1 record-calls.log'
+Exit status: 0
+Output:
+CHECK 06-py-greet-default final_unit exit 0: uv run pytest
+CHECK 06-py-greet-default final_scenarios exit 0: uv run behave
+OK no frozen/protected change 06-py-greet-default
+TOTAL 17 calls; request+reply complete: 17/17
+
+== Command 2: job state, read-only GET (token read from ~/.phone-models/token, not logged) ==
+curl -s --max-time 20 -H "Authorization: Bearer <token>" http://127.0.0.1:7789/v1/jobs/da8044ab-be34-4215-9997-1ecb3fbb30f6 -w 'HTTP=%{http_code}'
+HTTP=200; id=da8044ab-be34-4215-9997-1ecb3fbb30f6; state=ready_for_sign_off; waiting_for=null; stuck=null; sign_off.head_commit=09afd6ff6140764e9a2253b25512278509cd71e0; model_calls length=17
+
+== Command 3: independent recount of records/06-py-greet-default.json (python3 -I) ==
+17 model_calls; each has non-empty dict request (json chars 1118,4575,5983,4403,6558,4423,6162,4393,6145,4375,5682,6251,2498,3150,3504,4021,4664 - match record-calls.log) and non-empty string reply (398,823,878,832,898,424,868,411,850,34,1905,34,339,127,266,64,335 - match); reply_clipped False for all.
+COMPLETE 17/17
+
+== Command 4: job branch tip, read-only ==
+git -C /Users/ryankenny/Projects/ken-code/m51-py rev-parse ken-code/da8044ab-be34-4215-9997-1ecb3fbb30f6 -> 09afd6ff6140764e9a2253b25512278509cd71e0 (matches BEFORE and AFTER in branch-tip.log)
+m51-py working tree status lines: 0
+
+== Command 5: re-run of branch-check script to scratch (not over worker log) ==
+bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzh/try1/results.json > <scratch>/rerun/branch-checks.log; exit 0
+Tagged lines (INSTALL/CHECK/CHECK-FAIL/NO FINAL CHECKS/FROZEN-*/ALLOWED-REPLACEMENT/TEST-*/OK/PROJECT TREES) identical to worker's branch-checks.log.
+
+== Command 6: test-file diff of tests/test_greet.py, c187837..09afd6f (m51-py) ==
+numstat (added deleted path): 4	0	tests/test_greet.py
+numstat with -w: 4	0	tests/test_greet.py
+
+== Git status of this repo (excluding .harness is not needed; only these were uncommitted) ==
+?? .harness/evidence/M51zzh/try1/branch-checks.exit
+?? .harness/evidence/M51zzh/try1/branch-checks.log
+?? .harness/evidence/M51zzh/try1/branch-tip.log
+?? .harness/evidence/M51zzh/try1/record-calls.log

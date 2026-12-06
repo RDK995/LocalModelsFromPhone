@@ -1,0 +1,93 @@
+
+=== M63zzzzzzd-C2a worker notes 2026-11-16T17:35:35Z HEAD 1318b41e2e9197e70f6e974be66c3b4b1dafc3ee (uncommitted tree) ===
+F typecheck (start): exit 0 on the partial edits.
+A: 24 pass 0 fail (partial edits green as found).
+B (red): 22 pass 3 fail - jobsRedDisputeReview.test.ts :191 (decided(job)[0] undefined), :227 (Expected 1 Received 0), :246 (Expected 1 Received 0): the dispute review no longer opens; the FR243 decision does at attempt 1's end.
+Fix: test-only, within the C2.md class (see .harness/evidence/M63zzzzzzd-C2-expects.md); no code change needed beyond the partial.
+B (green): 25 pass 0 fail. C: 11 pass 0 fail. D: 24 pass 0 fail. E: 12 pass 0 fail. F typecheck: exit 0.
+--- full outputs ---
+== C2a 2026-11-16T17:27:35Z HEAD 1318b41e2e9197e70f6e974be66c3b4b1dafc3ee line A
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 139 expect() calls
+Ran 24 tests across 4 files. [39.45s]
+== C2a 2026-11-16T17:28:19Z line B
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedDisputeReview.test.ts:
+186 |     const red = peeker(LOUD);
+187 |     const reason = "the test asks for upper-case output the scenario never states";
+188 |     const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, locked.at(finish), finish, finish, verdict("wrong", reason), red.at(edit(LOUD, "", CLEAN_REWRITTEN)), finish, GREEN, finish]);
+189 |     const job = await waitUntil(id, settled, "settled");
+190 |     expect(CLEAN_REWRITTEN).not.toBe(CLEAN);
+191 |     expect(decided(job)[0].detail).toBe(`task 1: the dispute of the locked test ${LOUD} was decided by review model (${WRONG}): ${reason}`);
+                              ^
+TypeError: undefined is not an object (evaluating 'decided(job)[0].detail')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedDisputeReview.test.ts:191:25)
+(fail) the red-test dispute decided by the review model (FR223, second part) > AC1: a stub wrong verdict unlocks the test, a new red test is written, fails first, passes the red gate and is locked [8234.92ms]
+222 |     const p = peeker(LOUD);
+223 |     const reason = "a correct greet could pass it";
+224 |     const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, p.at(finish), finish, finish, verdict("right", reason), finish, finish, p.at(GREEN), finish]);
+225 |     const job = await waitUntil(id, settled, "settled");
+226 |     expect(job.state).toBe("ready_for_sign_off");
+227 |     expect(decided(job).length).toBe(1);
+                                      ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedDisputeReview.test.ts:227:33)
+(fail) the red-test dispute decided by the review model (FR223, second part) > AC2: a right verdict keeps the same lock and the ladder goes on as today [8600.91ms]
+241 |     active = serverA;
+242 |     const p = peeker(LOUD);
+243 |     const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, p.at(finish), finish, finish, "not json", finish, finish, p.at(GREEN), finish]);
+244 |     const job = await waitUntil(id, settled, "settled");
+245 |     expect(job.state).toBe("ready_for_sign_off");
+246 |     expect(decided(job).length).toBe(1);
+                                      ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedDisputeReview.test.ts:246:33)
+(fail) the red-test dispute decided by the review model (FR223, second part) > AC2: an unreadable verdict does the same, with the unreadable detail [8632.18ms]
+
+ 22 pass
+ 3 fail
+ 86 expect() calls
+Ran 25 tests across 3 files. [35.48s]
+== C2a 2026-11-16T17:30:11Z line B (after jobsRedDisputeReview expect changes)
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 133 expect() calls
+Ran 25 tests across 3 files. [35.96s]
+== C2a 2026-11-16T17:30:52Z line C
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 122 expect() calls
+Ran 11 tests across 1 file. [97.05s]
+== C2a 2026-11-16T17:33:02Z line D
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 184 expect() calls
+Ran 24 tests across 4 files. [103.50s]
+== C2a 2026-11-16T17:34:51Z line E
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 36 expect() calls
+Ran 12 tests across 2 files. [360.00ms]
+== C2a line F
+$ tsc --noEmit
+typecheck exit 0

@@ -1,0 +1,83 @@
+bun test v1.4.0 (1381054db)
+
+ 50 pass
+ 0 fail
+ 122 expect() calls
+Ran 50 tests across 5 files. [2.06s]
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 114, 69 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [123.00ms]
+exit 0
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 21 of 25, fake turned down 4 of 4, unlabelled accepted 30 of 42, 0 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 15 pass
+ 0 fail
+ 46 expect() calls
+Ran 15 tests across 2 files. [76.00ms]
+exit 0
+bun test v1.4.0 (1381054db)
+
+ 32 pass
+ 0 fail
+ 252 expect() calls
+Ran 32 tests across 6 files. [155.95s]
+exit 0
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedSendBack.test.ts:
+(pass) a protected red test the worker could not pass and asked to change (FR201 (3)) > setup: a ready TypeScript project [113.22ms]
+(pass) a protected red test the worker could not pass and asked to change (FR201 (3)) > AC3 (a): a refused edit to the protected test, then the loop guard: one send-back, the test back to red, no ladder step [6245.36ms]
+(pass) a protected red test the worker could not pass and asked to change (FR201 (3)) > AC3 (b): a refused edit in the fresh retry (attempt 3) that then fails at green: one send-back before the split, attempt not advanced [8820.04ms]
+(pass) a protected red test the worker could not pass and asked to change (FR201 (3)) > AC3 (c): the loop guard without a refused edit to the protected test: today's path, no send-back [5199.76ms]
+(pass) a protected red test the worker could not pass and asked to change (FR201 (3)) > AC3 (d): after an isolation clash in the task, a refused edit and the loop guard take today's path [5864.77ms]
+(pass) a protected red test the worker could not pass and asked to change (FR201 (3)) > AC3 (e): after a scenarios clash in the task, no send-back [6327.02ms]
+
+src/http/jobsRedScenariosClash.test.ts:
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > setup: a ready TypeScript project [110.53ms]
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red [7587.91ms]
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash [7642.13ms]
+(pass) a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event [8101.73ms]
+
+src/http/jobsRedIsolationClash.test.ts:
+(pass) a protected red test that leaks state between its tests (FR201) > setup: a ready TypeScript project [112.06ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: a test that passes alone but fails in the full file: one clash event, the test removed, a fresh red stage in the same attempt [6648.67ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: four failing tests that fail alone too: at most 3 isolation runs, no clash, none more for the same file hash [4850.73ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: a unit command that is not bun test never runs isolation (gate, unit level: a Python job-API test is impractical) [0.18ms]
+(pass) a protected red test that leaks state between its tests (FR201) > AC2: a second leak in the same task: no second clash event, today's path follows [6216.52ms]
+
+src/jobs/redIsolationFixture.test.ts:
+(pass) run ipthuz locked test: fails in the full file, passes alone (FR201 (1), AC200 (a), (b)) > finds the name in the full run and passes it alone; an unknown name is not ok [1427.79ms]
+
+ 16 pass
+ 0 fail
+ 141 expect() calls
+Ran 16 tests across 4 files. [76.98s]
+exit 0
+bun test v1.4.0 (1381054db)
+
+ 36 pass
+ 0 fail
+ 297 expect() calls
+Ran 36 tests across 5 files. [137.37s]
+exit 0
+$ tsc --noEmit
+typecheck exit 0

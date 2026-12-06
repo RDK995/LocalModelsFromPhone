@@ -1,0 +1,17 @@
+commit: 11865a30cdd666dc4b9afb809132376bfb5e8b31
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n '^## ' .harness/evidence/e2e/2026-11-06T21-31-36-405Z-lk68ew/diagnosis.md
+3:## Where it went wrong
+22:## Why
+38:## Proposed fix
+exit status: 0
+--- spot-checks (read-only, no HTTP, no tests run) ---
+commit: 11865a30cdd666dc4b9afb809132376bfb5e8b31
+server/src/jobs/scenarios.ts:110-112 -> 110 export function patternUnmodelled; 112 if (language === "typescript" && /[()/]/.test(pattern)) return true;  MATCHES
+server/src/jobs/stepDefinitions.ts:441 -> (patternUnmodelled(d.pattern, language) || patternRegex(...).test(...)) ; :409-414 M51za comment  MATCHES
+server/src/jobs/redGateTypescript.ts:231 -> detail: `Step "${st.step}" is ${st.status.toLowerCase()}.`  MATCHES
+server/src/jobs/jobs.ts:1931-1957 step matching check; :1950-1955 "Unmatched feature steps" message; :2082-2084 sendBackUntestable; :2087-2090 stuck  MATCHES
+jobs/f80c1dc1-a1c9-4fc6-8721-048e2b0c7b83.json stuck.output: "---U--U-U--U" and 4 dry_run "is undefined" lines (quoted include "src/main.tsx")  MATCHES
+stuck.reason: "The step definitions failed their checks 4 times; the last failure was the red gate."
+model_calls[12] (21:26:08.946Z), [14] (21:28:18.575Z), [16] (21:30:28.339Z) step=step_definitions outcome=ok: reply contains When(\"I read the files index.html, vite.config.ts, and \\\"src/main.tsx\\\"\", ...)  MATCHES
+events: 21:19:49.958Z red_gate attempt 2 failed (paths[0] given_when_error); 21:22:54.622Z red_gate attempt 4 failed; 21:22:54.623Z checks_sent_back_untestable; 21:27:16.857Z, 21:29:26.630Z, 21:31:36.339Z red_gate failed (undefined); 21:31:36.339Z stuck  MATCHES
+diagnosis.md: 3 level-2 headings in order (Where it went wrong, Why, Proposed fix); Proposed fix states app code change (yes), no existing test assertion change (stated), cost (~20 lines plus one test file)  PRESENT

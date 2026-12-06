@@ -1,0 +1,51 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner-queue-check.test.ts:
+50 | describe("e2e runner: the queue check (FR228)", () => {
+51 |   it("M63zzzzzl-AC3: check on and an interrupted job of another project fails the run before any POST /v1/projects, naming job, project and state", async () => {
+52 |     const stub = stubFor([{ id: "job-old", project: "other-proj", state: "interrupted", waiting_for: null }]);
+53 |     const { result } = await runAgainst("holder", stub, { queueCheck: true });
+54 |     expect(result.pass).toBe(false);
+55 |     expect(result.reason).toBe("the test server was not cleared: job job-old of project other-proj is interrupted and holds the queue");
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: "the test server was not cleared: job job-old of project other-proj is interrupted and holds the queue"
+Received: "POST /v1/projects was refused with 409: taken; a project with this name was left over from an earlier run; the test server was not cleared"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-queue-check.test.ts:55:27)
+(fail) e2e runner: the queue check (FR228) > M63zzzzzl-AC3: check on and an interrupted job of another project fails the run before any POST /v1/projects, naming job, project and state [22.18ms]
+58 |   }, 60000);
+59 | 
+60 |   it("M63zzzzzl-AC3: a job waiting for a package is named with what it waits for", async () => {
+61 |     const stub = stubFor([{ id: "job-p", project: "pp", state: "waiting_for_you", waiting_for: "package" }]);
+62 |     const { result } = await runAgainst("waiting", stub, { queueCheck: true });
+63 |     expect(result.reason).toBe("the test server was not cleared: job job-p of project pp is waiting_for_you (package) and holds the queue");
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: "the test server was not cleared: job job-p of project pp is waiting_for_you (package) and holds the queue"
+Received: "POST /v1/projects was refused with 409: taken; a project with this name was left over from an earlier run; the test server was not cleared"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-queue-check.test.ts:63:27)
+(fail) e2e runner: the queue check (FR228) > M63zzzzzl-AC3: a job waiting for a package is named with what it waits for [15.00ms]
+fatal: cannot change to '/tmp/p': No such file or directory
+94 |       return undefined;
+95 |     });
+96 |     const { result, dir } = await runAgainst("stall", stub, { stallMs: 300 });
+97 |     expect(result.pass).toBe(false);
+98 |     expect(result.reason).toContain("nothing in the feature's or current job's record changed for");
+99 |     expect(result.reason).toContain(`; the job was waiting to start because ${because}`);
+                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "; the job was waiting to start because job abc of project zzz is interrupted and holds the queue"
+Received: "nothing in the feature's or current job's record changed for 0.3 seconds"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-queue-check.test.ts:99:27)
+(fail) e2e runner: a stall while the job is queued (FR228) > M63zzzzzl-AC3: the stall reason and report.md carry the job's waiting_to_start_because [377.54ms]
+
+ 2 pass
+ 3 fail
+ 13 expect() calls
+Ran 5 tests across 1 file. [482.00ms]

@@ -1,0 +1,6 @@
+commit: 3c9cbc2df190cf23f8c9319a18b59751420af4d7
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && git show HEAD:.harness/milestones.md | sed -n '2796,2855p' | cmp - .harness/archive/M63zx.md && git diff --stat -- .harness/milestones.md
+cmp exit: 0
+ .harness/milestones.md | 54 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 50 deletions(-)
+diff exit: 0

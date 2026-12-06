@@ -1,0 +1,50 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuStorage.test.ts:
+ 95 |           'Then the page contains the text "Persistent item"',
+ 96 |         ],
+ 97 |       },
+ 98 |       { name: "fresh", steps: ['When I open the component in "src/List.tsx"', 'Then the page contains the text "Add"', 'Then the element "ul" has the text ""'] },
+ 99 |     ]);
+100 |     expect(r.output).toContain("2 scenarios (2 passed)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "2 scenarios (2 passed)"
+Received: ".....F.....\n\nFailed scenarios:\n  1) reopen # features/job.feature:3\n       Then the page contains the text \"Persistent item\" # features/steps/ken-menu.steps.ts:329\n           AssertionError [ERR_ASSERTION]: the page contains the text \"Persistent item\": the page text does not contain it (first 300 characters: \"Add\")\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/tmp/check-menu-storage-6wWXyv/projects/storage-demo/features/steps/ken-menu.steps.ts:332:10)\n\n1 hook (1 passed)\n2 scenarios (1 passed, 1 failed)\n10 steps (9 passed, 1 failed)\n0m 0.137s (0m 0.125s executing your code)\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuStorage.test.ts:100:22)
+(fail) saved browser data lives for the whole scenario (FR245 (1)) > keeps a component's saved list when it is opened again, and starts the next scenario empty [368.79ms]
+118 |         name: "page reopen",
+119 |         steps: ['When I open the page "src/index.html"', 'Then the page contains the text "First visit session-ok"', 'When I open the page "src/index.html"', 'Then the page contains the text "Seen before session-ok"'],
+120 |       },
+121 |       { name: "page fresh", steps: ['When I open the page "src/index.html"', 'Then the page contains the text "First visit session-ok"'] },
+122 |     ]);
+123 |     expect(r.output).toContain("2 scenarios (2 passed)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "2 scenarios (2 passed)"
+Received: "....F....\n\nFailed scenarios:\n  1) page reopen # features/job.feature:3\n       Then the page contains the text \"Seen before session-ok\" # features/steps/ken-menu.steps.ts:329\n           AssertionError [ERR_ASSERTION]: the page contains the text \"Seen before session-ok\": the page text does not contain it (first 300 characters: \"First visit session-ok\")\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/tmp/check-menu-storage-6wWXyv/projects/storage-demo/features/steps/ken-menu.steps.ts:332:10)\n\n1 hook (1 passed)\n2 scenarios (1 passed, 1 failed)\n8 steps (7 passed, 1 failed)\n0m 0.080s (0m 0.071s executing your code)\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuStorage.test.ts:123:22)
+(fail) saved browser data lives for the whole scenario (FR245 (1)) > keeps saved data through opening a page twice, and starts the next scenario empty [213.75ms]
+128 | describe("the three open entries explain the kept saved data (FR245 (3))", () => {
+129 |   const SENTENCE = "Saved browser data from an earlier open in the same scenario is kept";
+130 |   const entries = TYPESCRIPT_MENU.filter((e) => ["I open the component in {string}", "I open the component {string} in {string}", "I open the page {string}"].includes(e.phrase));
+131 |   it("adds one sentence to each meaning and keeps the phrases", () => {
+132 |     expect(entries.map((e) => e.phrase)).toEqual(["I open the component in {string}", "I open the component {string} in {string}", "I open the page {string}"]);
+133 |     for (const e of entries) expect(e.meaning).toContain(SENTENCE);
+                                                     ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Saved browser data from an earlier open in the same scenario is kept"
+Received: "Opens the component that the file exports by default in a simulated browser page, with the project's own React, so later steps can type and click in it."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuStorage.test.ts:133:48)
+(fail) the three open entries explain the kept saved data (FR245 (3)) > adds one sentence to each meaning and keeps the phrases [0.14ms]
+
+ 1 pass
+ 3 fail
+ 5 expect() calls
+Ran 4 tests across 1 file. [1.63s]

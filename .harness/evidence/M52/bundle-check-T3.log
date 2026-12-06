@@ -1,0 +1,22 @@
+manifest GET http://127.0.0.1:8081/ ios -> 200 createdAt 2026-10-25T06:32:03.889Z; bundle 200 4044838 bytes (host tailnet url ryans-mac-studio.tailc3648a.ts.net:8081)
+jobs-filter-all:        2
+jobs-filter-empty:        1
+jobs-filter-:        4
+No jobs for :        1
+project-row-:        1
+project-name-input:        1
+job-request-input:        1
+header-menu-button:        1
+A coding job is running:        1
+Use only letters, numbers and dashes:        1
+What do you want changed?:        1
+job-project-:        1
+header-menu-backdrop:        1
+--- context
+CTX testID:"jobs-filter-empty" -1 NOT FOUND
+CTX No jobs for  4042292 "age(filter, filteredCount) {\n    if (filter === null || filteredCount > 0) return null;\n    return `No jobs for ${filter} yet.`;\n  }\n\n  /** What the New job form's selected project becomes after the o"
+CTX project-row- 3994590 's: () => router.push((0, _uiProjectJobsRoute.jobsRouteForProject)(item.name)),\n            testID: `project-row-${item.name}`,\n            children: [/*#__PURE__*/(0, _reactJsxRuntime.jsx)(_reactNativ'
+CTX jobsRouteForProject 3994535 'mColor: look.divider\n            }],\n            onPress: () => router.push((0, _uiProjectJobsRoute.jobsRouteForProject)(item.name)),\n            testID: `project-row-${item.name}`,\n            childr'
+CTX pathname:"/jobs" -1 NOT FOUND
+CTX "jobs-filter-all" 4041362 ' var ALL_PROJECTS = null;\n  var ALL_PROJECTS_LABEL = "All";\n  /** "All" first (project null, testID "jobs-filter-all"), then one choice per project in the order given. */\n  function projectFilterChoic'
+CTX createTappedEmpty 3896409 '= null ? _apiErrorMessages.PROJECT_INVALID_NAME_MESSAGE : state.serverError;\n    }\n    return state.createTappedEmpty ? _apiErrorMessages.PROJECT_INVALID_NAME_MESSAGE : state.serverError;\n  }\n  async '

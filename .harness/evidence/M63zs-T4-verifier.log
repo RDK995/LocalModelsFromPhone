@@ -1,0 +1,26 @@
+== verifier log M63zs-T4 ==
+commit: 1b7bedf8935d3c3e8ae0c6da1f28ececbd88514c
+date: 2026-11-07T11:19:00Z
+command: cd server && bun test scripts/e2e-driver.test.ts scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts
+--- output ---
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 147 expect() calls
+Ran 34 tests across 3 files. [9.94s]
+EXIT_STATUS=0
+
+--- tsc strict ---
+command: bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-round-log.ts
+scripts/e2e-driver.test.ts(43,8): error TS2367: This comparison appears to be unintentional because the types '"0" | "1" | "2"' and '"sleep"' have no overlap.
+TSC_EXIT_STATUS=2
+
+--- process check (grep e2e-driver|caffeinate after tests) ---
+7522 caffeinate -i -t 300 (parent 1488) present; not a driver process (no -w, not e2e-driver); unattributed, left alone
+no e2e-driver.ts or 'caffeinate -i -s -w' process found
+
+--- verifier summary ---
+packet Tests command exit 0: 34 pass, 0 fail
+strict tsc exit 2: scripts/e2e-driver.test.ts(43,8) TS2367
+round-log diff: 38 insertions, 0 deletions

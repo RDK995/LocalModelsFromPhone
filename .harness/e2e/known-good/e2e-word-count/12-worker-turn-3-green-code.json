@@ -1,0 +1,5 @@
+{
+  "action": "edit",
+  "path": "src/wordCount.ts",
+  "content": "/** How many words the text has: a word is any run of characters that are not white space. */\nexport function countWords(text: string): number {\n  const words = text.trim().split(/\\s+/);\n  return words[0] === \"\" ? 0 : words.length;\n}\n"
+}

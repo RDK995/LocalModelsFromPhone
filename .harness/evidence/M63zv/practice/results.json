@@ -1,0 +1,193 @@
+{
+  "scenarios": [
+    {
+      "name": "full",
+      "ok": true,
+      "startShell": {
+        "pid": 36867,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 36870,
+      "caffeinateSeen": true,
+      "caffeinateLine": "36872 caffeinate -i -s -w 36870",
+      "stepOrder": [
+        "run:pass",
+        "run:fail",
+        "diagnose",
+        "plan-fix",
+        "build",
+        "review",
+        "restart",
+        "run:pass",
+        "run:pass",
+        "run:pass",
+        "end"
+      ],
+      "judgementSteps": 4,
+      "judgementPids": 4,
+      "alerts": [
+        "2026-11-07T13:27:31.862Z\tGood news: all three tests passed in a row, one after another. The loop is done. Can I have your OK to restart the real server so you can do the final run on your phone?"
+      ],
+      "updates": [
+        "2026-11-07T13:27:28.194Z\tPractice: the test stopped at a step that did not finish. The likely cause is a planted practice failure.",
+        "2026-11-07T13:27:28.767Z\tPractice: a small change will be made so that step finishes. It should make the test pass when it runs again."
+      ],
+      "alertOrder": [
+        "problem",
+        "fix",
+        "alert"
+      ],
+      "updateNotes": [
+        "- Phone update (problem): sent: Practice: the test stopped at a step that did not finish. The likely cause is a planted practice failure.",
+        "- Phone update (fix): sent: Practice: a small change will be made so that step finishes. It should make the test pass when it runs again."
+      ],
+      "outcomeKind": "end-condition",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "update-not-sent",
+      "ok": true,
+      "startShell": {
+        "pid": 36916,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 36919,
+      "caffeinateSeen": true,
+      "caffeinateLine": "36921 caffeinate -i -s -w 36919",
+      "stepOrder": [
+        "run:pass",
+        "run:fail",
+        "diagnose",
+        "plan-fix",
+        "build",
+        "review",
+        "restart",
+        "run:pass",
+        "run:pass",
+        "run:pass",
+        "end"
+      ],
+      "judgementSteps": 4,
+      "judgementPids": 4,
+      "alerts": [
+        "2026-11-07T13:27:37.592Z\tGood news: all three tests passed in a row, one after another. The loop is done. Can I have your OK to restart the real server so you can do the final run on your phone?"
+      ],
+      "updates": [],
+      "alertOrder": [
+        "alert"
+      ],
+      "updateNotes": [
+        "- Phone update (problem): not sent: the practice sender was told to fail",
+        "- Phone update (fix): not sent: the practice sender was told to fail"
+      ],
+      "outcomeKind": "end-condition",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "no-fix",
+      "ok": true,
+      "startShell": {
+        "pid": 36967,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 36970,
+      "caffeinateSeen": true,
+      "caffeinateLine": "36972 caffeinate -i -s -w 36970",
+      "stepOrder": [
+        "run:fail",
+        "diagnose",
+        "end"
+      ],
+      "judgementSteps": 1,
+      "judgementPids": 1,
+      "alerts": [
+        "2026-11-07T13:27:39.023Z\tA test failed on the \"practice-a\" test, but I could not find a fix that I can safely make myself. I stopped. Can you tell me how you want to handle it?"
+      ],
+      "updates": [
+        "2026-11-07T13:27:39.022Z\tPractice: the test stopped at a step that did not finish. The likely cause is a planted practice failure."
+      ],
+      "alertOrder": [
+        "problem",
+        "alert"
+      ],
+      "updateNotes": [
+        "- Phone update (problem): sent: Practice: the test stopped at a step that did not finish. The likely cause is a planted practice failure."
+      ],
+      "outcomeKind": "no-fix",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "failed-twice",
+      "ok": true,
+      "startShell": {
+        "pid": 36985,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 36988,
+      "caffeinateSeen": true,
+      "caffeinateLine": "36990 caffeinate -i -s -w 36988",
+      "stepOrder": [
+        "run:fail",
+        "diagnose",
+        "diagnose",
+        "end"
+      ],
+      "judgementSteps": 2,
+      "judgementPids": 2,
+      "alerts": [
+        "2026-11-07T13:27:41.088Z\tOne step failed to finish twice in a row (working out what went wrong). I stopped rather than try a third time. Last note: diagnose session exited with status 1. Do you want me to try again?"
+      ],
+      "updates": [],
+      "alertOrder": [
+        "alert"
+      ],
+      "updateNotes": [],
+      "outcomeKind": "failed-twice",
+      "has7789": false,
+      "problems": []
+    },
+    {
+      "name": "stop-command",
+      "ok": true,
+      "startShell": {
+        "pid": 37005,
+        "exitedWhileDriverAlive": true,
+        "shellAliveAfterExit": false,
+        "driverAliveAtShellExit": true
+      },
+      "driverPid": 37008,
+      "caffeinateSeen": true,
+      "caffeinateLine": "37010 caffeinate -i -s -w 37008",
+      "stepOrder": [
+        "run:fail",
+        "diagnose",
+        "end"
+      ],
+      "judgementSteps": 1,
+      "judgementPids": 1,
+      "alerts": [
+        "2026-11-07T13:27:42.137Z\tI stopped the loop as you asked. All the work so far is kept. Tell me when you want it to carry on."
+      ],
+      "updates": [],
+      "alertOrder": [
+        "alert"
+      ],
+      "updateNotes": [],
+      "outcomeKind": "stop-requested",
+      "has7789": false,
+      "stopOutput": "driver stopped",
+      "problems": []
+    }
+  ]
+}

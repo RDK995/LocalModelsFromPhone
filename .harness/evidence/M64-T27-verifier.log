@@ -1,0 +1,65 @@
+# M64-T27 verifier log
+commit: 4b6445aacc9e28f1013c250eecaf3671cb346389
+date -u: 2026-11-04T16:45:24Z
+
+$ grep -n -E '^Answer: ' /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M64/owner-session-2026-11-04/snapshot-a32f6a77-T27.md
+151:Answer: CURRENT TRY STUCK — job 0bbe98be stuck, failing_check step_file_checks; feature paused, pause_choices ["try_again", "replan", "stop"]
+exit=0
+
+$ python3 -c "import json,glob;...print('json ok')"
+json ok
+exit=0
+
+$ git status --porcelain
+?? .harness/evidence/M64-T27-verifier.log
+?? .harness/evidence/M64/owner-session-2026-11-04/11-1642-tf4-job1-failed-again-attempts.png
+?? .harness/evidence/M64/owner-session-2026-11-04/feature-a32f6a77-T27.json
+?? .harness/evidence/M64/owner-session-2026-11-04/feature-a32f6a77-live-T27.json
+?? .harness/evidence/M64/owner-session-2026-11-04/job-0bbe98be-T27.json
+?? .harness/evidence/M64/owner-session-2026-11-04/job-7803dada-T27.json
+?? .harness/evidence/M64/owner-session-2026-11-04/job-86c0f29e-T27.json
+?? .harness/evidence/M64/owner-session-2026-11-04/snapshot-a32f6a77-T27.md
+?? .harness/tasks/M64-T27.md
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+
+$ git diff --name-only HEAD (tracked changes)
+exit=0
+
+$ token-count check (python -I, token value never printed)
+feature-a32f6a77-T27.json 0
+feature-a32f6a77-live-T27.json 0
+job-0bbe98be-T27.json 0
+job-7803dada-T27.json 0
+job-86c0f29e-T27.json 0
+snapshot-a32f6a77-T27.md 0
+M64-T27-verifier.log 0
+
+$ python -I fields of saved T27 files
+saved feature state paused | current_job 1 | pause_step job | pause_choices ['try_again', 'replan', 'stop'] | pause_suggested try_again | updated_at 2026-11-04T16:26:58.720Z | pause_decisions 5
+saved job 0bbe98be state stuck stage checking failing_check step_file_checks
+    attempt 1: typecheck failed - The typecheck check failed (bun run typecheck, exit 2).
+    attempt 2: step-definition review failed - When the development server is started and the browser navigates to
+    attempt 3: lint failed - The lint check failed (bun run lint, exit 1).
+    attempt 4: typecheck failed - The typecheck check failed (bun run typecheck, exit 2).
+saved job 7803dada state stuck stage checking failing_check step_definition_review
+    attempt 1: step-definition review failed - the project dependencies are installed and the Vite configuration i
+    attempt 2: step-definition review failed - the project dependencies are installed and the Vite configuration i
+    attempt 3: typecheck failed - The typecheck check failed (bun run typecheck, exit 2).
+    attempt 4: step-definition review failed - the development server is started and the browser navigates to the 
+saved job 86c0f29e state stuck stage None failing_check scenario_proposal
+    attempt 1: reply rejected - Scenario "new", Given step "package.json lists react, react-dom, react-router-dom,
+    attempt 2: reply rejected - The proposal leaves out the feature check "Scaffolded project boots and renders a 
+    attempt 3: reply rejected - The proposal changes the feature check "Scaffolded project boots and renders a bla
+exit=0
+
+$ GET fresh (scratchpad copy, not in evidence folder): feature and job 0bbe98be
+fresh feature state paused | pause_step job | pause_choices ['try_again', 'replan', 'stop'] | pause_suggested try_again | updated_at 2026-11-04T16:26:58.720Z
+fresh job 0bbe98be state stuck stage checking failing_check step_file_checks
+exit=0
+
+$ grep -c 'Answer: ' on snapshot (answer lines must be exactly one)
+1
+T26 feature state running | pause_step None | pause_choices None | updated_at 2026-11-04T16:11:37.744Z | pause_decisions 5
+T26 job 0bbe98be state clarifying stage None stuck None updated_at 2026-11-04T16:11:37.735Z

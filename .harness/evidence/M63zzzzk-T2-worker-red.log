@@ -1,0 +1,15 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/redRootRender.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+error: Cannot find module './redRootRender' from '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redRootRender.test.ts'
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [11.00ms]
+exit=1

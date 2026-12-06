@@ -1,0 +1,149 @@
+{
+  "id": "e92591bb-b981-4ff8-bb3b-ca845cb8682b",
+  "project": "m51-ts",
+  "request": "Let greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-13T09:09:37.926Z",
+  "updated_at": "2026-10-13T09:10:11.123Z",
+  "questions": [
+    {
+      "text": "Should the title be placed before or after the name in the greeting (e.g., 'Dr Ada' vs 'Ada, Dr')?",
+      "options": [
+        {
+          "label": "Before the name (e.g., 'Dr Ada')",
+          "suggested": true
+        },
+        {
+          "label": "After the name with comma (e.g., 'Ada, Dr')",
+          "suggested": false
+        },
+        {
+          "label": "As a suffix with period only (e.g., 'Dr. Ada')",
+          "suggested": false
+        },
+        {
+          "label": "As prefix with colon (e.g., 'Dr: Ada')",
+          "suggested": false
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": 0,
+      "option": 0,
+      "at": "2026-10-13T09:09:43.944Z"
+    }
+  ],
+  "proposals": [],
+  "approved_scenarios": null,
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": null,
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The model gave no usable scenario proposal in 3 attempts.",
+    "failing_check": "scenario_proposal",
+    "output": "{\n  \"feature\": \"Greet function with optional title\",\n  \"scenarios\": [\n    {\n      \"name\": \"greet with title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet without title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet with title and empty name\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ]\n    }\n  ]\n}",
+    "steps_tried": [
+      "attempt 1: reply rejected - Scenario \"greet with title\", When step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 2 were given. Give \"args\" as an empty list.",
+      "attempt 2: reply rejected - The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.",
+      "attempt 3: reply rejected - The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    ]
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-13T09:09:42.460Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 4533,
+      "outcome": "ok",
+      "reply": "{\n  \"questions\": [\n    {\n      \"text\": \"Should the title be placed before or after the name in the greeting (e.g., 'Dr Ada' vs 'Ada, Dr')?\",\n      \"options\": [\n        { \"label\": \"Before the name (e.g., 'Dr Ada')\", \"suggested\": true },\n        { \"label\": \"After the name with comma (e.g., 'Ada, Dr')\",\n        \"suggested\": false },\n        { \"label\": \"As a suffix with period only (e.g., 'Dr. Ada')\",\n        \"suggested\": false },\n        { \"label\": \"As prefix with colon (e.g., 'Dr: Ada')\", \"suggested\": false }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 532,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-13T09:09:53.060Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 9112,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Greet function with optional title\",\n  \"scenarios\": [\n    {\n      \"name\": \"greet with title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"Ada\", \"Dr\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet without title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"Ada\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet with only title (no name)\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"\", \"Dr\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1329,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"greet with title\", When step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 2 were given. Give \"args\" as an empty list."
+    },
+    {
+      "at": "2026-10-13T09:10:02.097Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 9034,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Greet function with optional title\",\n  \"scenarios\": [\n    {\n      \"name\": \"greet with title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet without title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet with empty name and title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1305,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-13T09:10:11.123Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 9023,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Greet function with optional title\",\n  \"scenarios\": [\n    {\n      \"name\": \"greet with title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet without title\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Ada!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"greet with title and empty name\",\n      \"given\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Hello, Dr!\"]\n        }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1305,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-13T09:09:37.926Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-13T09:09:42.460Z",
+      "kind": "questions_asked",
+      "detail": "1 question(s)"
+    },
+    {
+      "at": "2026-10-13T09:09:43.944Z",
+      "kind": "answered"
+    },
+    {
+      "at": "2026-10-13T09:09:53.060Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 1: Scenario \"greet with title\", When step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 2 were given. Give \"args\" as an empty list."
+    },
+    {
+      "at": "2026-10-13T09:10:02.097Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 2: The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-13T09:10:11.123Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 3: The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-13T09:10:11.123Z",
+      "kind": "stuck",
+      "detail": "The model gave no usable scenario proposal in 3 attempts."
+    }
+  ]
+}

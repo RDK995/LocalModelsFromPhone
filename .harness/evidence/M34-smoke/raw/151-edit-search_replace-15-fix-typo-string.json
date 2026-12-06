@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-15-fix-typo-string",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Fix the spelling of \"recieved\" in the error message.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function check(status: number): void {\n  if (status >= 500) {\n    throw new Error(\"server error: bad response recieved\");\n  }\n  if (status === 404) {\n    throw new Error(\"not found\");\n  }\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:30:35.911836Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function check(status: number): void {\n  if (status >= 500) {\n    throw new Error(\"server error: bad response recieved\");\n  }\n  if (status === 404) {\n    throw new Error(\"not found\");\n  }\n}\n=======\nexport function check(status: number): void {\n  if (status >= 500) {\n    throw new Error(\"server error: bad response received\");\n  }\n  if (status === 404) {\n    throw new Error(\"not found\");\n  }\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2286020125,
+    "load_duration": 112314750,
+    "prompt_eval_count": 122,
+    "prompt_eval_duration": 288902000,
+    "eval_count": 119,
+    "eval_duration": 1881997000
+  },
+  "status": 200,
+  "wall_ms": 2287,
+  "started_at": "2026-10-07T21:30:33.625Z"
+}

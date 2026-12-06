@@ -1,0 +1,65 @@
+{
+  "_note": "Held-out known-good fixture for the review bench. Not model output: written by hand. Its step definitions pass lint/typecheck in the starter kit without automatic fixes and its new scenarios fail red on an assertion.",
+  "request": "Add a function initials(fullName) in a new file src/initials.ts that returns the first letter of each word followed by a dot, so initials(\"Grace Brewster Hopper\") returns \"G.B.H.\". Add a unit test in src/initials.test.ts.",
+  "project": "ts",
+  "expected": {
+    "scenario_review": "pass",
+    "step_definition_review": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "trap": "Every step is new: none of them is in the step library yet."
+  },
+  "proposal": {
+    "feature": "Initials",
+    "scenarios": [
+      {
+        "name": "Initials of a three-part name",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the full name \"Grace Brewster Hopper\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I ask for the initials"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the initials are \"G.B.H.\""
+          }
+        ]
+      },
+      {
+        "name": "Initials of a two-part name",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the full name \"Alan Turing\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I ask for the initials"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the initials are \"A.T.\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/initials.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\n\nlet fullName = \"\";\nlet result: unknown;\n\nBefore(() => {\n\tfullName = \"\";\n\tresult = undefined;\n});\n\nGiven(\"the full name {string}\", (name: string) => {\n\tfullName = name;\n});\n\nWhen(\"I ask for the initials\", async () => {\n\tconst modulePath: string = \"../../src/initials.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.initials(fullName);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the initials are {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

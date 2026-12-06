@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-14-const-to-let",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Change `total` from `const` to `let` and add `total += tax;` after it is declared.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function invoice(amount: number, tax: number): number {\n  const total = amount;\n  return total;\n}\n\nexport function discount(amount: number): number {\n  return amount * 0.9;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "created_at": "2026-10-08T09:50:33.789511Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\n  const total = amount;\n=======\n  let total = amount;\n  total += tax;\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 3746360750,
+    "load_duration": 218664750,
+    "prompt_eval_count": 137,
+    "prompt_eval_duration": 1374821000,
+    "eval_count": 28,
+    "eval_duration": 2128284000
+  },
+  "status": 200,
+  "wall_ms": 3748,
+  "started_at": "2026-10-08T09:50:30.042Z"
+}

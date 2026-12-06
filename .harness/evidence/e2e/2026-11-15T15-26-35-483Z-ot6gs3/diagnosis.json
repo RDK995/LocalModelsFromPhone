@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "job_plan",
+  "fix_kind": "code",
+  "phone_update": "The first job got stuck while splitting its work into steps, so the whole feature paused. The model's plan was fine: build the screen and its test together. Our server is meant to pick out the test file itself, but it skips that when the model already listed the test with the other files, then turns the plan down and asks the model for something it is not allowed to send. The fix is for the server to move that test file into its proper place by itself."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "572c8x-a4f008b6-25",
+  "source": {
+    "run": "2026-11-12T12-36-19-678Z-572c8x",
+    "job_file_prefix": "a4f008b6",
+    "model_call_index": 25,
+    "recorded_at": "2026-11-12T13:25:23.561Z",
+    "original_model": "gemma4:31b",
+    "original_duration_ms": 43903,
+    "original_reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"verify word count test file exists\", \"reason\": \"the scenario tests the test tooling/file structure rather than behaviour\"}, {\"scenario\": \"verify word count tests pass\", \"reason\": \"the scenario tests the test tooling rather than behaviour\"}]}"
+  },
+  "model": "qwen3.8:27b-q8_0",
+  "started_at": "2026-11-14T11:16:25.618Z",
+  "http_status": 200,
+  "raw_response": {
+    "model": "qwen3.8:27b-q8_0",
+    "created_at": "2026-11-14T11:16:56.449698Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"verify word count test file exists\",\n      \"reason\": \"The scenario tests the existence of a test file rather than the behaviour of the code. This violates rule (5) which prohibits scenarios that test the test tooling or file structure rather than behaviour.\",\n      \"untestable\": false\n    },\n    {\n      \"scenario\": \"verify word count tests pass\",\n      \"reason\": \"The scenario tests that the test command succeeds rather than verifying specific behaviour of the countWords function. This violates rule (5) which prohibits scenarios that test the test tooling (e.g., 'pytest passes') rather than behaviour.\",\n      \"untestable\": false\n    }\n  ]\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 30829529625,
+    "load_duration": 229260584,
+    "prompt_eval_count": 1931,
+    "prompt_eval_duration": 13573079000,
+    "eval_count": 173,
+    "eval_duration": 17021237000
+  },
+  "status": "ok",
+  "finished_at": "2026-11-14T11:16:56.454Z",
+  "duration_ms": 30836
+}

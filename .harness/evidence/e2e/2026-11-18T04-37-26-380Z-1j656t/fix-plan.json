@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzp",
+  "phone_update": "When a screen test clicks a button, the server will now make the test wait for the click to finish before the test is saved, so correct button code can pass. In a feature's later jobs, a piece of work that earlier jobs already built will be counted as done instead of being turned down. When stuck work is split up, a part that only repeats finished work will be refused and the split asked for again. This should stop the submit-button job from getting stuck, and the same test runs again once the fix is built.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

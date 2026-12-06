@@ -1,0 +1,119 @@
+{
+  "id": "2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__split-1",
+  "run_id": "2026-11-11T19-07-04-960Z-rr9vcm",
+  "job_id": "1db307f8-0287-452b-983b-0d22762be565",
+  "step": "split",
+  "at": "2026-11-11T20:41:53.314Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Configure Playwright in package.json to ensure the test runner is properly installed and the test command is correctly defined.\",\n      \"files\": [\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"Verify Playwright E2E test execution\"\n      ]\n    },\n    {\n      \"goal\": \"Implement the E2E test in tests/e2e.spec.ts to locate elements by data-testid and verify the success message after submission.\",\n      \"files\": [\n        \"tests/e2e.spec.ts\"\n      ],\n      \"scenarios\": [\n        \"Verify Playwright test file identifies elements by data-testid\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Verify Playwright E2E test execution",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I run the project command {string}",
+            "args": [
+              "bun run test"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the command succeeded",
+            "args": []
+          }
+        ]
+      },
+      {
+        "name": "Verify Playwright test file identifies elements by data-testid",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          },
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "tests/e2e.spec.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "tests/e2e.spec.ts",
+              "data-testid"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "tests/e2e.spec.ts",
+              "input"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "tests/e2e.spec.ts",
+              "button"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "tests/e2e.spec.ts",
+              "success"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Verify Playwright E2E test execution",
+      "Verify Playwright test file identifies elements by data-testid"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Ensure the project test command executes successfully",
+      "files": [
+        "package.json",
+        "tests/e2e.spec.ts"
+      ],
+      "scenarios": [
+        "Verify Playwright E2E test execution",
+        "Verify Playwright test file identifies elements by data-testid"
+      ],
+      "unit_test_command": ""
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

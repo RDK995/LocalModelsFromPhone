@@ -1,0 +1,206 @@
+=== M28-T6 READINESS CHECK - ATTEMPT 1 ===
+Start time: Tue  6 Oct 2026 07:41:27 BST
+
+STEP 0 - THE ONE RESTART
+==================================
+
+Command: launchctl list | grep com.harness
+33158	-15	com.harness.server
+76643	-15	com.harness.search
+64430	0	com.harness.bundle-host
+Before PID: 33158
+
+Command: ps -o pid,lstart,command -p 33158
+  PID STARTED                      COMMAND
+33158 Tue  6 Oct 06:31:38 2026     /opt/homebrew/bin/bun src/index.ts
+
+Command: launchctl kickstart -k gui/501/com.harness.server
+Kickstart exit status: 0
+
+Waiting for server to be ready...
+Command: curl -s --retry 10 --retry-delay 1 --retry-connrefused --max-time 30 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7789/v1/state
+HTTP Status: 401
+
+Command: launchctl list | grep com.harness
+38785	-15	com.harness.server
+76643	-15	com.harness.search
+64430	0	com.harness.bundle-host
+After PID: 38785
+
+Command: ps -o pid,lstart,command -p 38785
+  PID STARTED                      COMMAND
+38785 Tue  6 Oct 07:41:27 2026     /opt/homebrew/bin/bun src/index.ts
+
+✓ PID changed from 33158 to 38785
+
+STEP 1 - GIT INFORMATION
+==================================
+
+Command: git rev-parse HEAD
+811088f97075d65e029d368c2c4a23e7d6a37073
+
+Command: git branch --show-current
+m28-coding-mode-live-proof-3
+
+Command: git status --porcelain -- server mobile shared
+(empty - clean)
+
+Command: git log -1 --format='%H %cI' -- server ':!server/scripts'
+d51ce07089770daeaa59db2a8b87024e18c8de67 2026-10-05T16:28:40+01:00
+
+Command: git log -1 --format='%H %cI' -- mobile/
+cecc4a49aaf4b724b8e4a4719f58e1b09867c639 2026-10-06T06:58:53+01:00
+
+Command: git log -1 --format='%H %cI' 811088f
+811088f97075d65e029d368c2c4a23e7d6a37073 2026-10-06T07:01:37+01:00
+
+STEP 2 - BUNDLE HOST INFORMATION
+==================================
+
+Command: lsof -nP -iTCP:8081 -sTCP:LISTEN -t
+Bundle Host PID: 64430
+
+Command: ps -o pid,lstart,command -p 64430
+  PID STARTED                      COMMAND
+64430 Fri  2 Oct 15:28:23 2026     node /Users/ryankenny/Projects/CodingHarnessv2/mobile/node_modules/.bin/expo start --no-dev --minify --port 8081
+
+Command: lsof -a -p 64430 -d cwd -Fn
+p64430
+fcwd
+n/Users/ryankenny/Projects/CodingHarnessv2/mobile
+
+Command: plutil -p ~/Library/LaunchAgents/com.harness.server.plist
+{
+  "EnvironmentVariables" => {
+    "PATH" => "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+  }
+  "KeepAlive" => true
+  "Label" => "com.harness.server"
+  "ProcessType" => "Standard"
+  "ProgramArguments" => [
+    0 => "/opt/homebrew/bin/bun"
+    1 => "src/index.ts"
+  ]
+  "RunAtLoad" => true
+  "StandardErrorPath" => "/Users/ryankenny/Library/Logs/phone-models/server.log"
+  "StandardOutPath" => "/Users/ryankenny/Library/Logs/phone-models/server.log"
+  "ThrottleInterval" => 10
+  "Umask" => 63
+  "WorkingDirectory" => "/Users/ryankenny/Projects/CodingHarnessv2/server"
+}
+
+Command: plutil -p ~/Library/LaunchAgents/com.harness.bundle-host.plist
+{
+  "EnvironmentVariables" => {
+    "PATH" => "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    "REACT_NATIVE_PACKAGER_HOSTNAME" => "ryans-mac-studio.tailc3648a.ts.net"
+  }
+  "KeepAlive" => true
+  "Label" => "com.harness.bundle-host"
+  "ProcessType" => "Standard"
+  "ProgramArguments" => [
+    0 => "/opt/homebrew/bin/bun"
+    1 => "x"
+    2 => "expo"
+    3 => "start"
+    4 => "--no-dev"
+    5 => "--minify"
+    6 => "--port"
+    7 => "8081"
+  ]
+  "RunAtLoad" => true
+  "StandardErrorPath" => "/Users/ryankenny/Library/Logs/phone-models/bundle-host.log"
+  "StandardOutPath" => "/Users/ryankenny/Library/Logs/phone-models/bundle-host.log"
+  "ThrottleInterval" => 10
+  "Umask" => 63
+  "WorkingDirectory" => "/Users/ryankenny/Projects/CodingHarnessv2/mobile"
+}
+
+STEP 3 - TIMING VERIFICATION
+==================================
+
+Server start time: Tue 6 Oct 07:41:27
+Latest server (non-scripts) commit time: 2026-10-05T16:28:40+01:00
+M27d last commit time (811088f): 2026-10-06T07:01:37+01:00
+
+Timing check:
+
+STEP 4 - BUNDLE CHECK
+==================================
+
+Command: curl -s --max-time 30 -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/
+{"id":"f8a6ca7e-f9a8-4add-b7bb-0a183eb70e1d","createdAt":"2026-10-06T06:41:28.565Z","runtimeVersion":"exposdk:57.0.0","launchAsset":{"key":"bundle","contentType":"application/javascript","url":"http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable"},"assets":[],"metadata":{},"extra":{"eas":{"projectId":"68fa3c3c-82ba-4f81-8fea-e0cdff5c0fa5"},"expoClient":{"name":"Phone Models","slug":"phone-models","version":"0.1.0","scheme":"phonemodels","orientation":"portrait","userInterfaceStyle":"light","ios":{"supportsTablet":false,"bundleIdentifier":"com.harness.phonemodels","deploymentTarget":"13.0"},"android":{"package":"com.harness.phonemodels"},"web":{"bundler":"metro","favicon":"./assets/favicon.png"},"plugins":["expo-router","expo-secure-store"],"extra":{"serverUrl":"https://ryans-mac-studio.tailc3648a.ts.net:8443","router":{"origin":false},"eas":{"projectId":"68fa3c3c-82ba-4f81-8fea-e0cdff5c0fa5"}},"owner":"harness","_internal":{"isDebug":false,"projectRoot":"/Users/ryankenny/Projects/CodingHarnessv2/mobile","dynamicConfigPath":{},"staticConfigPath":"/Users/ryankenny/Projects/CodingHarnessv2/mobile/app.json","packageJsonPath":"/Users/ryankenny/Projects/CodingHarnessv2/mobile/package.json","pluginHistory":{"expo-secure-store":{"name":"expo-secure-store","version":"57.0.4"}}},"sdkVersion":"57.0.0","platforms":["ios","android","web"],"hostUri":"ryans-mac-studio.tailc3648a.ts.net:8081"},"expoGo":{"debuggerHost":"ryans-mac-studio.tailc3648a.ts.net:8081","developer":{"tool":"expo-cli","projectRoot":"/Users/ryankenny/Projects/CodingHarnessv2/mobile"},"packagerOpts":{"dev":false},"mainModuleName":"expo-router","username":"rdk995"},"scopeKey":"@anonymous/phone-models-35eb5014-8213-40f1-ab05-f7c2158ae5c7"}}
+
+Extracted bundle URL: 
+
+
+STEP 5 - OLLAMA MODELS
+==================================
+
+Command: curl -s http://127.0.0.1:11434/api/ps
+{"models":[{"name":"qwen3.5:35b-a3b","model":"qwen3.5:35b-a3b","size":23094288709,"digest":"3460ffeede5453ead027dbd2f821b12ad0aa3de54630971993babdb2165221f7","details":{"parent_model":"","format":"gguf","family":"qwen35moe","families":["qwen35moe"],"parameter_size":"36.0B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-15T14:33:47.253686807Z","size_vram":23094288709,"context_length":32768}]}
+
+Saved /api/ps output to .harness/evidence/M28-a3-apips-0-start.json
+
+Command: ollama list
+NAME               ID              SIZE     MODIFIED    
+qwen3.5:35b-a3b    3460ffeede54    23 GB    4 days ago     
+nemotron3:33b      f6d8b7ff496c    27 GB    4 weeks ago    
+qwen3.8:27b        22130167c4c2    17 GB    4 weeks ago    
+devstral:24b       9bd74193e939    14 GB    4 weeks ago    
+qwen3-coder:30b    06c1097efce0    18 GB    6 weeks ago    
+qwen3.6:27b        a50eda8ed977    17 GB    6 weeks ago    
+
+STEP 6 - SERVER STATE
+==================================
+
+Command: curl -s http://127.0.0.1:7789/v1/state (with auth header)
+{"models":[{"name":"qwen3.5:35b-a3b","size_bytes":23869191742,"tools":true,"coding":false,"coding_suggested":false},{"name":"nemotron3:33b","size_bytes":27638631632,"tools":true,"coding":false,"coding_suggested":false},{"name":"qwen3.8:27b","size_bytes":17741872154,"tools":true,"coding":false,"coding_suggested":false},{"name":"devstral:24b","size_bytes":14333928046,"tools":true,"coding":true,"coding_suggested":false},{"name":"qwen3-coder:30b","size_bytes":18556700761,"tools":true,"coding":true,"coding_suggested":true},{"name":"qwen3.6:27b","size_bytes":17420432739,"tools":true,"coding":false,"coding_suggested":false}],"resident":{"name":"qwen3.5:35b-a3b","loaded_by_server":false},"operation":{"kind":"idle"},"generation":null,"deep_research_model":"qwen3.5:35b-a3b"}
+
+STEP 7 - BOOT READINESS CHECK
+==================================
+
+Command: bash ops/scripts/boot-readiness-check.sh
+Boot readiness check (2026-10-06 07:41:28)
+repo commit: 811088f97075d65e029d368c2c4a23e7d6a37073
+
+==== Boot time and LaunchAgents started by launchd since this boot ====
+  system booted at: Tue 29 Sep 2026 20:43:59 BST (epoch 1790711039)
+2026-10-06 07:41:28 PASS  LaunchAgent com.harness.server loaded and running (state: running)
+        com.harness.server launchd-tracked pid: 38785
+2026-10-06 07:41:28 PASS  com.harness.server pid 38785 has parent pid 1 (launchd), i.e. not started from a shell (ppid: 1)
+        com.harness.server process start time: Tue Oct  6 07:41:27 2026 (epoch 1791268887)
+2026-10-06 07:41:28 PASS  com.harness.server process started after this boot (start epoch 1791268887 > boot epoch 1790711039)
+2026-10-06 07:41:28 PASS  LaunchAgent com.harness.bundle-host loaded and running (state: running)
+        com.harness.bundle-host launchd-tracked pid: 64430
+2026-10-06 07:41:28 PASS  com.harness.bundle-host pid 64430 has parent pid 1 (launchd), i.e. not started from a shell (ppid: 1)
+        com.harness.bundle-host process start time: Fri Oct  2 15:28:23 2026 (epoch 1790951303)
+2026-10-06 07:41:28 PASS  com.harness.bundle-host process started after this boot (start epoch 1790951303 > boot epoch 1790711039)
+        com.harness.bundle-host process tree (agent pid + descendants): 64430 
+        TCP 8081 listener pid: 64430
+2026-10-06 07:41:28 PASS  TCP 8081 listener (pid 64430) is com.harness.bundle-host's launchd pid (64430) or a descendant of it
+
+==== Server reachable (unauthenticated rejected, authenticated works over the tailnet) ====
+2026-10-06 07:41:28 PASS  unauthenticated GET http://127.0.0.1:7789/v1/models -> 401 (got 401)
+2026-10-06 07:41:28 PASS  authenticated GET https://ryans-mac-studio.tailc3648a.ts.net:8443/v1/state -> 200 (got 200)
+
+==== Bundle host reachable over the tailnet (status, iOS manifest, bundle fetch) ====
+2026-10-06 07:41:28 PASS  GET http://ryans-mac-studio.tailc3648a.ts.net:8081/status -> packager-status:running (got 'packager-status:running')
+        iOS manifest fetch: 200; launchAsset.url: http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+2026-10-06 07:41:28 PASS  iOS manifest fetch -> 200 JSON (got 200)
+2026-10-06 07:41:28 PASS  manifest's bundle/launch-asset URL names the tailnet host (http://ryans-mac-studio.tailc3648a.ts.net:8081/...)
+        bundle fetch: 200, 3930144 bytes
+2026-10-06 07:41:29 PASS  fetching the bundle URL -> 200 with a non-trivial body (got 200, 3930144 bytes)
+
+==== pf: LaunchDaemon loaded, anchor interface matches the current tailnet interface ====
+2026-10-06 07:41:29 PASS  pf LaunchDaemon com.harness.pf-bundle-host is loaded (last exit code = 0)
+        pf anchor recorded interface (/var/run/com.harness.pf-bundle-host.iface): utun5
+        current tailnet IP (100.82.139.85) resolves to interface: utun5
+2026-10-06 07:41:29 PASS  pf anchor interface (utun5) matches the current tailnet interface for IP 100.82.139.85
+
+==== Result ====
+  PASS: ALL CHECKS PASSED
+Exit status: 0
+
+=== END OF READINESS CHECK ===
+End time: Tue  6 Oct 2026 07:41:29 BST

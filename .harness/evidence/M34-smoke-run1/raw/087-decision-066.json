@@ -1,0 +1,82 @@
+{
+  "label": "decision-066",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 67: Check which files import the logger (variant 6).\nFile src/logger.ts (line 7 onward):\nexport const log = (m: string) => console.log(m);\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:06:29.613514Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"search\",\n  \"query\": \"import.*logger\",\n  \"replace\": \"\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 791551458,
+    "load_duration": 111596292,
+    "prompt_eval_count": 80,
+    "prompt_eval_duration": 241104000,
+    "eval_count": 24,
+    "eval_duration": 417624000
+  },
+  "status": 200,
+  "wall_ms": 792,
+  "started_at": "2026-10-07T21:06:28.821Z"
+}

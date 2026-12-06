@@ -1,0 +1,1 @@
+FAIL e2e-word-count (feature 6f230ae8-999b-40e2-9421-6650db8b108e): job 933708ab-50a3-40cb-9c04-4ce1d21b07b1 is waiting for task_question, which the runner does not answer

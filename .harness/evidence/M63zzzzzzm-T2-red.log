@@ -1,0 +1,24 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKitLayRtlCleanup.test.ts:
+69 |     expect(r.result).toBe("set");
+70 |     if (r.result !== "set") return;
+71 |     expect(git(folder, "rev-parse", `${branch}~1`).trim()).toBe(before);
+72 | 
+73 |     const changed = git(folder, "diff", "--name-only", before, branch).split("\n").filter(Boolean);
+74 |     expect(changed).toContain("test/rtl-cleanup.ts");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "test/rtl-cleanup.ts"
+Received: [ "README.md", "bun.lock", "bunfig.toml", "package.json", "src/App.test.tsx", "src/App.tsx",
+  "test/happydom.ts", "tsconfig.json"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/screenKitLayRtlCleanup.test.ts:74:21)
+(fail) layScreenKit RTL cleanup preload (FR250 (2) and (4)) > M63zzzzzzm-AC3: laying the real kit on a fresh project lays test/rtl-cleanup.ts and the preload in bunfig.toml [299.96ms]
+
+ 0 pass
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [321.00ms]

@@ -1,0 +1,116 @@
+{
+  "id": "4dd58699-fc4e-4a49-97c6-a78ba80ec6a5",
+  "project": "m51-ts",
+  "request": "Change greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-17T09:52:43.807Z",
+  "updated_at": "2026-10-17T09:52:59.818Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [],
+  "approved_scenarios": null,
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": null,
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The model gave no usable scenario proposal in 3 attempts.",
+    "failing_check": "scenario_proposal",
+    "output": "{\n  \"feature\": \"Change greeting from 'Hello' to 'Hi'\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"World\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hi, World!\"] },\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hi, World!\"] }\n      ],\n      \"examples\": {\n        \"header\": [\"new_step\"],\n        \"rows\": [\n          [\"the greeting does NOT contain 'Hello'\"]\n        ]\n      }\n    }\n  ]\n}",
+    "steps_tried": [
+      "attempt 1: reply rejected - The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.",
+      "attempt 2: reply rejected - The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.",
+      "attempt 3: reply rejected - The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    ]
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-17T09:52:44.758Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 949,
+      "outcome": "ok",
+      "reply": "{\n  \"questions\": []\n}",
+      "reply_chars": 21,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-17T09:52:50.730Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 5965,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Change greeting from 'Hello' to 'Hi'\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"World\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hi, World!\"] }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"World\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hello, World!\"] }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 727,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-17T09:52:55.000Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 4268,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Change greeting from 'Hello' to 'Hi'\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"World\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hi, World!\"] }\n      ],\n      \"examples\": {\n        \"header\": [\"new_step\"],\n        \"rows\": [\n          [\"the greeting must start with 'Hi'\"]\n        ]\n      }\n    }\n  ]\n}",
+      "reply_chars": 527,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-17T09:52:59.818Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 4815,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Change greeting from 'Hello' to 'Hi'\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"World\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hi, World!\"] },\n        { \"phrase\": \"the greeting is {string}\", \"args\": [\"Hi, World!\"] }\n      ],\n      \"examples\": {\n        \"header\": [\"new_step\"],\n        \"rows\": [\n          [\"the greeting does NOT contain 'Hello'\"]\n        ]\n      }\n    }\n  ]\n}",
+      "reply_chars": 605,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-17T09:52:43.807Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-17T09:52:44.758Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-17T09:52:50.730Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 1: The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-17T09:52:55.000Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 2: The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-17T09:52:59.818Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 3: The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-17T09:52:59.818Z",
+      "kind": "stuck",
+      "detail": "The model gave no usable scenario proposal in 3 attempts."
+    }
+  ]
+}

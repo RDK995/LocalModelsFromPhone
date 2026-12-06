@@ -1,0 +1,28 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRestart.test.ts:
+400 |     await b.all();
+401 |     await Bun.sleep(50);
+402 |     expect(await b.get(`/v1/jobs/${x}`)).toEqual(xBody);
+403 | 
+404 |     // M42-AC3: every other job and its record is unchanged, in the same list order
+405 |     for (const id of kept) expect(withoutWaitReason(await b.get(`/v1/jobs/${id}`))).toEqual(withoutWaitReason(bodiesBefore[id]));
+                                                                                          ^
+error: expect(received).toEqual(expected)
+
+@@ -520,3 +520,3 @@
+    "task_splits": [],
+-   "updated_at": "2026-11-14T15:03:40.701Z",
++   "updated_at": "2026-11-14T15:03:40.710Z",
+    "waiting_for": null,
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRestart.test.ts:405:85)
+(fail) jobs across a server restart (FR75, FR65) > M42-AC3 and M42-AC4: every job keeps its state and record across a restart; run on my word waits for Run queue after a throw-away [4975.07ms]
+
+ 5 pass
+ 1 fail
+ 802 expect() calls
+Ran 6 tests across 1 file. [13.32s]

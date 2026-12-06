@@ -1,0 +1,80 @@
+$ cd server && bun test src/http/jobsSetupLimit.test.ts   (at 3e92e81fed3d447ab0b79636150ac6ec2133ed07, production code unchanged)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsSetupLimit.test.ts:
+196 |     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+197 |     await createProject(configFile, { name: "demo", language: "typescript" });
+198 |   }, 120000);
+199 | 
+200 |   it("M51zzk-AC1: the default limit is 30 minutes", () => {
+201 |     expect((jobModel as Record<string, unknown>).MAX_SETUP_MS).toBe(30 * 60 * 1000);
+                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: 1800000
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:201:64)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC1: the default limit is 30 minutes [0.44ms]
+207 |     advance = { scenario_review: 16 * MIN };
+208 |     queues.scenario_review = ["not a verdict", "not a verdict", "not a verdict"];
+209 |     const mark = fake.requests.length;
+210 |     const id = await newJob(defaultApi);
+211 |     const job = await settled(defaultApi, id, "stuck");
+212 |     expect(job.state).toBe("stuck");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "stuck"
+Received: "waiting_for_you"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:212:23)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC1: a job whose scenario reviews pass 30 minutes before approval becomes stuck with the setup reason and stage, and makes no further model call [31.67ms]
+230 |     queues.step_definitions = ["{}", "{}", "{}", "{}"];
+231 |     const mark = fake.requests.length;
+232 |     expect((await defaultApi.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+233 |     const job = await settled(defaultApi, id, "stuck");
+234 |     expect(job.state).toBe("stuck");
+235 |     expect(job.stuck.reason).toBe("Setup took longer than 30 minutes");
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "Setup took longer than 30 minutes"
+Received: "The step definitions failed their checks 4 times; the last failure was the reply being rejected."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:235:30)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC1: a job whose step definitions pass 30 minutes after approval becomes stuck in that stage, its worktree and branch kept [168.62ms]
+250 |     advance = { scenario_review: 6 * MIN };
+251 |     queues.scenario_review = ["not a verdict", "not a verdict", "not a verdict"];
+252 |     const mark = fake.requests.length;
+253 |     const id = await newJob(tenApi);
+254 |     const job = await settled(tenApi, id, "stuck");
+255 |     expect(job.state).toBe("stuck");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "stuck"
+Received: "waiting_for_you"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:255:23)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC1: the server setting is honoured: with a 10-minute limit the job stops earlier and the reason says 10 minutes [29.20ms]
+284 |     reviewLoadAdvanceMs = 31 * MIN;
+285 |     const mark = fake.requests.length;
+286 |     expect((await defaultApi.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+287 |     const job = await settled(defaultApi, id, "stuck");
+288 |     expect(job.state).toBe("stuck");
+289 |     expect(job.stuck.reason).toBe("Setup took longer than 30 minutes");
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "Setup took longer than 30 minutes"
+Received: "Task 1 ("shout the greeting") reached its attempt cap (1 attempt). The last failure: Task 1 ("shout the greeting") did not pass its checks within 2 turns."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:289:30)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC3: FR82 model-swap time is counted: a review-model load that passes the limit makes the job stuck before the step-definition review call [4636.35ms]
+
+ 2 pass
+ 5 fail
+ 14 expect() calls
+Ran 7 tests across 1 file. [11.35s]
+exit 1

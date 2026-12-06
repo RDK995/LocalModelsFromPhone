@@ -1,0 +1,6 @@
+{
+  "name": "e2e-shout",
+  "language": "typescript",
+  "request": "Add a shout option to the greeting",
+  "answer": "Keep it simple"
+}

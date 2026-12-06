@@ -1,0 +1,47 @@
+# M64-T1 bundle check (GET only) 2026-10-27T17:37:46Z
+manifest GET http://127.0.0.1:8081/ ios: createdAt 2026-10-27T17:37:34.465Z (request time); last mobile commit 78765a8b 2026-10-27T17:24:48Z (test-only); last non-test mobile/src commit ea2dd388 2026-10-27T16:08:05Z; bundle host start Mon 19 Oct 18:31:35 2026
+feature-answer-input	1
+feature-answer-send	1
+feature-enough	1
+feature-question	1
+feature-state	1
+That's enough, write the plan	3
+Waiting for plan approval	1
+feature-description-input	1
+feature-create	2
+New feature	3
+Ask for feature	1
+What feature do you want?	1
+feature-plan-approve	1
+feature-plan-reject	1
+feature-plan-note	1
+feature-jobs	1
+feature-progress	1
+Write what should change before sending the plan back.	1
+job-planned-request	1
+feature-checks-progress	1
+feature-pause-choices	1
+feature-try-again	1
+feature-skip	1
+feature-replan	1
+feature-stop	1
+Try again (suggested)	1
+Skip this job	1
+Re-plan the rest	1
+Stop this feature?	1
+feature-done	1
+feature-final-checks	1
+feature-branch	1
+feature-nothing-merged	1
+Nothing was merged or pushed.	1
+Feature done	1
+feature checks pass	0
+jobs-delete-dead	2
+job-new-message	1
+Pick a project to start a job	1
+jobs-filter-all	2
+job-question	4
+job-send-answers	1
+header-menu-button	1
+job-progress-popup	1
+job-files-changed	1

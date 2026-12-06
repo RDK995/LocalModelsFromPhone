@@ -1,0 +1,9 @@
+commit: a9ba35fdf62094585c0500aee7c3a46ba8f9c928
++ git show HEAD:.harness/milestones.md | awk ... > m63zo-t0-orig.md
+diff exit=0
+    3192 .harness/milestones.md
+    3248
+      68
+ .harness/milestones.md | 58 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 57 deletions(-)
+ARCHIVE_BYTES_MATCH_HEAD

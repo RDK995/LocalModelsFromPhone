@@ -1,0 +1,26 @@
+M64-T26 verifier log
+Commit: 4b5381d2cb84d2c24de9a9a3125e163fa5a89294
+Run at: 2026-11-04T16:13:29Z / 2026-11-04T16:13:29+0000
+
+Command 1: grep -n -E '^Answer: ' /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M64/owner-session-2026-11-04/snapshot-a32f6a77-T26.md
+120:Answer: NOT PAUSED — state "running", pause_step/pause_reason/pause_choices/pause_suggested all null; job 1 is the new job 0bbe98be-c7b8-40e0-a3d3-965b3aecba90 in state "clarifying" (created 16:11:37.735Z, after 7803dada went "stuck" at 15:52:14.548Z on step_definition_review)
+Exit status: 0
+
+Command 2: python3 -c "import json,glob;...json.load...('/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M64/owner-session-2026-11-04/*-T26.json')...print('json ok')"
+json ok
+Exit status: 0
+
+Token count (grep -c -F, token not printed):
+feature-a32f6a77-T26.json: 0
+feature-a32f6a77-live-T26.json: 0
+job-0bbe98be-T26.json: 0
+job-7803dada-T26.json: 0
+job-86c0f29e-T26.json: 0
+snapshot-a32f6a77-T26.md: 0
+
+Git status (excluding .harness):
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+
+Fresh read-only GET of feature a32f6a77 at 2026-11-04T16:13:29Z: HTTP 200; state=running; progress=job 1 of 4; current_job=1; pause_step/pause_reason/pause_choices/pause_suggested=null; pause_decisions count 5; newest try_again at 2026-11-04T16:09:24.997Z; jobs 86c0f29e(stuck), 7803dada(stuck), 0bbe98be(no outcome).

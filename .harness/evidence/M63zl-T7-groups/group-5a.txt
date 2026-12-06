@@ -1,0 +1,8 @@
+./src/http/featureTryAgainNote.test.ts
+./src/http/featureTurnedDown.test.ts
+./src/http/jobActionsServed.test.ts
+./src/http/jobs.test.ts
+./src/http/jobsAllowList.test.ts
+./src/http/jobsChangedFiles.test.ts
+./src/http/jobsChangedFilesApproved.test.ts
+./src/http/jobsChatWaits.test.ts

@@ -1,0 +1,42 @@
+Commit: ce196aff376028b1da2731b0af46d7c31a2ceed4
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts && bun run typecheck
+=== RUN 1: packet Tests command ===
+bun test v1.4.0 (1381054db)
+
+ 38 pass
+ 0 fail
+ 296 expect() calls
+Ran 38 tests across 8 files. [157.04s]
+$ tsc --noEmit
+EXIT STATUS: 0
+
+=== RUN 2: group B ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsWorkerActions.test.ts
+Commit: ce196aff376028b1da2731b0af46d7c31a2ceed4
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 226 expect() calls
+Ran 37 tests across 4 files. [168.85s]
+EXIT STATUS: 0
+
+=== RUN 3: red-first check against HEAD jobs.ts (temporary worktree /tmp/m63t1-head-verify, detached at ce196aff, new test copied in, server/node_modules symlinked; worktree removed afterwards) ===
+Command: cd /tmp/m63t1-head-verify/server && bun test src/http/jobsFreshRetryTestSetup.test.ts
+ 2 pass
+ 2 fail
+Ran 4 tests across 1 file. [15.63s]
+(fail) ... (a) a fresh retry of a green-stage task ... [5510.84ms]   error: expect(received).toBe(expected) Expected: true Received: false at jobsFreshRetryTestSetup.test.ts:227 (jestDomFile)
+(fail) ... (b) after a split ... [4219.69ms]   error: expect(received).toBe(expected) Expected: true Received: false at jobsFreshRetryTestSetup.test.ts:251 (jestDomFile)
+(c) no-reset test passes at HEAD (guard, as intended).
+
+=== VERIFIER REPORT (M63zzzzk-T1) ===
+Result: PASS (see notes)
+Run 1 (packet Tests command): 38 pass, 0 fail, Ran 38 tests across 8 files; tsc --noEmit exit 0; EXIT STATUS: 0
+Run 2 (group B): 37 pass, 0 fail, Ran 37 tests across 4 files; EXIT STATUS: 0
+Run 3 (red-first vs HEAD): (a) and (b) fail on jestDomFile; (c) passes at HEAD.
+Files changed (outside .harness/): server/src/jobs/jobs.ts (allowed); server/src/http/jobsFreshRetryTestSetup.test.ts (allowed, new). No existing test file modified.
+Tests weakened: NO.
+Criteria: (a) fresh retry test; (b) split test; (c) no-reset test checks exact set-up event list. Each asserts before the first worker request via the fake model's handler, which records files and bunfig at request time.
+Notes: first-request property is inferred from the ordered reply queue, not asserted (Mark.workerRequests is recorded but never checked). Test line 175 has a no-op conditional (GREET_LOUD.length > 0 ? ... : finish). Worker log .harness/evidence/M63zzzzk-T1-worker.log has blank exit fields ("exit-A ", "typecheck exit ").
+Prompts: jobs.ts diff touches no prompt text; testSetup.feedback is unused.

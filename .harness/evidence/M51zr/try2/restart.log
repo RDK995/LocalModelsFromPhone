@@ -1,0 +1,6 @@
+old pid=7721
+kickstart at 2026-10-19T14:08:27Z
+state 200 ok=1 at 2026-10-19T14:08:29Z (~2s)
+new pid=28980
+  PID STARTED
+28980 Mon 19 Oct 15:08:27 2026    

@@ -1,0 +1,4 @@
+kickstart at 2026-10-19T11:45:20Z
+state 200 at 2026-10-19T11:45:22Z (ok=1, ~2s)
+old pid 91059 (started Mon 19 Oct 10:56:43 2026    ) -> new pid  (started )
+corrected: new pid 7721 (started Mon 19 Oct 12:45:20 2026, per readiness.log)

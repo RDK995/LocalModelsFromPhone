@@ -1,0 +1,45 @@
+M63zzzzzy-T3 verifier log (independent re-run)
+HEAD: e2ad43a2c119c785cec4de5eb3d48c92387482c1
+Branch: m63zzzzzy-already-done-server-files
+Baseline: 4280aeb70f9d0d9865f45faf108f5c00e6142288
+
+A. git diff --name-status 4280aeb70f9d0d9865f45faf108f5c00e6142288 HEAD -- . ':!.harness'   (exit 0)
+A	server/src/http/jobsRedAlreadyDoneServerFiles.test.ts
+A	server/src/http/jobsRedInstallCarryOver.test.ts
+M	server/src/jobs/jobs.ts
+
+B. git diff 4280aeb7 HEAD -- <each M test file> | grep -nE '^[-+].*expect'   (no M test file in A; none run)
+existing expect lines changed: NONE
+
+C. git diff 4280aeb7 HEAD --stat -- server/src ':!*.test.ts' ':!*.test.tsx'   (exit 0)
+ server/src/jobs/jobs.ts | 22 ++++++++++++++++------
+ 1 file changed, 16 insertions(+), 6 deletions(-)
+   git diff 4280aeb7 HEAD -- server/src/jobs/jobs.ts | grep -nE '^[-+]' | grep -iE 'prompt|schema|validatePlan'   (grep exit 1 = no matching lines)
+Prompt/schema/validatePlan changed: NO
+
+D. cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedInstallCarryOver.test.ts
+bun test v1.4.0 (1381054db)
+ 5 pass
+ 0 fail
+ 23 expect() calls
+Ran 5 tests across 2 files. [18.62s]
+D exit=0
+
+E. cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsDependencyEditSync.test.ts
+bun test v1.4.0 (1381054db)
+ 29 pass
+ 0 fail
+ 176 expect() calls
+Ran 29 tests across 4 files. [146.50s]
+E exit=0
+
+F. cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [219.00ms]
+F exit=0
+
+G. cd server && bun run typecheck
+$ tsc --noEmit
+G exit=0

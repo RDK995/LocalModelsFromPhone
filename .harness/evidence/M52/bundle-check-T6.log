@@ -1,0 +1,39 @@
+# T6 bundle check (GET only) 2026-10-25T19:54:05Z
+manifest GET http://127.0.0.1:8081/ expo-platform ios: createdAt 2026-10-25T19:53:55.303Z (request time); last mobile commit 102acfe0 2026-10-25T19:24:53Z; HEAD 970ad700 2026-10-25T19:52:20Z
+bundle GET -> 200 4100011 bytes
+job-state-button	1
+job-progress-popup	1
+job-progress-close	1
+job-progress-commentary	1
+job-progress-live	1
+Show progress	1
+The AI isn't writing right now.	1
+The AI hasn't started writing yet.	1
+job-files-changed	1
+Files changed	5
+job-file-view	1
+job-file-back	1
+job-file-refusal	1
+Back to files	1
+This file is not plain text	1
+longer than 5 000 lines	1
+job-delete	2
+job-deleted	1
+Delete job	1
+Delete this job? It will disappear	1
+This job was deleted.	1
+jobs-delete-dead	2
+jobs-delete-dead-message	1
+Delete all dead jobs	3
+There are no dead jobs to delete.	1
+Deleted ${count} dead jobs	1
+What should change?	2
+job-approve	1
+job-question-position	1
+job-send-answers	1
+jobs-filter-all	2
+project-row-	1
+header-menu-button	1
+project-name-input	1
+A coding job is running	1
+bundle host not restarted: already serving FR93-FR97 markers (all counts >= 1)

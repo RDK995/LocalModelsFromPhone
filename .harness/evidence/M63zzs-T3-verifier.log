@@ -1,0 +1,128 @@
+=== M63zzs-T3 verifier evidence ===
+Date (UTC): Sun Nov  8 15:35:02 UTC 2026
+
+### 1. Packet Tests command
+COMMIT: 18509f6dd1d07cda99140f9176af23d172b1535c
+CMD: cd server && bun test src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenu.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenu.test.ts:
+17 |   it("has the 14 first-menu entries in order, found by language", () => {
+18 |     expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU);
+19 |     expect(menuFor("python")).toBeUndefined();
+20 |     expect(menuStepFileContent("python")).toBeUndefined();
+21 |     expect(MENU_STEP_FILE).toBe("features/steps/ken-menu.steps.ts");
+22 |     expect(TYPESCRIPT_MENU.map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
+                                                                        ^
+error: expect(received).toEqual(expected)
+
+@@ -15,2 +15,17 @@
+    "Then the command output contains {string}",
++   "When I render the component in {string}",
++   "When I render the component {string} in {string}",
++   "When I read the page {string}",
++   "Then the page has an element {string}",
++   "Then the page has an element {string} with the text {string}",
++   "Then the page has an element {string} with the attribute {string} set to {string}",
++   "Then the page contains the text {string}",
++   "Then the JSON file {string} has the key {string}",
++   "Then the JSON file {string} has {string} set to {string}",
++   "Then the JSON file {string} has {string} including {string}",
++   "When I call the function {string} in {string} with {string}",
++   "When I call the function {string} in {string} with no arguments",
++   "Then the result is {string}",
++   "Then the result contains {string}",
++   "Then the call failed with a message containing {string}",
+  ]
+
+- Expected  - 0
++ Received  + 15
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenu.test.ts:22:68)
+(fail) the TypeScript check menu catalogue (FR163) > has the 14 first-menu entries in order, found by language [0.28ms]
+
+ 17 pass
+ 1 fail
+ 956 expect() calls
+Ran 18 tests across 2 files. [10.05s]
+BUN_TEST_EXIT=1
+$ tsc --noEmit
+TYPECHECK_EXIT=0
+
+### 2. Earlier-task tests
+COMMIT: 18509f6dd1d07cda99140f9176af23d172b1535c
+CMD: cd server && bun test src/jobs/checkMenuPage.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuProposal.test.ts
+bun test v1.4.0 (1381054db)
+
+ 44 pass
+ 0 fail
+ 167 expect() calls
+Ran 44 tests across 3 files. [1.72s]
+EXIT=0
+
+### 3. New test file verbose
+COMMIT: 18509f6dd1d07cda99140f9176af23d172b1535c
+CMD: bun test src/jobs/checkMenuJsonFunction.test.ts --verbose
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 32 expect() calls
+Ran 6 tests across 1 file. [2.02s]
+EXIT=0
+
+### 4. Typecheck alone
+CMD: bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+### 5. Server no-assertion lint over steps file (lintThenAssertionsTs)
+CMD: bun /tmp/m63zzs-t3-lint.ts
+LINT_MISSING_ASSERTION: []
+LINT_EXIT=0
+
+### 6. Packet Tests command exactly as written (&& chain)
+CMD: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/checkMenuJsonFunction.test.ts src/jobs/checkMenu.test.ts && bun run typecheck
+COMMIT: 18509f6dd1d07cda99140f9176af23d172b1535c
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenu.test.ts:
+17 |   it("has the 14 first-menu entries in order, found by language", () => {
+18 |     expect(menuFor("typescript")).toBe(TYPESCRIPT_MENU);
+19 |     expect(menuFor("python")).toBeUndefined();
+20 |     expect(menuStepFileContent("python")).toBeUndefined();
+21 |     expect(MENU_STEP_FILE).toBe("features/steps/ken-menu.steps.ts");
+22 |     expect(TYPESCRIPT_MENU.map((e) => `${e.keyword} ${e.phrase}`)).toEqual([
+                                                                        ^
+error: expect(received).toEqual(expected)
+
+@@ -15,2 +15,17 @@
+    "Then the command output contains {string}",
++   "When I render the component in {string}",
++   "When I render the component {string} in {string}",
++   "When I read the page {string}",
++   "Then the page has an element {string}",
++   "Then the page has an element {string} with the text {string}",
++   "Then the page has an element {string} with the attribute {string} set to {string}",
++   "Then the page contains the text {string}",
++   "Then the JSON file {string} has the key {string}",
++   "Then the JSON file {string} has {string} set to {string}",
++   "Then the JSON file {string} has {string} including {string}",
++   "When I call the function {string} in {string} with {string}",
++   "When I call the function {string} in {string} with no arguments",
++   "Then the result is {string}",
++   "Then the result contains {string}",
++   "Then the call failed with a message containing {string}",
+  ]
+
+- Expected  - 0
++ Received  + 15
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenu.test.ts:22:68)
+(fail) the TypeScript check menu catalogue (FR163) > has the 14 first-menu entries in order, found by language [0.30ms]
+
+ 17 pass
+ 1 fail
+ 956 expect() calls
+Ran 18 tests across 2 files. [10.05s]
+CHAIN_EXIT=1

@@ -1,0 +1,10 @@
+commit: 7ef434c7 M63zzzzm T2: keep Playwright specs out of bun test before unit checks and after allowed installs (FR209 (1)-(3))
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/playwrightSpecs.test.ts src/jobs/domTestPreload.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 94 expect() calls
+Ran 43 tests across 2 files. [384.00ms]
+$ tsc --noEmit
+exit status: 0

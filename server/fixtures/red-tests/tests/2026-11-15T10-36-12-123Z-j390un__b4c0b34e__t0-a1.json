@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t0-a1",
+  "run_id": "2026-11-15T10-36-12-123Z-j390un",
+  "job_id": "b4c0b34e-34b1-43c8-b0a1-72adefc39431",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-15T11:18:53.386Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { render, screen, fireEvent } from \"@testing-library/react\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  test(\"renders a header\", () => {\n    render(<App />);\n    const header = screen.getByRole(\"heading\", { level: 1 });\n    expect(header).toBeDefined();\n  });\n\n  test(\"renders a text input field\", () => {\n    render(<App />);\n    const input = screen.getByRole(\"textbox\");\n    expect(input).toBeDefined();\n  });\n\n  test(\"tracks text input value with useState\", () => {\n    render(<App />);\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    fireEvent.change(input, { target: { value: \"hello world\" } });\n    expect(input.value).toBe(\"hello world\");\n  });\n\n  test(\"shows a success message when the submit button is clicked\", () => {\n    render(<App />);\n    const button = screen.getByRole(\"button\", { name: /submit/i });\n    fireEvent.click(button);\n    const success = screen.getByText(/success/i);\n    expect(success).toBeDefined();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.test.tsx": 2,
+    "package.json": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-6a5a2b45-1d62-43f2-84a0-e2b9e437186c.feature",
+    "features/job-aa692f68-7314-4347-b950-d6d6320e17e5.feature",
+    "features/job-b4c0b34e-34b1-43c8-b0a1-72adefc39431.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

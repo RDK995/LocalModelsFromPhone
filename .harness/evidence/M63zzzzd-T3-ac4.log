@@ -1,0 +1,56 @@
+M63zzzzd-T3 AC4 evidence (run only, no code or test changed)
+Commit: f65fb7d2009603ed527ffce520e39826be9faf5a
+Baseline: 86bb6eb6c98806922da826f38efc89270f85c97e
+Date: 2026-11-11T00:16:58Z
+
+## Section 1: existing test files unchanged
+Command: git diff --stat 86bb6eb6c98806922da826f38efc89270f85c97e HEAD -- 'server/**/*.test.ts'  -> exit 0
+ server/src/http/jobsRedEndings.test.ts        | 180 ++++++++++++++++++
+ server/src/http/jobsRedScenariosClash.test.ts | 255 ++++++++++++++++++++++++++
+ server/src/jobs/redEndings.test.ts            |  91 +++++++++
+ 3 files changed, 526 insertions(+)
+
+Command: git diff 86bb6eb6c98806922da826f38efc89270f85c97e HEAD --diff-filter=MD --name-only -- 'server/**/*.test.ts'  -> exit 0, output: (none)
+
+Command: git diff ... --diff-filter=A --name-only -- 'server/**/*.test.ts'  -> exit 0
+server/src/http/jobsRedEndings.test.ts
+server/src/http/jobsRedScenariosClash.test.ts
+server/src/jobs/redEndings.test.ts
+
+Counts: added 3, modified 0, removed 0. Removed lines containing expect( in existing tests: 0. All expect( lines in the diff are '+' lines inside the 3 added files. No existing test file changed, so no made-up model answer in an existing test was edited.
+
+## Section 2: prompts and schemas unchanged
+Command: git diff 86bb6eb6c98806922da826f38efc89270f85c97e HEAD -- server/src | grep -n '^[-+].*\(prompt\|Prompt\|schema\|Schema\)'  -> exit 0, 4 matches
+30:+        prompt_eval_count: 22,        (server/src/http/jobsRedEndings.test.ts)
+31:+        prompt_eval_duration: 33,     (server/src/http/jobsRedEndings.test.ts)
+216:+        prompt_eval_count: 22,       (server/src/http/jobsRedScenariosClash.test.ts)
+217:+        prompt_eval_duration: 33,    (server/src/http/jobsRedScenariosClash.test.ts)
+Classification: all 4 are numeric token-count fields in mocked model reply objects inside new test files. Not prompt text or schema text. No prompt or schema text changed in server/src.
+Command: git diff --quiet 86bb6eb6c98806922da826f38efc89270f85c97e HEAD -- server/src/jobs/redCrash.ts server/src/jobs/redPaths.ts  -> exit 0
+
+## Section 3: replays
+Command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts  -> exit 0 (an earlier attempt wrapped this in 'timeout', which is not installed on this macOS shell, exit 127; nothing ran; rerun without it)
+Result: 20 pass, 0 fail, 58 expect() calls, 3 files, 20 tests
+accepted 40 of 110, 65 context incomplete
+red tests: good accepted 19 of 23, fake turned down 4 of 4, unlabelled accepted 26 of 38, 0 context incomplete
+
+## Section 4: unit group
+Command: cd server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redEndings.test.ts  -> exit 0
+Result: 74 pass, 0 fail, 213 expect() calls, 8 files
+
+## Section 5: job-API groups
+G3 Command: cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanRedGreen.test.ts  -> exit 0; 29 pass, 0 fail, 219 expect() calls, 7 files (127.98s)
+
+Grep: grep -l 'protected_tests\|task_split\|task_question' src/http/*.test.ts  -> 51 files. Of these, 5 are G3 files (jobsRedGreen, jobsRedClimbingPaths, jobsCheckOnlyTask, jobsRedScenariosClash, jobsRedEndings); jobsRedGreenOldJob and jobsPlanRedGreen are in G3 but do not match the grep. Remaining after dropping the G3 overlap: 46 files, run in 6 groups of at most 8 (sorted).
+
+J1 files: src/http/featureChecksFreshWriter.test.ts src/http/featureChecksProgress.test.ts src/http/featureChecksRoom.test.ts src/http/featureJobProvesChecks.test.ts src/http/featurePause.test.ts src/http/featurePauseSteps.test.ts src/http/featurePauseWayOn.test.ts src/http/featureReplan.test.ts   -> exit 0; 52 pass, 0 fail, 512 expect() calls, 8 files (203.90s)
+J2 files: src/http/featureReplanChecks.test.ts src/http/featureRetryKeepsChecks.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts src/http/featureRetrySkip.test.ts src/http/featureStop.test.ts src/http/featureTriesStoppedReason.test.ts src/http/featureTryAgainJobNote.test.ts src/http/featureTurnedDown.test.ts   -> exit 0; 46 pass, 0 fail, 628 expect() calls, 8 files (159.55s)
+J3 files: src/http/impossibleChecksRemovedRoutes.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsCutOff.test.ts src/http/jobsDelete.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts   -> exit 0; 53 pass, 0 fail, 744 expect() calls, 8 files (98.83s)
+J4 files: src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts src/http/jobsLockedCheckSendBack.test.ts src/http/jobsModelReplies.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsPlanScenarioFiles.test.ts   -> exit 0; 47 pass, 0 fail, 349 expect() calls, 8 files (228.44s)
+J5 files: src/http/jobsPlanSharedScenario.test.ts src/http/jobsProgressFields.test.ts src/http/jobsRecord.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRefactor.test.ts src/http/jobsSplitFreshLadder.test.ts   -> exit 0; 32 pass, 0 fail, 267 expect() calls, 8 files (116.17s)
+J6 files: src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsSplitReset.test.ts src/http/jobsThinkingOff.test.ts src/http/provableCheckRule.test.ts src/http/stepQuoting.test.ts   -> exit 0; 29 pass, 0 fail, 175 expect() calls, 6 files (87.96s)
+
+Job-API totals: 7 + 46 = 53 files; passes 29+52+46+53+47+32+29 = 288 pass, 0 fail.
+
+## Section 6: typecheck
+Command: cd server && bun run typecheck  -> exit 0 (tsc --noEmit, no errors)

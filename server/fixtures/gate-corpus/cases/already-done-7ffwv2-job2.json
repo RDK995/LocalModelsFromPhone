@@ -1,0 +1,27 @@
+{
+  "id": "already-done-7ffwv2-job2",
+  "gate": "already-done",
+  "kind": "not-ending",
+  "run_id": "2026-11-12T18-42-25-658Z-7ffwv2",
+  "job_id": "c853b1f7-f63a-4653-a5c6-308ef9207733",
+  "task": 1,
+  "attempt": 0,
+  "saved": {
+    "job_outcome": "approved"
+  },
+  "replay": "already_done",
+  "input": {
+    "feature_fixture": "already-done/7ffwv2-feature.json",
+    "index": 2,
+    "note": "the run's feature plan, check_runs and (no) base_check_run, referenced from the existing FR220 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "not already done"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T18-42-25-658Z-7ffwv2/diagnosis.md",
+    "quote": "Jobs 1 and 2 were built and approved normally."
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "action": "finish",
+  "summary": "App in src/App.tsx now shows a form with a header \"Front end screen\", a labelled text field that keeps what is typed and a submit button; submitting does not reload the page."
+}

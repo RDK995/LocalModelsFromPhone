@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the new screen feature got stuck while planning its steps, and the feature paused. The model kept leaving one small step without its own test, so the plan was turned down three times in a row. The server could easily fill in that missing test name and test command itself instead of sending the plan back, and that is the fix being proposed."
+}

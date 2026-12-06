@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanJobWideChecks.test.ts:
+212 |     const split = planOf(task("make greet loud", ["src/greet.ts"], [A], "bun test src/shout.test.ts"), task("export it from src/louder.ts", ["src/louder.ts"], []));
+213 |     const id = await approvedWith(api, specs, [plan, finish, finish, writeFile, split]);
+214 |     const job = await waitUntil(api, id, (j) => (j.task_splits ?? []).length > 0 || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "a split");
+215 |     await end(api, id);
+216 |     expect(callsOf(job, "split").map((c: any) => c.outcome)).toEqual(["ok"]);
+217 |     expect(job.task_splits[0].into[0].unit_test_command).toBe("");
+                                                               ^
+error: expect(received).toBe(expected)
+
+Expected: ""
+Received: "bun test src/shout.test.ts"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:217:58)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC2 (split): a test file only the failing task listed, that no sub-task lists, is still replaced in the sub-task's command [4837.50ms]
+
+ 9 pass
+ 1 fail
+ 39 expect() calls
+Ran 10 tests across 1 file. [34.36s]

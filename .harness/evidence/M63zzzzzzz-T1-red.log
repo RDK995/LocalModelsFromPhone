@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuReactPage.test.ts:
+ 96 |       'And I type "Buy milk" into "input"',
+ 97 |       'And I click the button with the text "Add"',
+ 98 |       'Then the page contains the text "Buy milk"',
+ 99 |       'And the page has an element "button" with the text "Delete"',
+100 |     ]);
+101 |     expect(r.output).toContain("1 scenario (1 passed)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "1 scenario (1 passed)"
+Received: "....F-.\n\nFailed scenarios:\n  1) page # features/job.feature:3\n       Then the page contains the text \"Buy milk\" # features/steps/ken-menu.steps.ts:360\n           AssertionError [ERR_ASSERTION]: the page contains the text \"Buy milk\": the page could not be read or rendered (I type \"Buy milk\" into \"input\": the page has no element matching \"input\")\n               at pageNow (/private/tmp/check-menu-react-page-RNJMiO/react-page-demo/react-page-demo/features/steps/ken-menu.steps.ts:252:12)\n               at <anonymous> (/private/tmp/check-menu-react-page-RNJMiO/react-page-demo/react-page-demo/features/steps/ken-menu.steps.ts:362:27)\n\n1 hook (1 passed)\n1 scenario (1 failed)\n6 steps (4 passed, 1 skipped, 1 failed)\n0m 0.099s (0m 0.088s executing your code)\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuReactPage.test.ts:101:22)
+(fail) a React page opened with `I open the page` (FR262) > sees typing and clicking: the added item shows and has a Delete button [298.72ms]
+
+ 1 pass
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [1229.00ms]

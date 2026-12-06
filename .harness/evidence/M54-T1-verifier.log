@@ -1,0 +1,12 @@
+commit: 6c2d6e63
+command: cd server && bun test src/jobs/codeMap.test.ts
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 22 expect() calls
+Ran 10 tests across 1 file. [34.00ms]
+EXIT=0
+
+command: cd server && bunx tsc --noEmit -p . 2>&1 | grep codeMap ; true
+tsc exit=0 (full output 0 lines); grep codeMap matches: none (grep exit 1)

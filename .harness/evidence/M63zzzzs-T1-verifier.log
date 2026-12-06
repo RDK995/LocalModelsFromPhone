@@ -1,0 +1,62 @@
+== VERIFIER M63zzzzs-T1 ==
+commit: 30778512186afcebbd00797fa8fbbfd01487512b
+date: 2026-11-12T12:20:14Z
+== CMD 1: cd server && bun test src/jobs/featurePlanHarnessFolders.test.ts src/jobs/featurePlan.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPython.test.ts
+bun test v1.4.0 (1381054db)
+
+ 114 pass
+ 0 fail
+ 2449 expect() calls
+Ran 114 tests across 8 files. [42.51s]
+EXIT STATUS: 0
+
+== CMD 2: cd server && bun test src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksMenu.test.ts src/http/featureChecksPutInMenu.test.ts src/http/featureJobs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 207 expect() calls
+Ran 27 tests across 5 files. [4.72s]
+EXIT STATUS: 0
+
+== CMD 3: cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 168, 123 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 35 of 39, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 20 pass
+ 0 fail
+ 58 expect() calls
+Ran 20 tests across 3 files. [287.00ms]
+EXIT STATUS: 0
+
+== CMD 4: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT STATUS: 0
+
+== CHECK (a) transitive import closure of planReplay.test.ts, redReplay.test.ts, redReplayCertain.test.ts (script /tmp/m63verify-scripts/closure.ts)
+files in transitive import closure: 52
+closure members named featurePlan* or checkMenu*: [ "src/jobs/checkMenu.ts" ]
+chain: src/jobs/planReplay.test.ts -> src/jobs/planAccept.ts -> src/jobs/planProjectCommand.ts -> src/jobs/checkMenu.ts
+
+== CHECK (a') baseline replay on commit 30778512 copy (/tmp/m63base, git archive + working-tree fixtures overlay)
+baseline run: accepted 40 of 168, 123 context incomplete red tests: good accepted 35 of 39, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete Ran 20 tests across 3 files. [302.00ms] 
+== CHECK (b) fixture vs feature.json job_list: title equal true; jobs (title/request/builds_on) equal true; 3 jobs each
+== CHECK (c) git diff 30778512 -- server/src/jobs/checkMenu.ts : only added TS_HARNESS_FOLDERS/PY_HARNESS_FOLDERS constants + harnessFolderPaths helper, and the path/pypath condition replaced by the constants; every checkBlank message string unchanged (see diff in verifier report)
+== CHECK (d) git diff 30778512 -- '*.test.ts' : empty (no tracked test file changed; 0 expect lines removed or added)
+== files: diff vs 30778512 (tracked): .harness/evidence/e2e/driver/commands.log .harness/evidence/e2e/driver/current-step.json .harness/evidence/e2e/driver/driver.log .harness/evidence/e2e/driver/outcome.json .harness/evidence/e2e/driver/steps/0001-git.log .harness/evidence/e2e/driver/steps/0002-build.log .harness/evidence/e2e/driver/steps/0003-git.log .harness/evidence/e2e/driver/steps/0004-build.log .harness/evidence/e2e/dry-run/round-log.md .harness/evidence/e2e/round-log.md .harness/milestones.md .harness/state.json server/src/jobs/checkMenu.ts server/src/jobs/featurePlan.ts 
+== untracked this task: server/src/jobs/featurePlanHarnessFolders.test.ts server/fixtures/feature-plans/

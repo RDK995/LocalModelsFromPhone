@@ -1,0 +1,39 @@
+#!/usr/bin/env bun
+/**
+ * Fake test-server control for the driver's practice run (M63zs-T5). Usage: test-server --dir <folder> <start|stop|status|move-aside> [--project <name>]
+ * Prints the same lines as scripts/test-server.ts. Everything it touches is inside <folder> (a "running" marker, calls.log, moved-aside/);
+ * it starts no server and never touches port 7799, a real home folder or any other path.
+ */
+import { appendFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const argv = process.argv.slice(2);
+const dir = argv[argv.indexOf("--dir") + 1];
+const rest = argv.filter((_, i) => i !== argv.indexOf("--dir") && i !== argv.indexOf("--dir") + 1);
+const command = rest[0];
+mkdirSync(dir, { recursive: true });
+appendFileSync(join(dir, "calls.log"), `${new Date().toISOString()}\t${rest.join(" ")}\n`);
+const marker = join(dir, "running");
+const PORT = 7799;
+
+if (command === "start") {
+  writeFileSync(marker, "");
+  console.log(`started: pid ${process.pid}, port ${PORT}`);
+} else if (command === "stop") {
+  rmSync(marker, { force: true });
+  console.log("stopped");
+} else if (command === "status") {
+  console.log(existsSync(marker) ? `running: pid ${process.pid}, port ${PORT}, home ${dir}` : `not running: port ${PORT}, home ${dir}`);
+} else if (command === "move-aside") {
+  const project = rest[rest.indexOf("--project") + 1] ?? "";
+  if (existsSync(marker)) {
+    console.log("refused: the test server is running");
+    process.exit(1);
+  }
+  const folder = join(dir, "moved-aside", `${project}-practice`);
+  mkdirSync(folder, { recursive: true });
+  console.log(`moved: ${folder} (entry, folder, 3 features, 1 jobs, 0 worktrees)`);
+} else {
+  console.error("usage: test-server --dir <folder> <start|stop|status|move-aside> [--project <name>]");
+  process.exit(1);
+}

@@ -1,0 +1,63 @@
+{
+  "_note": "Known-good fixture for the same request as run 5's job 02-ts-greet-title. Not model output: written by hand for the M51s check proof.",
+  "proposal": {
+    "feature": "Greeting with a title",
+    "scenarios": [
+      {
+        "name": "Greeting a guest with a title",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "a guest called \"Ada\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I greet the guest with the title \"Dr\""
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the titled greeting is \"Hello, Dr Ada!\""
+          }
+        ]
+      },
+      {
+        "name": "Greeting without a title still works",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the name {string}",
+            "args": [
+              "Ada"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I greet them",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is {string}",
+            "args": [
+              "Hello, Ada!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet-title.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\n\nlet guest = \"\";\nlet result: unknown;\n\nBefore(() => {\n\tguest = \"\";\n\tresult = undefined;\n});\n\nGiven(\"a guest called {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest with the title {string}\", async (title: string) => {\n\tconst modulePath: string = \"../../src/greet.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.greet(guest, title);\n\t} catch (error) {\n\t\tresult = error; // the title argument is not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the titled greeting is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+commit: e4305cc47ce21f6bcc557885ebc7d3e8ea47ddf5
+command: cd server && bun test src/jobs/screenKitLayRtlCleanup.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitContext.test.ts src/jobs/screenKitPackages.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 128 expect() calls
+Ran 18 tests across 5 files. [3.86s]
+$ tsc --noEmit
+exit status: 0

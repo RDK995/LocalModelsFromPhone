@@ -1,0 +1,10 @@
+time 2026-10-19T11:45:12.508612Z
+counts {'stuck': 50, 'ready_for_sign_off': 6, 'thrown_away': 4}
+non-terminal count 0
+--- ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-29T10:19:58.545225807Z","size_vram":52193153513,"context_length":32768}]}
+--- HEAD
+d386480f273728c7a7ea7b6659e7fbd934795da9
+--- status
+?? .harness/evidence/M51zr/
+?? .harness/tasks/M51zr-T1.md

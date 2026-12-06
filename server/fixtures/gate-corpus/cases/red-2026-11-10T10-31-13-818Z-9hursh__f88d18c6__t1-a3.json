@@ -1,0 +1,28 @@
+{
+  "id": "red-2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a3",
+  "gate": "red",
+  "kind": "rejection",
+  "run_id": "2026-11-10T10-31-13-818Z-9hursh",
+  "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+  "task": 1,
+  "attempt": 3,
+  "saved": {
+    "verdict": "turned down",
+    "reason": "Red stage: vite.config.test.ts reads src/main.tsx, which this task may not create. Test only this task's files: vite.config.ts, index.html, /src/main.tsx, tsconfig.json."
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__t1-a3"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted",
+      "accepted after repair"
+    ]
+  },
+  "label_source": {
+    "labels_json": "good",
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T10-31-13-818Z-9hursh/diagnosis.md",
+    "quote": "vite.config.test.ts reads ./src/main.tsx, this task's own file listed as /src/main.tsx, wrongly turned down as out of task."
+  }
+}

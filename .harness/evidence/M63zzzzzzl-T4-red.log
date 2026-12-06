@@ -1,0 +1,9 @@
+error: expect(received).toBe(expected)
+Expected: 1
+Received: 0
+(fail) a red test with the wrong test id (FR249 (4)) > goes back to red once with the scenario's id in the feedback; the second red reply is accepted [6420.26ms]
+# Unhandled error between tests
+error: Cannot find module './redTestIds' from '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redTestIds.test.ts'
+ 2 pass
+ 2 fail
+ 1 error

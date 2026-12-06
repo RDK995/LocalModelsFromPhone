@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the front-end screen test got stuck while writing its own tests, and the feature paused after about half an hour. In the first round, the model kept writing a text-matching pattern that silently loses a character, so it could never match, and it repeated the same mistake four times even after being told exactly what was wrong. In the second round, each retry fixed one problem but rewrote a file that was already fine and broke it. The plan is to have the server fix that pattern mistake and one more common slip by itself, and to keep files that already passed instead of letting a retry overwrite them."
+}

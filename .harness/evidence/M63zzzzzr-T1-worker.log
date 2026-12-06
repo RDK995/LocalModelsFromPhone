@@ -1,0 +1,8 @@
+M63zzzzzr-T1 worker return
+Summary: Added RunContext.restoreOnResume (true when runJob has `from`, i.e. a resume). The first task attempt restores allowed packages when restorePackages OR restoreOnResume, then clears both; testSetupAfterReset still gets afterReset (= restorePackages) only. New test file server/src/http/jobsResumeRestorePackages.test.ts: (a) stop/resume in task 2 restores left-pad (one event after `resumed`, prompt line, HEAD:package.json lists it), (b) no request -> no event.
+Files changed: server/src/jobs/jobs.ts, server/src/http/jobsResumeRestorePackages.test.ts (new)
+Tests: G1 9 pass 0 fail; G2 26 pass; G3 19 pass; FreshRetry+planReplay+redReplay 20 pass; new file alone 3 pass; bun run typecheck clean.
+Red: with the flag forced false, (a) failed at expect(restoredAt).toBeGreaterThan(resumedAt): Received -1 (no packages_restored). (b) passed. See M63zzzzzr-T1-red.log.
+Setup-only edits to existing tests: none.
+Interpretations: stop's reset is async, so (a) does not assert package.json is bare before resume. G1 file importedPackages.test.ts does not exist; left out.
+Result: PASS

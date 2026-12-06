@@ -1,0 +1,16 @@
+# bundle check 2026-10-19T16:08:09Z
+$ curl -s --max-time 120 -H "expo-platform: ios" -H "Accept: application/expo+json" http://127.0.0.1:8081/
+{"id":"e854a59f-b7d1-4d6b-9cb0-1ad17c5364f5","createdAt":"2026-10-19T16:08:10.029Z","runtimeVersion":"exposdk:57.0.0","launchAsset":{"key":"bundle","contentType":"application/javascript","url":"http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable"},"assets":[],"metadata":{},"extra":{"eas":{"projectId":"68fa3c3c-82ba-4f81-8fea-e0cdff5c0fa5"},"expoClient":{"name":"Ken-GPT","slug":"phone-models","version":"0.1.0","s
+HTTP 200
+bundle url: http://127.0.0.1:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+$ curl -s --max-time 120 -o bundle <url> -w %{http_code} %{size_download}
+200 4029121
+grep -c 'A coding job is running':
+1
+A coding job is running
+grep -c 'Library step replacement':
+1
+Library step replacement
+grep -c 'KEN CODE':
+4
+KEN CODE

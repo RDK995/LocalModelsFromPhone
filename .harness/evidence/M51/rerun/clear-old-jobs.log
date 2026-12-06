@@ -1,0 +1,47 @@
+M51-T6: STOPPED before any server call (no HTTP requests made, nothing changed).
+server/src/jobs/jobs.ts:454 doc: "after a confirmation the worktree and branch are deleted"
+server/src/jobs/jobs.ts:469-476: accepts only interrupted, stopped, stuck(start_refused), or ready_for_sign_off/stuck with a worktree; else wrong_state 409.
+  Jobs 04 (waiting_for_you), 05, 06 (queued) would be refused with wrong_state.
+server/src/jobs/jobs.ts:500-503: removeJobWorktree + deleteJobBranch(project.folder, job.id, job.worktree.branch) -> would delete branch ken-code/c530a365-...
+Route: POST /v1/jobs/{id}/throw-away body {"confirm":true[, "confirm_reply":true]} (server/src/http/jobRoutes.ts:~284-300).
+Result: FAIL per packet rule (throw-away deletes the branch).
+
+## 2026-10-11 backup of 04 and cancel of 05/06 (owner decision: Copy it, then go)
+STOPPED at the guard; no branch created, no cancel sent (reads only, GET /v1/jobs/<id> with token redacted; git read commands).
+Live state differs from the packet:
+- 04 c530a365: state=stuck, stage=checking, worktree.branch ken-code/c530a365-... base_commit 41adcdb. That branch does NOT exist in m51-py (rev-parse fails).
+- 05 328ca322: state=waiting_for_you, stage=working, has a worktree; branch ken-code/328ca322-... exists at 0dd6383 ("ken-code: checks frozen"). cancel would 409 (has worktree).
+- 06 8f4b3b3c: state=queued, no worktree (cancel would be accepted).
+- m51-py: branches main (checked out, c187837) and ken-code/328ca322-... (0dd6383); git status clean.
+Cancel route: POST /v1/jobs/{id}/cancel, server/src/http/jobRoutes.ts:199-203; service jobs.ts:704-723 accepts clarifying/waiting_for_you/queued with no worktree; deletes nothing.
+
+## 2026-10-11 backup of 04 and cancel of 05/06 (owner decision: Copy it, then go) - corrected ids
+Route: POST /v1/jobs/{id}/cancel (server/src/http/jobRoutes.ts:199-203); service jobs.ts:704-723 accepts clarifying/waiting_for_you/queued with no worktree; sets thrown_away, deletes nothing.
+BEFORE (GET /v1/jobs/<id>, token redacted):
+- 04 328ca322: waiting_for_you / working / task_question, branch ken-code/328ca322-...
+- 05 8f4b3b3c: queued, no worktree
+- 06 db46920f: queued, no worktree
+m51-py: main checked out (c187837) + ken-code/328ca322-... 0dd6383; status porcelain empty; m51-run1/* absent.
+Backup: git -C ~/Projects/ken-code/m51-py branch m51-run1/04-py-farewell 0dd6383e5a6a09a006af9b43166d813dd531652c -> created.
+Cancel: curl --max-time 30 -X POST -H "Authorization: Bearer <REDACTED>" http://127.0.0.1:7789/v1/jobs/8f4b3b3c-6d08-4f99-a9f8-cdd3c970340a/cancel -> HTTP 200
+Cancel: same for db46920f-a200-4c45-8f3e-0b725100fe5f -> HTTP 200
+AFTER:
+- 04 328ca322: waiting_for_you / working / task_question (unchanged), branch ken-code/328ca322-...
+- 05 8f4b3b3c: thrown_away, no branch
+- 06 db46920f: thrown_away, no branch
+rev-parse m51-run1/04-py-farewell = 0dd6383e5a6a09a006af9b43166d813dd531652c
+rev-parse ken-code/328ca322-... = 0dd6383e5a6a09a006af9b43166d813dd531652c
+m51-py git status --porcelain empty; checked-out branch main (unchanged).
+Result: PASS
+
+## 2026-10-11 throw-away of 04 after the restart
+(token REDACTED)
+Before: job 328ca322-cb9f-480b-ad88-ae19750bd3bc state=interrupted; /v1/state operation idle, generation null.
+m51-py branches before: ken-code/328ca322-... 0dd6383; m51-run1/04-py-farewell 0dd6383; main* c187837. backup sha 0dd6383e5a6a09a006af9b43166d813dd531652c. status clean.
+Call: POST /v1/jobs/328ca322-cb9f-480b-ad88-ae19750bd3bc/throw-away {"confirm": true}, once.
+Response body (trimmed): state=thrown_away, waiting_for=null, updated_at 2026-10-11T21:36:54.034Z. HTTP status line was cut off by output truncation in my capture (not recorded); the body and the later GET confirm success.
+After: GET job -> state thrown_away. /v1/state: operation idle, generation null.
+GET /v1/jobs: db46920f thrown_away, 8f4b3b3c thrown_away, 328ca322 thrown_away, c530a365 stuck, f5400332 stuck, 4a1b75b1 stuck. No running/queued/waiting_for_you/interrupted job.
+m51-py branches after: m51-run1/04-py-farewell 0dd6383; main* c187837 (ken-code/328ca322-... branch deleted).
+rev-parse m51-run1/04-py-farewell = 0dd6383e5a6a09a006af9b43166d813dd531652c
+git status --porcelain: empty; checked-out branch main.

@@ -1,0 +1,12 @@
+# M63zza-T2 worker log; commit f15a82d8277689c2a020c6901c52a265707b1ed7
+## bun test src/jobs/loopGuards.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 21 expect() calls
+Ran 9 tests across 1 file. [7.00ms]
+bun test exit=0
+## bun run typecheck
+$ tsc --noEmit
+typecheck exit=0

@@ -1,0 +1,1727 @@
+{
+  "id": "a7e0b370-0d32-46b9-a8b8-a0e502e5e06c",
+  "project": "m51-ts",
+  "request": "Change greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-22T07:28:28.953Z",
+  "updated_at": "2026-10-22T07:30:41.428Z",
+  "questions": [
+    {
+      "text": "Which project structure or testing framework is used in m51-ts?",
+      "options": [
+        {
+          "label": "Jest with .ts test files",
+          "suggested": true
+        },
+        {
+          "label": "Mocha/Chai with .spec.ts files",
+          "suggested": false
+        },
+        {
+          "label": "Vitest with .test.ts files",
+          "suggested": false
+        },
+        {
+          "label": "No tests—just a simple script",
+          "suggested": false
+        }
+      ]
+    },
+    {
+      "text": "Is the 'greet' function in a specific file (e.g., `greet.ts`)?",
+      "options": [
+        {
+          "label": "Yes, in `src/greet.ts`",
+          "suggested": true
+        },
+        {
+          "label": "Yes, in `lib/greet.ts`",
+          "suggested": false
+        },
+        {
+          "label": "Yes, but in a different location",
+          "suggested": false
+        },
+        {
+          "label": "No, it's inline or elsewhere",
+          "suggested": false
+        }
+      ]
+    },
+    {
+      "text": "Are feature files (e.g., `.feature` files) present and must remain unchanged?",
+      "options": [
+        {
+          "label": "Yes, Cucumber-style Gherkin feature files exist",
+          "suggested": true
+        },
+        {
+          "label": "Yes, but they're in a non-standard location",
+          "suggested": false
+        },
+        {
+          "label": "No, only unit tests exist",
+          "suggested": false
+        },
+        {
+          "label": "Not applicable",
+          "suggested": false
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": 0,
+      "option": 0,
+      "at": "2026-10-22T07:28:38.980Z"
+    },
+    {
+      "question": 1,
+      "option": 0,
+      "at": "2026-10-22T07:28:38.980Z"
+    },
+    {
+      "question": 2,
+      "option": 0,
+      "at": "2026-10-22T07:28:38.980Z"
+    }
+  ],
+  "proposals": [],
+  "approved_scenarios": null,
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": null,
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "library_step_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The model gave no usable scenario proposal in 3 attempts.",
+    "failing_check": "scenario_proposal",
+    "output": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"the name Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}",
+    "steps_tried": [
+      "attempt 1: reply rejected - Scenario \"new\": the new step \"the name \"World\"\" matches the library step \"the name {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".",
+      "attempt 2: reply rejected - Scenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".",
+      "attempt 1: reply rejected - Scenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".",
+      "attempt 2: reply rejected - Scenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".",
+      "attempt 3: reply rejected - Scenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    ]
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-22T07:28:37.641Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 8686,
+      "outcome": "ok",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You help plan a coding job. Ask at most 3 multiple-choice questions, and only if they are genuinely needed to understand the request; otherwise ask none. Each question has 2 to 4 options and exactly one option marked \"suggested\": true. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "questions": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "suggested": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "suggested"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "options"
+                ]
+              }
+            }
+          },
+          "required": [
+            "questions"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"questions\": [\n    {\n      \"text\": \"Which project structure or testing framework is used in m51-ts?\",\n      \"options\": [\n        { \"label\": \"Jest with .ts test files\", \"suggested\": true },\n        { \"label\": \"Mocha/Chai with .spec.ts files\", \"suggested\": false },\n        { \"label\": \"Vitest with .test.ts files\", \"suggested\": false },\n        { \"label\": \"No tests—just a simple script\", \"suggested\": false }\n      ]\n    },\n    {\n      \"text\": \"Is the 'greet' function in a specific file (e.g., `greet.ts`)?\",\n      \"options\": [\n        { \"label\": \"Yes, in `src/greet.ts`\", \"suggested\": true },\n        { \"label\": \"Yes, in `lib/greet.ts`\", \"suggested\": false },\n        { \"label\": \"Yes, but in a different location\", \"suggested\": false },\n        { \"label\": \"No, it's inline or elsewhere\", \"suggested\": false }\n      ]\n    },\n    {\n      \"text\": \"Are feature files (e.g., `.feature` files) present and must remain unchanged?\",\n      \"options\": [\n        { \"label\": \"Yes, Cucumber-style Gherkin feature files exist\", \"suggested\": true },\n        { \"label\": \"Yes, but they're in a non-standard location\", \"suggested\": false },\n        { \"label\": \"No, only unit tests exist\", \"suggested\": false },\n        { \"label\": \"Not applicable\", \"suggested\": false }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1275,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-22T07:28:45.089Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6102,
+      "outcome": "invalid",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name \\\"World\\\"\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"the name \\\"Ken\\\"\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 639,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"new\": the new step \"the name \"World\"\" matches the library step \"the name {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:28:50.316Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 5225,
+      "outcome": "invalid",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name \\\"World\\\"\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"the name \\\"Ken\\\"\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous answer was rejected. What went wrong:\nScenario \"new\": the new step \"the name \"World\"\" matches the library step \"the name {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"I say hello to World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"the greeting result is returned\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"I say hello to Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"the greeting result is returned\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 681,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:28:56.911Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6592,
+      "outcome": "ok",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"I say hello to World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"the greeting result is returned\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"I say hello to Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"the greeting result is returned\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous answer was rejected. What went wrong:\nScenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"I say hello to World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I call greet with World\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"I say hello to Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I call greet with Ken\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 659,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-22T07:29:58.354Z",
+      "step": "scenario_review",
+      "model": "qwen3.8:27b",
+      "duration_ms": 61439,
+      "outcome": "ok",
+      "request": {
+        "model": "qwen3.8:27b",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. A step marked \"(new)\" may not use the words of an existing library step, so never suggest wording for a new step that matches a library step; suggest a different wording instead. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: Change greet to say Hi instead of Hello\n\nScenario: new (new)\n  Given I say hello to World (new)\n  When I call greet with World (new)\n  Then greet returns \"Hi, World!\" (new)\n\nScenario: keeps_working (keeps working)\n  Given I say hello to Ken (new)\n  When I call greet with Ken (new)\n  Then greet returns \"Hi, Ken!\" (new)\n\n\nThe project's existing step library:\n- \"the name {string}\"\n- \"I greet them\"\n- \"the greeting is {string}\""
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "scenario",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "verdict",
+            "reasons"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 2048,
+          "temperature": 0,
+          "seed": 78
+        },
+        "think": false
+      },
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"keeps_working\",\n      \"reason\": \"The label 'keeps_working' is incorrect. The owner requested changing 'Hello' to 'Hi', so the behavior where greet returns 'Hi, Ken!' is new behavior added by this job, not existing behavior. It should be labeled 'new'. Additionally, the existing step library contains steps like 'the name {string}', 'I greet them', and 'the greeting is {string}', which suggest the existing tests likely use these steps. The proposal introduces entirely new steps ('I say hello to...', 'I call greet with...') for a 'keeps_working' scenario, which contradicts the requirement that existing tests/features must keep passing exactly as they are (implying the existing steps should be used or at least the behavior described by existing steps is what is being preserved, but here the expected output 'Hi, Ken!' is the *new* output, so the scenario is testing the new behavior, not the old one which would have been 'Hello, Ken!'). If the intent is to show that the function still works for other names, it is still testing the *new* 'Hi' behavior. If the intent was to show the *old* behavior still works, the Then should be 'Hello, Ken!', but that contradicts the request to change it to 'Hi'. Given the request is to change the output, any scenario expecting 'Hi' is testing the new behavior.\"\n    },\n    {\n      \"scenario\": \"new\",\n      \"reason\": \"The steps 'Given I say hello to World' and 'When I call greet with World' are awkward and potentially hold implementation details or are not plain sentences describing the state/action clearly in the context of the step library. More critically, the step library has 'the name {string}' and 'I greet them'. The proposal uses 'I call greet with World' which is a direct function call description, whereas the library uses 'I greet them'. While new steps are allowed, the 'keeps_working' scenario is the primary failure point due to the label mismatch described above.\"\n    }\n  ]\n}",
+      "reply_chars": 2007,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-22T07:30:28.481Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 30122,
+      "outcome": "invalid",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"I say hello to World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I call greet with World\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"I say hello to Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I call greet with Ken\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous answer was rejected. What went wrong:\nA reviewer read your proposal and sent it back. Fix every point and answer again:\n- keeps_working: The label 'keeps_working' is incorrect. The owner requested changing 'Hello' to 'Hi', so the behavior where greet returns 'Hi, Ken!' is new behavior added by this job, not existing behavior. It should be labeled 'new'. Additionally, the existing step library contains steps like 'the name {string}', 'I greet them', and 'the greeting is {string}', which suggest the existing tests likely use these steps. The proposal introduces entirely new steps ('I say hello to...', 'I call greet with...') for a 'keeps_working' scenario, which contradicts the requirement that existing tests/features must keep passing exactly as they are (implying the existing steps should be used or at least the behavior described by existing steps is what is being preserved, but here the expected output 'Hi, Ken!' is the *new* output, so the scenario is testing the new behavior, not the old one which would have been 'Hello, Ken!'). If the intent is to show that the function still works for other names, it is still testing the *new* 'Hi' behavior. If the intent was to show the *old* behavior still works, the Then should be 'Hello, Ken!', but that contradicts the request to change it to 'Hi'. Given the request is to change the output, any scenario expecting 'Hi' is testing the new behavior.\n- new: The steps 'Given I say hello to World' and 'When I call greet with World' are awkward and potentially hold implementation details or are not plain sentences describing the state/action clearly in the context of the step library. More critically, the step library has 'the name {string}' and 'I greet them'. The proposal uses 'I call greet with World' which is a direct function call description, whereas the library uses 'I greet them'. While new steps are allowed, the 'keeps_working' scenario is the primary failure point due to the label mismatch described above.\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 347,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:30:35.111Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6625,
+      "outcome": "invalid",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous answer was rejected. What went wrong:\nThis check takes precedence over any earlier reviewer advice:\nScenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I run the greet function with World\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"the name Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I run the greet function with Ken\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 675,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:30:41.428Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6312,
+      "outcome": "invalid",
+      "request": {
+        "model": "qwen3-coder-next:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: m51-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: Which project structure or testing framework is used in m51-ts?\nA: Jest with .ts test files\n\nQ: Is the 'greet' function in a specific file (e.g., `greet.ts`)?\nA: Yes, in `src/greet.ts`\n\nQ: Are feature files (e.g., `.feature` files) present and must remain unchanged?\nA: Yes, Cucumber-style Gherkin feature files exist\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I run the greet function with World\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"the name Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I run the greet function with Ken\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"the greeting is \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous answer was rejected. What went wrong:\nA reviewer also objected to your earlier version:\n- new: The steps 'Given I say hello to World' and 'When I call greet with World' are awkward and potentially hold implementation details or are not plain sentences describing the state/action clearly in the context of the step library. More critically, the step library has 'the name {string}' and 'I greet them'. The proposal uses 'I call greet with World' which is a direct function call description, whereas the library uses 'I greet them'. While new steps are allowed, the 'keeps_working' scenario is the primary failure point due to the label mismatch described above.\n\nThis check takes precedence over any earlier reviewer advice:\nScenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\".\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Change greet to say Hi instead of Hello\",\n  \"scenarios\": [\n    {\n      \"name\": \"new\",\n      \"label\": \"new\",\n      \"given\": [\n        { \"new_step\": \"the name World\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, World!\\\"\" }\n      ]\n    },\n    {\n      \"name\": \"keeps_working\",\n      \"label\": \"keeps_working\",\n      \"given\": [\n        { \"new_step\": \"the name Ken\" }\n      ],\n      \"when\": [\n        { \"new_step\": \"I greet them\" }\n      ],\n      \"then\": [\n        { \"new_step\": \"greet returns \\\"Hi, Ken!\\\"\" }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 627,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-22T07:28:28.953Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-22T07:28:37.641Z",
+      "kind": "questions_asked",
+      "detail": "3 question(s)"
+    },
+    {
+      "at": "2026-10-22T07:28:38.980Z",
+      "kind": "answered"
+    },
+    {
+      "at": "2026-10-22T07:28:45.089Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 1: Scenario \"new\": the new step \"the name \"World\"\" matches the library step \"the name {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:28:50.316Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 2: Scenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:29:58.357Z",
+      "kind": "scenario_review",
+      "detail": "review 1: failed\nkeeps_working: The label 'keeps_working' is incorrect. The owner requested changing 'Hello' to 'Hi', so the behavior where greet returns 'Hi, Ken!' is new behavior added by this job, not existing behavior. It should be labeled 'new'. Additionally, the existing step library contains steps like 'the name {string}', 'I greet them', and 'the greeting is {string}', which suggest the existing tests likely use these steps. The proposal introduces entirely new steps ('I say hello to...', 'I call greet with...') for a 'keeps_working' scenario, which contradicts the requirement that existing tests/features must keep passing exactly as they are (implying the existing steps should be used or at least the behavior described by existing steps is what is being preserved, but here the expected output 'Hi, Ken!' is the *new* output, so the scenario is testing the new behavior, not the old one which would have been 'Hello, Ken!'). If the intent is to show that the function still works for other names, it is still testing the *new* 'Hi' behavior. If the intent was to show the *old* behavior still works, the Then should be 'Hello, Ken!', but that contradicts the request to change it to 'Hi'. Given the request is to change the output, any scenario expecting 'Hi' is testing the new behavior.\nnew: The steps 'Given I say hello to World' and 'When I call greet with World' are awkward and potentially hold implementation details or are not plain sentences describing the state/action clearly in the context of the step library. More critically, the step library has 'the name {string}' and 'I greet them'. The proposal uses 'I call greet with World' which is a direct function call description, whereas the library uses 'I greet them'. While new steps are allowed, the 'keeps_working' scenario is the primary failure point due to the label mismatch described above."
+    },
+    {
+      "at": "2026-10-22T07:30:28.481Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 1: Scenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:30:35.111Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 2: Scenario \"new\": the new step \"the greeting is \"Hi, World!\"\" matches the library step \"the greeting is {string}\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:30:41.428Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 3: Scenario \"new\": the new step \"I greet them\" matches the library step \"I greet them\". A step marked new must be worded as your own new step, not a library step: word your new step differently so no library step matches it, for example greet returns \"Hello, friend!\"."
+    },
+    {
+      "at": "2026-10-22T07:30:41.428Z",
+      "kind": "stuck",
+      "detail": "The model gave no usable scenario proposal in 3 attempts."
+    }
+  ],
+  "setup_ms": 131131
+}

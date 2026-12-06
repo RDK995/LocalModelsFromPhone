@@ -1,0 +1,11 @@
+commit: 46ce769c337137e645d1586433f6b41c7c704f0d
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureReplanChecks.test.ts src/http/featurePlanChecks.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts && bun run typecheck
+started: Wed 28 Oct 2026 13:27:02 GMT
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 241 expect() calls
+Ran 24 tests across 4 files. [43.55s]
+$ tsc --noEmit
+EXIT STATUS: 0

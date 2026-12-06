@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-10T09-15-42-004Z-3eoj75__a8596e68__t0-a1",
+  "run_id": "2026-11-10T09-15-42-004Z-3eoj75",
+  "job_id": "a8596e68-3251-429f-9d78-95a039e21d36",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-10T09:33:01.155Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/main.test.tsx",
+  "text": "import { describe, it, expect } from 'bun:test';\nimport * as fs from 'fs';\n\ndescribe('main entry point', () => {\n  it('should import react and render a heading', () => {\n    // We check that the file exists and contains ReactDOM.createRoot\n    const content = fs.readFileSync('src/main.tsx', 'utf-8');\n    expect(content).toContain('createRoot');\n    expect(content).toContain('Heading');\n  });\n});\n",
+  "task_files": [
+    "src/main.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "index.html": 2,
+    "package.json": 3,
+    "src/App.css": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-a8596e68-3251-429f-9d78-95a039e21d36.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

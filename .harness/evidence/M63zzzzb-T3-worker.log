@@ -1,0 +1,18 @@
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 2022 expect() calls
+Ran 19 tests across 3 files. [14.34s]
+TEST_EXIT=0
+$ tsc --noEmit
+src/http/jobsRedOutOfTaskWarning.test.ts(103,25): error TS7006: Parameter 'd' implicitly has an 'any' type.
+src/http/jobsRedOutOfTaskWarning.test.ts(139,7): error TS2353: Object literal may only specify known properties, and 'laterJobRequests' does not exist in type 'JobModelOptions'.
+src/http/jobsRedOutOfTaskWarning.test.ts(139,47): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/http/jobsRedOutOfTaskWarning.test.ts(139,51): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/jobs/redOutOfTaskCertain.test.ts(167,10): error TS2305: Module '"./redTestShape"' has no exported member 'laterJobFileOwners'.
+src/jobs/redOutOfTaskCertain.test.ts(214,47): error TS2353: Object literal may only specify known properties, and 'outOfTask' does not exist in type '{ worktree: string; testFile: string; unitTestCommand: string; commands: ProjectCommands; language: AllowListLanguage; lintFile: string; timeoutMs?: number | undefined; taskFiles?: readonly string[] | undefined; fileOwners?: ReadonlyMap<...> | undefined; serverFiles?: readonly string[] | undefined; }'.
+src/jobs/redOutOfTaskCertain.test.ts(216,14): error TS2339: Property 'outOfTaskWarnings' does not exist on type 'RedResult'.
+src/jobs/redOutOfTaskCertain.test.ts(220,47): error TS2353: Object literal may only specify known properties, and 'outOfTask' does not exist in type '{ worktree: string; testFile: string; unitTestCommand: string; commands: ProjectCommands; language: AllowListLanguage; lintFile: string; timeoutMs?: number | undefined; taskFiles?: readonly string[] | undefined; fileOwners?: ReadonlyMap<...> | undefined; serverFiles?: readonly string[] | undefined; }'.
+src/jobs/redOutOfTaskCertain.test.ts(228,14): error TS2339: Property 'outOfTaskWarnings' does not exist on type 'RedResult'.
+TYPECHECK_EXIT=2

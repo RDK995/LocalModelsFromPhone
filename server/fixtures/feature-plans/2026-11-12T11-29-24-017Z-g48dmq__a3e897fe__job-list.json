@@ -1,0 +1,23 @@
+{
+  "too_big": false,
+  "title": "Word count function with Cucumber tests",
+  "jobs": [
+    {
+      "title": "Create the wordCount function",
+      "request": "Add a new file src/wordCount.ts that exports a function wordCount(text: string): number. It splits the input on any run of whitespace (spaces, tabs, newlines) and returns the number of resulting non-empty tokens. Empty string or whitespace-only input should return 0. No UI, just the pure function.",
+      "builds_on": []
+    },
+    {
+      "title": "Write the Cucumber feature file",
+      "request": "Add a new file features/word-count.feature with a feature titled 'Word count'. It should contain four scenarios: (1) a basic sentence with 5 words returns 5, (2) an empty string returns 0, (3) a string with multiple consecutive spaces between words still counts correctly, (4) a string mixing tabs and newlines counts correctly. Use Given/When/Then phrasing like 'Given the text is …' / 'When I count the words' / 'Then the count is …'.",
+      "builds_on": []
+    },
+    {
+      "title": "Add step definitions for the word-count feature",
+      "request": "Add a new file features/steps/word-count.steps.ts that defines the Cucumber steps (Given the text is, When I count the words, Then the count is) and wires them to the wordCount function from src/wordCount.ts. Import the function, store the text in a local variable per scenario, and assert the returned number matches the expected count.",
+      "builds_on": [
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-21T01-13-46-154Z-lfw7h0__338492ba__t0-a1",
+  "run_id": "2026-11-21T01-13-46-154Z-lfw7h0",
+  "job_id": "338492ba-9d9e-4e3b-8087-b8d486553acd",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-21T01:43:09.317Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App includes a text input\", () => {\n  const { container } = render(<App />);\n  const input = container.querySelector(\"input[type='text']\");\n  expect(input).not.toBeNull();\n});\n\ntest(\"App includes an Add button\", () => {\n  const { getByRole } = render(<App />);\n  const button = getByRole(\"button\", { name: /add/i });\n  expect(button).toBeTruthy();\n});\n\ntest(\"App includes a list container\", () => {\n  const { container } = render(<App />);\n  const list = container.querySelector(\"ul, ol\");\n  expect(list).not.toBeNull();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "index.html",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-338492ba-9d9e-4e3b-8087-b8d486553acd.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

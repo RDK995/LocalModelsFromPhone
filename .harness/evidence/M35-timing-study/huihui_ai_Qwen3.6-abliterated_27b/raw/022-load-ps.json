@@ -1,0 +1,50 @@
+{
+  "label": "load-ps",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": [
+      {
+        "name": "huihui_ai/Qwen3.6-abliterated:27b",
+        "model": "huihui_ai/Qwen3.6-abliterated:27b",
+        "size": 17711780330,
+        "digest": "418838acbea7dad6eca43e2f74519307235e62b584e08ab7a6e7d6916cff7507",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "27.8B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2319-01-18T09:23:54.367427807Z",
+        "size_vram": 17711780330,
+        "context_length": 40960
+      },
+      {
+        "name": "qwen3.5:35b-a3b",
+        "model": "qwen3.5:35b-a3b",
+        "size": 26741298952,
+        "digest": "3460ffeede5453ead027dbd2f821b12ad0aa3de54630971993babdb2165221f7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35moe",
+          "families": [
+            "qwen35moe"
+          ],
+          "parameter_size": "36.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2319-01-18T08:44:59.268151807Z",
+        "size_vram": 26741298952,
+        "context_length": 262144
+      }
+    ]
+  },
+  "status": 200,
+  "wall_ms": 1,
+  "started_at": "2026-10-08T09:36:37.514Z"
+}

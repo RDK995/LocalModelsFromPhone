@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzj",
+  "phone_update": "The list screen test got stuck because an earlier step locked a check saying each list item must read exactly its name, so the planned Delete button inside each item always broke it. The server will now loosen that kind of check to \"contains the name\" as soon as it is written. If an older locked check runs into a planned button later, the server loosens it by itself instead of asking a model or offering answers that cannot help. The same test runs again once this is built.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

@@ -1,0 +1,41 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/taskChecksWholeSuite.test.ts:
+65 | describe("M63zzzzzzm-AC4: the green unit check also runs the whole project's tests for a screen-drawing test", () => {
+66 |   it("a test that passes alone but fails in the whole run fails the same unit check, with the whole-suite output", async () => {
+67 |     const dir = screens();
+68 |     expect(setDomTestPreload(dir).kind).toBe("set");
+69 |     const { result, units } = await check(dir, "src/C.test.tsx");
+70 |     expect(result.ok).toBe(false);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/taskChecksWholeSuite.test.ts:70:23)
+(fail) M63zzzzzzm-AC4: the green unit check also runs the whole project's tests for a screen-drawing test > a test that passes alone but fails in the whole run fails the same unit check, with the whole-suite output [182.82ms]
+85 |     const dir = screens();
+86 |     expect(setDomTestPreload(dir).kind).toBe("set");
+87 |     expect(setRtlCleanupPreload(dir).kind).toBe("set");
+88 |     const { result, units } = await check(dir, "src/C.test.tsx");
+89 |     expect(result.ok).toBe(true);
+90 |     expect(units.map((u) => u.exit_status)).toEqual([0, 0]);
+                                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,2 @@
+    0,
+-   0,
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/taskChecksWholeSuite.test.ts:90:45)
+(fail) M63zzzzzzm-AC4: the green unit check also runs the whole project's tests for a screen-drawing test > with the cleanup preload the same call passes, with both unit runs recorded [155.32ms]
+
+ 2 pass
+ 2 fail
+ 12 expect() calls
+Ran 4 tests across 1 file. [693.00ms]

@@ -1,0 +1,31 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/jobActionsServed.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'stuckFeatureJobLink' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/jobsScreen.ts'.
+-------------------------------
+
+
+src/app-routing/jobStuckFeatureLink.structure.test.ts:
+ 5 | 
+ 6 | const s = readFileSync(join(import.meta.dir, "..", "app/job/[id].tsx"), "utf8");
+ 7 | 
+ 8 | describe("job/[id].tsx stuck feature job", () => {
+ 9 |   it("renders the line and a link that opens the feature", () => {
+10 |     expect(s.includes("stuckFeatureJobLink(")).toBe(true);
+                                                    ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/jobStuckFeatureLink.structure.test.ts:10:48)
+(fail) job/[id].tsx stuck feature job > renders the line and a link that opens the feature [0.15ms]
+
+ 1 pass
+ 2 fail
+ 1 error
+ 3 expect() calls
+Ran 3 tests across 2 files. [13.00ms]

@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-15T19-21-56-320Z-7hzfx9__e5d423bb__t0-a1",
+  "run_id": "2026-11-15T19-21-56-320Z-7hzfx9",
+  "job_id": "e5d423bb-7f2a-40b4-8e02-09b3adc0e24f",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-15T17:22:37.095Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { existsSync, readFileSync } from \"node:fs\";\n\nconst htmlPath = \"src/index.html\";\n\nfunction readHtml(): string {\n  expect(existsSync(htmlPath)).toBe(true, \"src/index.html should exist\");\n  return readFileSync(htmlPath, \"utf8\");\n}\n\ndescribe(\"src/index.html\", () => {\n  test(\"has a header element\", () => {\n    const html = readHtml();\n    expect(/<header[\\s>]/i.test(html)).toBe(true, \"should contain a <header> element\");\n  });\n\n  test(\"has a text input element\", () => {\n    const html = readHtml();\n    expect(/<input[^>]*type=[\"']?text/i.test(html)).toBe(true, \"should contain a <input type='text'> element\");\n  });\n\n  test(\"has a button element\", () => {\n    const html = readHtml();\n    expect(/<button[\\s>]/i.test(html)).toBe(true, \"should contain a <button> element\");\n  });\n\n  test(\"has a success message container with id success-message\", () => {\n    const html = readHtml();\n    expect(/<div[^>]*id=[\"']?success-message/i.test(html)).toBe(true, \"should contain a <div id='success-message'> element\");\n  });\n});\n",
+  "task_files": [
+    "src/index.html",
+    "package.json",
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-e5d423bb-7f2a-40b4-8e02-09b3adc0e24f.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/index.test.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

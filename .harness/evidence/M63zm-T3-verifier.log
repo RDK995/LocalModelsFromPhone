@@ -1,0 +1,45 @@
+VERIFIER LOG M63zm-T3 (diagnosis of live Run 1)
+commit at verification: 0f4335fe4cd196de44e9e79888b78bc09c1d95aa
+tracked changes vs HEAD (git diff --name-only HEAD): none
+staged changes: none
+
+== 1. Packet Tests ==
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n '^## ' .harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/diagnosis.md
+exit status: 0
+output:
+3:## Where it went wrong
+23:## Why
+50:## Proposed fix
+(the file also has one title line "1:# Diagnosis: Run 1 (e2e-front-end-screen), job 1 ran out of setup time after two full rounds of rejected checks", allowed by AC1; no other heading lines; file is 61 lines)
+
+== 2. Job-file spot checks (jobs/291c76df-659d-4038-ba56-46f83f84a757.json) ==
+- setup_ms 1813809; stuck.output "Setup took longer than 30 minutes, during the step-definition review."; created_at 14:52:14.392Z; stuck event 15:22:31.426Z; wall 1817.034 s; excluded 3.225 s -> diagnosis figures CONFIRMED
+- model_calls: 29 calls; per step: questions 1 (0.47 min), proposal 8 (4.42), scenario_review 8 (6.05), step_definitions 7 (8.59), step_definition_review 5 (5.35); total 24.88 min -> CONFIRMED
+- model_calls[28] at 15:22:31.426Z step_definition_review reply '{"verdict": "pass", "reasons": []}' -> CONFIRMED
+- events: scenario_review fails 14:53:34, 14:55:15, 14:56:44, 14:57:54 (round 1) and 15:12:56, 15:14:13, 15:15:31, 15:17:07 (round 2); approved 14:57:56.386Z and 15:17:09.389Z; checks_sent_back_untestable 15:11:51.612Z -> CONFIRMED
+- proposals[0]: decision approved 14:57:56.386Z; review_objection reason "dev server starts and serves index.html with React and Tailwind" with "untestable": true; the scenario text is in proposals[0].feature -> CONFIRMED
+- proposals[0].untestable_sent_back present (15:11:51.612Z); approved_scenarios (round 2) does not contain the dev-server scenario -> CONFIRMED
+- real-server.jsonl: 152 lines, method counts {'GET': 152} -> CONFIRMED
+- runner.log:1 "2026-11-06T14:44:04.681Z the owner's real server is idle; starting the run (it was never busy)" -> CONFIRMED
+- report.md:14 "questions: 418.8 s" -> CONFIRMED
+- model_calls[4] (scenario_review) request has no "feature check" text (checked lowercased) -> CONFIRMED
+
+== 3. Code line spot checks ==
+- server/src/jobs/jobs.ts:3570-3576: checkNames.has(r.scenario) gate for untestable send-back (lines 3572-3575) -> CONFIRMED
+- jobs.ts:3594-3606: when round >= MAX_REVIEW_REWRITES, objection = { reasons } and proposal continues (3594 branch, 3606 objection assignment) -> CONFIRMED
+- jobs.ts:646-682: resumeSetupClock, pauseSetupClock, setupTimeUsedUp, setupLimitPassed -> CONFIRMED
+- jobs.ts:3786: if (this.setupLimitPassed(job, SETUP_STAGE.stepDefinitionReview)) return null; -> CONFIRMED
+- jobs.ts:3636-3637: waiting_for = "approval"; this.pauseSetupClock(job) -> CONFIRMED
+- jobs.ts:1532: if (!rewriting) this.resumeSetupClock(job.id) -> CONFIRMED
+- jobs.ts:2061-2064: sendBackUntestable when attempt === MAX and !usedUntestableSendBack -> CONFIRMED
+- jobs.ts:3897, 3902-3903: reason (3) implementation detail; reason (7) with untestable flag -> CONFIRMED
+- server/scripts/e2e-runner.ts:368-374: approves when waiting_for === "approval", no content check -> CONFIRMED
+- server/src/jobs/featureHandoff.ts:34-35: FEATURE_CHECKS_LEAD "already included in your proposal exactly as approved ... do not write them again" -> CONFIRMED
+- server/src/jobs/jobModel.ts:66: MAX_SETUP_MS = 30 * 60 * 1000 -> CONFIRMED
+- server/src/jobs/provableCheckRule.ts:5-7: no server/browser/network rule -> CONFIRMED
+- server/src/jobs/reviewExamples.ts:7-13: worked examples are app-behaviour examples, none about config files -> CONFIRMED (observed; examples 1-2 read)
+
+== 4. Changed-file check ==
+- allowed: .harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/diagnosis.md (exists, untracked)
+- excluded (.harness/): .harness/evidence/M63zm-T3-worker.log, .harness/evidence/M63zm-T3-verifier.log, other files in the run folder
+- outside allowed list, untracked, present in the session-start git status before this task: reports/M51 series audit.md, reports/Model roles and upgrade options.md, research_notes/Model roles and upgrade options/ (4 files). Not inspected; not attributable to this task by me.

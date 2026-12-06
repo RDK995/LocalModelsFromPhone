@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-07-add-else-branch",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Add an `else if` branch to `grade` so scores of 70 or more return \"C\" before falling through to \"F\".\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function grade(score: number): string {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 80) {\n    return \"B\";\n  }\n  return \"F\";\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:35b-a3b",
+    "created_at": "2026-10-08T08:44:08.53771Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function grade(score: number): string {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 80) {\n    return \"B\";\n  }\n  return \"F\";\n}\n=======\nexport function grade(score: number): string {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 80) {\n    return \"B\";\n  } else if (score >= 70) {\n    return \"C\";\n  }\n  return \"F\";\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2926827000,
+    "load_duration": 225051125,
+    "prompt_eval_count": 149,
+    "prompt_eval_duration": 373537000,
+    "eval_count": 141,
+    "eval_duration": 2322516000
+  },
+  "status": 200,
+  "wall_ms": 2928,
+  "started_at": "2026-10-08T08:44:05.610Z"
+}

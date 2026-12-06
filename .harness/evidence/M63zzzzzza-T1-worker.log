@@ -1,0 +1,12 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKit.test.ts:
+saved e2e-word-count feature plans checked: 15
+
+ 18 pass
+ 0 fail
+ 62 expect() calls
+Ran 18 tests across 1 file. [34.00ms]
+$ tsc --noEmit
+src/jobs/screenKitLay.test.ts(5,57): error TS2307: Cannot find module './screenKitLay' or its corresponding type declarations.
+src/jobs/screenKitLay.test.ts(169,26): error TS7006: Parameter 'f' implicitly has an 'any' type.

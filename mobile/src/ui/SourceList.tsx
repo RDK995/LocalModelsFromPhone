@@ -9,6 +9,7 @@ import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { IconCache } from "@/store/iconCache";
 import { SourceLogo } from "./SourceLogo";
+import { useLook } from "./useLook";
 import {
   initialSourcesExpanded,
   sourceListEntries,
@@ -26,6 +27,8 @@ export function SourceList({
   iconCache: IconCache;
   onOpenSource: (url: string) => void;
 }) {
+  const look = useLook();
+  const font = { fontFamily: look.fontFamily };
   const [expanded, setExpanded] = useState(initialSourcesExpanded);
   if (!sources || sources.length === 0) return null;
 
@@ -37,7 +40,9 @@ export function SourceList({
         onPress={() => setExpanded(toggleSourcesExpanded)}
       >
         <Text style={styles.heading}>
-          {sourceListHeader(sources)} {expanded ? "▲" : "▼"}
+          <Text style={[font, { color: look.textHeading }]}>
+            {sourceListHeader(sources)} {expanded ? "▲" : "▼"}
+          </Text>
         </Text>
       </TouchableOpacity>
       {expanded &&
@@ -56,9 +61,9 @@ export function SourceList({
                 onOpen={onOpenSource}
               />
             ) : (
-              <Text>{"\u{1F310}"}</Text>
+              <Text style={font}>{"\u{1F310}"}</Text>
             )}
-            <Text style={styles.title} numberOfLines={2}>
+            <Text style={[styles.title, font, { color: look.accent }]} numberOfLines={2}>
               {entry.title}
             </Text>
           </TouchableOpacity>
@@ -69,7 +74,7 @@ export function SourceList({
 
 const styles = StyleSheet.create({
   container: { marginTop: 8, gap: 6 },
-  heading: { fontSize: 12, fontWeight: "bold", color: "#555" },
+  heading: { fontSize: 12, fontWeight: "bold" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  title: { flexShrink: 1, fontSize: 13, color: "#007AFF" },
+  title: { flexShrink: 1, fontSize: 13 },
 });

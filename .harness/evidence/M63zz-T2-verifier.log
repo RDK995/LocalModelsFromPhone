@@ -1,0 +1,15 @@
+commit: 9c686d58a0585bc63facd3d722d33267abac1284
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/stepDefinitions.test.ts src/http/jobsRedGate.test.ts && bun run typecheck
+--- bun test (json event lines filtered) ---
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGate.test.ts:
+
+ 67 pass
+ 0 fail
+ 303 expect() calls
+Ran 67 tests across 2 files. [76.76s]
+bun test exit: 0
+--- bun run typecheck ---
+$ tsc --noEmit
+typecheck exit: 0

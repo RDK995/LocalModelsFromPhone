@@ -1,0 +1,20 @@
+COMMIT: e60758cdd49f400f5b6ad49a19f084312d74c3de
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/keyboardHandling.test.ts src/ui/projectsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/screenLook.test.ts src/ui/look.test.ts src/ui/headerMenu.test.ts src/ui/headerMenuWiring.test.ts && bun test && bun run typecheck && bunx eslint src/app/projects.tsx src/app/jobs.tsx src/app-routing/keyboardHandling.test.ts --max-warnings 0
+bun test v1.4.0 (1381054db)
+
+ 130 pass
+ 0 fail
+ 1433 expect() calls
+Ran 130 tests across 7 files. [24.00ms]
+FOCUSED_EXIT=0
+bun test v1.4.0 (1381054db)
+
+ 1023 pass
+ 0 fail
+ 15416 expect() calls
+Ran 1023 tests across 65 files. [2.85s]
+FULL_EXIT=0
+$ tsc --noEmit
+TYPECHECK_EXIT=0
+ESLINT_EXIT=0
+CHAIN_EXIT=0

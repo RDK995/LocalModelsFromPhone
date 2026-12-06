@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-07-add-else-branch",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Add an `else if` branch to `grade` so scores of 70 or more return \"C\" before falling through to \"F\".\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function grade(score: number): string {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 80) {\n    return \"B\";\n  }\n  return \"F\";\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.8:27b",
+    "created_at": "2026-10-08T08:25:32.754392Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function grade(score: number): string {\n  if (score >= 90) {\n    return \"A\";\n  } else if (score >= 80) {\n    return \"B\";\n  } else if (score >= 70) {\n    return \"C\";\n  }\n  return \"F\";\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5165488209,
+    "load_duration": 185300250,
+    "prompt_eval_count": 122,
+    "prompt_eval_duration": 1195293000,
+    "eval_count": 76,
+    "eval_duration": 3766602000
+  },
+  "status": 200,
+  "wall_ms": 5166,
+  "started_at": "2026-10-08T08:25:27.588Z"
+}

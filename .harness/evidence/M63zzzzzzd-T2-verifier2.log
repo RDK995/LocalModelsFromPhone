@@ -1,0 +1,28 @@
+VERIFY M63zzzzzzd-T2 (verifier2)
+Commit: a986032827408efde969a812c79ff30c7963c3a8
+Date: 2026-11-16T16:04:39Z
+
+=== Command 1 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsOffLimitsAllow.test.ts src/http/jobsOffLimitsDecision.test.ts src/jobs/offLimitsDecision.test.ts src/http/jobsRedDisputeReview.test.ts src/http/jobsGuards.test.ts
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 251 expect() calls
+Ran 35 tests across 5 files. [114.06s]
+EXIT STATUS: 0
+
+=== Command 2 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsOffLimitsBlock.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedGreen.test.ts src/http/jobsTsconfigDom.test.ts
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 329 expect() calls
+Ran 39 tests across 5 files. [222.79s]
+EXIT STATUS: 0
+
+=== Command 3 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+EXIT STATUS: 0

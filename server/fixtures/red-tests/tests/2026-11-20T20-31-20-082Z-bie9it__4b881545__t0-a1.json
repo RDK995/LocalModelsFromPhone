@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-20T20-31-20-082Z-bie9it__4b881545__t0-a1",
+  "run_id": "2026-11-20T20-31-20-082Z-bie9it",
+  "job_id": "4b881545-d1bc-488a-a4b1-16928aa6ebfe",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T20:57:57.453Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/Screen.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport { Screen } from \"./Screen\";\n\ntest(\"Screen renders a header, a text input and a submit button\", () => {\n  render(<Screen />);\n\n  const header = screen.getByRole(\"heading\");\n  expect(header).toBeTruthy();\n\n  const input = screen.getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n\n  const button = screen.getByRole(\"button\", { name: /submit/i });\n  expect(button).toBeTruthy();\n});\n",
+  "task_files": [
+    "src/Screen.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-4b881545-d1bc-488a-a4b1-16928aa6ebfe.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

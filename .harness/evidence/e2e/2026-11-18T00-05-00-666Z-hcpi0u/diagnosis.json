@@ -1,0 +1,8 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "final_checks",
+  "fix_kind": "code",
+  "why_not_code": "",
+  "phone_update": "The list screen run stopped on its first job, the single list row. The row's own tests passed when run alone, but failed when the whole project's tests ran together at the end. The test setup does not clear the page between tests, so earlier rows were still on screen and the test found several remove buttons instead of one. This is a gap in the build system's test setup, not a mistake by the model, and a setup change that clears the page after every test should fix it."
+}

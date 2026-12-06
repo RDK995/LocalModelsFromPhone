@@ -1,0 +1,71 @@
+# M63zzzzzzz-T3 verifier evidence
+commit: c3eefafeac394ca34fc76e1e24fbe878134b2341 (working tree uncommitted)
+
+## Run 1
+commit: c3eefafeac394ca34fc76e1e24fbe878134b2341
+command: cd server && bun test ./src/http/jobsLockedSameFailureAny.test.ts ./src/http/jobsLockedSameFailure.test.ts ./src/http/jobsTaskQuestionOptions.test.ts
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 58 expect() calls
+Ran 13 tests across 3 files. [32.30s]
+exit status: 0
+
+## Run 2 (typecheck, then replays)
+commit: c3eefafeac394ca34fc76e1e24fbe878134b2341
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 301, 256 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 106 of 110, fake turned down 6 of 6, unlabelled accepted 71 of 98, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [323.00ms]
+exit status: 0
+
+## RED (scratch copy with pre-task jobs.ts)
+RED check: copy of server/ with jobs.ts from c3eefafe (pre-task)
+command: bun test ./src/http/jobsLockedSameFailureAny.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLockedSameFailureAny.test.ts:
+155 |       removeShout, // attempt 3: no file again (A)
+156 |     );
+157 |     expect((await api.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+158 |     const job = await waitUntil(api, id, (j) => j.state === "stuck" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "the stop or the question");
+159 |     expect(requests.length).toBeGreaterThan(questionsBefore);
+160 |     expect(job.state).toBe("stuck");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "stuck"
+Received: "waiting_for_you"
+
+      at <anonymous> (/private/tmp/m63-t3-red/server/src/http/jobsLockedSameFailureAny.test.ts:160:23)
+(fail) M63zzzzzzz-T3: the same locked failure on any two attempts stops the job (FR262 (4)) > A, B, A: attempts 1 and 3 fail the same way, attempt 2 differently: stuck, naming scenario, step and message, no task question [5339.85ms]
+
+ 1 pass
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [6.37s]
+exit status: 1

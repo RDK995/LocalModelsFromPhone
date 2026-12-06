@@ -1,0 +1,139 @@
+{
+  "id": "2026-11-20T18-08-52-055Z-gi42ou__ff7cad33__plan-1",
+  "run_id": "2026-11-20T18-08-52-055Z-gi42ou",
+  "job_id": "ff7cad33-db7c-475d-b1ae-e70d8d8654e9",
+  "step": "plan",
+  "at": "2026-11-20T18:38:47.520Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Implement a text input in App and test all three scenarios (presence of input, typed text updates state, header still renders).\",\n      \"files\": [\n        \"src/App.tsx\",\n        \"src/App.test.tsx\"\n      ],\n      \"scenarios\": [\n        \"screen has a text input field\",\n        \"input accepts typed text\",\n        \"header still renders alongside input\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "screen has a text input field",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "input accepts typed text",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "Ada",
+              "input[type=text]"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the field {string} has the value {string}",
+            "args": [
+              "input[type=text]",
+              "Ada"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "header still renders alongside input",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "input"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "screen has a text input field",
+      "input accepts typed text",
+      "header still renders alongside input"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-60ba3c88-8ab5-4fbe-9920-5c1a60afdfe6.feature",
+      "features/job-ff7cad33-db7c-475d-b1ae-e70d8d8654e9.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

@@ -1,0 +1,33 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-round-log.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+error: Cannot find module './e2e-round-log' from '/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-round-log.test.ts'
+-------------------------------
+
+
+scripts/e2e-dry-run.test.ts:
+error: Module not found "scripts/e2e-dry-run.ts"
+
+24 |     let output = "";
+25 |     child.stdout.on("data", (d) => (output += d));
+26 |     child.stderr.on("data", (d) => (output += d));
+27 |     const code: number = await new Promise((resolve) => child.on("close", (c) => resolve(c ?? -1)));
+28 |     if (code !== 0) console.error(output);
+29 |     expect(code).toBe(0);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-dry-run.test.ts:29:18)
+(fail) e2e dry run (FR137) > M63zl-AC3: one pass then one planted fail, two run folders, a two-entry round log, no real-server contact [7.28ms]
+
+ 0 pass
+ 2 fail
+ 1 error
+ 1 expect() calls
+Ran 2 tests across 2 files. [20.00ms]

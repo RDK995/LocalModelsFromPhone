@@ -1,0 +1,10 @@
+commit: 306e31083b41d6a35529a4bb50eb21c1cb9aaea9
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsChangedFilesApproved.test.ts src/http/jobsChangedFiles.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 182 expect() calls
+Ran 11 tests across 2 files. [3.10s]
+$ tsc --noEmit
+exit status: 0

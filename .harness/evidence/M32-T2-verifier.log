@@ -1,0 +1,64 @@
+VERIFICATION RUN FOR M32-T2
+
+Commit range: 32593a7 (M32 T1) to working tree
+Branch: m32-direction-d-colours
+Date: 2026-10-07
+
+COMMAND EXECUTED:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/screenLook.test.ts && bun test && bun run typecheck
+
+EXIT STATUS: 0
+
+OUTPUT:
+bun test v1.4.0 (1381054db)
+
+ 42 pass
+ 0 fail
+ 339 expect() calls
+Ran 42 tests across 1 file. [13.00ms]
+bun test v1.4.0 (1381054db)
+
+ 850 pass
+ 0 fail
+ 14377 expect() calls
+Ran 850 tests across 59 files. [2.75s]
+$ tsc --noEmit
+
+VERIFICATION DETAILS:
+
+Files changed (git status --porcelain):
+  M mobile/src/app/setup.tsx
+  M mobile/src/ui/screenLook.test.ts
+  (untracked: .harness/evidence/M32-T2-worker.log, reports/..., research_notes/... - pre-existing per task packet)
+
+Colour mapping verification (setup.tsx):
+  - placeholderTextColor "#999" -> look.placeholder ✓ (line 88)
+  - ActivityIndicator color "#fff" -> look.onAccent ✓ (line 101)
+  - container backgroundColor "#f5f5f5" -> look.backgroundSubtle ✓ (line 67, removed from StyleSheet)
+  - title color "#000" -> look.text ✓ (line 68, removed from StyleSheet)
+  - subtitle color "#666" -> look.textSecondary ✓ (line 69, removed from StyleSheet)
+  - input backgroundColor "#fff" -> look.surface ✓ (line 78, removed from StyleSheet)
+  - input borderColor "#ddd" -> look.inputBorder ✓ (line 79, removed from StyleSheet)
+  - input color "#000" -> look.text ✓ (line 80, removed from StyleSheet)
+  - button backgroundColor "#007AFF" -> look.buttonPrimary ✓ (line 96, removed from StyleSheet)
+  - buttonText color "#fff" -> look.onAccent ✓ (line 103, removed from StyleSheet)
+
+Font assignment verification (setup.tsx):
+  - const font = { fontFamily: look.fontFamily }; ✓ (line 31)
+  - Text elements have font in style array ✓ (lines 68, 69, 103)
+  - TextInput has font in style array ✓ (line 76)
+
+screenLook.test.ts change:
+  - Only "app/setup.tsx" added to LOOK_FILES array ✓
+  - No other changes to test file ✓
+  - No assertions deleted or weakened ✓
+
+No colour/font literals remain in StyleSheet.create ✓
+
+Acceptance Criteria Coverage:
+  - M32-AC3 (part): setup.tsx has no hex/rgb/named colour literal, no fontFamily string literal, calls useLook()
+    - Verified by screenLook.test.ts passing all criteria tests
+    - Tests run: setup.tsx file tested in screenLook.test.ts lines 45-59, 62-71
+  - M32-AC4 (part): all existing mobile tests pass (850 pass), typecheck exits 0, no test weakened
+    - Verified by test output: 850 pass, 0 fail, typecheck exit 0
+    - No test assertions deleted, modified, or weakened

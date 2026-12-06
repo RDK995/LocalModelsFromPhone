@@ -1,0 +1,307 @@
+# M63zzzw-T4 evidence
+HEAD: 766cdedac8c10ca0737dc9949a81a021b6fe5438
+Baseline: 4e1a4af38e331626eeaf45a4e42d03cf3d830270
+
+## Step 1: server/ name-status
+$ git diff --name-status 4e1a4af3..HEAD -- server/
+A	server/src/http/jobsDependencyEditSync.test.ts
+A	server/src/http/jobsReactPairInstall.test.ts
+M	server/src/jobs/jobs.ts
+M	server/src/jobs/packageInstall.ts
+M	server/src/jobs/planAccept.ts
+A	server/src/jobs/planAcceptSplitGoalFiles.test.ts
+A	server/src/jobs/reactPairInstall.test.ts
+M	server/src/jobs/taskPlanDerive.ts
+exit=0
+
+## Step 1 (cont): modified .test.ts or server/fixtures/ files
+Modified (M) files from list above ending in .test.ts or under server/fixtures/: NONE (only A-status test files and non-test source M files)
+$ git diff --name-status 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/fixtures/
+exit=0 (empty output = no fixture changes)
+
+## Step 2: unchanged areas
+$ git diff --stat 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/taskPlanDerive.ts server/src/jobs/packageInstall.ts server/src/jobs/lockfileSync.ts
+ server/src/jobs/packageInstall.ts | 28 ++++++++++++++++++++++++++++
+ server/src/jobs/taskPlanDerive.ts | 11 ++++++++++-
+ 2 files changed, 38 insertions(+), 1 deletion(-)
+exit=0
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/packageInstall.ts
+diff --git a/server/src/jobs/packageInstall.ts b/server/src/jobs/packageInstall.ts
+index 0b810d05..68bbac22 100644
+--- a/server/src/jobs/packageInstall.ts
++++ b/server/src/jobs/packageInstall.ts
+@@ -80,6 +80,34 @@ export function installCommand(worktree: string, request: PackageRequestInput):
+   return ["bun", "add", "--exact", spec];
+ }
+ 
++const REACT_PAIRS: Record<string, string> = {
++  react: "react-dom",
++  "react-dom": "react",
++  "@types/react": "@types/react-dom",
++  "@types/react-dom": "@types/react"
++};
++
++/**
++ * FR193 (2): the partner a react-family install must move with (react <-> react-dom, @types/react <->
++ * @types/react-dom), when package.json lists it in any dependency section; otherwise null.
++ */
++export function reactPairPartner(packageName: string, packageJsonText: string | null): string | null {
++  const partner = REACT_PAIRS[packageName];
++  if (!partner || packageJsonText === null) return null;
++  let parsed: unknown;
++  try {
++    parsed = JSON.parse(packageJsonText);
++  } catch {
++    return null;
++  }
++  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
++  for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
++    const listed = (parsed as Record<string, unknown>)[section];
++    if (typeof listed === "object" && listed !== null && !Array.isArray(listed) && Object.prototype.hasOwnProperty.call(listed, partner)) return partner;
++  }
++  return null;
++}
++
+ export type InstallRunner = (
+   worktree: string,
+   argv: string[],
+exit=0
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/packageInstall.ts | grep -c "^-[^-]"  (removed lines in packageInstall.ts; expected 0, so installCommand body is untouched)
+0
+exit=1
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/packageInstall.ts | grep -n "^[-+ ]*\(export function installCommand\|return \[\"bun\"\)"
+5:@@ -80,6 +80,34 @@ export function installCommand(worktree: string, request: PackageRequestInput):
+6:   return ["bun", "add", "--exact", spec];
+exit=0
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/ | grep -n "^[-+].*\(prompt\|PROMPT\)"
+exit=1 (1 = no matching lines)
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/jobs.ts | grep -n "splitRetries\|SPLIT_RETR\|split prompt\|MAX_SPLIT"
+exit=1 (1 = no matching lines)
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/jobs.ts  (summary of changed lines)
+ server/src/jobs/jobs.ts | 90 ++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 85 insertions(+), 5 deletions(-)
+exit=0
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/taskPlanDerive.ts  (full, for unchanged-area check)
+diff --git a/server/src/jobs/taskPlanDerive.ts b/server/src/jobs/taskPlanDerive.ts
+index 9dcdda4a..51008ed9 100644
+--- a/server/src/jobs/taskPlanDerive.ts
++++ b/server/src/jobs/taskPlanDerive.ts
+@@ -109,12 +109,21 @@ function tidyGoal(goal: string): string {
+   return g;
+ }
+ 
++/** FR182 (3): the whole-token pattern for `path` in a goal (not part of a longer path or file name). */
++const wholeTokenPattern = (path: string): RegExp =>
++  new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(path)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
++
++/** FR193 (3): where `path` first appears in `goal` as a whole token (the FR182 (3) rule), or -1. */
++export function goalNamesPathAt(goal: string, path: string): number {
++  return wholeTokenPattern(stripDotSlash(path)).exec(goal)?.index ?? -1;
++}
++
+ /** FR182 (3): `goal` without whole-token occurrences of the paths of other tasks' files; the removed paths are in goal order. */
+ function removeOtherTaskPaths(goal: string, others: readonly string[]): { goal: string; removed: string[] } {
+   const found: { path: string; at: number }[] = [];
+   let text = goal;
+   for (const p of new Set(others)) {
+-    const re = new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(p)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
++    const re = wholeTokenPattern(p);
+     const first = re.exec(goal);
+     if (first === null) continue;
+     found.push({ path: p, at: first.index });
+exit=0
+
+$ git diff 4e1a4af38e331626eeaf45a4e42d03cf3d830270..HEAD -- server/src/jobs/jobs.ts | grep -n "^-[^-]"  (the 5 removed lines in jobs.ts)
+9:-import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
+48:-          const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path);
+88:-    return { ok: result.exit_status === 0, text: `The owner allowed ${spec}; install exit ${result.exit_status}:\n${result.output}` };
+106:-  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = [], redTestFile?: string): Promise<{ ok: true; sha: string } | { ok: false; output: string }> {
+121:-          const failure = await this.syncLockfile(job, taskIndex, worktree, language);
+exit=0
+
+## Step 3: replays at HEAD
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+$ bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts   (cwd server/, HEAD 766cdeda)
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 92, 47 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [139.00ms]
+exit=0
+
+## Step 3 (Baseline)
+$ git worktree add /tmp/m63zzzw-base 4e1a4af3
+Preparing worktree (detached HEAD 4e1a4af3)
+Updating files:  61% (6308/10178)Updating files:  62% (6311/10178)Updating files:  63% (6413/10178)Updating files:  64% (6514/10178)Updating files:  65% (6616/10178)Updating files:  66% (6718/10178)Updating files:  67% (6820/10178)Updating files:  68% (6922/10178)Updating files:  69% (7023/10178)Updating files:  70% (7125/10178)Updating files:  71% (7227/10178)Updating files:  72% (7329/10178)Updating files:  73% (7430/10178)Updating files:  74% (7532/10178)Updating files:  75% (7634/10178)Updating files:  76% (7736/10178)Updating files:  77% (7838/10178)Updating files:  78% (7939/10178)Updating files:  79% (8041/10178)Updating files:  80% (8143/10178)Updating files:  81% (8245/10178)Updating files:  82% (8346/10178)Updating files:  83% (8448/10178)Updating files:  84% (8550/10178)Updating files:  85% (8652/10178)Updating files:  86% (8754/10178)Updating files:  87% (8855/10178)Updating files:  88% (8957/10178)Updating files:  89% (9059/10178)Updating files:  90% (9161/10178)Updating files:  91% (9262/10178)Updating files:  92% (9364/10178)Updating files:  93% (9466/10178)Updating files:  94% (9568/10178)Updating files:  95% (9670/10178)Updating files:  96% (9771/10178)Updating files:  97% (9873/10178)Updating files:  98% (9975/10178)Updating files:  99% (10077/10178)Updating files: 100% (10178/10178)Updating files: 100% (10178/10178), done.
+HEAD is now at 4e1a4af3 M63zzzw planned: re-install after a dependency edit, react pairs install together, split goals name only own files (FR193/AC192, fix loop round 3)
+exit=0
+$ ln -s <main>/server/node_modules /tmp/m63zzzw-base/server/node_modules
+drwxr-xr-x  35 ryankenny  staff  1120 Nov 10 01:55 server/node_modules
+exit=0
+Baseline HEAD: 4e1a4af38e331626eeaf45a4e42d03cf3d830270
+Current branch in main tree: m63zzzw-dependency-edit-reinstall
+$ cd /tmp/m63zzzw-base/server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts   (Baseline 4e1a4af3)
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 92, 47 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [134.00ms]
+exit=0
+
+## Score comparison
+HEAD plan line:     accepted 40 of 92, 47 context incomplete
+Baseline plan line: accepted 40 of 92, 47 context incomplete
+HEAD red line:      red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete
+Baseline red line:  red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete
+Diff of full HEAD vs Baseline replay outputs (ignoring timing line):
+diff exit=0 (0 = identical)
+
+$ grep -rn 7j7v7s server/fixtures | head  (locating the split-2 reply named in the packet)
+server/fixtures/red-tests/tests/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__t0-a2.json
+server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2.json
+server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-1.json
+server/src/jobs/planAcceptSplitGoalFiles.test.ts
+exit=0
+
+## Step 3 cleanup
+$ rm /tmp/m63zzzw-base/server/node_modules   (unlink the symlink only, not its target)
+exit=0
+$ git worktree remove --force /tmp/m63zzzw-base
+exit=0
+$ git worktree list
+/Users/ryankenny/Projects/CodingHarnessv2 766cdeda [m63zzzw-dependency-edit-reinstall]
+exit=0
+$ ls /tmp/m63zzzw-base  (expect: no such file)
+ls: /tmp/m63zzzw-base: No such file or directory
+exit=1
+
+$ grep -n "planAccept\|import" server/src/jobs/planReplay.test.ts  (does the replay run the acceptance check?)
+1:import { describe, it, expect } from "bun:test";
+2:import { readdirSync } from "fs";
+3:import { join } from "path";
+4:import { acceptPlanReply } from "./planAccept";
+5:import { contextFor, gateLost, loadAcceptedIds, loadPlanReplyFixtures, replayAll, scoreLine } from "./planReplay";
+7:const DIR = join(import.meta.dir, "../../fixtures/plan-replies");
+exit=0
+
+## Step 4: focused groups at HEAD (cwd server/)
+=== group g1 ===
+$ cd server && bun test src/jobs/lockfileSync.test.ts src/jobs/packageInstall.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/reactPairInstall.test.ts src/jobs/planAcceptProjectCommand.test.ts
+bun test v1.4.0 (1381054db)
+
+ 100 pass
+ 0 fail
+ 241 expect() calls
+Ran 100 tests across 7 files. [368.00ms]
+exit=0
+
+=== group g2a ===
+$ bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 75 expect() calls
+Ran 15 tests across 2 files. [76.87s]
+exit=0
+
+=== group g2b ===
+$ bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 106 expect() calls
+Ran 15 tests across 3 files. [56.52s]
+exit=0
+
+=== group g2c ===
+$ bun test src/http/jobsRedInstall.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsDomTestPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 100 expect() calls
+Ran 14 tests across 3 files. [48.44s]
+exit=0
+
+=== group g2d ===
+$ bun test src/http/jobsChangedFiles.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsDelete.test.ts   (first 4 of grep -l task_split)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsDelete.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 33 pass
+ 0 fail
+ 505 expect() calls
+Ran 33 tests across 4 files. [23.26s]
+exit=0
+
+=== group tc ===
+$ bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== group tc output above ===
+
+## Step 3 HEAD replay raw output (repeat for the record)
+(see HEAD replay block earlier in this log)
+
+## Post-run checks
+$ ls -ld server/node_modules  (main tree symlink target still present)
+drwxr-xr-x  35 ryankenny  staff  1120 Nov 10 01:55 server/node_modules
+exit=0
+$ git rev-parse HEAD
+766cdedac8c10ca0737dc9949a81a021b6fe5438
+$ git branch --show-current
+m63zzzw-dependency-edit-reinstall
+Result summary:
+- step1: no M-status test or fixture files in server/ diff; A-status test files: jobsDependencyEditSync, jobsReactPairInstall, planAcceptSplitGoalFiles, reactPairInstall
+- step2: packageInstall.ts 0 removed lines; installCommand body unchanged; no prompt matches in server/src/jobs/; no splitRetries/SPLIT_RETR/MAX_SPLIT matches in jobs.ts
+- step3: HEAD and Baseline replay output identical (plan accepted 40 of 92, 47 context incomplete; red tests: good accepted 9 of 13 ...)
+- step4: g1 100/0 exit0; g2a 15/0; g2b 15/0; g2c 14/0; g2d 33/0; tc exit0

@@ -1,0 +1,9 @@
+COMMIT: 71c6c1ab8ffa3d4f5b7a12150fa14a90a98250a5
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featurePlanChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 99 expect() calls
+Ran 7 tests across 1 file. [1444.00ms]
+EXIT STATUS: 0

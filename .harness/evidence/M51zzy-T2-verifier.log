@@ -1,0 +1,31 @@
+commit: 87d7a7907b269deefdbf14f892418cf999714d30
+command: grep -c 'Superseded:' ...; grep -n 'Superseded:' .harness/milestones.md; git diff --name-only; python3 check-state.py ...
+.harness/archive/M51v.md:1
+.harness/archive/M39.md:2
+.harness/archive/M51t.md:1
+.harness/archive/M51zk.md:1
+.harness/archive/M51h.md:1
+.harness/archive/M40a.md:1
+--- grep milestones
+785:Superseded: M39-AC2/AC3 (up to 2 retries, 3 attempts) superseded by FR67 as amended 2026-10-13, Decisions entry owner-agreed "Yes" 2026-10-13 (M51o, requirements commit 3061f3a): 4 step-definition attempts shared across lint/typecheck, review and red gate.
+798:Superseded: M40a-AC1 (re-plan once, 2 plan attempts) superseded by FR68 as amended 2026-10-20 and AC65 (M51zz, requirements commit c1a14fa): re-plan up to twice, 3 plan attempts in total.
+1033:Superseded: M51h-AC1 (thinking-on worker turn sent num_predict 8192, thinking-off 4096) superseded by FR81 and amended FR68/FR71, Decisions entry owner-agreed 2026-10-13 (M51r, requirements commit 3061f3a): every job call runs with thinking off, so the thinking-on path no longer exists.
+1178:Superseded: M51t-AC3 (re-asks sent with the same fixed seed) superseded by FR78 as amended 2026-10-21 and AC73 (M51zzj, requirements commit 9b1841b): every re-ask carries a reply-only reminder and a different fixed seed; the first call keeps temperature 0, seed 78.
+1203:Superseded: M51v-AC3 (a reply cut off at the length limit re-asked like any invalid verdict, up to twice, so three cut-off calls) superseded by FR78 as amended 2026-10-21 and AC73 (M51zzj, requirements commit 9b1841b): review replies capped at 2 048 tokens and a cut-off reply re-asked exactly once, so at most two cut-off calls.
+1384:Superseded: M51zk-AC2 (a request for an unused step was an invalid reply that used an attempt) superseded by FR84 as amended 2026-10-24, audit finding 8, and AC80(d) (M51zzs 7918ad5, then M51zzv; requirements commit 8b92db0): a request the server refuses by itself is refused with a true reason at no cost, uses no FR67 attempt and does not count toward the 2.
+--- diff --name-only
+.harness/archive/M39.md
+.harness/archive/M40a.md
+.harness/archive/M51h.md
+.harness/archive/M51t.md
+.harness/archive/M51v.md
+.harness/archive/M51zk.md
+.harness/milestones.md
+.harness/requirements.md
+--- check-state
+OK: 160 milestone(s), state schema v1
+exit=0
+
+--- verifier additional: HEAD-copy check-state (T2 files reverted in scratch copy incl reports/):
+OK: 160 milestone(s), state schema v1  exit=0
+--- note: an earlier scratch run without reports/ exited 1 on 'missing artifact reports/Ken Code timing study.md' because of the scratch setup, not HEAD.

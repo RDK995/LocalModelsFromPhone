@@ -1,0 +1,1005 @@
+{
+  "id": "12f27867-df2c-4a05-8734-2a8ce75f9d56",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-09T02:15:53.870Z",
+  "updated_at": "2026-11-09T02:27:37.516Z",
+  "model_calls": [
+    {
+      "at": "2026-11-09T02:17:16.537Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 67933,
+        "load_duration": 188506250,
+        "prompt_eval_count": 733,
+        "prompt_eval_duration": 3806245000,
+        "eval_count": 284,
+        "eval_duration": 22474722000,
+        "thinking_chars": 1744,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T02:19:03.464Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 104995,
+        "load_duration": 249528583,
+        "prompt_eval_count": 1083,
+        "prompt_eval_duration": 5466115000,
+        "eval_count": 461,
+        "eval_duration": 38241583000,
+        "thinking_chars": 2347,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T02:20:37.716Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 92266,
+        "load_duration": 239141167,
+        "prompt_eval_count": 1204,
+        "prompt_eval_duration": 6444443000,
+        "eval_count": 302,
+        "eval_duration": 26947490000,
+        "thinking_chars": 2567,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T02:26:58.779Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 381041,
+        "load_duration": 210598542,
+        "prompt_eval_count": 6029,
+        "prompt_eval_duration": 27479180000,
+        "eval_count": 964,
+        "eval_duration": 72190819000,
+        "thinking_chars": 10724,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-09T02:27:37.509Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 38013,
+        "load_duration": 238827916,
+        "prompt_eval_count": 691,
+        "prompt_eval_duration": 2411053000,
+        "eval_count": 108,
+        "eval_duration": 10264288000,
+        "thinking_chars": 1071,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "The code map shows no existing UI framework. Which should this screen be built with?",
+      "options": [
+        {
+          "label": "Vanilla TypeScript + DOM (no framework)",
+          "suggested": false
+        },
+        {
+          "label": "React",
+          "suggested": true
+        },
+        {
+          "label": "Svelte",
+          "suggested": false
+        },
+        {
+          "label": "Vue",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Vanilla TypeScript + DOM (no framework)"
+    },
+    {
+      "question": "What should happen when the user submits the text field?",
+      "options": [
+        {
+          "label": "Nothing yet — just a placeholder (clear the field or show an alert)",
+          "suggested": true
+        },
+        {
+          "label": "Send the value to a backend API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Display the submitted value on the screen",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Nothing yet — just a placeholder (clear the field or show an alert)"
+    },
+    {
+      "question": "What text should appear in the header?",
+      "options": [
+        {
+          "label": "\"My App\" (or a generic placeholder)",
+          "suggested": true
+        },
+        {
+          "label": "Let me specify a title",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "\"My App\" (or a generic placeholder)"
+    },
+    {
+      "question": "How should the screen be styled?",
+      "options": [
+        {
+          "label": "Plain CSS file (no utility framework)",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS",
+          "suggested": false
+        },
+        {
+          "label": "CSS Modules",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS file (no utility framework)"
+    },
+    {
+      "question": "The code map has no HTML file and no bundler/dev-server config. How should the screen be served?",
+      "options": [
+        {
+          "label": "Static index.html at the repo root with a <script type=\"module\"> tag pointing to src/index.ts, opened or served with `bun run` / any static server",
+          "suggested": true
+        },
+        {
+          "label": "Add a lightweight dev server (e.g. Bun.serve) in a small serve.ts script",
+          "suggested": false
+        },
+        {
+          "label": "Use a bundler (Vite / esbuild) with a dev command in package.json",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The submit placeholder behavior was described as \"clear the field or show an alert.\" Which one (or both) should the handler do?",
+      "options": [
+        {
+          "label": "Clear the input field (value = '')",
+          "suggested": true
+        },
+        {
+          "label": "Show a window.alert with the submitted text",
+          "suggested": false
+        },
+        {
+          "label": "Do both: clear the field AND show an alert",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The Cucumber step library is empty and no scenario file exists yet. What should the first scenario verify?",
+      "options": [
+        {
+          "label": "Elements exist (header with \"My App\", a text input, a submit button) AND the submit behaviour (field clears after submit)",
+          "suggested": true
+        },
+        {
+          "label": "Only that the three UI elements are present on the page",
+          "suggested": false
+        },
+        {
+          "label": "Skip Cucumber for now; only add a basic DOM unit test in kit-placeholder.test.ts",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "How should the src/ directory be structured?",
+      "options": [
+        {
+          "label": "Single entry: src/index.ts (all logic) + src/styles.css, referenced from index.html",
+          "suggested": true
+        },
+        {
+          "label": "Separate files: src/index.ts, src/header.ts, src/form.ts, src/styles.css",
+          "suggested": false
+        },
+        {
+          "label": "Single file: src/app.ts containing both logic and an inline <style> injection",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-09T02:17:16.542Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 67933,
+        "load_duration": 188506250,
+        "prompt_eval_count": 733,
+        "prompt_eval_duration": 3806245000,
+        "eval_count": 284,
+        "eval_duration": 22474722000,
+        "thinking_chars": 1744,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-09T02:17:18.457Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-09T02:19:03.466Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 104995,
+        "load_duration": 249528583,
+        "prompt_eval_count": 1083,
+        "prompt_eval_duration": 5466115000,
+        "eval_count": 461,
+        "eval_duration": 38241583000,
+        "thinking_chars": 2347,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-09T02:19:05.434Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-09T02:20:37.720Z",
+    "title": "Front-end screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Create the HTML screen layout",
+        "request": "Add an index.html file to the project root. It should have a header element with the text 'My App', a text input field with a name of 'message', and a submit button labeled 'Submit'. Link a stylesheet called styles.css and a module script pointing to src/main.ts.",
+        "builds_on": []
+      },
+      {
+        "title": "Style the screen with plain CSS",
+        "request": "Create a styles.css file in the project root. Give the page a centered layout with a max-width of about 480px. Style the header as a simple bold heading, the input as a full-width bordered text field with some padding, and the button as a clickable element with a background color and no default look. Keep it minimal—no utility classes.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up the submit button behavior",
+        "request": "Create src/main.ts. On DOMContentLoaded, find the submit button and the input field. When the user clicks submit or presses Enter in the input, read the input value, clear the input, and show a short alert like 'Submitted: <value>' (or just 'Submitted' if the field was empty). This is a placeholder—no network call needed.",
+        "builds_on": [
+          1,
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "index.html has the header, text input, and submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the page {string}",
+              "args": [
+                "index.html"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "header",
+                "My App"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "name",
+                "message"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "index.html links the stylesheet and the module script",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "src/main.ts"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "styles.css provides a centered layout and component styling",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "styles.css",
+                "max-width"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "styles.css",
+                "480px"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "styles.css",
+                "border"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "src/main.ts handles DOMContentLoaded and shows an alert on submit",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                "DOMContentLoaded"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                "alert"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "src/main.ts clears the input value and references the submitted text",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                ".value"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                "Submitted"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, text input field, and submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, input, and submit button",
+    "jobs": [
+      {
+        "title": "Create the HTML screen layout",
+        "request": "Add an index.html file to the project root. It should have a header element with the text 'My App', a text input field with a name of 'message', and a submit button labeled 'Submit'. Link a stylesheet called styles.css and a module script pointing to src/main.ts.",
+        "builds_on": []
+      },
+      {
+        "title": "Style the screen with plain CSS",
+        "request": "Create a styles.css file in the project root. Give the page a centered layout with a max-width of about 480px. Style the header as a simple bold heading, the input as a full-width bordered text field with some padding, and the button as a clickable element with a background color and no default look. Keep it minimal—no utility classes.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up the submit button behavior",
+        "request": "Create src/main.ts. On DOMContentLoaded, find the submit button and the input field. When the user clicks submit or presses Enter in the input, read the input value, clear the input, and show a short alert like 'Submitted: <value>' (or just 'Submitted' if the field was empty). This is a placeholder—no network call needed.",
+        "builds_on": [
+          1,
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, text input field, and submit button",
+      "scenarios": [
+        {
+          "name": "index.html has the header, text input, and submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the page {string}",
+              "args": [
+                "index.html"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "header",
+                "My App"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "name",
+                "message"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "index.html links the stylesheet and the module script",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "src/main.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "styles.css provides a centered layout and component styling",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "styles.css",
+                "max-width"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "styles.css",
+                "480px"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "styles.css",
+                "border"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "src/main.ts handles DOMContentLoaded and shows an alert on submit",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                "DOMContentLoaded"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                "alert"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "src/main.ts clears the input value and references the submitted text",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                ".value"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.ts",
+                "Submitted"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, text input field, and submit button\n\n  Scenario: index.html has the header, text input, and submit button\n    Given the project folder has a package.json\n    When I read the page \"index.html\"\n    Then the page has an element \"header\" with the text \"My App\"\n    And the page has an element \"input\" with the attribute \"name\" set to \"message\"\n    And the page has an element \"button\" with the text \"Submit\"\n\n  Scenario: index.html links the stylesheet and the module script\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"index.html\" contains \"styles.css\"\n    And the file \"index.html\" contains \"src/main.ts\"\n\n  Scenario: styles.css provides a centered layout and component styling\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"styles.css\" exists\n    And the file \"styles.css\" contains \"max-width\"\n    And the file \"styles.css\" contains \"480px\"\n    And the file \"styles.css\" contains \"border\"\n\n  Scenario: src/main.ts handles DOMContentLoaded and shows an alert on submit\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/main.ts\" exists\n    And the file \"src/main.ts\" contains \"DOMContentLoaded\"\n    And the file \"src/main.ts\" contains \"alert\"\n\n  Scenario: src/main.ts clears the input value and references the submitted text\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/main.ts\" contains \".value\"\n    And the file \"src/main.ts\" contains \"Submitted\"\n",
+    "checks_text": "Feature: Front end screen with a header, text input field, and submit button\n\nScenario: index.html has the header, text input, and submit button (new)\n  Given the project folder has a package.json\n  When I read the page \"index.html\"\n  Then the page has an element \"header\" with the text \"My App\"\n  And the page has an element \"input\" with the attribute \"name\" set to \"message\"\n  And the page has an element \"button\" with the text \"Submit\"\n\nScenario: index.html links the stylesheet and the module script (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"index.html\" contains \"styles.css\"\n  And the file \"index.html\" contains \"src/main.ts\"\n\nScenario: styles.css provides a centered layout and component styling (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"styles.css\" exists\n  And the file \"styles.css\" contains \"max-width\"\n  And the file \"styles.css\" contains \"480px\"\n  And the file \"styles.css\" contains \"border\"\n\nScenario: src/main.ts handles DOMContentLoaded and shows an alert on submit (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/main.ts\" exists\n  And the file \"src/main.ts\" contains \"DOMContentLoaded\"\n  And the file \"src/main.ts\" contains \"alert\"\n\nScenario: src/main.ts clears the input value and references the submitted text (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/main.ts\" contains \".value\"\n  And the file \"src/main.ts\" contains \"Submitted\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-09T02:26:58.792Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Create the HTML screen layout",
+          "request": "Add an index.html file to the project root. It should have a header element with the text 'My App', a text input field with a name of 'message', and a submit button labeled 'Submit'. Link a stylesheet called styles.css and a module script pointing to src/main.ts.",
+          "builds_on": []
+        },
+        {
+          "title": "Style the screen with plain CSS",
+          "request": "Create a styles.css file in the project root. Give the page a centered layout with a max-width of about 480px. Style the header as a simple bold heading, the input as a full-width bordered text field with some padding, and the button as a clickable element with a background color and no default look. Keep it minimal—no utility classes.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up the submit button behavior",
+          "request": "Create src/main.ts. On DOMContentLoaded, find the submit button and the input field. When the user clicks submit or presses Enter in the input, read the input value, clear the input, and show a short alert like 'Submitted: <value>' (or just 'Submitted' if the field was empty). This is a placeholder—no network call needed.",
+          "builds_on": [
+            1,
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, text input field, and submit button",
+        "scenarios": [
+          {
+            "name": "index.html has the header, text input, and submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I read the page {string}",
+                "args": [
+                  "index.html"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "header",
+                  "My App"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "name",
+                  "message"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "button",
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "index.html links the stylesheet and the module script",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "index.html",
+                  "styles.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "index.html",
+                  "src/main.ts"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "styles.css provides a centered layout and component styling",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "styles.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "styles.css",
+                  "max-width"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "styles.css",
+                  "480px"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "styles.css",
+                  "border"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "src/main.ts handles DOMContentLoaded and shows an alert on submit",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.ts"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.ts",
+                  "DOMContentLoaded"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.ts",
+                  "alert"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "src/main.ts clears the input value and references the submitted text",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.ts",
+                  ".value"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.ts",
+                  "Submitted"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-12f27867-df2c-4a05-8734-2a8ce75f9d56",
+  "base_commit": "8579ebd226760e94f418420ba6ce6b28187609ea",
+  "plan_approved_at": "2026-11-09T02:26:59.435Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "4f8ed6f5-03a8-43c2-a815-13c7f957f46a",
+      "title": "Create the HTML screen layout"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "4f8ed6f5-03a8-43c2-a815-13c7f957f46a",
+      "planned_request": "Add an index.html file to the project root. It should have a header element with the text 'My App', a text input field with a name of 'message', and a submit button labeled 'Submit'. Link a stylesheet called styles.css and a module script pointing to src/main.ts.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: The code map shows no existing UI framework. Which should this screen be built with?\nA: Vanilla TypeScript + DOM (no framework)\nQ: What should happen when the user submits the text field?\nA: Nothing yet — just a placeholder (clear the field or show an alert)\nQ: What text should appear in the header?\nA: \"My App\" (or a generic placeholder)\nQ: How should the screen be styled?\nA: Plain CSS file (no utility framework)\n\nApproved job list:\n1. Create the HTML screen layout - next\n2. Style the screen with plain CSS - not made yet\n3. Wire up the submit button behavior - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Create an index.html at the project root. It should contain a <header> with the text \"My App\", a <form> holding a text input (name=\"message\") and a button with type=\"submit\" and label \"Submit\". In the <head>, link a stylesheet at styles.css and add a <script type=\"module\" src=\"/src/main.ts\"> tag. That's it for this job — no CSS file and no main.ts yet, just the HTML shell with those references.",
+      "at": "2026-11-09T02:27:37.516Z"
+    }
+  ]
+}

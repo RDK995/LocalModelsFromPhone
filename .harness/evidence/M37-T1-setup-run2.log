@@ -1,0 +1,12 @@
+uv already installed: uv 0.12.23 (Homebrew 2026-10-03 aarch64-apple-darwin)
+pytest==9.1.1 already installed
+pyright==1.1.414 already installed
+ruff==0.16.10 already installed
+behave==1.3.3 already installed
+Warming uv cache from the kit
+Installed versions:
+  uv 0.12.23 (Homebrew 2026-10-03 aarch64-apple-darwin)
+behave v1.3.3
+pyright v1.1.414
+pytest v9.1.1
+ruff v0.16.10

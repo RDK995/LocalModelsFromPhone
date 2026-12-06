@@ -1,0 +1,29 @@
+VERIFIER LOG M63zzzzb-T5 (read-only; the runner was NOT re-run per the launch instruction; no request sent to 127.0.0.1:7789)
+Commit at check: 85ab79afc86ea250c8f5c1af288fd6dec3164aec (branch m63zzzzb-certain-only-out-of-task)
+Date (UTC): Tue Nov 10 21:32:58 UTC 2026
+
+[1] curl -s -o /dev/null -w "7799 http=%{http_code}\n" --max-time 5 http://127.0.0.1:7799/   -> 7799 http=401 (exit 0)
+[2] liveRunId (bun -e, server/, home ~/.phone-models-test) -> {"status":"none","reason":"4 evidence runs hold a live feature of project e2e-front-end-screen, so the live run is not known"}
+[3] previewResume 2026-11-10T20-36-09-686Z-62e7n2 -> checkpointFound false, resumable false, "2 snapshots without run.json hold feature 58f011b2-9463-4589-886e-2f095dce6a3e, so no single checkpoint matches run ..."
+[4] previewResume 2026-11-10T16-56-56-580Z-6dqbvh -> checkpointFound false, resumable false, same ambiguity reason
+[5] previewResume 2026-11-10T10-31-13-818Z-9hursh -> checkpointFound true, resumable true, "run 2026-11-10T10-31-13-818Z-9hursh can be resumed at working", point job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 jobIndex 1 task 2 startCommit 32bdf6e772c970fa57329593b0bf90cb6b405673
+[6] Chosen (first resumable): 2026-11-10T10-31-13-818Z-9hursh
+[7] grep -n "Resumed from\|Out-of-task warnings\|fresh run" .harness/evidence/e2e/2026-11-10T21-30-44-813Z-yuiirl/report.md -> 5:- Resumed from: 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2   (no Out-of-task line, no fresh run line)
+[8] grep -n "Code commit\|^- Result" report.md -> 4:- Code commit: 85ab79afc86ea250c8f5c1af288fd6dec3164aec ; 6:- Result: FAIL
+[9] grep -n "fresh run\|resum" runner.log -> 2:2026-11-10T21:27:33.160Z resumed from run 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2 (no fresh run line)
+[10] grep -c red_out_of_task_warning <run>/jobs/*.json -> 40824ad5...json:0 f88d18c6...json:0
+[11] grep -c red_out_of_task_warning ~/.phone-models-test/jobs/*.json -> 40824ad5...json:0 f88d18c6...json:0
+[12] grep -c out_of_task_checker_fault (both trees, 4 files) -> 0 each
+[13] grep -c rewound_for_resume: f88d18c6 run folder 1, home 1; 40824ad5 run folder 0, home 0
+[14] job f88d18c6 events after rewound_for_resume (21:27:31.400Z), run folder copy and home copy: identical up to ready_for_sign_off at 21:28:51.163Z; home copy adds approved at 21:28:52.207Z ("branch ken-code/f88d18c6-0c28-44e5-afc5-f54f56f00ab9 kept as it is") and reads state "approved" (run folder copy reads "ready_for_sign_off")
+[15] job 40824ad5 red-kind events (run folder and home, identical): red_gate at 2026-11-10T21:30:43.976Z ("menu checks: failed ... compile_error: The typecheck failed (exit 2)."); stuck at 2026-11-10T21:30:43.976Z; state stuck, stage checking, waiting_for null, stuck.reason "The menu checks failed the red gate in a way no choice of checks can fix: compile_error: The typecheck failed (exit 2)."
+[16] job f88d18c6 red-kind after rewind: red_passed at 2026-11-10T21:27:58.388Z "task 2: vite.config.test.ts fails as expected"; no check_failed with "may not create"
+[17] out_of_task_checker_fault: none
+[18] report.md "## Out-of-task warnings": absent (no match in [7]); 0 warning events: presence matches
+[19] Snapshot ~/.phone-models-test/moved-aside/2026-11-10T21-27-31-400Z-e2e-front-end-screen: no run.json (listing: features, jobs, projects, projects.json-entry.json)
+[20] 7799 listener (lsof): bun pid 29059 127.0.0.1:7799 LISTEN; server.pid 29059; 7799 GET after: http=401
+[21] git status --porcelain server/ -> only ?? server/scripts/e2e-runner-package.test.ts and ?? server/src/jobs/orkerTurn.ts (others' files per packet)
+[22] git diff --stat 85ab79af -- server/ -> empty (no tracked server/ change)
+[23] ~/.phone-models: directory exists, mtime Oct 29 17:22 (not touched by this run)
+[24] Job 40824ad5 worktree git log --oneline -5 -> fc66785, 2050f99, 32bdf6e, 42a6331, 695c8a5 (matches worker's Where-it-stopped list)
+Exit status of the live runner: 1 (as recorded in .harness/evidence/M63zzzzb-T5-worker.log and the run's runner.log line "the run failed"); NOT re-observed by the verifier.

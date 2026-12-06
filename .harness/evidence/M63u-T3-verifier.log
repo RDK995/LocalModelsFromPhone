@@ -1,0 +1,9 @@
+commit: 790db8caeae7907e7f5ac6e4b45d75ce33d12d86
+command: cd server && bun test src/http/featureChecksFreshWriter.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 398 expect() calls
+Ran 43 tests across 7 files. [60.43s]
+exit status: 0

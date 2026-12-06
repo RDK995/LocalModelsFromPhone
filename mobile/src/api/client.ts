@@ -23,6 +23,23 @@ import type {
   StepEventData,
   SourcesEvent,
   ConfirmationRequiredError as ConfirmationRequiredBody,
+  Project,
+  ProjectsResponse,
+  CreateProjectResponse,
+  JobAnswerInput,
+  JobView,
+  JobLiveWords,
+  JobChangedFilesResponse,
+  JobFileView,
+  JobsListResponse,
+  RunQueueResponse,
+  DeleteDeadJobsResponse,
+  SignOffView,
+  SignOffApproveResponse,
+  FeatureView,
+  FeaturesListResponse,
+  FeatureLiveView,
+  FeatureCommentaryResponse,
 } from "@shared/api";
 import { resumeDelayMs, RESUME_BUDGET_MS } from "./resume";
 
@@ -413,6 +430,300 @@ export class APIClient {
     }
 
     return response.json();
+  }
+
+  /**
+   * Throw for a non-OK response from a plain JSON call (no confirmation
+   * branch): `UnauthorizedError` for 401, `ServerError` from the body's
+   * `{error, message}` when it carries an `error`, `UnreachableError` for a
+   * bodiless gateway status, otherwise a generic `Error`.
+   */
+  private async assertJsonOk(response: Response, action: string): Promise<void> {
+    if (response.status === 401) {
+      throw new UnauthorizedError();
+    }
+    if (!response.ok) {
+      const body = await this.parseErrorBody(response);
+      if (body.error) {
+        throw new ServerError(body.error, body.message);
+      }
+      if (this.isGatewayStatus(response.status)) {
+        throw new UnreachableError();
+      }
+      throw new Error(`Failed to ${action}: ${response.statusText}`);
+    }
+  }
+
+  /** FR63: list the Mac's projects, ready and refused, in the server's order. */
+  async listProjects(): Promise<Project[]> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}/v1/projects`, {
+        method: "GET",
+        headers: this.getHeaders(),
+      });
+    } catch (error) {
+      this.rethrowFetchFailure(error);
+    }
+
+    await this.assertJsonOk(response, "list projects");
+
+    const body: ProjectsResponse = await response.json();
+    return body.projects;
+  }
+
+  /** FR64: create a project from the phone; returns the new ready project. */
+  async createProject(
+    name: string,
+    language: "typescript" | "python"
+  ): Promise<CreateProjectResponse["project"]> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}/v1/projects`, {
+        method: "POST",
+        headers: this.getHeaders(),
+        body: JSON.stringify({ name, language }),
+      });
+    } catch (error) {
+      this.rethrowFetchFailure(error);
+    }
+
+    await this.assertJsonOk(response, "create project");
+
+    const body: CreateProjectResponse = await response.json();
+    return body.project;
+  }
+
+  /** One JSON call to a job route; throws like the other plain JSON calls. */
+  private async jobCall<T>(method: "GET" | "POST", path: string, action: string, body?: unknown): Promise<T> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+        method,
+        headers: this.getHeaders(),
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    } catch (error) {
+      this.rethrowFetchFailure(error);
+    }
+
+    await this.assertJsonOk(response, action);
+    return (await response.json()) as T;
+  }
+
+  /** FR65: every job and the queue mode, without starting anything. */
+  listJobs(): Promise<JobsListResponse> {
+    return this.jobCall("GET", "/v1/jobs", "list jobs");
+  }
+
+  getJob(id: string): Promise<JobView> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}`, "get job");
+  }
+
+  /** FR94: the words the job's AI is writing now (or wrote in its last call). */
+  getJobLive(id: string): Promise<JobLiveWords> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/live`, "get live words");
+  }
+
+  /** FR97: the files a ready-for-sign-off or approved job changed. */
+  getJobFiles(id: string): Promise<JobChangedFilesResponse> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/files`, "get changed files");
+  }
+
+  /** FR97: one changed file whole, with added and removed lines marked in place. */
+  getJobFile(id: string, path: string): Promise<JobFileView> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/file?path=${encodeURIComponent(path)}`, "get changed file");
+  }
+
+  /** FR65: start a new job in a ready project. */
+  createJob(project: string, request: string): Promise<JobView> {
+    return this.jobCall("POST", "/v1/jobs", "create job", { project, request });
+  }
+
+  /** FR66: answer the job's questions. */
+  answerJob(id: string, answers: JobAnswerInput[]): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/answers`, "answer job", { answers });
+  }
+
+  /** FR66: approve the proposed scenarios. */
+  approveJob(id: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/approve`, "approve job", {});
+  }
+
+  /** FR66: reject the proposed scenarios with a note. */
+  rejectJob(id: string, note: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/reject`, "reject job", { note });
+  }
+
+  /** FR65: cancel a job that has not started. */
+  cancelJob(id: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/cancel`, "cancel job");
+  }
+
+  /** FR96: delete a not-started or dead job; `confirmReply` answers a "reply being written" warning. */
+  deleteJob(id: string, confirmReply?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/delete`, "delete job", confirmReply ? { confirm_reply: true } : {});
+  }
+
+  /** FR96: delete every dead job (of one project when `project` is given); `confirmReply` answers the FR6 warning. */
+  deleteDeadJobs(project: string | null, confirmReply?: boolean): Promise<DeleteDeadJobsResponse> {
+    return this.jobCall("POST", "/v1/jobs/delete-dead", "delete dead jobs", {
+      ...(project !== null ? { project } : {}),
+      ...(confirmReply ? { confirm_reply: true } : {}),
+    });
+  }
+
+  /** FR73: stop a running job. */
+  stopJob(id: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/stop`, "stop job");
+  }
+
+  /** FR75: resume an interrupted or stopped job; `confirm` answers a "reply being written" warning. */
+  resumeJob(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/resume`, "resume job", confirm ? { confirm: true } : {});
+  }
+
+  /** FR72: throw the job's work away; `confirm` confirms the deletion, `confirmReply` the FR6 warning. */
+  throwAwayJob(id: string, opts: { confirm: true; confirmReply?: boolean }): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/throw-away`, "throw away job", {
+      confirm: true,
+      ...(opts.confirmReply ? { confirm_reply: true } : {}),
+    });
+  }
+
+  /** FR72: send the work back with a note. */
+  sendBackJob(id: string, note: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/send-back`, "send back job", {
+      note,
+      ...(confirm ? { confirm: true } : {}),
+    });
+  }
+
+  /** FR72: what the job changed, for sign-off. */
+  getSignOff(id: string): Promise<SignOffView> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/sign-off`, "get sign-off");
+  }
+
+  /** FR72: approve the finished work; the reply names the branch. */
+  approveSignOff(id: string): Promise<SignOffApproveResponse> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/sign-off/approve`, "approve sign-off", {});
+  }
+
+  /** FR70: allow the package the worker asked for. */
+  allowPackage(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/package/allow`, "allow package", confirm ? { confirm: true } : {});
+  }
+
+  /** FR70: refuse the package the worker asked for. */
+  refusePackage(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/package/refuse`, "refuse package", confirm ? { confirm: true } : {});
+  }
+
+  /** FR71, FR256: the owner's choice (an option index) for the task question the worker asked. */
+  answerTaskQuestion(id: string, choice: number, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/task-question`, "answer task question", confirm ? { choice, confirm: true } : { choice });
+  }
+
+  /** FR257: carry on without an answer when the job is waiting on something the phone cannot show. */
+  carryOnJob(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/carry-on`, "carry on job", confirm ? { confirm: true } : {});
+  }
+
+  /** FR84: allow the library-step replacement the worker asked for. */
+  allowLibraryStep(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/library-step/allow`, "allow library step", confirm ? { confirm: true } : {});
+  }
+
+  /** FR84: refuse the library-step replacement the worker asked for. */
+  refuseLibraryStep(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/library-step/refuse`, "refuse library step", confirm ? { confirm: true } : {});
+  }
+
+  /** FR65: "Run queue". */
+  runQueue(): Promise<RunQueueResponse> {
+    return this.jobCall("POST", "/v1/jobs/run-queue", "run queue", {});
+  }
+
+  /** FR108: the features, optionally only one project's. */
+  listFeatures(project?: string): Promise<FeaturesListResponse> {
+    const query = project === undefined ? "" : `?project=${encodeURIComponent(project)}`;
+    return this.jobCall("GET", `/v1/features${query}`, "list features");
+  }
+
+  /** FR108: one feature, for the feature screen. */
+  getFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}`, "get feature");
+  }
+
+  /** FR117: what the feature is doing now, for the progress pop-up's lower part. */
+  getFeatureLive(id: string): Promise<FeatureLiveView> {
+    return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}/live`, "get feature live");
+  }
+
+  /** FR117: the feature's plain-words commentary, newest first. */
+  getFeatureCommentary(id: string): Promise<FeatureCommentaryResponse> {
+    return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}/commentary`, "get feature commentary");
+  }
+
+  /** FR100: start a feature from the owner's words in `description`. */
+  createFeature(project: string, description: string): Promise<FeatureView> {
+    return this.jobCall("POST", "/v1/features", "create feature", { project, description });
+  }
+
+  /** FR102: answer the feature's waiting question. */
+  answerFeature(id: string, answer: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/answers`, "answer feature", { answer });
+  }
+
+  /** FR115: answer every question of the waiting round in one call, in order. */
+  answerFeatureRound(id: string, answers: string[]): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/answers`, "answer feature", { answers });
+  }
+
+  /** FR102: "That's enough, write the plan" ends the questions. */
+  featureEnough(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/enough`, "feature enough", {});
+  }
+
+  /** FR103: the owner approves the proposed plan. */
+  approveFeaturePlan(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/plan/approve`, "approve feature plan", {});
+  }
+
+  /** FR103: the owner rejects the proposed plan with a note saying why. */
+  rejectFeaturePlan(id: string, note: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/plan/reject`, "reject feature plan", { note });
+  }
+
+  /** FR106: the owner stops the feature. */
+  stopFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/stop`, "stop feature", {});
+  }
+
+  /** FR106, FR128: the owner asks a paused feature to try its paused job again, with an optional note. */
+  tryAgainFeature(id: string, note?: string): Promise<FeatureView> {
+    const trimmed = note?.trim() ?? "";
+    return this.jobCall(
+      "POST",
+      `/v1/features/${encodeURIComponent(id)}/try-again`,
+      "try feature again",
+      trimmed !== "" ? { note: trimmed } : {}
+    );
+  }
+
+  /** FR116: the owner lets a paused feature carry on without the step that failed. */
+  carryOnFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/carry-on`, "carry feature on", {});
+  }
+
+  /** FR106: the owner skips a paused feature's job (only when no later job builds on it). */
+  skipFeatureJob(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/skip`, "skip feature job", {});
+  }
+
+  /** FR106: the owner asks a paused feature to re-plan the rest. */
+  replanFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/replan`, "replan feature", {});
   }
 
   /**
@@ -967,6 +1278,18 @@ export class APIClient {
             eval_count: parsed.eval_count || 0,
             tokens_per_second: parsed.tokens_per_second || 0,
           } as DoneEvent;
+          const ctx = parsed.context;
+          if (
+            ctx &&
+            typeof ctx.used === "number" &&
+            typeof ctx.size === "number" &&
+            Number.isFinite(ctx.used) &&
+            Number.isFinite(ctx.size) &&
+            ctx.used >= 0 &&
+            ctx.size > 0
+          ) {
+            done.context = { used: ctx.used, size: ctx.size };
+          }
           const r = parsed.research;
           if (
             r &&

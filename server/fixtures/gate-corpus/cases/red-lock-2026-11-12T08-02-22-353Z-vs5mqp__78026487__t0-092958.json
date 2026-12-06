@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-12T08-02-22-353Z-vs5mqp__78026487__t0-092958",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-12T08-02-22-353Z-vs5mqp",
+  "job_id": "78026487-81d7-4a5c-ad47-09eea0bbe42a",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-12T09:29:58.003Z",
+    "detail": "task 1: src/index.test.ts fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/index.test.ts",
+    "sha256": "493b1464fa85c5927d67774c03f0d8046cf59f08ed64afec5115d0f6d6e997db",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/index.test.ts",
+      "sha256": "493b1464fa85c5927d67774c03f0d8046cf59f08ed64afec5115d0f6d6e997db"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T08-02-22-353Z-vs5mqp/diagnosis.md",
+    "quote": "The file was then locked (protected test, sha256 493b14…)."
+  }
+}

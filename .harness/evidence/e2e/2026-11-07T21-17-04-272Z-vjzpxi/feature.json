@@ -1,0 +1,948 @@
+{
+  "id": "a50e90aa-f562-4c1c-a3c0-d170d92f5bcf",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, text input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-07T21:17:04.744Z",
+  "updated_at": "2026-11-07T21:26:13.138Z",
+  "model_calls": [
+    {
+      "at": "2026-11-07T21:18:24.119Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 61142,
+        "load_duration": 195517708,
+        "prompt_eval_count": 712,
+        "prompt_eval_duration": 3779044000,
+        "eval_count": 253,
+        "eval_duration": 16626085000,
+        "thinking_chars": 1628,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T21:20:02.151Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 96722,
+        "load_duration": 237531875,
+        "prompt_eval_count": 1098,
+        "prompt_eval_duration": 5872847000,
+        "eval_count": 312,
+        "eval_duration": 29451294000,
+        "thinking_chars": 2648,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T21:21:22.537Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 80223,
+        "load_duration": 226727375,
+        "prompt_eval_count": 974,
+        "prompt_eval_duration": 4146703000,
+        "eval_count": 365,
+        "eval_duration": 32821377999,
+        "thinking_chars": 1895,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T21:25:24.305Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 241746,
+        "load_duration": 207158125,
+        "prompt_eval_count": 2103,
+        "prompt_eval_duration": 11059648000,
+        "eval_count": 1413,
+        "eval_duration": 115658374000,
+        "thinking_chars": 5292,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T21:26:13.134Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 47961,
+        "load_duration": 236654750,
+        "prompt_eval_count": 819,
+        "prompt_eval_duration": 3530946000,
+        "eval_count": 82,
+        "eval_duration": 5117294000,
+        "thinking_chars": 1726,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end stack should this screen use?",
+      "options": [
+        {
+          "label": "Vanilla HTML + TypeScript (no framework)",
+          "suggested": true
+        },
+        {
+          "label": "React (with Vite or similar bundler)",
+          "suggested": false
+        },
+        {
+          "label": "Vue 3 (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte / SvelteKit",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Vanilla HTML + TypeScript (no framework)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Client-side only: clear the input / show a confirmation message on the same page",
+          "suggested": true
+        },
+        {
+          "label": "POST the text to a backend API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to a different page with the text as a query parameter",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Client-side only: clear the input / show a confirmation message on the same page"
+    },
+    {
+      "question": "How should the screen be styled?",
+      "options": [
+        {
+          "label": "Plain CSS in a single stylesheet",
+          "suggested": true
+        },
+        {
+          "label": "CSS Modules per component",
+          "suggested": false
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS in a single stylesheet"
+    },
+    {
+      "question": "How should the TypeScript be bundled/served in the browser?",
+      "options": [
+        {
+          "label": "Bun build (bun build src/main.ts --outdir dist) producing a single JS file referenced by a script tag",
+          "suggested": true
+        },
+        {
+          "label": "esbuild via a small build script",
+          "suggested": false
+        },
+        {
+          "label": "No bundler: plain <script type=\"module\"> tags loading .ts files directly (dev only, no build step)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should I plan Cucumber feature files and step definitions to cover this screen (submit clears input, confirmation appears, input re-enables)?",
+      "options": [
+        {
+          "label": "Yes – add a feature file under features/ and matching steps in features/steps/",
+          "suggested": true
+        },
+        {
+          "label": "No – just the UI code; tests come later",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What text should appear in the header, the input placeholder, and the post-submit confirmation message?",
+      "options": [
+        {
+          "label": "Header: \"My Screen\" | Placeholder: \"Type something…\" | Confirmation: \"Submitted!\"",
+          "suggested": true
+        },
+        {
+          "label": "Header: \"Form\" | Placeholder: \"Enter text\" | Confirmation: \"Thank you!\"",
+          "suggested": false
+        },
+        {
+          "label": "I'll provide the exact strings (please list them)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-07T21:18:24.122Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 61142,
+        "load_duration": 195517708,
+        "prompt_eval_count": 712,
+        "prompt_eval_duration": 3779044000,
+        "eval_count": 253,
+        "eval_duration": 16626085000,
+        "thinking_chars": 1628,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-07T21:18:25.413Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-07T21:20:02.154Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 96722,
+        "load_duration": 237531875,
+        "prompt_eval_count": 1098,
+        "prompt_eval_duration": 5872847000,
+        "eval_count": 312,
+        "eval_duration": 29451294000,
+        "thinking_chars": 2648,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-07T21:20:02.277Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-07T21:21:22.545Z",
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "HTML skeleton for the screen",
+        "request": "Add an index.html file at the project root with a <header> element showing a title, a labelled text input field, and a submit button. Link a stylesheet and a script tag for the TypeScript entry point (src/app.ts). The page should be usable even before the script is wired up.",
+        "builds_on": []
+      },
+      {
+        "title": "CSS stylesheet for the screen",
+        "request": "Create a styles.css file at the project root that gives the header a bold look, centres the input and button vertically in the viewport, adds a visible border and padding to the text input, and styles the submit button with a distinct background colour and hover state. Keep it to plain CSS, no frameworks.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "TypeScript submit handler",
+        "request": "Create src/app.ts that selects the text input and the submit button from the DOM, and on button click: clears the input value, then inserts a small confirmation message (e.g. 'Sent!') below the button. Compile it to plain JS so the browser can run it via the script tag in index.html.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up the build script",
+        "request": "Update package.json to add a build script that runs the TypeScript compiler (tsc) targeting src/app.ts and outputs JS next to the HTML, and make sure tsconfig.json has the right rootDir, outDir, and module settings so the compiled file ends up where the script tag in index.html expects it.",
+        "builds_on": [
+          1,
+          3
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "index.html contains the required screen elements and asset references",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root directory contains a file named index.html"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the full text of index.html"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the text contains a <header> element that includes visible title text"
+            },
+            {
+              "new_step": "the text contains a <label> element associated with a <input> of type text"
+            },
+            {
+              "new_step": "the text contains a <button> element of type submit"
+            },
+            {
+              "new_step": "the text contains a <link> element referencing a stylesheet file"
+            },
+            {
+              "new_step": "the text contains a <script> element whose src attribute points to a file under \"src/\""
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "index.html is usable without any JavaScript execution",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root directory contains a file named index.html"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I parse the HTML and inspect the body element's static child structure"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the <header>, the labelled text input, and the submit button are all direct or nested children of <body> and do not depend on a <script> tag to be inserted into the DOM"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "styles.css applies the required visual styles in plain CSS",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root directory contains a file named styles.css"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the full text of styles.css and extract each rule"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "a rule targeting the header sets font-weight to bold or 700 or higher"
+            },
+            {
+              "new_step": "a rule targeting the text input sets both border and padding properties"
+            },
+            {
+              "new_step": "a rule targeting the submit button sets a background or background-color property to a colour value"
+            },
+            {
+              "new_step": "a rule targeting the submit button with the :hover pseudo-class is present"
+            },
+            {
+              "new_step": "no rule uses @import referencing a framework, no rule uses preprocessor syntax such as variables with a $ prefix, and no utility-class-only declarations exist"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "src/app.ts clears the input and shows a confirmation on submit",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains a file at \"src/app.ts\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the source text of \"src/app.ts\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a DOM query \"(querySelector,\" getElementById, or \"similar)\" that selects a text input element"
+            },
+            {
+              "new_step": "the source contains a DOM query that selects a submit button element"
+            },
+            {
+              "new_step": "the source attaches a click event listener \"(addEventListener,\" onclick, or \"similar)\" on the button"
+            },
+            {
+              "new_step": "inside the handler the input's value is cleared \"(set\" to empty string or '' is assigned to \".value)\""
+            },
+            {
+              "new_step": "inside the handler a confirmation message element is created or a text node such as 'Sent!' is inserted into the DOM below the button"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "selectors in app.ts match element identifiers present in index.html",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains both \"src/app.ts\" and index.html at the expected paths"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I extract every ID or class selector used in the DOM queries within \"src/app.ts\" and compare them against the id and class attributes present in index.html"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "every selector referenced in \"src/app.ts\" corresponds to an element that has the matching id or class attribute in index.html"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "running the build script produces a JS file at the path the script tag expects",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains package.json with a build script, tsconfig.json, and index.html with a <script> tag whose src is a relative path"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I run the build command defined in package.json \"(for\" example 'bun run build' or 'npm run \"build')\" from the project root and wait for it to exit with code 0"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "a JavaScript file exists on disk at the path resolved from the <script> tag's src attribute relative to index.html"
+            },
+            {
+              "new_step": "the contents of that JavaScript file do not contain TypeScript-specific syntax such as type annotations or 'as' casts"
+            }
+          ]
+        },
+        "job": 4
+      },
+      {
+        "scenario": {
+          "name": "tsconfig.json rootDir and outDir place the compiled output where index.html expects it",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains tsconfig.json, index.html, and \"src/app.ts\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read tsconfig.json and compute the expected output path by resolving outDir + the relative path of app.ts under rootDir, then resolve the <script> tag's src in index.html relative to the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the computed output path and the script-tag src path \"(after\" stripping any leading \"./)\" refer to the same file location"
+            }
+          ]
+        },
+        "job": 4
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "HTML skeleton for the screen",
+        "request": "Add an index.html file at the project root with a <header> element showing a title, a labelled text input field, and a submit button. Link a stylesheet and a script tag for the TypeScript entry point (src/app.ts). The page should be usable even before the script is wired up.",
+        "builds_on": []
+      },
+      {
+        "title": "CSS stylesheet for the screen",
+        "request": "Create a styles.css file at the project root that gives the header a bold look, centres the input and button vertically in the viewport, adds a visible border and padding to the text input, and styles the submit button with a distinct background colour and hover state. Keep it to plain CSS, no frameworks.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "TypeScript submit handler",
+        "request": "Create src/app.ts that selects the text input and the submit button from the DOM, and on button click: clears the input value, then inserts a small confirmation message (e.g. 'Sent!') below the button. Compile it to plain JS so the browser can run it via the script tag in index.html.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire up the build script",
+        "request": "Update package.json to add a build script that runs the TypeScript compiler (tsc) targeting src/app.ts and outputs JS next to the HTML, and make sure tsconfig.json has the right rootDir, outDir, and module settings so the compiled file ends up where the script tag in index.html expects it.",
+        "builds_on": [
+          1,
+          3
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "index.html contains the required screen elements and asset references",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root directory contains a file named index.html"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the full text of index.html"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the text contains a <header> element that includes visible title text"
+            },
+            {
+              "new_step": "the text contains a <label> element associated with a <input> of type text"
+            },
+            {
+              "new_step": "the text contains a <button> element of type submit"
+            },
+            {
+              "new_step": "the text contains a <link> element referencing a stylesheet file"
+            },
+            {
+              "new_step": "the text contains a <script> element whose src attribute points to a file under \"src/\""
+            }
+          ]
+        },
+        {
+          "name": "index.html is usable without any JavaScript execution",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root directory contains a file named index.html"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I parse the HTML and inspect the body element's static child structure"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the <header>, the labelled text input, and the submit button are all direct or nested children of <body> and do not depend on a <script> tag to be inserted into the DOM"
+            }
+          ]
+        },
+        {
+          "name": "styles.css applies the required visual styles in plain CSS",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root directory contains a file named styles.css"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the full text of styles.css and extract each rule"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "a rule targeting the header sets font-weight to bold or 700 or higher"
+            },
+            {
+              "new_step": "a rule targeting the text input sets both border and padding properties"
+            },
+            {
+              "new_step": "a rule targeting the submit button sets a background or background-color property to a colour value"
+            },
+            {
+              "new_step": "a rule targeting the submit button with the :hover pseudo-class is present"
+            },
+            {
+              "new_step": "no rule uses @import referencing a framework, no rule uses preprocessor syntax such as variables with a $ prefix, and no utility-class-only declarations exist"
+            }
+          ]
+        },
+        {
+          "name": "src/app.ts clears the input and shows a confirmation on submit",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains a file at \"src/app.ts\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the source text of \"src/app.ts\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a DOM query \"(querySelector,\" getElementById, or \"similar)\" that selects a text input element"
+            },
+            {
+              "new_step": "the source contains a DOM query that selects a submit button element"
+            },
+            {
+              "new_step": "the source attaches a click event listener \"(addEventListener,\" onclick, or \"similar)\" on the button"
+            },
+            {
+              "new_step": "inside the handler the input's value is cleared \"(set\" to empty string or '' is assigned to \".value)\""
+            },
+            {
+              "new_step": "inside the handler a confirmation message element is created or a text node such as 'Sent!' is inserted into the DOM below the button"
+            }
+          ]
+        },
+        {
+          "name": "selectors in app.ts match element identifiers present in index.html",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains both \"src/app.ts\" and index.html at the expected paths"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I extract every ID or class selector used in the DOM queries within \"src/app.ts\" and compare them against the id and class attributes present in index.html"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "every selector referenced in \"src/app.ts\" corresponds to an element that has the matching id or class attribute in index.html"
+            }
+          ]
+        },
+        {
+          "name": "running the build script produces a JS file at the path the script tag expects",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains package.json with a build script, tsconfig.json, and index.html with a <script> tag whose src is a relative path"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I run the build command defined in package.json \"(for\" example 'bun run build' or 'npm run \"build')\" from the project root and wait for it to exit with code 0"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "a JavaScript file exists on disk at the path resolved from the <script> tag's src attribute relative to index.html"
+            },
+            {
+              "new_step": "the contents of that JavaScript file do not contain TypeScript-specific syntax such as type annotations or 'as' casts"
+            }
+          ]
+        },
+        {
+          "name": "tsconfig.json rootDir and outDir place the compiled output where index.html expects it",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains tsconfig.json, index.html, and \"src/app.ts\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read tsconfig.json and compute the expected output path by resolving outDir + the relative path of app.ts under rootDir, then resolve the <script> tag's src in index.html relative to the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the computed output path and the script-tag src path \"(after\" stripping any leading \"./)\" refer to the same file location"
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field and a submit button\n\n  Scenario: index.html contains the required screen elements and asset references\n    Given the project root directory contains a file named index.html\n    When I read the full text of index.html\n    Then the text contains a <header> element that includes visible title text\n    And the text contains a <label> element associated with a <input> of type text\n    And the text contains a <button> element of type submit\n    And the text contains a <link> element referencing a stylesheet file\n    And the text contains a <script> element whose src attribute points to a file under \"src/\"\n\n  Scenario: index.html is usable without any JavaScript execution\n    Given the project root directory contains a file named index.html\n    When I parse the HTML and inspect the body element's static child structure\n    Then the <header>, the labelled text input, and the submit button are all direct or nested children of <body> and do not depend on a <script> tag to be inserted into the DOM\n\n  Scenario: styles.css applies the required visual styles in plain CSS\n    Given the project root directory contains a file named styles.css\n    When I read the full text of styles.css and extract each rule\n    Then a rule targeting the header sets font-weight to bold or 700 or higher\n    And a rule targeting the text input sets both border and padding properties\n    And a rule targeting the submit button sets a background or background-color property to a colour value\n    And a rule targeting the submit button with the :hover pseudo-class is present\n    And no rule uses @import referencing a framework, no rule uses preprocessor syntax such as variables with a $ prefix, and no utility-class-only declarations exist\n\n  Scenario: src/app.ts clears the input and shows a confirmation on submit\n    Given the project contains a file at \"src/app.ts\"\n    When I read the source text of \"src/app.ts\"\n    Then the source contains a DOM query \"(querySelector,\" getElementById, or \"similar)\" that selects a text input element\n    And the source contains a DOM query that selects a submit button element\n    And the source attaches a click event listener \"(addEventListener,\" onclick, or \"similar)\" on the button\n    And inside the handler the input's value is cleared \"(set\" to empty string or '' is assigned to \".value)\"\n    And inside the handler a confirmation message element is created or a text node such as 'Sent!' is inserted into the DOM below the button\n\n  Scenario: selectors in app.ts match element identifiers present in index.html\n    Given the project contains both \"src/app.ts\" and index.html at the expected paths\n    When I extract every ID or class selector used in the DOM queries within \"src/app.ts\" and compare them against the id and class attributes present in index.html\n    Then every selector referenced in \"src/app.ts\" corresponds to an element that has the matching id or class attribute in index.html\n\n  Scenario: running the build script produces a JS file at the path the script tag expects\n    Given the project contains package.json with a build script, tsconfig.json, and index.html with a <script> tag whose src is a relative path\n    When I run the build command defined in package.json \"(for\" example 'bun run build' or 'npm run \"build')\" from the project root and wait for it to exit with code 0\n    Then a JavaScript file exists on disk at the path resolved from the <script> tag's src attribute relative to index.html\n    And the contents of that JavaScript file do not contain TypeScript-specific syntax such as type annotations or 'as' casts\n\n  Scenario: tsconfig.json rootDir and outDir place the compiled output where index.html expects it\n    Given the project contains tsconfig.json, index.html, and \"src/app.ts\"\n    When I read tsconfig.json and compute the expected output path by resolving outDir + the relative path of app.ts under rootDir, then resolve the <script> tag's src in index.html relative to the project root\n    Then the computed output path and the script-tag src path \"(after\" stripping any leading \"./)\" refer to the same file location\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field and a submit button\n\nScenario: index.html contains the required screen elements and asset references (new)\n  Given the project root directory contains a file named index.html (new)\n  When I read the full text of index.html (new)\n  Then the text contains a <header> element that includes visible title text (new)\n  And the text contains a <label> element associated with a <input> of type text (new)\n  And the text contains a <button> element of type submit (new)\n  And the text contains a <link> element referencing a stylesheet file (new)\n  And the text contains a <script> element whose src attribute points to a file under \"src/\" (new)\n\nScenario: index.html is usable without any JavaScript execution (new)\n  Given the project root directory contains a file named index.html (new)\n  When I parse the HTML and inspect the body element's static child structure (new)\n  Then the <header>, the labelled text input, and the submit button are all direct or nested children of <body> and do not depend on a <script> tag to be inserted into the DOM (new)\n\nScenario: styles.css applies the required visual styles in plain CSS (new)\n  Given the project root directory contains a file named styles.css (new)\n  When I read the full text of styles.css and extract each rule (new)\n  Then a rule targeting the header sets font-weight to bold or 700 or higher (new)\n  And a rule targeting the text input sets both border and padding properties (new)\n  And a rule targeting the submit button sets a background or background-color property to a colour value (new)\n  And a rule targeting the submit button with the :hover pseudo-class is present (new)\n  And no rule uses @import referencing a framework, no rule uses preprocessor syntax such as variables with a $ prefix, and no utility-class-only declarations exist (new)\n\nScenario: src/app.ts clears the input and shows a confirmation on submit (new)\n  Given the project contains a file at \"src/app.ts\" (new)\n  When I read the source text of \"src/app.ts\" (new)\n  Then the source contains a DOM query \"(querySelector,\" getElementById, or \"similar)\" that selects a text input element (new)\n  And the source contains a DOM query that selects a submit button element (new)\n  And the source attaches a click event listener \"(addEventListener,\" onclick, or \"similar)\" on the button (new)\n  And inside the handler the input's value is cleared \"(set\" to empty string or '' is assigned to \".value)\" (new)\n  And inside the handler a confirmation message element is created or a text node such as 'Sent!' is inserted into the DOM below the button (new)\n\nScenario: selectors in app.ts match element identifiers present in index.html (new)\n  Given the project contains both \"src/app.ts\" and index.html at the expected paths (new)\n  When I extract every ID or class selector used in the DOM queries within \"src/app.ts\" and compare them against the id and class attributes present in index.html (new)\n  Then every selector referenced in \"src/app.ts\" corresponds to an element that has the matching id or class attribute in index.html (new)\n\nScenario: running the build script produces a JS file at the path the script tag expects (new)\n  Given the project contains package.json with a build script, tsconfig.json, and index.html with a <script> tag whose src is a relative path (new)\n  When I run the build command defined in package.json \"(for\" example 'bun run build' or 'npm run \"build')\" from the project root and wait for it to exit with code 0 (new)\n  Then a JavaScript file exists on disk at the path resolved from the <script> tag's src attribute relative to index.html (new)\n  And the contents of that JavaScript file do not contain TypeScript-specific syntax such as type annotations or 'as' casts (new)\n\nScenario: tsconfig.json rootDir and outDir place the compiled output where index.html expects it (new)\n  Given the project contains tsconfig.json, index.html, and \"src/app.ts\" (new)\n  When I read tsconfig.json and compute the expected output path by resolving outDir + the relative path of app.ts under rootDir, then resolve the <script> tag's src in index.html relative to the project root (new)\n  Then the computed output path and the script-tag src path \"(after\" stripping any leading \"./)\" refer to the same file location (new)\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-07T21:25:24.314Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "HTML skeleton for the screen",
+          "request": "Add an index.html file at the project root with a <header> element showing a title, a labelled text input field, and a submit button. Link a stylesheet and a script tag for the TypeScript entry point (src/app.ts). The page should be usable even before the script is wired up.",
+          "builds_on": []
+        },
+        {
+          "title": "CSS stylesheet for the screen",
+          "request": "Create a styles.css file at the project root that gives the header a bold look, centres the input and button vertically in the viewport, adds a visible border and padding to the text input, and styles the submit button with a distinct background colour and hover state. Keep it to plain CSS, no frameworks.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "TypeScript submit handler",
+          "request": "Create src/app.ts that selects the text input and the submit button from the DOM, and on button click: clears the input value, then inserts a small confirmation message (e.g. 'Sent!') below the button. Compile it to plain JS so the browser can run it via the script tag in index.html.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire up the build script",
+          "request": "Update package.json to add a build script that runs the TypeScript compiler (tsc) targeting src/app.ts and outputs JS next to the HTML, and make sure tsconfig.json has the right rootDir, outDir, and module settings so the compiled file ends up where the script tag in index.html expects it.",
+          "builds_on": [
+            1,
+            3
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "index.html contains the required screen elements and asset references",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project root directory contains a file named index.html"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the full text of index.html"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the text contains a <header> element that includes visible title text"
+              },
+              {
+                "new_step": "the text contains a <label> element associated with a <input> of type text"
+              },
+              {
+                "new_step": "the text contains a <button> element of type submit"
+              },
+              {
+                "new_step": "the text contains a <link> element referencing a stylesheet file"
+              },
+              {
+                "new_step": "the text contains a <script> element whose src attribute points to a file under src/"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "index.html is usable without any JavaScript execution",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project root directory contains a file named index.html"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I parse the HTML and inspect the body element's static child structure"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the <header>, the labelled text input, and the submit button are all direct or nested children of <body> and do not depend on a <script> tag to be inserted into the DOM"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "styles.css applies the required visual styles in plain CSS",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project root directory contains a file named styles.css"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the full text of styles.css and extract each rule"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "a rule targeting the header sets font-weight to bold or 700 or higher"
+              },
+              {
+                "new_step": "a rule targeting the text input sets both border and padding properties"
+              },
+              {
+                "new_step": "a rule targeting the submit button sets a background or background-color property to a colour value"
+              },
+              {
+                "new_step": "a rule targeting the submit button with the :hover pseudo-class is present"
+              },
+              {
+                "new_step": "no rule uses @import referencing a framework, no rule uses preprocessor syntax such as variables with a $ prefix, and no utility-class-only declarations exist"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "src/app.ts clears the input and shows a confirmation on submit",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains a file at src/app.ts"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the source text of src/app.ts"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the source contains a DOM query (querySelector, getElementById, or similar) that selects a text input element"
+              },
+              {
+                "new_step": "the source contains a DOM query that selects a submit button element"
+              },
+              {
+                "new_step": "the source attaches a click event listener (addEventListener, onclick, or similar) on the button"
+              },
+              {
+                "new_step": "inside the handler the input's value is cleared (set to empty string or '' is assigned to .value)"
+              },
+              {
+                "new_step": "inside the handler a confirmation message element is created or a text node such as 'Sent!' is inserted into the DOM below the button"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "selectors in app.ts match element identifiers present in index.html",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains both src/app.ts and index.html at the expected paths"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I extract every ID or class selector used in the DOM queries within src/app.ts and compare them against the id and class attributes present in index.html"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "every selector referenced in src/app.ts corresponds to an element that has the matching id or class attribute in index.html"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "running the build script produces a JS file at the path the script tag expects",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains package.json with a build script, tsconfig.json, and index.html with a <script> tag whose src is a relative path"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I run the build command defined in package.json (for example 'bun run build' or 'npm run build') from the project root and wait for it to exit with code 0"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "a JavaScript file exists on disk at the path resolved from the <script> tag's src attribute relative to index.html"
+              },
+              {
+                "new_step": "the contents of that JavaScript file do not contain TypeScript-specific syntax such as type annotations or 'as' casts"
+              }
+            ],
+            "job": 4
+          },
+          {
+            "name": "tsconfig.json rootDir and outDir place the compiled output where index.html expects it",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains tsconfig.json, index.html, and src/app.ts"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read tsconfig.json and compute the expected output path by resolving outDir + the relative path of app.ts under rootDir, then resolve the <script> tag's src in index.html relative to the project root"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the computed output path and the script-tag src path (after stripping any leading ./) refer to the same file location"
+              }
+            ],
+            "job": 4
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-a50e90aa-f562-4c1c-a3c0-d170d92f5bcf",
+  "base_commit": "283346c3a1dacfdbe511c55d73d6ff593a36ee41",
+  "plan_approved_at": "2026-11-07T21:25:25.110Z",
+  "progress": "job 1 of 4",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "72660f04-11f4-4d66-a093-1d3392b6c526",
+      "title": "HTML skeleton for the screen"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "72660f04-11f4-4d66-a093-1d3392b6c526",
+      "planned_request": "Add an index.html file at the project root with a <header> element showing a title, a labelled text input field, and a submit button. Link a stylesheet and a script tag for the TypeScript entry point (src/app.ts). The page should be usable even before the script is wired up.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end stack should this screen use?\nA: Vanilla HTML + TypeScript (no framework)\nQ: What should happen when the user clicks the submit button?\nA: Client-side only: clear the input / show a confirmation message on the same page\nQ: How should the screen be styled?\nA: Plain CSS in a single stylesheet\n\nApproved job list:\n1. HTML skeleton for the screen - next\n2. CSS stylesheet for the screen - not made yet\n3. TypeScript submit handler - not made yet\n4. Wire up the build script - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Create index.html at the project root. It should have a header with a title, a text input with a label, and a submit button. Link a stylesheet and include a script tag pointing to src/app.ts. The page needs to be usable as a static HTML page on its own — the input should be fillable and the button clickable even before the script is wired up.",
+      "at": "2026-11-07T21:26:13.138Z"
+    }
+  ]
+}

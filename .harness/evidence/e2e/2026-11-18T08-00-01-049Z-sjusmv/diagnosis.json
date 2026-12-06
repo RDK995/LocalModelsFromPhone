@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The word-count run actually worked: the tool was built and every feature check passed. The middle job had nothing left to do, because the first job had already written its tests, so the server correctly marked it as already done. The test runner only counts plainly approved jobs as good, so it wrongly called the whole run a failure. The fix is to teach the runner that already done is also a good ending."
+}

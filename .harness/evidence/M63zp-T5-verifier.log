@@ -1,0 +1,21 @@
+commit: dee867e719f279c6b7a7abb3afe9ba8a691f2b72
+date: Fri  6 Nov 2026 20:41:27 GMT
+command: cd server && bun test scripts/e2e-dry-run-clean-rerun.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 32 expect() calls
+Ran 3 tests across 1 file. [14.15s]
+EXIT=0
+
+=== typecheck
+command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+=== verifier inspection (HEAD dee867e719f279c6b7a7abb3afe9ba8a691f2b72)
+git diff --quiet HEAD -- server/scripts/e2e-dry-run.ts: exit 0
+git diff --quiet HEAD -- .harness/evidence/e2e/dry-run/: exit 0 (git status clean)
+tracked modified files: server/scripts/e2e-dry-run-clean-rerun.test.ts 
+evidence dry-run-clean-rerun: 2 run folders, round-log.md Result: pass x2 (Round 0, Round 1), moved-aside.md present, no real-server.jsonl

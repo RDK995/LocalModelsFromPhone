@@ -1,0 +1,4 @@
+commit: f718642f1d7760b729bfc7731207fa2f60dc2ec6
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && test -s .harness/evidence/M63zzzzzj/report.md && grep -q "planning-time.md" .harness/evidence/M63zzzzzj/report.md && grep -q "review-models.md" .harness/evidence/M63zzzzzj/report.md && grep -qi "decisions left to the owner" .harness/evidence/M63zzzzzj/report.md && ! grep -q "ends 103.051 s after" .harness/evidence/M63zzzzzj/planning-time.md && git diff --name-only 8add64d0 -- . ':!.harness' | (! grep .) && echo T4_OK
+T4_OK
+exit: 0

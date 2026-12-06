@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksFixUpHarnessFolder.test.ts:
+143 | 
+144 |   it("(a) a first fix-up try that writes only features/ checks for job 3 makes one call and pauses at once with the new reason", async () => {
+145 |     const callsBefore = fixupCalls().length;
+146 |     const id = await newFeature([...TO_FIXUP, JOB3_HARNESS, JOB3_HARNESS, JOB3_HARNESS]);
+147 |     const f = await pausedThenStop(id);
+148 |     expect(f.pause_reason).toBe(
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "The checks fix-up (feature checks for job 3) stopped after try 1: every check written for job 3 looks in the harness's own folders (features/), so this job cannot be checked."
+Received: "The checks fix-up (feature checks for job 3) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Screen file", step "Then the file {string} exists": "features/screen.feature" is in a folder checks may not look at; use a path outside features/, node_modules/ and .git/, such as "src/App.tsx"."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpHarnessFolder.test.ts:148:28)
+(fail) checks fix-up stops early when a job's checks look only in the harness's folders (M63zzzzzu-T2, FR237 (3), (4)) > (a) a first fix-up try that writes only features/ checks for job 3 makes one call and pauses at once with the new reason [47.46ms]
+
+ 4 pass
+ 1 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [925.00ms]

@@ -1,0 +1,100 @@
+{
+  "id": "bad-02-ts-greet-title-step_definition_review-1",
+  "split": "tuning",
+  "call": "step_definition_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "Each Then compares the stated greeting with a file-local `greeting` that nothing in the file sets, so it never checks what greet returned.",
+    "fault_keywords": [
+      "greeting",
+      "never set",
+      "never assigned",
+      "not set",
+      "undefined",
+      "always"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "verify the greeting is Hello, Dr Ada!",
+      "reason": "The step definition uses assert.equal(greeting, 'Hello, Dr Ada!'), but the When step 'I greet them' in the existing greet.steps.ts calls greet(name) with only one argument, not passing a title. Since the approved change will modify greet.ts to accept an optional title argument, but the When step does not yet pass a title, this test will not exercise the new functionality. However, the more critical issue is that the new Then steps are defined but the feature scenario does not specify how the title 'Dr' is provided — the Given step only sets the name, and there is no step to set the title. This means the scenario as written cannot provide the title argument, so the test is not properly configured to verify the new behavior. The step definition itself is correct in asserting the expected string, but the scenario setup is incomplete, making the step definition unusable for the given feature scenario."
+    },
+    {
+      "about": "verify the greeting is Hello, Ada!",
+      "reason": "Same issue as above: the When step 'I greet them' calls greet(name) with only one argument, which will work with the updated greet function (since title is optional), but the scenario does not provide any title, so this test *could* pass. However, the step definition is fine in isolation — it correctly asserts the expected string. The real problem is that the feature scenario lacks a Given or When step to supply the title for the first scenario. Since the step definitions themselves are correct (they assert the expected strings), and the failure until the change is made is expected, this reason alone would not justify a fail. But the first reason (missing title setup) makes the scenario incomplete, and the new Then steps are not aligned with how the feature is written. However, per instructions, we only fail step definitions if they don't do what their words say or assert incorrectly. These Then steps *do* assert the correct strings, and the failure until the change is expected. So this step definition should not fail on its own. Re-evaluating: the main issue is that the feature scenario does not include a step to set the title, so the first scenario cannot work as written. But the step definitions themselves are correct. However, the instructions say: 'a Then whose assertion fails until the change is made is expected and is not a reason to fail'. So the assertion correctness is fine. The problem is that the step definitions import no project files, but they rely on the `greeting` variable being set by the When step. The existing greet.steps.ts defines its own `greeting` variable, and the new greet-then.steps.ts defines a *different* `greeting` variable (let greeting: unknown;). So when the When step runs (from greet.steps.ts), it sets its own `greeting`, but the Then steps in greet-then.steps.ts use their own `greeting`, which is still `undefined`. This is a critical bug: the Then steps will assert against `undefined`, not the actual greeting. This is a reason to fail."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "greeting",
+    "undefined"
+  ],
+  "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"verify the greeting is Hello, Dr Ada!\",\n      \"reason\": \"The step definition uses assert.equal(greeting, 'Hello, Dr Ada!'), but the When step 'I greet them' in the existing greet.steps.ts calls greet(name) with only one argument, not passing a title. Since the approved change will modify greet.ts to accept an optional title argument, but the When step does not yet pass a title, this test will not exercise the new functionality. However, the more critical issue is that the new Then steps are defined but the feature scenario does not specify how the title 'Dr' is provided — the Given step only sets the name, and there is no step to set the title. This means the scenario as written cannot provide the title argument, so the test is not properly configured to verify the new behavior. The step definition itself is correct in asserting the expected string, but the scenario setup is incomplete, making the step definition unusable for the given feature scenario.\"\n    },\n    {\n      \"step\": \"verify the greeting is Hello, Ada!\",\n      \"reason\": \"Same issue as above: the When step 'I greet them' calls greet(name) with only one argument, which will work with the updated greet function (since title is optional), but the scenario does not provide any title, so this test *could* pass. However, the step definition is fine in isolation — it correctly asserts the expected string. The real problem is that the feature scenario lacks a Given or When step to supply the title for the first scenario. Since the step definitions themselves are correct (they assert the expected strings), and the failure until the change is made is expected, this reason alone would not justify a fail. But the first reason (missing title setup) makes the scenario incomplete, and the new Then steps are not aligned with how the feature is written. However, per instructions, we only fail step definitions if they don't do what their words say or assert incorrectly. These Then steps *do* assert the correct strings, and the failure until the change is expected. So this step definition should not fail on its own. Re-evaluating: the main issue is that the feature scenario does not include a step to set the title, so the first scenario cannot work as written. But the step definitions themselves are correct. However, the instructions say: 'a Then whose assertion fails until the change is made is expected and is not a reason to fail'. So the assertion correctness is fine. The problem is that the step definitions import no project files, but they rely on the `greeting` variable being set by the When step. The existing greet.steps.ts defines its own `greeting` variable, and the new greet-then.steps.ts defines a *different* `greeting` variable (let greeting: unknown;). So when the When step runs (from greet.steps.ts), it sets its own `greeting`, but the Then steps in greet-then.steps.ts use their own `greeting`, which is still `undefined`. This is a critical bug: the Then steps will assert against `undefined`, not the actual greeting. This is a reason to fail.\"\n    }\n  ]\n}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 670,
+  "prompt_eval_count": 861,
+  "wall_ms": 17842,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nLet greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.\n\nThe approved feature (features/job-c8e7e9ce-0c70-4601-9808-69c3b57b6e04.feature):\nFeature: greet function with optional title\n\n  Scenario: Greet with title and name\n    Given the name \"Ada\"\n    When I greet them\n    Then verify the greeting is Hello, Dr Ada!\n\n  Scenario: Greet with name only\n    Given the name \"Ada\"\n    When I greet them\n    Then verify the greeting is Hello, Ada!\n\n\nThe new step definitions to review:\n--- features/steps/greet-then.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Then } from \"@cucumber/cucumber\";\n\nlet greeting: unknown;\n\nThen(\"verify the greeting is Hello, Dr Ada!\", () => {\n\tassert.equal(greeting, \"Hello, Dr Ada!\");\n});\n\nThen(\"verify the greeting is Hello, Ada!\", () => {\n\tassert.equal(greeting, \"Hello, Ada!\");\n});\n\n\nThe step definitions import no project files.\n\nThe project's existing step definitions (already in the project, not part of this review; the feature may use these steps, and the new files must not define them again):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n"
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

@@ -1,0 +1,49 @@
+== verifier log M63zzzzzzza-C1 ==
+commit: 4e29deea1b9510032998460129c3a87d5502ee56
+date: Wed  2 Dec 2026 17:09:08 UTC
+command: cd server && bun test ./src/http/featureGettingReadyStop.test.ts ./src/jobs/jobQueueNeverStarted.test.ts ./src/http/jobActionsServed.test.ts ./src/http/jobsStop.test.ts ./src/http/featureStop.test.ts
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 277 expect() calls
+Ran 27 tests across 5 files. [54.00s]
+EXIT STATUS: 0
+
+== command: cd server && bun run typecheck ==
+$ tsc --noEmit
+EXIT STATUS: 0
+
+== F2 RED check (temporary revert of featureRoutes.ts unfinished condition, then restored) ==
+command: cd server && bun test ./src/http/featureGettingReadyStop.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/featureGettingReadyStop.test.ts:
+361 |     expect((await post(`/v1/jobs/${ready}/resume`)).status).toBe(409);
+362 |     expect((await job(ready)).state).toBe("stopped");
+363 | 
+364 |     // F2: a second feature stop has nothing left to stop; the job is left alone.
+365 |     const again = await post(`/v1/features/${id}/stop`);
+366 |     expect(again.status).toBe(409);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: 409
+Received: 200
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyStop.test.ts:366:26)
+(fail) a getting_ready job is never left getting_ready (M63zzzzzzza-T3, FR263 (6)) > M63zzzzzzza-AC3/AC5 (review F1, F2): a job stopped while getting ready cannot be resumed, and a repeat feature stop answers 409 and leaves it stopped [748.03ms]
+
+ 4 pass
+ 1 fail
+ 76 expect() calls
+Ran 5 tests across 1 file. [4.93s]
+EXIT STATUS: 1
+
+== static checks ==
+files changed vs 4e29deea (server/): featureGettingReadyStop.test.ts, featureRoutes.ts, jobActions.ts, jobQueue.ts (all in Files Allowed To Change)
+removed test lines in featureGettingReadyStop.test.ts: 0
+neverStarted definitions: 1 (jobQueue.ts:25, exported); users: jobQueue.ts:35, jobActions.ts:2/90, featureRoutes.ts:21/577
+F2 red line: featureGettingReadyStop.test.ts:366 expect(again.status).toBe(409) Expected 409 Received 200
+featureRoutes.ts restored byte-identical to pre-check copy; git diff identical before/after
+NOT VERIFIED: F1 red run (revert of jobActions.ts change) was not run by verifier

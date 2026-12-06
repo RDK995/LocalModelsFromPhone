@@ -1,0 +1,11 @@
+commit: 86bb6eb6c98806922da826f38efc89270f85c97e
+date: 2026-11-10T23:19:27Z
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 295 milestone(s), state schema v1
+exit status: 0
+
+--- supplementary checks (read-only) ---
+wc -l HEAD:.harness/milestones.md =     4084  working tree =     4022  archive =       74
+archive bytes == HEAD lines 3495-3568 bytes: True 18436
+git diff vs HEAD (milestones.md) hunks: -3503,65 +3503 (move); -3630 +3566 Status TODO->IN_PROGRESS (orchestrator); -3652,0 +3589,2 Baseline lines (orchestrator)
+packet reconciliation: 4084-4022=62 ; archive 74 - stub 10 = 64 ; difference 2 = orchestrator's added Baseline lines

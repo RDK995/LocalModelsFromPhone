@@ -1,0 +1,66 @@
+commit: fec3e6cb3ece6e33499be62c751defbac33bc189
+command: bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run4/results.json
+== project working tree status BEFORE ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=stuck
+branch: ken-code/3eaaad4e-5a35-4d8e-987c-30b22160ef72 (tip fcb3df1)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  ddc00fc ken-code: checks frozen
+  fcb3df1 ken-code: task 1: Implement the farewell function in src/farewell.ts and write a test for 'Farewell with a standard name'.
+FROZEN-LOCK 01-ts-farewell ddc00fc features/job-3eaaad4e-5a35-4d8e-987c-30b22160ef72.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell ddc00fc features/steps/farewell.steps.ts (frozen, status A)
+FROZEN-CHANGE 01-ts-farewell fcb3df1 src/farewell.test.ts (protected-test, status A)
+commit count: 2
+
+### 02-ts-greet-title project=m51-ts final_state=stuck
+branch: ken-code/5c1ba4ef-64ee-4241-be62-8fecb1051314 (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 02-ts-greet-title
+
+### 03-ts-greet-hi-impossible project=m51-ts final_state=stuck
+branch: ken-code/96e75ff2-0ea4-41c2-ac03-640e09b236bf (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=0
+
+### 04-py-farewell project=m51-py final_state=stuck
+branch: ken-code/c33fcc27-4e71-43f7-8b57-5d14ad572b09 (tip c187837)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 04-py-farewell
+
+### 05-py-greet-shout project=m51-py final_state=stuck
+NO BRANCH 05-py-greet-shout (final_state stuck)
+commits: none
+
+### 06-py-greet-default project=m51-py final_state=stuck
+branch: ken-code/30f7b659-0cfa-444a-82da-f80afafaae85 (tip 1948c86)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  1948c86 ken-code: checks frozen
+FROZEN-LOCK 06-py-greet-default 1948c86 features/job-30f7b659-0cfa-444a-82da-f80afafaae85.feature (frozen, status A)
+FROZEN-LOCK 06-py-greet-default 1948c86 features/steps/greet_new_steps.py (frozen, status A)
+commit count: 1
+OK no frozen/protected change 06-py-greet-default
+
+NO ready_for_sign_off jobs; no checks to re-run
+
+== project working tree status AFTER ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
+EXIT=0

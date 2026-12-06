@@ -1,0 +1,45 @@
+{
+  "id": "feature-plan-2026-11-12T12-36-19-678Z-572c8x__plan",
+  "gate": "feature-plan",
+  "kind": "rejection",
+  "run_id": "2026-11-12T12-36-19-678Z-572c8x",
+  "job_id": "39c9550e-fdf6-4e44-8948-faa530b46bcc",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "accepted",
+    "at": "2026-11-12T12:42:30.894Z"
+  },
+  "replay": "feature_plan",
+  "input": {
+    "plan": {
+      "too_big": false,
+      "title": "Word Count Tool",
+      "jobs": [
+        {
+          "title": "Implement word count function",
+          "request": "Create a file `src/word-count.ts` with an exported function that takes a string and returns the number of words, where words are defined as any sequence of characters separated by whitespace.",
+          "builds_on": []
+        },
+        {
+          "title": "Add tests for word count",
+          "request": "Create a test file `src/word-count.test.ts` to verify the word count function with various scenarios, such as empty strings, single words, and multiple words with extra whitespace.",
+          "builds_on": [
+            1
+          ]
+        }
+      ]
+    },
+    "language": "typescript",
+    "note": "the saved job_list (the plan call's answer after the server accepted and trimmed it); the raw reply is not saved"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T12-36-19-678Z-572c8x/diagnosis.md",
+    "quote": "Nothing in the plan checks turns down a job that only adds tests for an earlier job."
+  }
+}

@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T16:38:44.421Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-rxLz6O/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:38:44.846Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-S61DsL/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:38:45.250Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-Bvlp7p/repo/.harness/evidence/e2e/run-table.md'
+
+ 41 pass
+ 0 fail
+ 138 expect() calls
+Ran 41 tests across 5 files. [73.08s]
+--- typecheck
+$ tsc --noEmit
+exit 0

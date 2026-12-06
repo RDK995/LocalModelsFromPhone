@@ -1,0 +1,13 @@
+commit: 587a3eebb5982cc098d567238f0ba2809649a5bf
+date: 2026-10-19T14:32:07Z
+command: bash -c 'cd .../.harness/evidence/M51zs && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+2026-10-19T14:31:02.286Z 01-ts-farewell: job 42d28b48-7f79-4ee1-9f3f-87838095b25c asked for
+31462 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zs > ../.harness/evidence/M51zs/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zs/live-run.exit
+31463 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zs
+exit: 0
+
+--- supplementary read-only checks (verifier, 14:32Z)
+git status --porcelain: only ?? .harness/evidence/M51zs/ and ?? .harness/tasks/M51zs-T1.md, M51zs-T2.md (no files outside .harness/)
+launchctl print: runs = 9, pid = 31323 (kickstart count 1 per restart.log)
+pgrep -fl m51-live-jobs: 31462 (bash wrapper) and 31463 (bun), one driver launch
+GET /v1/jobs: 63 jobs; stuck 50, ready_for_sign_off 8, thrown_away 4, running 1; only job created after 14:30Z is 42d28b48-7f79-4ee1-9f3f-87838095b25c (running, created 2026-10-19T14:31:02.281Z)

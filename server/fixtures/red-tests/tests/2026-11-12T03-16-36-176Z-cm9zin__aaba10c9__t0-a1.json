@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-12T03-16-36-176Z-cm9zin__aaba10c9__t0-a1",
+  "run_id": "2026-11-12T03-16-36-176Z-cm9zin",
+  "job_id": "aaba10c9-3bd7-48e0-839b-b2553187569e",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-12T02:34:55.256Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/countWords.test.ts",
+  "text": "import { describe, it, expect } from 'bun:test';\nimport { countWords } from './countWords';\n\ndescribe('countWords', () => {\n  it('returns correct count for a simple two-word text', () => {\n    expect(countWords('hello world')).toBe(2);\n  });\n});\n",
+  "task_files": [
+    "src/countWords.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/index.ts": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-aaba10c9-3bd7-48e0-839b-b2553187569e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

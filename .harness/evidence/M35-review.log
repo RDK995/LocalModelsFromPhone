@@ -1,0 +1,6 @@
+
+ 550 pass
+ 0 fail
+ 4963 expect() calls
+Ran 550 tests across 40 files. [20.53s]
+$ tsc --noEmit

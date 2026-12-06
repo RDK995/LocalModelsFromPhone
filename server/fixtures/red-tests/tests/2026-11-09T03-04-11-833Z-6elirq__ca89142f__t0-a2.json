@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-09T03-04-11-833Z-6elirq__ca89142f__t0-a2",
+  "run_id": "2026-11-09T03-04-11-833Z-6elirq",
+  "job_id": "ca89142f-892d-4a3f-9aa7-56c01fb1105d",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-09T03:26:49.403Z",
+  "verdict": "turned down",
+  "reason": "Red stage: only the test file src/App.test.tsx may change, but bun.lock, package.json also changed. Those changes were undone. Write only the test in src/App.test.tsx.",
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, it } from 'bun:test';\nimport '@testing-library/jest-dom';\n\n// We do not import App yet because App.tsx does not exist.\n// The test will fail at runtime (missing module) or during compilation until App.tsx is created.\ndescribe('App component', () => {\n  it('renders header (h1)', async () => {\n    const { default: App } = await import('./App');\n    const { render, screen } = await import('@testing-library/react');\n    render(<App />);\n    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();\n  });\n\n  it('renders input with placeholder', async () => {\n    const { default: App } = await import('./App');\n    const { render, screen } = await import('@testing-library/react');\n    render(<App />);\n    expect(screen.getByPlaceholderText('Your message')).toBeInTheDocument();\n  });\n\n  it('renders submit button', async () => {\n    const { default: App } = await import('./App');\n    const { render, screen } = await import('@testing-library/react');\n    render(<App />);\n    expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();\n  });\n});\n",
+  "task_files": [
+    "src/App.css",
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-93b68fe4-2108-49bc-b575-c748b8008d5c.feature",
+    "features/job-ca89142f-892d-4a3f-9aa7-56c01fb1105d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/main.test.tsx",
+    "src/main.tsx",
+    "tsconfig.json",
+    "vite.config.ts"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

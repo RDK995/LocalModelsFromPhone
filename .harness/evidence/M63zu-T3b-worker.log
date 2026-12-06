@@ -1,0 +1,64 @@
+== RED: 2026-11-07T12:50:57Z commit 219786ce423755fecb2d7586e9df5c1ae2174c03
+bun test v1.4.0 (1381054db)
+killed 1 dangling process
+
+scripts/e2e-driver-practice.test.ts:
+(fail) driver practice script > runs the four scenarios to their expected outcomes and files the evidence [180002.25ms]
+  ^ this test timed out after 180000ms.
+46 |     expect(results.map((r) => r.name)).toEqual(["full", "no-fix", "failed-twice", "stop-command"]);
+47 |   }, 180_000);
+48 | 
+49 |   it("ends each scenario the planned way with the planned order of steps", () => {
+50 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+51 |     expect(by["full"].outcomeKind).toBe("end-condition");
+                   ^
+TypeError: undefined is not an object (evaluating 'by.full.outcomeKind')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:51:15)
+(fail) driver practice script > ends each scenario the planned way with the planned order of steps [1.30ms]
+61 |   });
+62 | 
+63 |   it("sends exactly one alert in each scenario, to the alerts file", () => {
+64 |     for (const r of results) expect(r.alerts.length).toBe(1);
+65 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+66 |     expect(by["full"].alerts[0]).toContain("all three tests passed");
+                   ^
+TypeError: undefined is not an object (evaluating 'by.full.alerts')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:66:15)
+(fail) driver practice script > sends exactly one alert in each scenario, to the alerts file [0.19ms]
+76 |       expect(r.startShell.exitedWhileDriverAlive).toBe(true);
+77 |       expect(r.caffeinateSeen).toBe(true);
+78 |       expect(r.judgementPids).toBe(r.judgementSteps);
+79 |       expect(r.has7789).toBe(false);
+80 |     }
+81 |     expect(results.find((r) => r.name === "full")!.judgementSteps).toBe(4);
+                                                     ^
+TypeError: undefined is not an object (evaluating 'results.find((r) => r.name === "full").judgementSteps')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:81:49)
+(fail) driver practice script > started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789 [0.23ms]
+92 |       expect(alive).toBe(false);
+93 |       for (const f of ["outcome.json", "commands.log", "driver.log", "alerts.txt", "round-log.md"]) {
+94 |         expect(existsSync(join(OUT, r.name, f))).toBe(true);
+95 |       }
+96 |     }
+97 |     const summary = readFileSync(join(OUT, "summary.md"), "utf8");
+                         ^
+error: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-practice-test-4YLFQV/summary.md'
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:97:21)
+(fail) driver practice script > leaves no driver process behind and writes the summary and per-scenario files [0.31ms]
+
+ 0 pass
+ 5 fail
+Ran 5 tests across 1 file. [180.02s]
+exit 1
+
+== GREEN: 2026-11-07T12:54:09Z commit 219786ce423755fecb2d7586e9df5c1ae2174c03
+cmd: bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 148 pass
+ 0 fail
+ 759 expect() calls
+Ran 148 tests across 4 files. [28.82s]
+test exit 0
+$ tsc --noEmit
+overall exit 0

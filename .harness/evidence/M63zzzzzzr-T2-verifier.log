@@ -1,0 +1,10 @@
+commit: e7dfbba0504b59615c7929c1469291b6a2a51353
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/jobProgress.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 93 pass
+ 0 fail
+ 827 expect() calls
+Ran 93 tests across 3 files. [30.00ms]
+$ tsc --noEmit
+exit status: 0

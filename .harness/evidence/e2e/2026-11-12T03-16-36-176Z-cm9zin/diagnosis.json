@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The run got stuck on the second small step, adding the file that makes the word counter importable from the top of the project. Each time the model wrote its first failing test, the server's quick check after the edit told it to fix an error that was really the expected failure, plus a missing test import the server already knows how to add by itself. The model kept deleting the important parts of the test until it ran out of turns, and the job then stopped on a question nobody answers. The fix is to make the server apply its own automatic test repairs straight after each edit and to stop flagging the expected missing file as an error."
+}

@@ -1,0 +1,11 @@
+{
+  "label": "speed-4k-ps-after-unload-0",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": []
+  },
+  "status": 200,
+  "wall_ms": 63,
+  "started_at": "2026-10-08T08:36:54.098Z"
+}

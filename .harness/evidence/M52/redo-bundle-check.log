@@ -1,0 +1,58 @@
+# M52-T4 bundle check 2026-10-25T06:47:31Z, GET only, curl --max-time 180, HEAD 4861e3de50060f94bd6e775a87d9fa236d8df014
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> http 200, curl exit 0, createdAt 2026-10-25T06:46:30.231Z
+bundle GET http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable -> http 200, curl exit 0, 4044838 bytes (bundle not saved)
+Pick a project first: 1
+No jobs for : 1
+jobs-filter-all: 2
+jobs-filter-: 4
+job-project-: 1
+listProjects: 3
+filterFromJobsParam: 6
+newJobProjectFromRoute: 4
+preselectedFor: 3
+readyProjectChoices: 4
+.listProjects().then: 1
+--- context
+CTX Pick 3939093 'jects) {\n    return projects.filter(p => p.state === "ready").map(p => p.name);\n  }\n  var NEW_JOB_NO_PROJECT_MESSAGE = "Pick a project first.";\n  var NEW_JOB_NO_REQUEST_MESSAGE = "'
+CTX listProjects 3650032 'async listProjects() {\n      var response;\n      try {\n        response = await this.fetchImpl(`${this.baseUrl}/v1/projects`, {\n          method: "GET",\n          headers: this.getHeaders()\n        });\n      } catch (error) {\n        this.rethrowFetchFailure(error);\n      }\n      await this.assertJsonOk(response, "list projects");\n      var body = await response.json();\n      return body.projects;'
+CTX .listProjects().then 3956357 1
+ssage] = (0, _react.useState)(null);
+    (0, _expoRouter.useFocusEffect)((0, _react.useCallback)(() => {
+      if (!(0, _uiProjectsScreen.showProjectsEntry)(mode)) return undefined;
+      var active = true;
+      var client = clientRef.current;
+      var poller = (0, _uiJobsScreen.createJobPoller)({
+        load: async () => {
+          var token = await (0, _apiSecureStoreToken.getToken)();
+          if (token) client.setToken(token);
+          return client.listJobs();
+        },
+        onUpdate: r => {
+          if (!active) return;
+          if (r.ok) {
+            setJobs(r.value.jobs);
+            setQueueMode(r.value.queue_mode);
+            setLoadError(null);
+          } else {
+            setLoadError(r.message);
+          }
+        }
+      });
+      poller.start();
+      client.listProjects().then(list => {
+        if (active) setProjects(list);
+      }).catch(() => {
+        // The job list's own error line reports an unreachable Mac.
+      });
+      return () => {
+        active = false;
+        poller.stop();
+      };
+    }, [mode]));
+
+    // FR89: a project tap opens Jobs filtered to that project; the menu passes nothing (All).
+    (0, _react.useEffect)(() => {
+      setFilter((0, _uiProjectJobsRoute.filterFromJobsParam)(projectParam));
+    }, [projectParam]);
+
+  

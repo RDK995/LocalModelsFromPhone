@@ -1,0 +1,10 @@
+commit: 7cc754b5ac4af059b408eb9d6cab5250790072fb
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test scripts/m51-branch-checks.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 112 expect() calls
+Ran 30 tests across 1 file. [16.95s]
+exit status: 0

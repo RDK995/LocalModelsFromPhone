@@ -1,0 +1,8 @@
+COMMIT: 5b05ac467d307fba92fc7bc26211f41d235b458f
+CMD1: python3 -c "import json;[print(p,sum(j['final_state']=='ready_for_sign_off' for j in json.load(open(p))['jobs'])) for p in ['.harness/evidence/M51i/run/results.json','.harness/evidence/M51/run4/results.json']]"
+.harness/evidence/M51i/run/results.json 0
+.harness/evidence/M51/run4/results.json 0
+EXIT1: 0
+CMD2: grep -c -E '^\| 0[1-6]-' .harness/evidence/M51i/diagnosis.md
+6
+EXIT2: 0

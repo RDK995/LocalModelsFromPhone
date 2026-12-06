@@ -1,0 +1,46 @@
+=== VERIFICATION RUN FOR M40b-T1 ===
+
+TASK GOAL:
+After a task's four ordered checks pass (lint, typecheck, unit, scenarios), the server runs a file guard over the job worktree. If the guard passes, the task is committed as exactly one commit on the job branch `ken-code/<job id>`. If it fails, the task is rejected: nothing is committed, the violation is recorded in the job record and sent back to the worker as the next turn's feedback, and the offending changes outside the task's allowed files / to frozen files are restored so the worker can carry on.
+
+COMMAND EXECUTED:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskGuards.test.ts && bun test src/http/jobsGuards.test.ts src/http/jobsChecks.test.ts src/http/jobsPlan.test.ts && bun run typecheck
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+ 9 pass
+ 0 fail
+ 28 expect() calls
+Ran 9 tests across 1 file. [1247.00ms]
+
+bun test v1.4.0 (1381054db)
+ 27 pass
+ 0 fail
+ 197 expect() calls
+Ran 27 tests across 3 files. [84.79s]
+
+$ tsc --noEmit
+[no output - typecheck passed]
+
+Exit Status: 0
+
+=== ADDITIONAL TESTS (Per verifier instructions) ===
+
+COMMAND EXECUTED:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsWorktree.test.ts
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+ 15 pass
+ 0 fail
+ 87 expect() calls
+Ran 15 tests across 3 files. [21.84s]
+
+Exit Status: 0
+
+=== VERIFICATION COMPLETE ===
+Total: 51 test pass, 0 fail, 312 expect() calls

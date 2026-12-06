@@ -1,0 +1,413 @@
+=== VERIFIER LOG M63zzzv-T3 ===
+date: 2026-11-10T07:38:27Z
+HEAD: 3fc3781032f0b7704c453cc50ac11277ae4cbddb
+branch: m63zzzv-checked-file-carried
+--- step1: git diff 62e3d530 HEAD --name-status -- server
+A	server/src/http/jobsPlanCheckedFiles.test.ts
+M	server/src/jobs/planAccept.ts
+A	server/src/jobs/planAcceptCheckedFilesReplay.test.ts
+M	server/src/jobs/settledCommandScenarios.ts
+A	server/src/jobs/taskPlanCheckedFiles.test.ts
+exit=0
+--- git diff 62e3d530 HEAD --name-status (whole repo)
+A	.harness/archive/M63zzzt.md
+A	.harness/evidence/M63zzzv-T0-verifier.log
+A	.harness/evidence/M63zzzv-T0-worker.log
+A	.harness/evidence/M63zzzv-T1-verifier.log
+A	.harness/evidence/M63zzzv-T1-worker.log
+A	.harness/evidence/M63zzzv-T2-verifier.log
+A	.harness/evidence/M63zzzv-T2-worker.log
+M	.harness/milestones.md
+M	.harness/state.json
+A	.harness/tasks/M63zzzv-T0.md
+A	.harness/tasks/M63zzzv-T1.md
+A	.harness/tasks/M63zzzv-T2.md
+A	server/src/http/jobsPlanCheckedFiles.test.ts
+M	server/src/jobs/planAccept.ts
+A	server/src/jobs/planAcceptCheckedFilesReplay.test.ts
+M	server/src/jobs/settledCommandScenarios.ts
+A	server/src/jobs/taskPlanCheckedFiles.test.ts
+exit=0
+
+--- step1 expect-line check
+cmd: git diff 62e3d530 HEAD -- server | grep -nE '^[-+][[:space:]]*expect' ; plus baseline test-file intersection
+--- baseline test files (count):
+     362
+--- baseline test files present in diff (name-only):
+intersection-exit=0  (empty output = none)
+--- grep over diff restricted to server, changed/removed expect lines:
+95:+    expect((await api.post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
+100:+    expect(job.plan).not.toBeNull();
+102:+    expect(holders.length).toBe(1);
+103:+    expect(holders[0].files).toContain("package.json");
+105:+    expect(added.some((e: any) => String(e.detail).includes("package.json"))).toBe(true);
+225:+    expect(fixture).toBeDefined();
+226:+    expect(ctx).toBeDefined();
+232:+    expect(r.ok).toBe(true);
+235:+    expect(holders.length).toBe(1);
+236:+    expect(holders[0].files).toContain("package.json");
+237:+    expect(r.tasks.indexOf(holders[0]) + 1).toBe(2);
+238:+    expect(r.events.some((e) => e.kind === "plan_files_added" && e.detail.includes("package.json added to task 2"))).toBe(true);
+247:+    expect(ctx.approvedScenarios).toEqual(before);
+248:+    expect(ctx.approvedScenarioNames).toEqual(names);
+249:+    expect(reply).toBe(fixture.reply);
+258:+    expect(r.added).toEqual([]);
+259:+    expect(r.tasks[2].files).toEqual(["b.ts", "package.json"]);
+260:+    expect(r.tasks.map((t) => t.files)).toEqual(now.map((t) => t.files));
+318:+      expect(checkedFilePaths(sc("S", { then: [step] }))).toEqual(["package.json"]);
+323:+    expect(checkedFilePaths(sc("S", { then: [step] }))).toEqual(["pyproject.toml"]);
+327:+    expect(checkedFilePaths(sc("S", { then: [step] }))).toEqual(["package.json"]);
+334:+    expect(checkedFilePaths(s)).toEqual(["src/a.ts", "package.json"]);
+335:+    expect(scenarioFilePaths(s)).toEqual(["src/a.ts", "package.json"]);
+338:+    expect(checkedFilePaths(sc("S", { then: [{ new_step: "the package.json is fine" }] }))).toEqual([]);
+342:+    expect(scenarioFilePaths(s)).toEqual([]);
+343:+    expect(givenFilePaths(s)).toEqual([]);
+349:+    expect(s).toEqual(before);
+371:+    expect(r.ok).toBe(true);
+373:+    expect(r.tasks[1].files).toContain("package.json");
+374:+    expect(r.tasks[1].scenarios).toContain(NAME);
+375:+    expect(r.events.some((e) => e.kind === "plan_normalised" && e.detail.includes(`Scenario "${NAME}" moved from task 1 to task 2`))).toBe(true);
+376:+    expect(r.events.some((e) => e.kind === "plan_files_added" && e.detail === "package.json added to task 2")).toBe(true);
+380:+    expect(r.ok).toBe(true);
+382:+    expect(r.tasks[1].files).toEqual(["tsconfig.json", "./package.json"]);
+383:+    expect(r.events.some((e) => e.kind === "plan_files_added")).toBe(false);
+387:+    expect(r.ok).toBe(true);
+389:+    expect(r.tasks[1].files).toEqual(["tsconfig.json"]);
+390:+    expect(r.events.some((e) => e.kind === "plan_files_added")).toBe(false);
+399:+    expect({ before, now, scenarios }).toEqual(snap);
+400:+    expect(r.tasks[1].files).toEqual(["tsconfig.json", "package.json"]);
+401:+    expect(r.added).toEqual([{ task: 2, path: "package.json" }]);
+grep-exit=0
+--- grep excluding added-file headers: removed expect lines (^-) in whole diff:
+removed-grep-exit=1
+--- fixtures changed:
+fixtures-exit=0 (empty = none)
+--- fixtures present at baseline:
+     157
+
+=== step2 unchanged-areas
+--- git diff 62e3d530 HEAD --stat -- server/src/jobs/taskPlan.ts
+(empty above = unchanged) exit=0
+--- git diff 62e3d530 HEAD --stat -- server/src/jobs/planProjectCommand.ts
+(empty above = unchanged) exit=0
+--- git diff 62e3d530 HEAD --stat -- server/src/jobs/taskPlanScenarioFiles.ts
+(empty above = unchanged) exit=0
+--- prompt-named files under server/ at HEAD:
+server/src/http/featureJobHandoffPrompts.test.ts
+--- server/prompts dir at HEAD:
+--- diff stat over prompt-named files + server/prompts:
+(empty = none changed)
+--- file guard grep at HEAD:
+server/src/jobs/workerTurn.ts
+server/src/jobs/taskGuards.ts
+guard-exit=0
+--- file guard files in diff:
+(empty = none in diff)
+
+=== step2 split / python / numstat
+--- grep -rln split server/src/jobs/*.ts --exclude='*.test.ts' (HEAD)
+server/src/jobs/changedFiles.ts
+server/src/jobs/allowList.ts
+server/src/jobs/checkMenu.ts
+server/src/jobs/codeMap.ts
+server/src/jobs/domTestPreload.ts
+server/src/jobs/createProject.ts
+server/src/jobs/featureHandoff.ts
+server/src/jobs/featurePlan.ts
+server/src/jobs/featureStore.ts
+server/src/jobs/importCorrections.ts
+server/src/jobs/interactionDeps.ts
+server/src/jobs/jsonValidity.ts
+server/src/jobs/jobStore.ts
+server/src/jobs/outlineRepairs.ts
+server/src/jobs/planAccept.ts
+server/src/jobs/planReplay.ts
+server/src/jobs/redCrash.ts
+server/src/jobs/jobs.ts
+server/src/jobs/redPaths.ts
+server/src/jobs/libraryStepReplacement.ts
+server/src/jobs/redGatePython.ts
+server/src/jobs/redTestShape.ts
+server/src/jobs/lockfileSync.ts
+server/src/jobs/settledCommandScenarios.ts
+server/src/jobs/stepDefinitions.ts
+server/src/jobs/stepParameters.ts
+server/src/jobs/stepTraps.ts
+server/src/jobs/redGate.ts
+server/src/jobs/redGateTypescript.ts
+server/src/jobs/taskGuards.ts
+server/src/jobs/scenarios.ts
+server/src/jobs/taskPlanFillTestFile.ts
+server/src/jobs/taskPlanDerive.ts
+server/src/jobs/signOff.ts
+server/src/jobs/worktree.ts
+server/src/jobs/stepFileChecks.ts
+server/src/jobs/stepReview.ts
+server/src/jobs/taskChecks.ts
+server/src/jobs/trimOutput.ts
+server/src/jobs/taskPlan.ts
+server/src/jobs/workerTurn.ts
+server/src/jobs/taskRedGreen.ts
+server/src/jobs/workerActions.ts
+split-exit=0
+--- split-listed files in milestone diff:
+server/src/jobs/planAccept.ts
+server/src/jobs/settledCommandScenarios.ts
+--- planAccept.ts: git diff hunk headers
+5:@@ -9,7 +9,8 @@ import { join } from "path";
+15:@@ -61,6 +62,40 @@ export type PlanAcceptResult =
+56:@@ -99,7 +134,9 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
+--- planAccept.ts diff lines mentioning split:
+split-diff-grep-exit=1
+--- 'mode === "split"' lines in planAccept.ts at baseline vs HEAD:
+fatal: ambiguous argument '62e3d530pt.ts': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+base-exit=1
+120:  if (ctx.mode === "split") {
+head-exit=0
+--- python/pytest-named files under server/src at HEAD:
+server/src/http/featuresPythonCheckMenu.test.ts
+server/src/http/jobsPythonCheckMenu.test.ts
+server/src/http/jobsRedGatePython.test.ts
+server/src/http/jobsStepDefinitionReviewPython.test.ts
+server/src/http/projectsCreatePython.test.ts
+server/src/jobs/checkMenuPython.test.ts
+server/src/jobs/checkMenuPythonProposal.test.ts
+server/src/jobs/redGatePython.test.ts
+server/src/jobs/redGatePython.ts
+python-exit=0 (1 = none)
+--- python/pytest-named files in diff:
+python-diff-exit=1 (1 = none)
+--- numstat (whole milestone):
+62	0	.harness/archive/M63zzzt.md
+223	0	.harness/evidence/M63zzzv-T0-verifier.log
+15	0	.harness/evidence/M63zzzv-T0-worker.log
+87	0	.harness/evidence/M63zzzv-T1-verifier.log
+6	0	.harness/evidence/M63zzzv-T1-worker.log
+117	0	.harness/evidence/M63zzzv-T2-verifier.log
+39	0	.harness/evidence/M63zzzv-T2-worker.log
+4	52	.harness/milestones.md
+2	2	.harness/state.json
+41	0	.harness/tasks/M63zzzv-T0.md
+54	0	.harness/tasks/M63zzzv-T1.md
+54	0	.harness/tasks/M63zzzv-T2.md
+101	0	server/src/http/jobsPlanCheckedFiles.test.ts
+39	2	server/src/jobs/planAccept.ts
+83	0	server/src/jobs/planAcceptCheckedFilesReplay.test.ts
+18	0	server/src/jobs/settledCommandScenarios.ts
+109	0	server/src/jobs/taskPlanCheckedFiles.test.ts
+--- numstat settledCommandScenarios.ts:
+18	0	server/src/jobs/settledCommandScenarios.ts
+--- removed lines in settledCommandScenarios.ts diff:
+removed-exit=1 (1 = none)
+
+=== step2 split baseline recheck and planAccept removed lines
+--- baseline planAccept.ts split lines (git show 62e3d530:path):
+85:  if (ctx.mode === "split") {
+base-split-exit=0
+--- planAccept.ts removed lines in milestone diff:
+9:-import { filesAddedDetail, placeScenariosWhereTheirFilesAre, scenarioMovedDetail } from "./taskPlanScenarioFiles";
+60:-  const placed = placeScenariosWhereTheirFilesAre(last.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
+removed-exit=0
+--- planAccept.ts hunk 3 context:
+@@ -99,7 +134,9 @@ export function acceptPlanReply(content: string, ctx: PlanAcceptContext): PlanAc
+     const detail = last.moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to} (it runs a whole-project command)`).join("; ");
+     events.push({ kind: "plan_normalised", detail });
+   }
+-  const placed = placeScenariosWhereTheirFilesAre(last.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
++  const carried = carryCheckedFilesWithMovedScenarios(accepted, last.tasks, gated.moved, ctx.approvedScenarios);
++  if (carried.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(carried.added) });
++  const placed = placeScenariosWhereTheirFilesAre(carried.tasks, ctx.approvedScenarios, ctx.files.root, ctx.files.exists);
+   if (placed.moved.length > 0) events.push({ kind: "plan_normalised", detail: scenarioMovedDetail(placed.moved) });
+   if (placed.added.length > 0) events.push({ kind: "plan_files_added", detail: filesAddedDetail(placed.added) });
+   const named = setPlaceholderTestFiles(placed.tasks);
+
+=== step2 split block extent at HEAD
+  if (ctx.mode === "split") {
+    const reasons: string[] = [];
+    if (accepted.length < 2) reasons.push(`The split has ${accepted.length} task; it needs 2 or more.`);
+    const parent = ctx.parentTaskFiles ?? [];
+    accepted.forEach((t, i) => {
+      for (const f of t.files) if (!parent.includes(f)) reasons.push(`Task ${i + 1} names the file "${f}", which is not one of the failing task's files.`);
+    });
+    if (reasons.length > 0) return { ok: false, reasons };
+  }
+  const gated = gateSharedScenariosLate(accepted);
+  if (gated.moved.length > 0) events.push({ kind: "plan_normalised", detail: movedDetail(gated.moved) });
+  // FR190 (1): before the placement step, which only moves a scenario to a later task, so a whole-project scenario on the last task stays there.
+  const last = gateProjectCommandScenariosLast(gated.tasks, ctx.approvedScenarios);
+  if (last.moved.length > 0) {
+    const detail = last.moved.map((m) => `Scenario "${m.scenario}" moved from task ${m.from} to task ${m.to} (it runs a whole-project command)`).join("; ");
+--- step3 setup
+ls: /tmp/m63zzzv-base: No such file or directory
+pre-exists-exit=1
+Preparing worktree (detached HEAD 62e3d530)
+Updating files:  67% (6827/10153)Updating files:  68% (6905/10153)Updating files:  69% (7006/10153)Updating files:  70% (7108/10153)Updating files:  71% (7209/10153)Updating files:  72% (7311/10153)Updating files:  73% (7412/10153)Updating files:  74% (7514/10153)Updating files:  75% (7615/10153)Updating files:  76% (7717/10153)Updating files:  77% (7818/10153)Updating files:  78% (7920/10153)Updating files:  79% (8021/10153)Updating files:  80% (8123/10153)Updating files:  81% (8224/10153)Updating files:  82% (8326/10153)Updating files:  83% (8427/10153)Updating files:  84% (8529/10153)Updating files:  85% (8631/10153)Updating files:  86% (8732/10153)Updating files:  87% (8834/10153)Updating files:  88% (8935/10153)Updating files:  89% (9037/10153)Updating files:  90% (9138/10153)Updating files:  91% (9240/10153)Updating files:  92% (9341/10153)Updating files:  93% (9443/10153)Updating files:  94% (9544/10153)Updating files:  95% (9646/10153)Updating files:  96% (9747/10153)Updating files:  97% (9849/10153)Updating files:  98% (9950/10153)Updating files:  99% (10052/10153)Updating files: 100% (10153/10153)Updating files: 100% (10153/10153), done.
+HEAD is now at 62e3d530 M63zzzv planned: a scenario that checks a file is carried by a task that may edit it (FR192/AC191, fix loop round 2)
+worktree-add-exit=0
+ls: /tmp/m63zzzv-base/server/node_modules: No such file or directory
+wt-node_modules-exit=0
+/Users/ryankenny/Projects/CodingHarnessv2/server/node_modules
+main-node_modules-exit=0
+
+=== step3 symlink and corpus location
+ln-exit=0
+lrwxr-xr-x  1 ryankenny  wheel  61 Nov 10 07:39 /tmp/m63zzzv-base/server/node_modules -> /Users/ryankenny/Projects/CodingHarnessv2/server/node_modules
+--- corpus path references in replay tests (HEAD):
+server/src/jobs/planReplay.test.ts:5:import { contextFor, gateLost, loadAcceptedIds, loadPlanReplyFixtures, replayAll, scoreLine } from "./planReplay";
+server/src/jobs/planReplay.test.ts:7:const DIR = join(import.meta.dir, "../../fixtures/plan-replies");
+server/src/jobs/planReplay.test.ts:8:const fixtures = loadPlanReplyFixtures(join(DIR, "replies"));
+server/src/jobs/planReplay.test.ts:9:const accepted = loadAcceptedIds(join(DIR, "accepted.json"));
+server/src/jobs/planReplay.test.ts:11:describe("FR179: plan reply replay", () => {
+server/src/jobs/planReplay.test.ts:12:  it("replays every committed reply and loses none from the accepted list", () => {
+server/src/jobs/planReplay.test.ts:13:    const results = replayAll(fixtures);
+server/src/jobs/planReplay.test.ts:16:    expect(results.length).toBe(readdirSync(join(DIR, "replies")).filter((f) => f.endsWith(".json")).length);
+server/src/jobs/planReplay.test.ts:22:    const broken = replayAll(fixtures, () => ({ ok: false, reasons: ["broken"] }));
+server/src/jobs/planReplay.test.ts:24:    const dropped = replayAll(fixtures, (c, ctx) => {
+server/src/jobs/planReplay.test.ts:32:    const all = replayAll(fixtures, (c, ctx) => ({ ok: true, tasks: [], acceptedCount: 0, events: [] }));
+server/src/jobs/planReplay.test.ts:37:    const results = replayAll(fixtures, () => {
+server/src/jobs/planReplay.test.ts:46:    const base = fixtures.find((f) => f.step === "plan" && f.missing.every((m) => m === "tsconfig.json content") && f.context.files !== null && f.context.language !== null);
+server/src/jobs/redReplay.test.ts:4:import { formatRedReplay, gateWrong, labelOf, loadKnownWrong, loadRedFixtures, loadRedLabels, replayRedTests, type RedLabels } from "./redReplay";
+server/src/jobs/redReplay.test.ts:7:const DIR = join(import.meta.dir, "../../fixtures/red-tests");
+server/src/jobs/redReplay.test.ts:8:const fixtures = loadRedFixtures(join(DIR, "tests"));
+server/src/jobs/redReplay.test.ts:9:const labels = loadRedLabels(join(DIR, "labels.json"));
+server/src/jobs/redReplay.test.ts:10:const knownWrong = loadKnownWrong(join(DIR, "known-wrong.json"));
+server/src/jobs/redReplay.test.ts:21:describe("FR186: red test replay", () => {
+server/src/jobs/redReplay.test.ts:22:  it("replays every committed red test and gets none wrong outside known-wrong.json", () => {
+server/src/jobs/redReplay.test.ts:23:    const results = replayRedTests(fixtures, labels);
+server/src/jobs/redReplay.test.ts:25:    expect(results.length).toBe(fixtures.length);
+server/src/jobs/redReplay.test.ts:32:    const f = fixtures.find((x) => x.id === id);
+server/src/jobs/redReplay.test.ts:44:    const r = replayRedTests([make({})], { fake: [{ id: "x1", diagnosis: "", why: "" }], good: [] }, acceptAll);
+server/src/jobs/redReplay.test.ts:49:    const r = replayRedTests([make({ auto_label: "good" })], none, rejectAll);
+server/src/jobs/redReplay.test.ts:56:    expect(gateWrong(replayRedTests([make({})], none, acceptAll), [])).toEqual([]);
+server/src/jobs/redReplay.test.ts:57:    expect(gateWrong(replayRedTests([make({})], none, rejectAll), [])).toEqual([]);
+server/src/jobs/redReplay.test.ts:61:    const r = replayRedTests([make({ auto_label: "good" })], none, rejectAll);
+server/src/jobs/redReplay.test.ts:66:    const r = replayRedTests([make({ auto_label: "good", text: null })], none, rejectAll);
+server/src/jobs/redReplay.test.ts:74:    expect(replayRedTests([f], none, depends)[0].outcome).toBe("context incomplete");
+server/src/jobs/redReplay.test.ts:75:    const judged = replayRedTests([f], none, rejectAll);
+server/src/jobs/redReplay.test.ts:78:    expect(replayRedTests([f], none, acceptAll)[0].outcome).toBe("accepted");
+server/src/jobs/redReplay.test.ts:83:    replayRedTests([make({ files: ["a.ts"] })], none, (i) => {
+server/src/jobs/redReplay.test.ts:97:    const r = replayRedTests(fs, { fake: [{ id: "f1", diagnosis: "", why: "" }], good: [] }, (i) => (i.testFile === "a.test.ts" ? rejectAll() : acceptAll()));
+--- replay source modules:
+server/src/jobs/planReplay.test.ts
+server/src/jobs/planReplay.ts
+server/src/jobs/redReplay.test.ts
+server/src/jobs/redReplay.ts
+--- git status of corpus-like paths at HEAD vs ignored:
+ignore-exit=1
+
+=== step3 BASELINE replay (cwd /tmp/m63zzzv-base/server, commit 62e3d530311ace3c0c66dd3208452af0b19e4db7)
+cmd: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 89, 44 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 17 of 28, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [139.00ms]
+exit=0
+
+=== step3 HEAD replay (cwd /Users/ryankenny/Projects/CodingHarnessv2/server, commit 3fc3781032f0b7704c453cc50ac11277ae4cbddb)
+cmd: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 89, 44 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 17 of 28, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [136.00ms]
+exit=0
+
+=== step3 comparison and cleanup
+--- diff baseline vs HEAD replay output (ignoring header/timing lines):
+replay-diff-exit=0 (0 = identical)
+--- remove temp symlink then worktree
+unlink-exit=0
+worktree-remove-exit=0
+/Users/ryankenny/Projects/CodingHarnessv2 3fc37810 [m63zzzv-checked-file-carried]
+--- worktree list exit=0
+
+=== step4 TEST 1 (commit 3fc3781032f0b7704c453cc50ac11277ae4cbddb)
+cmd: cd server && bun test src/jobs/taskPlanCheckedFiles.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts
+bun test v1.4.0 (1381054db)
+
+ 71 pass
+ 0 fail
+ 160 expect() calls
+Ran 71 tests across 8 files. [121.00ms]
+exit=0
+
+=== step4 TEST 2 (commit 3fc3781032f0b7704c453cc50ac11277ae4cbddb)
+cmd: cd server && bun test src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlan.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsPlanDerive.test.ts src/http/jobsPlanFillTestFile.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanAllowList.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 31 pass
+ 0 fail
+ 202 expect() calls
+Ran 31 tests across 5 files. [97.07s]
+exit=0
+
+=== step4 TEST 4 (commit 3fc3781032f0b7704c453cc50ac11277ae4cbddb)
+cmd: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== final: status and summary
+--- git status --porcelain -- server (should not show anything new from this run):
+?? server/scripts/e2e-runner-package.test.ts
+status-exit=0
+--- M63zzzv-T3 log presence:
+?? .harness/evidence/M63zzzv-T3-verifier.log
+--- HEAD: 3fc3781032f0b7704c453cc50ac11277ae4cbddb
+=== END LOG

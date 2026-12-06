@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1",
+  "run_id": "2026-11-08T22-23-29-893Z-eejxrr",
+  "job_id": "7ea0bf07-804a-42b7-ae72-66c0d78ef496",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-08T22:39:16.920Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "kit-placeholder.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport { readFile, exists } from \"fs/promises\";\n\nconst ROOT = \".\";\n\nasync function read(path: string) {\n  const fs = await import(\"fs\");\n  return new Promise<string>((resolve, reject) => {\n    fs.readFile(path, \"utf-8\", (err, data) => {\n      if (err) reject(err);\n      else resolve(data);\n    });\n  });\n}\n\nasync function checkExists(path: string): Promise<boolean> {\n  const fs = await import(\"fs\");\n  return new Promise((resolve) => {\n    fs.access(path, fs.constants.F_OK, (err) => {\n      resolve(!err);\n    });\n  });\n}\n\ndescribe(\"vite.config.ts setup\", () => {\n  it(\"vite.config.ts exists\", async () => {\n    const exists = await checkExists(`${ROOT}/vite.config.ts`);\n    if (!exists) throw new Error(\"vite.config.ts is missing\");\n  });\n\n  it(\"vite.config.ts references React plugin\", async () => {\n    const content = await read(`${ROOT}/vite.config.ts`);\n    if (!content.includes(\"react\") && !content.includes(\"@vitejs/plugin-react\")) {\n      throw new Error(\"vite.config.ts does not reference the React plugin\");\n    }\n  });\n});\n\ndescribe(\"index.html setup\", () => {\n  it(\"index.html exists\", async () => {\n    const exists = await checkExists(`${ROOT}/index.html`);\n    if (!exists) throw new Error(\"index.html is missing\");\n  });\n\n  it(\"index.html has correct title\", async () => {\n    const content = await read(`${ROOT}/index.html`);\n    if (!content.includes(\"<title>\") || !content.includes(\"</title>\")) {\n      throw new Error(\"index.html does not contain a title tag\");\n    }\n  });\n\n  it(\"index.html has root div\", async () => {\n    const content = await read(`${ROOT}/index.html`);\n    if (!content.includes('<div id=\"root\"')) {\n      throw new Error(\"index.html does not contain the root div\");\n    }\n  });\n\n  it(\"index.html loads main.tsx\", async () => {\n    const content = await read(`${ROOT}/index.html`);\n    if (!content.includes('src=\"/src/main.tsx\"') && !content.includes(\"<script type=\\\"module\\\" src=\\\"/src/main.tsx\\\"></script>\")) {\n      throw new Error(\"index.html does not load main.tsx via a module script tag\");\n    }\n  });\n});\n",
+  "task_files": [
+    "vite.config.ts",
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-7ea0bf07-804a-42b7-ae72-66c0d78ef496.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

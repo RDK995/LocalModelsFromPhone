@@ -1,0 +1,45 @@
+# M63zzzt-T0 verifier log
+commit: 85d23b68733db3c98887344d77ce7da9ff4cafea
+utc: 2026-11-10T03:35:08Z
+
+## 1 extract HEAD section and cmp
+command: git show HEAD:.harness/milestones.md | sed -n '3357,3417p' > /tmp/m63zzzt-t0-verify/head-M63zzzr.md && cmp /tmp/m63zzzt-t0-verify/head-M63zzzr.md .harness/archive/M63zzzr.md
+exit: 0
+
+## 2 boundary lines in HEAD
+command: git show HEAD:.harness/milestones.md | sed -n '3356,3358p;3416,3418p'
+
+## M63zzzr — A TypeScript job whose unit test uses Testing Library's jest-dom checks passes the typecheck, because the server adds the missing type info for bun:test
+
+- T2 design note: domPreloadForTest now also runs setJestDomTypes for a test that imports jest-dom without a page library (no DOM preload then); a test without a jest-dom import is unchanged.
+
+## M63zzzs — A red-stage test whose file path climbs above the project is corrected by the server, or turned down with a plain reason, before it is locked
+
+## 3 wc -l
+command: git show HEAD:.harness/milestones.md | wc -l ; wc -l .harness/milestones.md .harness/archive/M63zzzr.md
+    3936
+    3889 .harness/milestones.md
+      61 .harness/archive/M63zzzr.md
+    3950 total
+
+## 4 git diff --stat
+command: git diff --stat HEAD -- .harness/milestones.md
+ .harness/milestones.md | 55 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 51 deletions(-)
+
+## 5 hunks
+command: git diff -U0 HEAD -- .harness/milestones.md | grep '^@@'
+@@ -3367,50 +3367 @@ Owns: FR188. Traces to: FR188, AC187, FR184, FR185, FR162, FR137, FR150, FR70. D
+@@ -3482 +3433 @@ C16
+@@ -3504,0 +3456,2 @@ C16
+
+## 6 repo status scope
+command: git status --porcelain -- .harness/milestones.md .harness/archive/M63zzzr.md server/
+ M .harness/milestones.md
+ M server/src/jobs/planAccept.ts
+ M server/src/jobs/settledCommandScenarios.ts
+?? .harness/archive/M63zzzr.md
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/planAcceptProjectCommand.test.ts
+?? server/src/jobs/planProjectCommand.ts
+?? server/src/jobs/settledCommandScenariosPackages.test.ts

@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzr",
+  "phone_update": "The early check on new tests will now turn a test down if any of its failures comes from looking for a file outside the project, even when other tests are failing for real reasons. It will also work out where a short path like one folder up really points, and tell the model exactly which test to rewrite. This should stop a test that can never pass from being locked in, which is what blocked the second job last time.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

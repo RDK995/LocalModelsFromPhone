@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The list screen run stopped on its last job, the one that removes items from the list. The app code was fine, but two of that job's checks told the test to click buttons using a made-up kind of address that the page can never match, so no code could ever pass them. After many tries the helper stopped the job, which was the honest choice. The fix is for the server to refuse that kind of address when the checks are written, and to spot the problem at once if one slips through."
+}

@@ -3,13 +3,27 @@
  */
 
 import { Stack } from "expo-router";
+import { useLook } from "@/ui/useLook";
+import { useAppMode } from "@/ui/useAppMode";
+import { BrandHeaderTitle } from "@/ui/BrandHeaderTitle";
+import { modeName, screenTitle } from "@/ui/brandLogo";
 
 export default function RootLayout() {
+  const look = useLook();
+  const mode = useAppMode();
+  // Both modes take the header, title and screen background from the look
+  // (FR59); chat's look is Ken-GPT, coding's is Ken Code.
+  const lookOptions = {
+    headerStyle: { backgroundColor: look.background },
+    headerTitleStyle: { color: look.text, fontFamily: look.fontFamily },
+    contentStyle: { backgroundColor: look.background },
+  };
   return (
     <Stack
       screenOptions={{
         headerShown: true,
-        headerTintColor: "#007AFF",
+        headerTintColor: look.headerTint,
+        ...lookOptions,
       }}
     >
       {/*
@@ -37,7 +51,7 @@ export default function RootLayout() {
       <Stack.Screen
         name="chat"
         options={{
-          title: "Chat",
+          title: modeName(mode),
           // Chat renders its own in-screen header (title + Settings
           // link); showing the Stack header too doubled the header and
           // meant KeyboardAvoidingView's offset had to account for a
@@ -64,14 +78,43 @@ export default function RootLayout() {
       <Stack.Screen
         name="models"
         options={{
-          title: "Models",
+          title: screenTitle("models", mode),
+          headerTitle: () => <BrandHeaderTitle screen="models" mode={mode} />,
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="projects"
+        options={{
+          title: "Projects",
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="jobs"
+        options={{
+          title: "Jobs",
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="job/[id]"
+        options={{
+          title: "Job",
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="feature/[id]"
+        options={{
+          title: "Feature",
           headerShown: true,
         }}
       />
       <Stack.Screen
         name="conversations"
         options={{
-          title: "Conversations",
+          title: modeName(mode),
           // Conversations renders its own in-screen header (title + New
           // chat + Models/Settings links), the same pattern chat.tsx uses
           // (see M1-C9 above): hiding the Stack header keeps a single

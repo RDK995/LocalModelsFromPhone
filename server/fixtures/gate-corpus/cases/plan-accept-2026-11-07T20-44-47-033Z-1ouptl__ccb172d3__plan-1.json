@@ -1,0 +1,27 @@
+{
+  "id": "plan-accept-2026-11-07T20-44-47-033Z-1ouptl__ccb172d3__plan-1",
+  "gate": "plan-accept",
+  "kind": "plan",
+  "run_id": "2026-11-07T20-44-47-033Z-1ouptl",
+  "job_id": "ccb172d3-97a9-4b53-b74f-102fb07d9600",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "invalid",
+    "at": "2026-11-07T20:59:55.829Z"
+  },
+  "replay": "plan_accept",
+  "input": {
+    "plan_reply_fixture": "2026-11-07T20-44-47-033Z-1ouptl__ccb172d3__plan-1",
+    "note": "the saved model reply and accept context, referenced from the FR179 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "accepted_json": "server/fixtures/plan-replies/accepted.json",
+    "note": "FR179's label: the accept step must keep accepting this reply"
+  }
+}

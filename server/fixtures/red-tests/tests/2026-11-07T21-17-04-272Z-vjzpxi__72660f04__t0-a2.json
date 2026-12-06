@@ -1,0 +1,35 @@
+{
+  "id": "2026-11-07T21-17-04-272Z-vjzpxi__72660f04__t0-a2",
+  "run_id": "2026-11-07T21-17-04-272Z-vjzpxi",
+  "job_id": "72660f04-11f4-4d66-a093-1d3392b6c526",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-07T21:36:01.216Z",
+  "verdict": "turned down",
+  "reason": "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists.",
+  "test_file": "kit-placeholder.test.ts",
+  "text": "// Kit placeholder, not a test: it only gives `bun test` and `tsc` an input on an empty project.\n// It holds no tests. Real tests go beside the code they test.\n// In the red stage, this test file must fail because index.html does not exist.\nexport {};\n\n// To ensure this test fails when index.html is missing:\nif (typeof Bun !== 'undefined') {\n  // This will cause a runtime error if index.html doesn't exist\n  try {\n    Bun.file('index.html').text();\n  } catch (e) {\n    throw new Error('index.html is missing - red stage');\n  }\n}\n",
+  "task_files": [
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-72660f04-11f4-4d66-a093-1d3392b6c526.feature",
+    "features/steps/.gitkeep",
+    "features/steps/job-72660f04-11f4-4d66-a093-1d3392b6c526.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

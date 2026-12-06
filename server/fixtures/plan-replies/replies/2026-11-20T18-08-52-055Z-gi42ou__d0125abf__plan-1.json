@@ -1,0 +1,107 @@
+{
+  "id": "2026-11-20T18-08-52-055Z-gi42ou__d0125abf__plan-1",
+  "run_id": "2026-11-20T18-08-52-055Z-gi42ou",
+  "job_id": "d0125abf-d377-43b6-a487-505c711dd31a",
+  "step": "plan",
+  "at": "2026-11-20T18:49:48.390Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Update src/App.tsx to include a submit button with the text \\\"Submit\\\" that calls an external API using fetch, and add corresponding assertions to src/App.test.tsx.\",\n      \"files\": [\n        \"src/App.tsx\",\n        \"src/App.test.tsx\"\n      ],\n      \"scenarios\": [\n        \"screen has a submit button that calls an API\",\n        \"submit button is labeled\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "screen has a submit button that calls an API",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "button",
+              "type",
+              "submit"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "fetch"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "submit button is labeled",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "button",
+              "Submit"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "screen has a submit button that calls an API",
+      "submit button is labeled"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-60ba3c88-8ab5-4fbe-9920-5c1a60afdfe6.feature",
+      "features/job-d0125abf-d377-43b6-a487-505c711dd31a.feature",
+      "features/job-ff7cad33-db7c-475d-b1ae-e70d8d8654e9.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

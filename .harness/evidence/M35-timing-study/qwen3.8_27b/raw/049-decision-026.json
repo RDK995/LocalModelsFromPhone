@@ -1,0 +1,155 @@
+{
+  "label": "decision-026",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 27: Check which files import the logger (variant 2).\nFile src/logger.ts (line 3 onward):\nexport const log = (m: string) => console.log(m);\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.8:27b",
+    "created_at": "2026-10-08T08:19:12.195963Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"search\",\n  \"query\": \"import.*logger|from.*logger|require.*logger\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 3530487792,
+    "load_duration": 183716375,
+    "prompt_eval_count": 87,
+    "prompt_eval_duration": 986181000,
+    "eval_count": 30,
+    "eval_duration": 2350076000
+  },
+  "status": 200,
+  "wall_ms": 3531,
+  "started_at": "2026-10-08T08:19:08.665Z"
+}

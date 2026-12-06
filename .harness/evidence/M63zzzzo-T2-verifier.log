@@ -1,0 +1,105 @@
+=== VERIFIER M63zzzzo-T2 ===
+commit: f0c55bc080c8c08cc39332fb19dc88a723e93ec6
+date: 2026-11-12T01:32:10Z
+
+--- CMD 1: cd server && bun test src/jobs/redMissingImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redClimbingPaths.test.ts src/jobs/redClimbingAliasReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+ 150 pass
+ 0 fail
+ 272 expect() calls
+Ran 150 tests across 5 files. [283.00ms]
+exit=0
+
+--- CMD 2: cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplayCertain.test.ts:
+46 |     }
+47 |   });
+48 | 
+49 |   it("every wrong fixture with an empty known-wrong list is in known-wrong.json", () => {
+50 |     const wrong = gateWrong(replayRedTests(fixtures, labels), []);
+51 |     for (const id of wrong) expect(knownWrong).toContain(id);
+                                                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2"
+Received: [ "2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1", "2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1",
+  "2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1", "2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redReplayCertain.test.ts:51:48)
+(fail) FR197 (4): red replay uses the certain-only out-of-task rule > every wrong fixture with an empty known-wrong list is in known-wrong.json [37.11ms]
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 155, 110 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 32 of 37, fake turned down 4 of 4, unlabelled accepted 40 of 63, 3 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2: Red stage: features/word_count.test.ts imports ../src/word_count.ts, which does not exist and which this task may not create. Test only this task's files: features/word_count.feature, package.json.
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+21 | describe("FR186: red test replay", () => {
+22 |   it("replays every committed red test and gets none wrong outside known-wrong.json", () => {
+23 |     const results = replayRedTests(fixtures, labels);
+24 |     for (const line of formatRedReplay(results)) console.log(line);
+25 |     expect(results.length).toBe(fixtures.length);
+26 |     expect(gateWrong(results, knownWrong)).toEqual([]);
+                                                ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redReplay.test.ts:26:44)
+(fail) FR186: red test replay > replays every committed red test and gets none wrong outside known-wrong.json [42.02ms]
+
+ 18 pass
+ 2 fail
+ 59 expect() calls
+Ran 20 tests across 3 files. [266.00ms]
+exit=1
+
+--- CMD 3: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+--- CMD 4 (read-only, /tmp scripts): bun run /tmp/t2verify/cmp.ts  [HEAD code vs working code on current fixtures]
+fixtures: 107 labels good: 6 fake: 4 known-wrong: 4
+BEFORE(HEAD code): red tests: good accepted 33 of 37, fake turned down 4 of 4, unlabelled accepted 41 of 64, 2 context incomplete
+AFTER(working code): red tests: good accepted 32 of 37, fake turned down 4 of 4, unlabelled accepted 40 of 63, 3 context incomplete
+gateWrong AFTER with known-wrong.json: ["2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2"]
+gateWrong AFTER with []: ["2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1","2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1","2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1","2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2","2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2"]
+CHANGED 2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t0-a2 good accepted -> good turned down | Red stage: features/word_count.test.ts imports ../src/word_count.ts, which does not exist and which this task may not create. Test only this task's files: features/word_count.feature, package.json.
+CHANGED 2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1 unlabelled accepted -> unlabelled context incomplete | 
+exit=0
+
+--- CMD 5 (read-only, /tmp script): bun run /tmp/t2verify/t1a1.ts
+missing: ["files committed by earlier tasks"] files: [".gitignore","README.md","biome.json","bun.lock","cucumber.json","features/job-da59b177-5343-4d03-baf4-0484e9b1946a.feature","features/job-eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4.feature","features/steps/.gitkeep","features/steps/ken-menu.steps.ts","kit-placeholder.test.ts","package.json","src/.gitkeep","src/word-counter.test.ts","src/word-counter.ts","tsconfig.json"] task_files: ["features/word_count.feature","package.json"] text null: false
+HEAD unlisted=false => accepted (reason null)
+HEAD unlisted=true => accepted (reason null)
+WORKING unlisted=false => turned down: Red stage: features/word_count.test.ts imports ./word_count, which does not exist and which this task may not create. Test only this task's files: features/word_count.feature, package.json.
+WORKING unlisted=true => accepted (reason null)
+working importsCorrected for t1-a1 (no existingFiles): "absent"
+exit=0
+
+--- CMD 6: git diff HEAD --stat (non-.harness, server only)
+ server/src/jobs/redContent.ts            | 35 +++++++++++--
+ server/src/jobs/redMissingImport.test.ts | 86 ++++++++++++++++++++++++++++++++
+ server/src/jobs/redTestShape.ts          | 22 +++++++-
+ 3 files changed, 138 insertions(+), 5 deletions(-)
+exit=0

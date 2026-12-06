@@ -1,0 +1,16 @@
+commit ce196aff376028b1da2731b0af46d7c31a2ceed4
+bun test v1.4.0 (1381054db)
+
+ 38 pass
+ 0 fail
+ 296 expect() calls
+Ran 38 tests across 8 files. [156.89s]
+exit-A 
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 226 expect() calls
+Ran 37 tests across 4 files. [169.46s]
+$ tsc --noEmit
+typecheck exit 

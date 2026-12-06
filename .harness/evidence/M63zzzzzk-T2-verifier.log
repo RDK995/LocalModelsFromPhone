@@ -1,0 +1,29 @@
+== M63zzzzzk-T2 verifier (read-only; no start/stop/restart; no HTTP to 127.0.0.1:7789)
+== verified at 2026-11-14T11:40:54Z - 11:41:00Z (date: Sat 14 Nov 2026 11:41:00 GMT, TZ unset)
+== HEAD: 8164a21b803f6e441c6f507c98b264ec4b97022f 2026-11-14T11:39:48Z
+
+== C1 (packet Tests): test -s .harness/evidence/M63zzzzzk/start.md && pgrep -fl e2e-runner && cd server && bun run scripts/test-server.ts status
+test -s start.md exit=0 (1978 bytes)
+72206 sh -c bun run scripts/e2e-runner.ts --base-url http://127.0.0.1:7799 --token-file "$HOME/.phone-models-test/token" --features "/Users/ryankenny/Projects/CodingHarnessv2/.harness/e2e/test-features.json" --name e2e-front-end-screen --out-dir "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9" > "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M63zzzzzk/runner-stdout.log" 2>&1; echo $? > "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M63zzzzzk/runner-exit"
+72208 bun run scripts/e2e-runner.ts --base-url http://127.0.0.1:7799 --token-file /Users/ryankenny/.phone-models-test/token --features /Users/ryankenny/Projects/CodingHarnessv2/.harness/e2e/test-features.json --name e2e-front-end-screen --out-dir /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9
+pgrep exit=0
+running: pid 72170, port 7799, home /Users/ryankenny/.phone-models-test
+status exit=0
+
+== C2: ps -o pid=,lstart=,command= -p 72170
+72170 Sat 14 Nov 11:40:01 2026 /opt/homebrew/Cellar/bun/1.4.0/bin/bun src/index.ts   (exit 0; after HEAD 11:39:48Z)
+
+== C3: lsof -nP -iTCP:7789 -sTCP:LISTEN ; ps -o pid=,lstart=,command= -p 54255
+bun 54255 ryankenny 4u IPv4 TCP 127.0.0.1:7789 (LISTEN)   exit=0
+54255 Thu  5 Nov 22:13:12 2026 /opt/homebrew/bin/bun src/index.ts   (matches readiness record)
+
+== C4: ps -o pid=,command= -p 72208 (runner args)
+72208 bun run scripts/e2e-runner.ts --base-url http://127.0.0.1:7799 --token-file /Users/ryankenny/.phone-models-test/token --features /Users/ryankenny/Projects/CodingHarnessv2/.harness/e2e/test-features.json --name e2e-front-end-screen --out-dir /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9
+(no --real-url, no --real-token-file, no --resume-from)
+
+== C5: pgrep -fl e2e-driver   -> no output, exit=1 (no driver running)
+
+== C6: run folder check: ls -la .harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9/
+ls: .harness/evidence/e2e/2026-11-14T11-40-13-812Z-cmlfh9/: No such file or directory   exit=1
+  note: e2e-runner.ts writes the run folder only after the run ends (writeRunFolder call near line 587; mkdir of jobs/ inside writeRunFolder, line 594). Not created at start by design.
+  runner-stdout.log exists (0 bytes, created 11:40); runner-exit absent (run still in progress).

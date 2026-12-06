@@ -1,0 +1,15 @@
+git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared:
+(end; empty above means no server/shared change)
+batch files:
+ .../jobsProjectFilter.structure.test.ts            |  47 +++++++
+ .../projectNameWarning.structure.test.ts           |  33 +++++
+ .../app-routing/projectToJobs.structure.test.ts    |  54 ++++++++
+ mobile/src/app/jobs.tsx                            |  81 +++++++++--
+ mobile/src/app/projects.tsx                        |  27 +++-
+ mobile/src/ui/jobsProjectFilter.test.ts            | 149 +++++++++++++++++++++
+ mobile/src/ui/jobsProjectFilter.ts                 |  46 +++++++
+ mobile/src/ui/projectJobsRoute.test.ts             |  56 ++++++++
+ mobile/src/ui/projectJobsRoute.ts                  |  33 +++++
+ mobile/src/ui/projectNameWarning.test.ts           |  51 +++++++
+ mobile/src/ui/projectsScreen.ts                    |  16 +++
+ 11 files changed, 580 insertions(+), 13 deletions(-)

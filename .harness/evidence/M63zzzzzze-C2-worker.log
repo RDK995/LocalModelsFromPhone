@@ -1,0 +1,40 @@
+== RED (before reorder): bun test scripts/e2e-replay-verdict.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-replay-verdict.test.ts:
+ 9 |       featureState: "stuck",
+10 |       modelFailures: [{ kind: "exhausted", step: "worker turns", keys: "a,b" }],
+11 |       refusals: [{ gate: "check_failed", step: "worker turns", reason: "task 1: The unit check failed" }],
+12 |     });
+13 |     expect(v.pass).toBe(false);
+14 |     expect(v.reason).toContain("check_failed");
+                          ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "check_failed"
+Received: "the runner did not pass: stopped at the first scripted-model failure: exhausted step worker turns"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-replay-verdict.test.ts:14:22)
+(fail) replayVerdict refusal precedence > a refusal that stops the run is named before the runner failure [0.34ms]
+
+ 0 pass
+ 1 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [20.00ms]
+exit 1
+== GREEN (after reorder): bun test scripts/e2e-replay-verdict.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-planted.test.ts
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 39 expect() calls
+Ran 14 tests across 3 files. [8.06s]
+exit 0
+== TYPECHECK: bun run typecheck
+$ tsc --noEmit
+exit 0
+== PLANTED REPLAY: bun scripts/e2e-replay.ts --feature e2e-word-count --plant-refusal --out-dir .harness/evidence/e2e/replay-M63zzzzzze-C2-planted
+FAIL e2e-word-count: a gate refused a saved reply: gate check_failed, step worker turns, reason task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1). (and 1 more)
+exit 1
+== replay.md line 1
+FAIL e2e-word-count: a gate refused a saved reply: gate check_failed, step worker turns, reason task 1: The unit check failed (bun test src/wordCount.test.ts, exit 1). (and 1 more)

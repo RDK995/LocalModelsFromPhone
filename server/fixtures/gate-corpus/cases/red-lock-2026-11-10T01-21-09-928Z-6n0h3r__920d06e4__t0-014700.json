@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-10T01-21-09-928Z-6n0h3r__920d06e4__t0-014700",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-10T01-21-09-928Z-6n0h3r",
+  "job_id": "920d06e4-fd57-4f02-ac30-4d128bfe3284",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-10T01:47:00.432Z",
+    "detail": "task 1: src/App.test.tsx fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/App.test.tsx",
+    "sha256": "6b4c06171766066fd3601b648802c2c4406c8dbf74508acfc97fbdd6fa038c8d",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/App.test.tsx",
+      "sha256": "6b4c06171766066fd3601b648802c2c4406c8dbf74508acfc97fbdd6fa038c8d"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T01-21-09-928Z-6n0h3r/diagnosis.md",
+    "quote": "the test file is frozen (protected test, sha256 recorded)"
+  }
+}

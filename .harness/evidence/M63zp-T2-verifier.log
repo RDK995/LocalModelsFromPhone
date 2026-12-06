@@ -1,0 +1,11 @@
+commit: f46c61a6ca292ce9597233899aab9ae8802367ea
+command: cd server && bun test scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-round-log.test.ts && bun run typecheck
+Fri  6 Nov 2026 20:25:21 GMT
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 70 expect() calls
+Ran 14 tests across 2 files. [66.00ms]
+$ tsc --noEmit
+exit status: 0

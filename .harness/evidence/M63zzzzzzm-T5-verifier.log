@@ -1,0 +1,226 @@
+# M63zzzzzzm-T5 verifier log
+date: 2026-11-18T01:45:24Z
+commit: 94d23b545f102dca9a15f85e1f445917c345f2e6
+branch: m63zzzzzzm-rtl-cleanup-preload
+
+## Tests command (packet)
+$ cd server && bun test src/http/jobsRtlCleanupPreload.test.ts src/http/jobsGreenWholeSuite.test.ts src/http/jobsGreenWholeSuiteOwnFile.test.ts src/jobs/rtlCleanupPreload.test.ts src/jobs/rtlCleanupFixture.test.ts src/jobs/screenKitLayRtlCleanup.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 20 pass
+ 0 fail
+ 95 expect() calls
+Ran 20 tests across 6 files. [41.16s]
+[bun test exit=0]
+$ tsc --noEmit
+[typecheck exit=0]
+
+## Replay tests (rules-file requirement)
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 252, 207 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 74 of 78, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [224.00ms]
+[exit=0]
+
+## Step 1: expect lines in modified existing test files
+$ git diff --diff-filter=M e4305cc4 HEAD -- '*.test.ts' '*.test.tsx' | grep -nE '^[-+].*expect'
+[grep exit=1 (1 = no lines)]
+$ git diff --name-status e4305cc4 HEAD -- '*.test.ts' '*.test.tsx'
+M	server/src/http/jobsDomTestPreload.test.ts
+M	server/src/http/jobsFreshRetryTestSetup.test.ts
+A	server/src/http/jobsGreenWholeSuite.test.ts
+A	server/src/http/jobsGreenWholeSuiteOwnFile.test.ts
+M	server/src/http/jobsJestDomMatchers.test.ts
+M	server/src/http/jobsJestDomTypes.test.ts
+M	server/src/http/jobsRedAlreadyDoneServerFiles.test.ts
+A	server/src/http/jobsRtlCleanupPreload.test.ts
+M	server/src/http/jobsScreenKitFallback.test.ts
+A	server/src/jobs/rtlCleanupFixture.test.ts
+A	server/src/jobs/rtlCleanupPreload.test.ts
+A	server/src/jobs/screenKitLayRtlCleanup.test.ts
+A	server/src/jobs/taskChecksWholeSuite.test.ts
+[exit=0]
+
+## Step 2a: every file changed in committed range
+$ git diff --name-only e4305cc4 HEAD
+.harness/archive/M63zzzzzzj.md
+.harness/archive/M63zzzzzzk.md
+.harness/evidence/M63zzzzzzm-T1-red.log
+.harness/evidence/M63zzzzzzm-T1-verifier.log
+.harness/evidence/M63zzzzzzm-T2-kit-proof.log
+.harness/evidence/M63zzzzzzm-T2-red.log
+.harness/evidence/M63zzzzzzm-T2-replay.log
+.harness/evidence/M63zzzzzzm-T2-typecheck.log
+.harness/evidence/M63zzzzzzm-T2-verifier.log
+.harness/evidence/M63zzzzzzm-T2-worker.log
+.harness/evidence/M63zzzzzzm-T3-red.log
+.harness/evidence/M63zzzzzzm-T3-verifier.log
+.harness/evidence/M63zzzzzzm-T3-worker.log
+.harness/evidence/M63zzzzzzm-T3b-red.log
+.harness/evidence/M63zzzzzzm-T3b-verifier.log
+.harness/evidence/M63zzzzzzm-T3b-worker.log
+.harness/evidence/M63zzzzzzm-T4-red.log
+.harness/evidence/M63zzzzzzm-T4-verifier.log
+.harness/evidence/M63zzzzzzm-T4-worker.log
+.harness/evidence/M63zzzzzzm-T4b-red.log
+.harness/evidence/M63zzzzzzm-T4b-verifier.log
+.harness/evidence/M63zzzzzzm-T4b-worker.log
+.harness/milestones.md
+.harness/state.json
+.harness/tasks/M63zzzzzzm-T1.md
+.harness/tasks/M63zzzzzzm-T2.md
+.harness/tasks/M63zzzzzzm-T3.md
+.harness/tasks/M63zzzzzzm-T3b.md
+.harness/tasks/M63zzzzzzm-T4.md
+.harness/tasks/M63zzzzzzm-T4b.md
+.harness/tasks/_M63zzzzzzm-rules.txt
+kits/typescript-screen/README.md
+kits/typescript-screen/bunfig.toml
+kits/typescript-screen/test/rtl-cleanup.ts
+server/src/http/jobsDomTestPreload.test.ts
+server/src/http/jobsFreshRetryTestSetup.test.ts
+server/src/http/jobsGreenWholeSuite.test.ts
+server/src/http/jobsGreenWholeSuiteOwnFile.test.ts
+server/src/http/jobsJestDomMatchers.test.ts
+server/src/http/jobsJestDomTypes.test.ts
+server/src/http/jobsRedAlreadyDoneServerFiles.test.ts
+server/src/http/jobsRtlCleanupPreload.test.ts
+server/src/http/jobsScreenKitFallback.test.ts
+server/src/jobs/domTestPreload.ts
+server/src/jobs/jobs.ts
+server/src/jobs/rtlCleanupFixture.test.ts
+server/src/jobs/rtlCleanupPreload.test.ts
+server/src/jobs/screenKitLayRtlCleanup.test.ts
+server/src/jobs/taskChecks.ts
+server/src/jobs/taskChecksWholeSuite.test.ts
+[exit=0]
+
+## Step 2b: SCREEN_KIT_CONTEXT_LINE in screenKitLay.ts diff
+$ git diff e4305cc4 HEAD -- server/src/jobs/screenKitLay.ts | grep -n SCREEN_KIT_CONTEXT_LINE
+[grep exit=1 (1 = no lines)]
+$ git diff e4305cc4 HEAD -- server/src/jobs/screenKitLay.ts | wc -l (sanity: diff exists)
+       0
+
+## Step 2c: prompt/schema/known-good paths
+$ git diff --stat e4305cc4 HEAD -- server/src/prompts server/src/jobs/prompts* '*prompt*' '*Prompt*' '*schema*' '*Schema*' .harness/e2e/known-good
+(eval):17: no matches found: server/src/jobs/prompts*
+[exit=1]
+
+## Step 3: hcpi0u fixtures
+$ git ls-files server/fixtures | grep hcpi0u
+server/fixtures/plan-replies/replies/2026-11-18T00-05-00-666Z-hcpi0u__7409ab87__plan-1.json
+server/fixtures/red-tests/tests/2026-11-18T00-05-00-666Z-hcpi0u__7409ab87__t0-a1.json
+[grep exit=0]
+$ git status --porcelain server/fixtures | grep hcpi0u
+[grep exit=1]
+$ find server/fixtures -name '*hcpi0u*' (on disk)
+server/fixtures/plan-replies/replies/2026-11-18T00-05-00-666Z-hcpi0u__7409ab87__plan-1.json
+server/fixtures/red-tests/tests/2026-11-18T00-05-00-666Z-hcpi0u__7409ab87__t0-a1.json
+[exit=0]
+
+## Step 2c (re-run: first attempt aborted in zsh on unmatched glob, nothing ran)
+$ git diff --stat e4305cc4 HEAD -- server/src/prompts 'server/src/jobs/prompts*' '*prompt*' '*Prompt*' '*schema*' '*Schema*' .harness/e2e/known-good
+[exit=0 ; empty output = no change]
+$ git diff --name-only e4305cc4 HEAD -- .harness/e2e/known-good server/fixtures (sanity)
+[exit=0]
+
+## Step 2 extra spot-check: changed non-test source lines mentioning prompt/schema/menu/context line
+$ git diff e4305cc4 HEAD -- server/src/jobs/jobs.ts server/src/jobs/taskChecks.ts server/src/jobs/domTestPreload.ts kits | grep -inE '^[-+][^+-].*(prompt|schema|menu|SCREEN_KIT_CONTEXT)'
+[grep exit=1 (1 = no matching changed lines)]
+$ git diff e4305cc4 HEAD -- server/src/jobs/jobs.ts server/src/jobs/taskChecks.ts | grep -E '^-[^-]' | wc -l  (removed lines count, for context)
+      13
+$ git status --porcelain server/src kits
+?? server/src/jobs/orkerTurn.ts
+[exit=0]
+
+## Group 5f (planReplay alone)
+$ cd server && bun test src/jobs/planReplay.test.ts
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [143.00ms]
+[exit=0]
+
+## Group 5g (redReplay alone)
+$ cd server && bun test src/jobs/redReplay.test.ts
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [109.00ms]
+[exit=0]
+
+## Group 5a
+$ cd server && bun test src/jobs/domTestPreload.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/screenKitLay.test.ts src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitContext.test.ts src/jobs/screenKitPackages.test.ts
+ 70 pass
+ 0 fail
+ 237 expect() calls
+Ran 70 tests across 6 files. [3.96s]
+[exit=0]
+
+## Group 5b
+$ cd server && bun test src/http/jobsDomTestPreload.test.ts src/http/featureScreenKit.test.ts src/http/featureScreenKitTsconfig.test.ts src/http/jobsScreenKitPackages.test.ts src/http/jobsScreenKitFallback.test.ts
+ 26 pass
+ 0 fail
+ 268 expect() calls
+Ran 26 tests across 5 files. [82.30s]
+[exit=0]
+
+## Group 5d
+$ cd server && bun test src/jobs/rtlCleanupPreload.test.ts src/jobs/rtlCleanupFixture.test.ts src/jobs/screenKitLayRtlCleanup.test.ts src/jobs/taskChecksWholeSuite.test.ts src/jobs/taskChecks.test.ts
+ 32 pass
+ 0 fail
+ 108 expect() calls
+Ran 32 tests across 5 files. [2.77s]
+[exit=0]
+
+## Group 5e
+$ cd server && bun test src/http/jobsRtlCleanupPreload.test.ts src/http/jobsGreenWholeSuite.test.ts src/http/jobsGreenWholeSuiteOwnFile.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsJestDomMatchers.test.ts
+ 24 pass
+ 0 fail
+ 142 expect() calls
+Ran 24 tests across 7 files. [105.19s]
+[exit=0]
+
+## Group 5c
+$ cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [356.00ms]
+[exit=0]
+
+## Post-run tree check
+$ git status --porcelain server/src kits
+?? server/src/jobs/orkerTurn.ts
+[exit=0]
+$ git rev-parse HEAD
+94d23b545f102dca9a15f85e1f445917c345f2e6
+
+## Summary (verifier)
+Tests command: exit 0 (20 pass, 0 fail, 6 files); typecheck exit 0.
+planReplay 5/0, redReplay 11/0 (combined 16/0), groups 5a 70/0, 5b 26/0, 5c 177/0, 5d 32/0, 5e 24/0 all exit 0.
+Step 1 expect-line grep: no lines (exit 1). Step 2b SCREEN_KIT_CONTEXT_LINE diff: 0 lines. Step 2c stat: empty. Step 3: 2 hcpi0u fixtures tracked, none untracked.
+Files written by verifier: this log only.

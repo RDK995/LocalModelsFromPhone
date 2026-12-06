@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__t0-210512",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-09T20-40-12-856Z-44zbdm",
+  "job_id": "eaf552a4-803a-49f4-bb8b-b13455df9d9f",
+  "task": 0,
+  "attempt": 3,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-09T21:05:12.607Z",
+    "detail": "task 1: src/App.test.tsx fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/App.test.tsx",
+    "sha256": "eea21e7fd5396eefb2e986c28bc56e3a3c2874b59fcec0677799824b746611a4",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/App.test.tsx",
+      "sha256": "eea21e7fd5396eefb2e986c28bc56e3a3c2874b59fcec0677799824b746611a4"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T20-40-12-856Z-44zbdm/diagnosis.md",
+    "quote": "The red gate counted that as the right kind of failure, passed it at 21:05:12, and locked the test file."
+  }
+}

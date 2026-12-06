@@ -1,0 +1,6 @@
+commit 0f4335fe4cd196de44e9e79888b78bc09c1d95aa
+$ grep -n "^## " diagnosis.md
+3:## Where it went wrong
+23:## Why
+50:## Proposed fix
+exit 0

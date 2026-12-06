@@ -1,0 +1,7 @@
+{
+  "kind": "round-limit",
+  "reason": "round limit 5 reached",
+  "alertText": "The loop fixed things 5 times and a test still fails on the \"e2e-list-screen\" test. I stopped so we do not go around forever. Do you want me to keep trying, or look at it together?",
+  "round": 5,
+  "streak": 0
+}

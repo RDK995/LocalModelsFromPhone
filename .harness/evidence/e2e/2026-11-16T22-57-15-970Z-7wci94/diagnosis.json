@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "scenarios",
+  "phone_update": "The list screen run failed on the delete step. The agreed check for deleting an item added one item, deleted it, and then still expected that item and its delete button to be on the screen, so working delete code could never pass it. The reviewer spotted this contradiction, but the server threw that warning away along with an unrelated objection in the same note. The stand-in's answer to the worker's later question could not help, because no option could fix a check that cannot be passed."
+}

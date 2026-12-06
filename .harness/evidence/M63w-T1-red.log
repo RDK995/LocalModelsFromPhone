@@ -1,0 +1,67 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureTurnedDown.test.ts:
+258 |   });
+259 | 
+260 |   it("M63w-AC1: a question-round answer that does not fit is kept with its text, thinking and reason", async () => {
+261 |     const id = await startFeature(["not json at all", q1]);
+262 |     const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_you", "waiting_for_you");
+263 |     expect(f.turned_down.length).toBe(1);
+                   ^
+TypeError: undefined is not an object (evaluating 'f.turned_down.length')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:263:14)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-AC1: a question-round answer that does not fit is kept with its text, thinking and reason [23.59ms]
+226 | const sentToModel = (words: string) => fake.requests.some((r) => r.path === "/api/chat" && (r.body?.messages ?? []).some((m: any) => String(m.content).includes(words)));
+227 | const stopFeature = (id: string) => featureStore.update(id, { state: "stopped" });
+228 | const startFeature = async (script: string[]): Promise<string> => {
+229 |   replies = [...script];
+230 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+231 |   if (made.status !== 201) throw new Error(`${made.status} ${await made.text()}`);
+                                           ^
+error: 409 {"error":"project_held_by_feature","message":"This project has a feature underway: Add a shout option","reason":"This project has a feature underway: Add a shout option","feature_id":"85103841-27e5-48cd-841d-a8c7448961eb"}
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:231:38)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:272:22)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-AC1: a plan answer that does not fit is kept; the accepted plan and checks add nothing [0.53ms]
+226 | const sentToModel = (words: string) => fake.requests.some((r) => r.path === "/api/chat" && (r.body?.messages ?? []).some((m: any) => String(m.content).includes(words)));
+227 | const stopFeature = (id: string) => featureStore.update(id, { state: "stopped" });
+228 | const startFeature = async (script: string[]): Promise<string> => {
+229 |   replies = [...script];
+230 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+231 |   if (made.status !== 201) throw new Error(`${made.status} ${await made.text()}`);
+                                           ^
+error: 409 {"error":"project_held_by_feature","message":"This project has a feature underway: Add a shout option","reason":"This project has a feature underway: Add a shout option","feature_id":"85103841-27e5-48cd-841d-a8c7448961eb"}
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:231:38)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:282:22)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-AC1: a checks answer that is partly valid is kept as turned down with the reason the record gives [0.44ms]
+226 | const sentToModel = (words: string) => fake.requests.some((r) => r.path === "/api/chat" && (r.body?.messages ?? []).some((m: any) => String(m.content).includes(words)));
+227 | const stopFeature = (id: string) => featureStore.update(id, { state: "stopped" });
+228 | const startFeature = async (script: string[]): Promise<string> => {
+229 |   replies = [...script];
+230 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+231 |   if (made.status !== 201) throw new Error(`${made.status} ${await made.text()}`);
+                                           ^
+error: 409 {"error":"project_held_by_feature","message":"This project has a feature underway: Add a shout option","reason":"This project has a feature underway: Add a shout option","feature_id":"85103841-27e5-48cd-841d-a8c7448961eb"}
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:231:38)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:292:22)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-AC1: a fix-up answer that is turned down is kept after the three checks answers that led to it [0.49ms]
+161 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Old check two"] }] });
+162 | 
+163 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+164 |   replies = [ENOUGH, PLAN3, CHECKS3(n)];
+165 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+166 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:166:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:191:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:302:22)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-AC1: re-plan and re-plan checks answers that are turned down are kept [0.78ms]
+
+ 2 pass
+ 5 fail
+ 5 expect() calls
+Ran 7 tests across 1 file. [481.00ms]

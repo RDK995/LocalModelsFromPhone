@@ -1,0 +1,483 @@
+M63w-T2 server test groups (paths relative to server/), total      235 files
+
+Numbered list:
+  1 fixtures/greeting-kits/typescript/src/greet.test.ts
+  2 scripts/ac29-live-run.test.ts
+  3 scripts/m51-branch-checks.test.ts
+  4 scripts/m51-live-jobs.test.ts
+  5 scripts/m51s-check-proof.test.ts
+  6 scripts/review-bench.test.ts
+  7 scripts/timing-study.test.ts
+  8 src/codingModels.test.ts
+  9 src/edits/forgivingApplier.test.ts
+ 10 src/generations/contextUsage.test.ts
+ 11 src/generations/manager.test.ts
+ 12 src/generations/passages.test.ts
+ 13 src/generations/quoteMatch.test.ts
+ 14 src/generations/research.test.ts
+ 15 src/http/codingModels.test.ts
+ 16 src/http/contextWindow.test.ts
+ 17 src/http/deepResearch.test.ts
+ 18 src/http/deepResearchBreadthFirst.test.ts
+ 19 src/http/deepResearchDate.test.ts
+ 20 src/http/deepResearchGate.test.ts
+ 21 src/http/deepResearchModelCalls.test.ts
+ 22 src/http/deepResearchPartialNotes.test.ts
+ 23 src/http/deepResearchPassages.test.ts
+ 24 src/http/deepResearchPlanCount.test.ts
+ 25 src/http/deepResearchPrices.test.ts
+ 26 src/http/deepResearchQuotes.test.ts
+ 27 src/http/deepResearchResume.test.ts
+ 28 src/http/deepResearchStartedSteps.test.ts
+ 29 src/http/deepResearchStop.test.ts
+ 30 src/http/deepResearchUnreadable.test.ts
+ 31 src/http/featureAlreadyPaused.test.ts
+ 32 src/http/featureChecksFixUp.test.ts
+ 33 src/http/featureChecksFixUpPause.test.ts
+ 34 src/http/featureChecksFixUpProgress.test.ts
+ 35 src/http/featureChecksFreshWriter.test.ts
+ 36 src/http/featureChecksProgress.test.ts
+ 37 src/http/featureChecksResume.test.ts
+ 38 src/http/featureChecksRoom.test.ts
+ 39 src/http/featureChecksRun.test.ts
+ 40 src/http/featureCommentaryRoute.test.ts
+ 41 src/http/featureHold.test.ts
+ 42 src/http/featureJobCheckSteps.test.ts
+ 43 src/http/featureJobHandoffPrompts.test.ts
+ 44 src/http/featureJobListSaved.test.ts
+ 45 src/http/featureJobOwnChecks.test.ts
+ 46 src/http/featureJobProvesChecks.test.ts
+ 47 src/http/featureJobs.test.ts
+ 48 src/http/featureJobsApprove.test.ts
+ 49 src/http/featureJobsFullRun.test.ts
+ 50 src/http/featureLiveDisk.test.ts
+ 51 src/http/featureLiveRoute.test.ts
+ 52 src/http/featureLiveSentence.test.ts
+ 53 src/http/featurePause.test.ts
+ 54 src/http/featurePauseSteps.test.ts
+ 55 src/http/featurePauseWayOn.test.ts
+ 56 src/http/featurePlan.test.ts
+ 57 src/http/featurePlanApproval.test.ts
+ 58 src/http/featurePlanChecks.test.ts
+ 59 src/http/featureQuestionRounds.test.ts
+ 60 src/http/featureQuestions.test.ts
+ 61 src/http/featureRecord.test.ts
+ 62 src/http/featureReplan.test.ts
+ 63 src/http/featureReplanChecks.test.ts
+ 64 src/http/featureRestart.test.ts
+ 65 src/http/featureRetrySkip.test.ts
+ 66 src/http/featureRewrite.test.ts
+ 67 src/http/features.test.ts
+ 68 src/http/featureSlot.test.ts
+ 69 src/http/featureSlotAnswers.test.ts
+ 70 src/http/featureStop.test.ts
+ 71 src/http/featureStream.test.ts
+ 72 src/http/featuresWiring.test.ts
+ 73 src/http/featureTurnedDown.test.ts
+ 74 src/http/jobs.test.ts
+ 75 src/http/jobsAllowList.test.ts
+ 76 src/http/jobsChangedFiles.test.ts
+ 77 src/http/jobsChangedFilesApproved.test.ts
+ 78 src/http/jobsChatWaits.test.ts
+ 79 src/http/jobsChecks.test.ts
+ 80 src/http/jobsCoderModel.test.ts
+ 81 src/http/jobsContainment.test.ts
+ 82 src/http/jobsCutOff.test.ts
+ 83 src/http/jobsDelete.test.ts
+ 84 src/http/jobsFailFirst.test.ts
+ 85 src/http/jobsFailureScenarioLines.test.ts
+ 86 src/http/jobsFullerFailureOutput.test.ts
+ 87 src/http/jobsGuards.test.ts
+ 88 src/http/jobsJobModel.test.ts
+ 89 src/http/jobsLadder.test.ts
+ 90 src/http/jobsLibraryStepApprove.test.ts
+ 91 src/http/jobsLibraryStepPattern.test.ts
+ 92 src/http/jobsLibraryStepPatternReplay05.test.ts
+ 93 src/http/jobsLibraryStepRefusedByCode.test.ts
+ 94 src/http/jobsLibraryStepReplacement.test.ts
+ 95 src/http/jobsLibraryStepRequest.test.ts
+ 96 src/http/jobsLintRuleShown.test.ts
+ 97 src/http/jobsLiveRoute.test.ts
+ 98 src/http/jobsLockedCheckFixRound.test.ts
+ 99 src/http/jobsLockedCheckLibraryStep.test.ts
+100 src/http/jobsLockedCheckReplay02.test.ts
+101 src/http/jobsLockedCheckReplay05.test.ts
+102 src/http/jobsLockedCheckResume.test.ts
+103 src/http/jobsLockedCheckSendBack.test.ts
+104 src/http/jobsLoopGuards.test.ts
+105 src/http/jobsMislabelReplay02.test.ts
+106 src/http/jobsMislabelReplay05.test.ts
+107 src/http/jobsMislabelSendBack.test.ts
+108 src/http/jobsModelCallRequest.test.ts
+109 src/http/jobsModelConfig.test.ts
+110 src/http/jobsModelReplies.test.ts
+111 src/http/jobsOllamaVersion.test.ts
+112 src/http/jobsPackages.test.ts
+113 src/http/jobsPlan.test.ts
+114 src/http/jobsPlanAllowList.test.ts
+115 src/http/jobsPlanRedGreen.test.ts
+116 src/http/jobsPlanReplay01.test.ts
+117 src/http/jobsPlanTestFile.test.ts
+118 src/http/jobsPlanTestOnlyTask.test.ts
+119 src/http/jobsPlanThirdAttempt.test.ts
+120 src/http/jobsProgressFields.test.ts
+121 src/http/jobsProposalLibraryMatch.test.ts
+122 src/http/jobsProposalPlainWords.test.ts
+123 src/http/jobsProposalReplayM51zzp.test.ts
+124 src/http/jobsProposalRetryFixes.test.ts
+125 src/http/jobsProposalRoundHistory.test.ts
+126 src/http/jobsProposalRules.test.ts
+127 src/http/jobsProposals.test.ts
+128 src/http/jobsQueue.test.ts
+129 src/http/jobsQueueMode.test.ts
+130 src/http/jobsRecord.test.ts
+131 src/http/jobsRedGate.test.ts
+132 src/http/jobsRedGateLabels.test.ts
+133 src/http/jobsRedGatePython.test.ts
+134 src/http/jobsRedGreen.test.ts
+135 src/http/jobsRedGreenOldJob.test.ts
+136 src/http/jobsRefactor.test.ts
+137 src/http/jobsRestart.test.ts
+138 src/http/jobsReviewModel.test.ts
+139 src/http/jobsReviewReask.test.ts
+140 src/http/jobsReviewReplay03.test.ts
+141 src/http/jobsSameScenarioTs.test.ts
+142 src/http/jobsScenarioLabels.test.ts
+143 src/http/jobsScenarioReview.test.ts
+144 src/http/jobsSendBack.test.ts
+145 src/http/jobsSettledLabels.test.ts
+146 src/http/jobsSettledLabelsReplay02.test.ts
+147 src/http/jobsSetupLimit.test.ts
+148 src/http/jobsSignOff.test.ts
+149 src/http/jobsSignOffApprove.test.ts
+150 src/http/jobsSignOffLabels.test.ts
+151 src/http/jobsSignOffView.test.ts
+152 src/http/jobsSplitNewTest.test.ts
+153 src/http/jobsSplitReplay04.test.ts
+154 src/http/jobsStages.test.ts
+155 src/http/jobsStepDefinitionReview.test.ts
+156 src/http/jobsStepDefinitionReviewPython.test.ts
+157 src/http/jobsStepFileChecks.test.ts
+158 src/http/jobsStepGuidance.test.ts
+159 src/http/jobsStepParameterReplay01.test.ts
+160 src/http/jobsStepTrapReplay05.test.ts
+161 src/http/jobsStepTraps.test.ts
+162 src/http/jobsStepTrapsAttribute.test.ts
+163 src/http/jobsStepTrapsState.test.ts
+164 src/http/jobsStop.test.ts
+165 src/http/jobsStreamedReplies.test.ts
+166 src/http/jobsStuckExits.test.ts
+167 src/http/jobsStuckReason.test.ts
+168 src/http/jobsThinkingOff.test.ts
+169 src/http/jobsThrowAway.test.ts
+170 src/http/jobsTrimValues.test.ts
+171 src/http/jobsUnitCommandUvRun.test.ts
+172 src/http/jobsWorkerActions.test.ts
+173 src/http/jobsWorkerEdits.test.ts
+174 src/http/jobsWorktree.test.ts
+175 src/http/projects.test.ts
+176 src/http/projectsCreate.test.ts
+177 src/http/projectsCreateEmpty.test.ts
+178 src/http/projectsCreatePython.test.ts
+179 src/http/replyTokenCount.test.ts
+180 src/http/routeTable.test.ts
+181 src/http/server.test.ts
+182 src/http/streamKeepAlive.test.ts
+183 src/http/webFailure.test.ts
+184 src/http/webQuiet.test.ts
+185 src/http/webReplyInProgress.test.ts
+186 src/http/webStop.test.ts
+187 src/http/webUnreadable.test.ts
+188 src/index.test.ts
+189 src/jobs/allowList.test.ts
+190 src/jobs/codeMap.test.ts
+191 src/jobs/failingScenarios.test.ts
+192 src/jobs/featureChecks.test.ts
+193 src/jobs/featureChecksCall.test.ts
+194 src/jobs/featureChecksFixUp.test.ts
+195 src/jobs/featureCommentary.test.ts
+196 src/jobs/featureHandoff.test.ts
+197 src/jobs/featureJobChecks.test.ts
+198 src/jobs/featureLegacyPause.test.ts
+199 src/jobs/featureLiveWords.test.ts
+200 src/jobs/featurePlan.test.ts
+201 src/jobs/featureQuestionRounds.test.ts
+202 src/jobs/featureQuestions.test.ts
+203 src/jobs/featureReplan.test.ts
+204 src/jobs/featureRetry.test.ts
+205 src/jobs/featureSlot.test.ts
+206 src/jobs/featureStore.test.ts
+207 src/jobs/greetingKitsFixture.test.ts
+208 src/jobs/libraryStepReplacement.test.ts
+209 src/jobs/liveWords.test.ts
+210 src/jobs/loopGuards.test.ts
+211 src/jobs/packageInstall.test.ts
+212 src/jobs/projects.test.ts
+213 src/jobs/redGate.test.ts
+214 src/jobs/redGatePython.test.ts
+215 src/jobs/scenarios.test.ts
+216 src/jobs/stepDefinitions.test.ts
+217 src/jobs/stepFileChecks.test.ts
+218 src/jobs/stepLibrary.test.ts
+219 src/jobs/stepParameters.test.ts
+220 src/jobs/stepReview.test.ts
+221 src/jobs/stepTraps.test.ts
+222 src/jobs/taskChecks.test.ts
+223 src/jobs/taskFailFirst.test.ts
+224 src/jobs/taskGuards.test.ts
+225 src/jobs/taskPlan.test.ts
+226 src/jobs/taskRedGreen.test.ts
+227 src/jobs/taskRefactor.test.ts
+228 src/jobs/trimOutput.test.ts
+229 src/jobs/trimOutputFit.test.ts
+230 src/jobs/workerActions.test.ts
+231 src/models/manager.test.ts
+232 src/ollama/client.test.ts
+233 src/web/pageNumbers.test.ts
+234 src/web/readability.test.ts
+235 src/web/tools.test.ts
+
+Group 1: positions 1,38 (      38 files)
+  fixtures/greeting-kits/typescript/src/greet.test.ts
+  scripts/ac29-live-run.test.ts
+  scripts/m51-branch-checks.test.ts
+  scripts/m51-live-jobs.test.ts
+  scripts/m51s-check-proof.test.ts
+  scripts/review-bench.test.ts
+  scripts/timing-study.test.ts
+  src/codingModels.test.ts
+  src/edits/forgivingApplier.test.ts
+  src/generations/contextUsage.test.ts
+  src/generations/manager.test.ts
+  src/generations/passages.test.ts
+  src/generations/quoteMatch.test.ts
+  src/generations/research.test.ts
+  src/http/codingModels.test.ts
+  src/http/contextWindow.test.ts
+  src/http/deepResearch.test.ts
+  src/http/deepResearchBreadthFirst.test.ts
+  src/http/deepResearchDate.test.ts
+  src/http/deepResearchGate.test.ts
+  src/http/deepResearchModelCalls.test.ts
+  src/http/deepResearchPartialNotes.test.ts
+  src/http/deepResearchPassages.test.ts
+  src/http/deepResearchPlanCount.test.ts
+  src/http/deepResearchPrices.test.ts
+  src/http/deepResearchQuotes.test.ts
+  src/http/deepResearchResume.test.ts
+  src/http/deepResearchStartedSteps.test.ts
+  src/http/deepResearchStop.test.ts
+  src/http/deepResearchUnreadable.test.ts
+  src/http/featureAlreadyPaused.test.ts
+  src/http/featureChecksFixUp.test.ts
+  src/http/featureChecksFixUpPause.test.ts
+  src/http/featureChecksFixUpProgress.test.ts
+  src/http/featureChecksFreshWriter.test.ts
+  src/http/featureChecksProgress.test.ts
+  src/http/featureChecksResume.test.ts
+  src/http/featureChecksRoom.test.ts
+Group 2: positions 39,76 (      38 files)
+  src/http/featureChecksRun.test.ts
+  src/http/featureCommentaryRoute.test.ts
+  src/http/featureHold.test.ts
+  src/http/featureJobCheckSteps.test.ts
+  src/http/featureJobHandoffPrompts.test.ts
+  src/http/featureJobListSaved.test.ts
+  src/http/featureJobOwnChecks.test.ts
+  src/http/featureJobProvesChecks.test.ts
+  src/http/featureJobs.test.ts
+  src/http/featureJobsApprove.test.ts
+  src/http/featureJobsFullRun.test.ts
+  src/http/featureLiveDisk.test.ts
+  src/http/featureLiveRoute.test.ts
+  src/http/featureLiveSentence.test.ts
+  src/http/featurePause.test.ts
+  src/http/featurePauseSteps.test.ts
+  src/http/featurePauseWayOn.test.ts
+  src/http/featurePlan.test.ts
+  src/http/featurePlanApproval.test.ts
+  src/http/featurePlanChecks.test.ts
+  src/http/featureQuestionRounds.test.ts
+  src/http/featureQuestions.test.ts
+  src/http/featureRecord.test.ts
+  src/http/featureReplan.test.ts
+  src/http/featureReplanChecks.test.ts
+  src/http/featureRestart.test.ts
+  src/http/featureRetrySkip.test.ts
+  src/http/featureRewrite.test.ts
+  src/http/features.test.ts
+  src/http/featureSlot.test.ts
+  src/http/featureSlotAnswers.test.ts
+  src/http/featureStop.test.ts
+  src/http/featureStream.test.ts
+  src/http/featuresWiring.test.ts
+  src/http/featureTurnedDown.test.ts
+  src/http/jobs.test.ts
+  src/http/jobsAllowList.test.ts
+  src/http/jobsChangedFiles.test.ts
+Group 3: positions 77,95 (      19 files)
+  src/http/jobsChangedFilesApproved.test.ts
+  src/http/jobsChatWaits.test.ts
+  src/http/jobsChecks.test.ts
+  src/http/jobsCoderModel.test.ts
+  src/http/jobsContainment.test.ts
+  src/http/jobsCutOff.test.ts
+  src/http/jobsDelete.test.ts
+  src/http/jobsFailFirst.test.ts
+  src/http/jobsFailureScenarioLines.test.ts
+  src/http/jobsFullerFailureOutput.test.ts
+  src/http/jobsGuards.test.ts
+  src/http/jobsJobModel.test.ts
+  src/http/jobsLadder.test.ts
+  src/http/jobsLibraryStepApprove.test.ts
+  src/http/jobsLibraryStepPattern.test.ts
+  src/http/jobsLibraryStepPatternReplay05.test.ts
+  src/http/jobsLibraryStepRefusedByCode.test.ts
+  src/http/jobsLibraryStepReplacement.test.ts
+  src/http/jobsLibraryStepRequest.test.ts
+Group 4: positions 96,114 (      19 files)
+  src/http/jobsLintRuleShown.test.ts
+  src/http/jobsLiveRoute.test.ts
+  src/http/jobsLockedCheckFixRound.test.ts
+  src/http/jobsLockedCheckLibraryStep.test.ts
+  src/http/jobsLockedCheckReplay02.test.ts
+  src/http/jobsLockedCheckReplay05.test.ts
+  src/http/jobsLockedCheckResume.test.ts
+  src/http/jobsLockedCheckSendBack.test.ts
+  src/http/jobsLoopGuards.test.ts
+  src/http/jobsMislabelReplay02.test.ts
+  src/http/jobsMislabelReplay05.test.ts
+  src/http/jobsMislabelSendBack.test.ts
+  src/http/jobsModelCallRequest.test.ts
+  src/http/jobsModelConfig.test.ts
+  src/http/jobsModelReplies.test.ts
+  src/http/jobsOllamaVersion.test.ts
+  src/http/jobsPackages.test.ts
+  src/http/jobsPlan.test.ts
+  src/http/jobsPlanAllowList.test.ts
+Group 5: positions 115,133 (      19 files)
+  src/http/jobsPlanRedGreen.test.ts
+  src/http/jobsPlanReplay01.test.ts
+  src/http/jobsPlanTestFile.test.ts
+  src/http/jobsPlanTestOnlyTask.test.ts
+  src/http/jobsPlanThirdAttempt.test.ts
+  src/http/jobsProgressFields.test.ts
+  src/http/jobsProposalLibraryMatch.test.ts
+  src/http/jobsProposalPlainWords.test.ts
+  src/http/jobsProposalReplayM51zzp.test.ts
+  src/http/jobsProposalRetryFixes.test.ts
+  src/http/jobsProposalRoundHistory.test.ts
+  src/http/jobsProposalRules.test.ts
+  src/http/jobsProposals.test.ts
+  src/http/jobsQueue.test.ts
+  src/http/jobsQueueMode.test.ts
+  src/http/jobsRecord.test.ts
+  src/http/jobsRedGate.test.ts
+  src/http/jobsRedGateLabels.test.ts
+  src/http/jobsRedGatePython.test.ts
+Group 6: positions 134,152 (      19 files)
+  src/http/jobsRedGreen.test.ts
+  src/http/jobsRedGreenOldJob.test.ts
+  src/http/jobsRefactor.test.ts
+  src/http/jobsRestart.test.ts
+  src/http/jobsReviewModel.test.ts
+  src/http/jobsReviewReask.test.ts
+  src/http/jobsReviewReplay03.test.ts
+  src/http/jobsSameScenarioTs.test.ts
+  src/http/jobsScenarioLabels.test.ts
+  src/http/jobsScenarioReview.test.ts
+  src/http/jobsSendBack.test.ts
+  src/http/jobsSettledLabels.test.ts
+  src/http/jobsSettledLabelsReplay02.test.ts
+  src/http/jobsSetupLimit.test.ts
+  src/http/jobsSignOff.test.ts
+  src/http/jobsSignOffApprove.test.ts
+  src/http/jobsSignOffLabels.test.ts
+  src/http/jobsSignOffView.test.ts
+  src/http/jobsSplitNewTest.test.ts
+Group 7: positions 153,190 (      38 files)
+  src/http/jobsSplitReplay04.test.ts
+  src/http/jobsStages.test.ts
+  src/http/jobsStepDefinitionReview.test.ts
+  src/http/jobsStepDefinitionReviewPython.test.ts
+  src/http/jobsStepFileChecks.test.ts
+  src/http/jobsStepGuidance.test.ts
+  src/http/jobsStepParameterReplay01.test.ts
+  src/http/jobsStepTrapReplay05.test.ts
+  src/http/jobsStepTraps.test.ts
+  src/http/jobsStepTrapsAttribute.test.ts
+  src/http/jobsStepTrapsState.test.ts
+  src/http/jobsStop.test.ts
+  src/http/jobsStreamedReplies.test.ts
+  src/http/jobsStuckExits.test.ts
+  src/http/jobsStuckReason.test.ts
+  src/http/jobsThinkingOff.test.ts
+  src/http/jobsThrowAway.test.ts
+  src/http/jobsTrimValues.test.ts
+  src/http/jobsUnitCommandUvRun.test.ts
+  src/http/jobsWorkerActions.test.ts
+  src/http/jobsWorkerEdits.test.ts
+  src/http/jobsWorktree.test.ts
+  src/http/projects.test.ts
+  src/http/projectsCreate.test.ts
+  src/http/projectsCreateEmpty.test.ts
+  src/http/projectsCreatePython.test.ts
+  src/http/replyTokenCount.test.ts
+  src/http/routeTable.test.ts
+  src/http/server.test.ts
+  src/http/streamKeepAlive.test.ts
+  src/http/webFailure.test.ts
+  src/http/webQuiet.test.ts
+  src/http/webReplyInProgress.test.ts
+  src/http/webStop.test.ts
+  src/http/webUnreadable.test.ts
+  src/index.test.ts
+  src/jobs/allowList.test.ts
+  src/jobs/codeMap.test.ts
+Group 8: positions 191,228 (      38 files)
+  src/jobs/failingScenarios.test.ts
+  src/jobs/featureChecks.test.ts
+  src/jobs/featureChecksCall.test.ts
+  src/jobs/featureChecksFixUp.test.ts
+  src/jobs/featureCommentary.test.ts
+  src/jobs/featureHandoff.test.ts
+  src/jobs/featureJobChecks.test.ts
+  src/jobs/featureLegacyPause.test.ts
+  src/jobs/featureLiveWords.test.ts
+  src/jobs/featurePlan.test.ts
+  src/jobs/featureQuestionRounds.test.ts
+  src/jobs/featureQuestions.test.ts
+  src/jobs/featureReplan.test.ts
+  src/jobs/featureRetry.test.ts
+  src/jobs/featureSlot.test.ts
+  src/jobs/featureStore.test.ts
+  src/jobs/greetingKitsFixture.test.ts
+  src/jobs/libraryStepReplacement.test.ts
+  src/jobs/liveWords.test.ts
+  src/jobs/loopGuards.test.ts
+  src/jobs/packageInstall.test.ts
+  src/jobs/projects.test.ts
+  src/jobs/redGate.test.ts
+  src/jobs/redGatePython.test.ts
+  src/jobs/scenarios.test.ts
+  src/jobs/stepDefinitions.test.ts
+  src/jobs/stepFileChecks.test.ts
+  src/jobs/stepLibrary.test.ts
+  src/jobs/stepParameters.test.ts
+  src/jobs/stepReview.test.ts
+  src/jobs/stepTraps.test.ts
+  src/jobs/taskChecks.test.ts
+  src/jobs/taskFailFirst.test.ts
+  src/jobs/taskGuards.test.ts
+  src/jobs/taskPlan.test.ts
+  src/jobs/taskRedGreen.test.ts
+  src/jobs/taskRefactor.test.ts
+  src/jobs/trimOutput.test.ts
+Group 9: positions 229,235 (       7 files)
+  src/jobs/trimOutputFit.test.ts
+  src/jobs/workerActions.test.ts
+  src/models/manager.test.ts
+  src/ollama/client.test.ts
+  src/web/pageNumbers.test.ts
+  src/web/readability.test.ts
+  src/web/tools.test.ts

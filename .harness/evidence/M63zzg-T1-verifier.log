@@ -1,0 +1,30 @@
+Verifier run (attempt 4) - 2026-11-07T23:52:25Z
+HEAD: 57f93f6216c556e1f44b5ed2d734e4f38240620b
+Command: cd server && bun test scripts/e2e-run-table.test.ts && bun run typecheck
+----- output -----
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 44 expect() calls
+Ran 5 tests across 1 file. [18.00ms]
+$ tsc --noEmit
+----- end output -----
+Exit Status: 0
+
+===== Scratch mutation checks (copies in mktemp dirs, repo untouched; deleted after run) =====
+Mutant A: cell() without CR/LF replacement -> see test run below
+Mutant B: cell() without pipe escape
+Mutant C: run-folder filter replaced by name !== driver (no RUN_ID test)
+--- Mutant C output ---
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 44 expect() calls
+Ran 5 tests across 1 file. [23.00ms]
+bun-exit 0
+===== end mutation checks =====
+Recorded results for Mutant A and B (run earlier in this verification, same scratch method):
+- Mutant A (no CR/LF replacement): 4 pass, 1 fail; "(fail) run table > M63zzg-AC2: a line break or pipe in a value keeps the run on exactly one table line"; failing expect at test line 125 (rows[0] startsWith "| " and endsWith " |").
+- Mutant B (no pipe escape): 3 pass, 2 fail; both "M63zzg-AC2: missing or malformed files..." (lines 107-108) and "M63zzg-AC2: a line break or pipe..." (lines 125-130) failed.

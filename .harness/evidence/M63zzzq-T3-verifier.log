@@ -1,0 +1,18 @@
+commit: 6f41a70680951cf9700f3d49bc8b9381640bced6
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-job-question-text.test.ts
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 11 pass
+ 0 fail
+ 1353 expect() calls
+Ran 11 tests across 3 files. [6.75s]
+exit status: 0
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+--- extra checks ---
+git diff HEAD on existing test files: (empty, exit 0)
+skip-marker grep on new test file: only match is field name skipped_jobs (line 46), no skip/only/xit marker

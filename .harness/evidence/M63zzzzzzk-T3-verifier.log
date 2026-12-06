@@ -1,0 +1,13 @@
+commit: 9c553db7b4903b98c62d6867a1cdaed0296c8b0b
+command: cd server && bun test src/http/featureCallLimit.test.ts src/jobs/featureCallLimit.test.ts && bun run typecheck
+started: 2026-11-17T10:20:26Z
+----- output -----
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 45 expect() calls
+Ran 14 tests across 2 files. [2.44s]
+$ tsc --noEmit
+----- end output -----
+exit status: 0

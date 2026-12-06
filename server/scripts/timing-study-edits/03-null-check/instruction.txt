@@ -1,0 +1,1 @@
+In `label`, return an empty string when `user` is null or undefined instead of throwing.

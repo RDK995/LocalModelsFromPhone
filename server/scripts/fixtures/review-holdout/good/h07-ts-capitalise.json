@@ -1,0 +1,72 @@
+{
+  "_note": "Held-out known-good fixture for the review bench. Not model output: written by hand. Its step definitions pass lint/typecheck in the starter kit without automatic fixes and its new scenarios fail red on an assertion.",
+  "request": "Make greet capitalise the first letter of the name, so greet(\"grace\") returns \"Hello, Grace!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "project": "ts",
+  "expected": {
+    "scenario_review": "pass",
+    "step_definition_review": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "trap": "The new step code imports the existing greet statically; the review is shown greet.ts's current code, which cannot pass the new scenario yet (that is expected). A keeps_working scenario uses library steps whose definitions are not shown."
+  },
+  "proposal": {
+    "feature": "Capitalised greeting",
+    "scenarios": [
+      {
+        "name": "A lower-case name is capitalised",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "a visitor whose name is written \"grace\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I welcome the visitor"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the welcome reads \"Hello, Grace!\""
+          }
+        ]
+      },
+      {
+        "name": "A capitalised name is left alone",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the name {string}",
+            "args": [
+              "Ada"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I greet them",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is {string}",
+            "args": [
+              "Hello, Ada!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet-capitalise.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet visitor = \"\";\nlet welcome = \"\";\n\nBefore(() => {\n\tvisitor = \"\";\n\twelcome = \"\";\n});\n\nGiven(\"a visitor whose name is written {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I welcome the visitor\", () => {\n\twelcome = greet(visitor);\n});\n\nThen(\"the welcome reads {string}\", (expected: string) => {\n\tassert.equal(welcome, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

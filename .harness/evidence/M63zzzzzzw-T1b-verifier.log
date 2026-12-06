@@ -1,0 +1,685 @@
+== verifier M63zzzzzzw-T1b ==
+commit: 3939115112c0132a414576d4e833c29f0a4b68c3
+date: 2026-11-20T17:58:41Z
+== git status --porcelain (non-.harness) ==
+ M server/src/http/jobsImpossibleCheck.test.ts
+ M server/src/http/scenarioReviewMenuInteraction.test.ts
+ M server/src/jobs/checkMenu.ts
+ M server/src/jobs/checkMenuMoveGroup.test.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? reports/linkedin-graphic-src/
+?? reports/linkedin-self-fixing-loop.gif
+?? reports/linkedin-self-fixing-loop.mp4
+?? reports/linkedin-self-fixing-loop.png
+?? "research_notes/Model roles and upgrade options/"
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__eda4c99f__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__a3480f36__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__plan-3.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__7abed797__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__7abed797__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__7abed797__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__6a5a2b45__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__aa692f68__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__aa692f68__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__plan-3.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-16T19-49-37-412Z-rvjpmz__197a73f3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T19-49-37-412Z-rvjpmz__8ebb6c95__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T19-49-37-412Z-rvjpmz__b9cb1510__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T20-36-38-752Z-9f3bvp__acc618a0__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T20-36-38-752Z-9f3bvp__dff13501__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T20-36-38-752Z-9f3bvp__dff13501__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-17T01-00-12-078Z-wjy6n9__2ec0f98d__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-17T01-00-12-078Z-wjy6n9__5155587d__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-17T01-00-12-078Z-wjy6n9__df3ce5a3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-17T01-56-54-302Z-r8vdg2__d3b0839b__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-17T01-56-54-302Z-r8vdg2__d5f72e89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-17T01-56-54-302Z-r8vdg2__d95c46b2__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-18T07-20-13-307Z-uuydaz__190701fa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-18T07-20-13-307Z-uuydaz__34548455__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-18T07-20-13-307Z-uuydaz__fd4a4030__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-18T08-00-01-049Z-sjusmv__1920ca37__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-18T08-00-01-049Z-sjusmv__f9f23589__plan-1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a4.json
+?? server/fixtures/red-tests/tests/2026-11-14T16-55-37-230Z-1kpuy1__a3480f36__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__t0-a4.json
+?? server/fixtures/red-tests/tests/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t1-a3.json
+?? server/fixtures/red-tests/tests/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t1-a5.json
+?? server/fixtures/red-tests/tests/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__t1-a2.json
+?? server/fixtures/red-tests/tests/2026-11-15T09-18-52-186Z-se8wof__7abed797__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__t0-a5.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__6a5a2b45__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__aa692f68__t1-a2.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t1-a4.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t1-a5.json
+?? server/fixtures/red-tests/tests/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__t0-a4.json
+?? server/fixtures/red-tests/tests/2026-11-16T19-49-37-412Z-rvjpmz__197a73f3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T19-49-37-412Z-rvjpmz__8ebb6c95__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T19-49-37-412Z-rvjpmz__b9cb1510__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T20-36-38-752Z-9f3bvp__acc618a0__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T20-36-38-752Z-9f3bvp__dff13501__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-17T01-00-12-078Z-wjy6n9__2ec0f98d__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-17T01-00-12-078Z-wjy6n9__5155587d__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-17T01-00-12-078Z-wjy6n9__df3ce5a3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-17T01-56-54-302Z-r8vdg2__d3b0839b__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-17T01-56-54-302Z-r8vdg2__d5f72e89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-17T01-56-54-302Z-r8vdg2__d95c46b2__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-18T07-20-13-307Z-uuydaz__190701fa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-18T07-20-13-307Z-uuydaz__34548455__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-18T07-20-13-307Z-uuydaz__fd4a4030__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-18T08-00-01-049Z-sjusmv__f9f23589__t0-a1.json
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/checkMenuImpossibleOrder.test.ts
+?? server/src/jobs/orkerTurn.ts
+== git diff --name-only 39391151 ==
+.harness/evidence/e2e/driver/commands.log
+.harness/evidence/e2e/driver/current-step.json
+.harness/evidence/e2e/driver/driver.log
+.harness/evidence/e2e/driver/outcome.json
+.harness/evidence/e2e/driver/steps/0001-git.log
+.harness/evidence/e2e/driver/steps/0002-build.log
+.harness/evidence/e2e/driver/steps/0003-git.log
+.harness/evidence/e2e/driver/steps/0004-build.log
+.harness/evidence/e2e/dry-run/round-log.md
+.harness/evidence/e2e/round-log.md
+server/src/http/jobsImpossibleCheck.test.ts
+server/src/http/scenarioReviewMenuInteraction.test.ts
+server/src/jobs/checkMenu.ts
+server/src/jobs/checkMenuMoveGroup.test.ts
+
+##### TEST 1 (checkMenu jobs suite) #####
+cd server && bun test src/jobs/checkMenuImpossibleOrder.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuSelectorBlank.test.ts src/jobs/checkMenuTestRunnerOutput.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuPython.test.ts
+bun test v1.4.0 (1381054db)
+
+ 120 pass
+ 0 fail
+ 2735 expect() calls
+Ran 120 tests across 8 files. [46.01s]
+EXIT=0
+
+##### TEST 2 (http suite) #####
+cd server && bun test src/http/scenarioReviewMenuInteraction.test.ts src/http/jobsImpossibleCheck.test.ts src/http/jobsLockedSameFailure.test.ts src/http/jobsCheckMenu.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsPythonCheckMenu.test.ts src/http/featurePlanEmptyCheck.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsCheckMenu.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+src/http/scenarioReviewMenuInteraction.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 35 pass
+ 0 fail
+ 336 expect() calls
+Ran 35 tests across 7 files. [56.36s]
+EXIT=0
+
+##### TEST 3 (gate/replay suite) #####
+cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 282, 237 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 92 of 96, fake turned down 6 of 6, unlabelled accepted 68 of 95, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [396.00ms]
+EXIT=0
+
+##### TEST 4 (typecheck) #####
+cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+##### RED PROOF: new test file at 39391151 (worktree /tmp/m63w-red, removed afterwards) #####
+git worktree add --detach /tmp/m63w-red 39391151; ln -s .../server/node_modules; cp checkMenuImpossibleOrder.test.ts; cd /tmp/m63w-red/server && bun test src/jobs/checkMenuImpossibleOrder.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuImpossibleOrder.test.ts:
+27 |     ["succeeded", step("the command succeeded"), "the command succeeded"],
+28 |     ["failed", step("the command failed"), "the command failed"],
+29 |   ];
+30 |   for (const [name, check, text] of cases) {
+31 |     test(`${name}: refused without a run step, passes with one`, () => {
+32 |       expect(checkMenuProposal(proposal(scenario({ then: [check] })), opts)).toEqual({ ok: false, reason: noCommand("Then", text) });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command output contains "ok"" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "ok",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 31
+
+(fail) a command result with no command run is turned down (TypeScript) > output: refused without a run step, passes with one [1.53ms]
+27 |     ["succeeded", step("the command succeeded"), "the command succeeded"],
+28 |     ["failed", step("the command failed"), "the command failed"],
+29 |   ];
+30 |   for (const [name, check, text] of cases) {
+31 |     test(`${name}: refused without a run step, passes with one`, () => {
+32 |       expect(checkMenuProposal(proposal(scenario({ then: [check] })), opts)).toEqual({ ok: false, reason: noCommand("Then", text) });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command succeeded" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command succeeded",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 29
+
+(fail) a command result with no command run is turned down (TypeScript) > succeeded: refused without a run step, passes with one [0.18ms]
+27 |     ["succeeded", step("the command succeeded"), "the command succeeded"],
+28 |     ["failed", step("the command failed"), "the command failed"],
+29 |   ];
+30 |   for (const [name, check, text] of cases) {
+31 |     test(`${name}: refused without a run step, passes with one`, () => {
+32 |       expect(checkMenuProposal(proposal(scenario({ then: [check] })), opts)).toEqual({ ok: false, reason: noCommand("Then", text) });
+                                                                                  ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command failed" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [],
++             "phrase": "the command failed",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 29
+
+(fail) a command result with no command run is turned down (TypeScript) > failed: refused without a run step, passes with one [0.18ms]
+47 | describe("a command result with no command run is turned down (Python)", () => {
+48 |   const out = step('the command output contains "{text}"', "passed");
+49 |   const py = (over: Record<string, unknown>) => scenario({ given: [step("the project folder has a pyproject.toml")], when: [step("I look at the project files")], ...over });
+50 |   test("refused without a run step, passes with one", () => {
+51 |     const bare = checkMenuProposal(proposal(py({ then: [out] })), pyOpts);
+52 |     expect(bare).toEqual({ ok: false, reason: noCommand("Then", 'the command output contains "passed"') });
+                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command output contains "passed"" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a pyproject.toml",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "passed",
++             ],
++             "phrase": "the command output contains "{text}"",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I look at the project files",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 31
+
+(fail) a command result with no command run is turned down (Python) > refused without a run step, passes with one [0.18ms]
+55 | });
+56 | 
+57 | describe("a screen step with no open page", () => {
+58 |   test("type step with no open step at all is refused", () => {
+59 |     const r = checkMenuProposal(proposal(scenario({ when: [step("I type {string} into {string}", "Ada", "input")] })), opts);
+60 |     expect(r).toEqual({ ok: false, reason: noPage("When", 'I type "Ada" into "input"') });
+                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "When I type "Ada" into "input"" uses the page, but this scenario opens no page before it; add 'When I open the component in ...' or 'When I open the page ...' first.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "react",
++             ],
++             "phrase": "the package {string} is installed",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "Ada",
++               "input",
++             ],
++             "phrase": "I type {string} into {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 34
+
+(fail) a screen step with no open page > type step with no open step at all is refused [0.16ms]
+59 |     const r = checkMenuProposal(proposal(scenario({ when: [step("I type {string} into {string}", "Ada", "input")] })), opts);
+60 |     expect(r).toEqual({ ok: false, reason: noPage("When", 'I type "Ada" into "input"') });
+61 |   });
+62 |   test("console step with no open step at all is refused", () => {
+63 |     const r = checkMenuProposal(proposal(scenario({ then: [step("the console logged {string}", "hi")] })), opts);
+64 |     expect(r).toEqual({ ok: false, reason: noPage("Then", 'the console logged "hi"') });
+                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the console logged "hi"" uses the page, but this scenario opens no page before it; add 'When I open the component in ...' or 'When I open the page ...' first.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "hi",
++             ],
++             "phrase": "the console logged {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [],
++             "phrase": "I read the project's package.json",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 31
+
+(fail) a screen step with no open page > console step with no open step at all is refused [0.11ms]
+68 |     const type = step("I type {string} into {string}", "Ada", "input");
+69 |     const click = step("I click the button with the text {string}", "Submit");
+70 |     const r = checkMenuProposal(proposal(scenario({ when: [type, click, open] })), opts);
+71 |     expect(r.ok).toBe(true);
+72 |     if (!r.ok) return;
+73 |     expect(r.value.scenarios[0]!.when.map((s: any) => s.phrase)).toEqual([open.phrase, type.phrase, click.phrase]);
+                                                                      ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "I open the component in {string}",
+    "I type {string} into {string}",
+    "I click the button with the text {string}",
++   "I open the component in {string}",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+(fail) a screen step with no open page > a later open step in When is moved to the front, the rest keep order, and it is reported [0.15ms]
+83 |   test("both kinds give the group sentence then the open sentence", () => {
+84 |     const text = movedStepsDetail([
+85 |       { scenario: "S", step: "Then the command succeeded", from: "When", to: "Then" },
+86 |       { scenario: "S", step: 'When I open the page "a.html"', from: "When", to: "When", kind: "open-first" },
+87 |     ]);
+88 |     expect(text).toBe('Menu steps listed under the wrong group were moved to their own group: Then the command succeeded (scenario "S", from When to Then). The open step "When I open the page "a.html"" was moved to the front of When in scenario "S" so the page is open before it is used.');
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: "Menu steps listed under the wrong group were moved to their own group: Then the command succeeded (scenario "S", from When to Then). The open step "When I open the page "a.html"" was moved to the front of When in scenario "S" so the page is open before it is used."
+Received: "Menu steps listed under the wrong group were moved to their own group: Then the command succeeded (scenario "S", from When to Then); When I open the page "a.html" (scenario "S", from When to When)."
+
+(fail) a screen step with no open page > both kinds give the group sentence then the open sentence [0.08ms]
+ 96 |           then: [step("the command output contains {string}", "Test Value 123")],
+ 97 |         })
+ 98 |       ),
+ 99 |       opts
+100 |     );
+101 |     expect(r).toEqual({ ok: false, reason: noCommand("Then", 'the command output contains "Test Value 123"') });
+                    ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "ok": false,
+-   "reason": "Scenario "Order": "Then the command output contains "Test Value 123"" checks a command's result, but this scenario runs no command before it; add 'When I run the project command ...' first, or check the page instead.",
++   "notChecked": [],
++   "ok": true,
++   "value": {
++     "feature": "Order",
++     "scenarios": [
++       {
++         "given": [
++           {
++             "args": [],
++             "phrase": "the project folder has a package.json",
++           },
++         ],
++         "label": "new",
++         "name": "Order",
++         "then": [
++           {
++             "args": [
++               "Test Value 123",
++             ],
++             "phrase": "the command output contains {string}",
++           },
++         ],
++         "when": [
++           {
++             "args": [
++               "Test Value 123",
++               "input[type=text]",
++             ],
++             "phrase": "I type {string} into {string}",
++           },
++           {
++             "args": [
++               "Submit",
++             ],
++             "phrase": "I click the button with the text {string}",
++           },
++           {
++             "args": [
++               "src/App.tsx",
++             ],
++             "phrase": "I open the component in {string}",
++           },
++         ],
++       },
++     ],
++   },
+  }
+
+- Expected  - 2
++ Received  + 46
+
+(fail) a screen step with no open page > this run's job 2 scenario: the open step is moved first, then the command-output check is refused [0.15ms]
+
+ 4 pass
+ 9 fail
+ 18 expect() calls
+Ran 13 tests across 1 file. [112.00ms]
+EXIT=1
+git worktree remove --force /tmp/m63w-red -> exit 0
+
+##### NEW FILE ALONE (passing now) #####
+cd server && bun test src/jobs/checkMenuImpossibleOrder.test.ts
+ 13 pass
+ 0 fail
+Ran 13 tests across 1 file. [113.00ms]
+EXIT=0
+
+##### REQUESTED CHECKS #####
+(1) git diff d8ee9f2f -- '*.test.ts': checkMenuMoveGroup.test.ts (samples tests 1,2 + line 27 list), scenarioReviewMenuInteraction.test.ts (1 line), jobsImpossibleCheck.test.ts (new this milestone; 19 expect lines identical to git show 39391151 version), checkMenuConsole.test.ts (T2 commit 33c20519, not changed since 39391151). checkMenuSelectorBlank.test.ts unchanged.
+(2) .harness/evidence/M63zzzzzzw-T1b-red.log: 4 pass 9 fail
+(3) checkMenu.ts diff vs 39391151: 3 hunks (movedStepsDetail, new constants after OUTPUT_PHRASE, new rule block). No change to TYPESCRIPT_MENU/Python menu entries, prompts, KNOWN_REPAIRS.
+(4) new block starts after the per-blank value loop (value loop closes at checkMenu.ts ~line 900; FR259 block at ~901).
+open-first alone: checkMenuProposal returns moved when length>0 (line 949); jobs.ts 6367-6373 and 6483 and featurePlan.ts 355/796 emit checks_menu_steps_moved / moved_steps.
+group-only movedStepsDetail byte-identical: asserted literally at checkMenuImpossibleOrder.test.ts:81.
+noCommand reason uses real group keyword kw from GROUPS loop: tests 'Then ...' at :32.

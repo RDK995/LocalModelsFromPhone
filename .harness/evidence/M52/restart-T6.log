@@ -1,0 +1,13 @@
+== step1 running-job check (see jobs-before-T6.json): 145 jobs; stuck 79, ready_for_sign_off 57, thrown_away 7, approved 1, waiting_for_you 1 (bcd5b66e, waiting_for=answers, not queue-holding). No running/interrupted/stopped/queued/clarifying. ollama ps: model loaded only (no job in flight).
+== step2 restart
+2026-10-25 19:53:43 GMT
+old:
+	runs = 25
+	pid = 35877
+kickstart exit=0
+GET /v1/state -> 200
+2026-10-25 19:53:45 GMT
+new:
+	runs = 26
+	pid = 58886
+Sun 25 Oct 19:53:43 2026    

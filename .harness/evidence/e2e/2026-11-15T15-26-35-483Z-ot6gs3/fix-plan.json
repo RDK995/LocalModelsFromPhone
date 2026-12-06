@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzv",
+  "phone_update": "The server will now spot when the model lists a job's test file alongside its code, and move that test file to its proper place by itself, so a sound plan is accepted first time. If the server truly cannot find a test file, the job will stop straight away with a clear reason instead of asking the model three times for something it cannot give. This should get the screen test past its first job, and the same test will run again once the change is built.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-15T15-26-35-483Z-ot6gs3 cannot be resumed (the run was stuck before job 1's tasks (job 1 is at stage planning))",
+  "fault_stage": "job_plan"
+}

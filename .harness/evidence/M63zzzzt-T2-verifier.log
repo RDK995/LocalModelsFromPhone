@@ -1,0 +1,99 @@
+# M63zzzzt-T2 verifier log
+commit: cf0a94c247a80a653031744369eeed13f83da205
+date: 2026-11-12T13:51:10Z
+
+## 1. cd server && bun test (7 files)
+$ cd server && bun test src/http/featureJobAlreadyDone.test.ts src/http/featureJobs.test.ts src/http/featureChecksRun.test.ts src/http/featureJobProvesChecks.test.ts src/http/featureRecord.test.ts src/http/featureChecksRewritten.test.ts src/http/featureRetryKeepsChecksMislabel.test.ts
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 408 expect() calls
+Ran 28 tests across 7 files. [153.14s]
+exit: 0
+
+## 2. cd server && bun test replay (3 files)
+$ cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 171, 126 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 20 pass
+ 0 fail
+ 58 expect() calls
+Ran 20 tests across 3 files. [282.00ms]
+exit: 0
+
+## 3. cd server && bun run typecheck
+$ cd server && bun run typecheck
+$ tsc --noEmit
+exit: 0
+
+## 4. cd mobile && bun run typecheck
+$ cd mobile && bun run typecheck
+$ tsc --noEmit
+exit: 0
+
+## Verifier checks (M63zzzzt-T2)
+
+Note: the header commit is HEAD (cf0a94c2). All T2 changes are uncommitted in the working tree; the diff base is cf0a94c2.
+
+### Result lines
+- Test run 1 (7 files): "Ran 28 tests across 7 files." exit 0, 28 pass / 0 fail.
+- Test run 2 (replays, 3 files): "Ran 20 tests across 3 files." exit 0, 20 pass / 0 fail.
+- server typecheck: exit 0, no error lines.
+- mobile typecheck: exit 0, no error lines.
+- Test counts: the new file has 7 it() cases plus one setup it() = 8 it() blocks.
+
+### Files changed outside .harness (git status / git diff vs cf0a94c2)
+- server/src/jobs/jobs.ts (allowed)
+- server/src/jobs/featureJobs.ts (allowed)
+- server/src/jobs/featureStore.ts (allowed; outcome union only)
+- shared/api.ts (allowed; union mirrored in FeatureView.jobs)
+- server/src/http/featureRoutes.ts (allowed; wiring)
+- mobile/src/ui/featureCards.ts, mobile/src/ui/featurePlan.ts (allowed; one label each; needed because OUTCOME_WORDS is an object literal indexed by outcome, so the widened union needs the key for typecheck)
+- server/src/http/featureJobAlreadyDone.test.ts (new, allowed)
+- Not T2 (T1 files, ignored per packet): server/src/jobs/featurePlan.ts, server/src/jobs/featurePlanTestsOnly.test.ts, server/fixtures/feature-plans/...job-list.json, plus pre-existing untracked files.
+
+### Tracked test files
+- git diff --stat cf0a94c2 -- '*.test.ts': empty. No tracked test file changed; no expect line changed; no made-up answer edited. Also no tracked file under server/fixtures, server/scripts, server/src/http or server/src/jobs changed by T2.
+
+### (a) moveOnFromApprovedJob
+- The featureJobs.ts diff has no hunk above line 217. The head of moveOnFromApprovedJob (fast-forward, background runChecks, done check) is unchanged.
+- The tail is replaced by a call to moveOnToNextJob(deps, feature.id, link). Its body is the old tail with feature.id replaced by featureId. The store returns the feature whose id is featureId, so the values are the same.
+- Approval behaviour is unchanged.
+
+### (b) AC4 and AC5 cases mapped to tests
+- AC4, 2-job feature -> done: "M63zzzzt-AC4: the last job (2 of 2) ends as already done, adds no commit, and the feature is done". Checks: state approved, stuck null, sign_off null, 0 checks_sent_back, one already_done event whose detail names "after job 1", the commit tip, and "Say goodbye"; no proposal call; feature done, progress "job 2 of 2", jobs[1].outcome "already_done"; feature branch and ken-code/job2 still at the tip; check_runs length 1 (no re-run).
+- AC4, 3-job feature -> job 3 made: "M63zzzzt-AC4: job 2 of 3 ends as already done and the feature makes job 3". Checks: approved, 0 sends back, 1 already_done, feature running, current_job 3, progress "job 3 of 3", jobs[1].outcome "already_done", job 3 waiting_for_you, branch tip unchanged.
+- AC5, no check run: "M63zzzzt-AC5: with no check run recorded, ...". Checks: sendBacksThenStuck asserts 2 checks_sent_back, stuck failing_check "red_gate", reason contains "sent back 2 times", no already_done.
+- AC5, check run for another job (after job 0 and after job 2): "M63zzzzt-AC5: with a check run recorded for another job (after job 0, after job 2) ...".
+- AC5, one of job 2's planned checks not passing (not_yet_runnable): "M63zzzzt-AC5: with one of job 2's planned checks not passing in the run after job 1 ...".
+- AC5, not a feature job: "M63zzzzt-AC5: a job that is not a feature job is sent back and becomes stuck as today" (asserts job.feature undefined).
+
+### (c) Tracked existing tests changed
+- None (see above).
+
+### (d) Model prompt or reply schema changed
+- The T2 files (jobs.ts, featureJobs.ts, featureRoutes.ts) have no added or removed lines matching prompt, schema, format or system. featureStore.ts and shared/api.ts changes are the outcome union type only.
+- featurePlan.ts contains prompt-like text in T1's diff, but it is T1's file and not part of T2.
+
+### Not verified
+- Red-first ordering (write the tests, see them fail, then implement) cannot be shown from the tree. The new test file is untracked and there is no history of it, and I did not revert anything.
+- The packet says "feature.checks entries whose job === job.feature.index". The implementation reads the approved plan through featureChecksOfJob (plan.checks.scenarios filtered by plan.check_jobs, honouring no_check_jobs). I did not verify equivalence with the feature.checks field beyond reading this helper.
+- The replay per-file summary lines were not captured separately. Only the combined "Ran 20 tests across 3 files" and "20 pass / 0 fail" were captured.
+- server/src/http/jobsRedAlreadyDone.test.ts is a tracked, unchanged file that mentions "task_already_done". It is a different feature and was not in the Tests command, so I did not run it.

@@ -1,0 +1,8 @@
+./src/http/jobsWorktree.test.ts
+./src/http/projects.test.ts
+./src/http/projectsCreate.test.ts
+./src/http/projectsCreateEmpty.test.ts
+./src/http/projectsCreatePython.test.ts
+./src/http/provableCheckRule.test.ts
+./src/http/refusalNotes.test.ts
+./src/http/replyTokenCount.test.ts

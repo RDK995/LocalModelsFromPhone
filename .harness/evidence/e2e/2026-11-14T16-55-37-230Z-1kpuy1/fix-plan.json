@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzp",
+  "phone_update": "When a locked test and the page check want the screen built in two different ways, the app will now notice it from the model's own test runs too, and let the test be rewritten straight away instead of letting the model flip back and forth until it runs out of tries. It will also remember what it saw when a task is split into smaller pieces. And the first job that builds a React screen will keep a real check that draws the page, so later jobs build on the right kind of screen. This should stop the front-end screen test getting stuck on its second job.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

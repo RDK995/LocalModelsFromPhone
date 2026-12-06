@@ -1,0 +1,116 @@
+d25fca14e8400a6e5ed96affda6bb87077fc9dd8
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanJobWideChecks.test.ts:
+127 |     const specs: Spec[] = [{ name: A, path: "src/App.tsx", phrase: "header" }];
+128 |     const written = [task("add the page shell", ["index.html", "src/main.tsx"], [A]), task("add the App component", ["src/App.tsx"], [])];
+129 |     const id = await approvedWith(api, specs, [planOf(...written)]);
+130 |     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
+131 |     await end(api, id);
+132 |     expect(job.plan.tasks.map((t: any) => t.scenarios)).toEqual([[A], []]);
+                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -1,2 +1,3 @@
+  [
++   [],
+    [
+@@ -4,3 +5,2 @@
+    ],
+-   [],
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:132:57)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC1 (a): a job plan whose task 1 scenario checks a file only task 2 lists is accepted as written [3833.04ms]
+141 |     const api = serverWith("shared");
+142 |     const specs: Spec[] = [{ name: A, path: "src/main.tsx", phrase: "header" }];
+143 |     const id = await approvedWith(api, specs, [planOf(task("add the entry", ["src/main.tsx"], [A]), task("add the page", ["index.html"], [A]))]);
+144 |     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
+145 |     await end(api, id);
+146 |     expect(job.plan.tasks.map((t: any) => t.scenarios)).toEqual([[A], [A]]);
+                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -1,5 +1,3 @@
+  [
+-   [
+-     "App renders a page header with a title",
+-   ],
++   [],
+    [
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:146:57)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC1 (a): a scenario two tasks with no file in common both name stays on both (not moved to the last task) [3604.57ms]
+153 |     const specs: Spec[] = [{ name: A, path: "src/main.tsx", phrase: "header" }];
+154 |     const goal = "add the entry that imports src/App.tsx";
+155 |     const id = await approvedWith(api, specs, [planOf(task(goal, ["src/main.tsx"], [A]), task("add the App component", ["src/App.tsx"], []))]);
+156 |     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
+157 |     await end(api, id);
+158 |     expect(job.plan.tasks[0].goal).toBe(goal);
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "add the entry that imports src/App.tsx"
+Received: "add the entry that imports"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:158:36)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC1 (a): a task 1 goal naming task 2's file keeps it (no path stripped) [3649.93ms]
+164 |     const specs: Spec[] = [{ name: A, path: "src/main.tsx", phrase: "header" }];
+165 |     const command = "bun test src/extra.test.ts";
+166 |     const id = await approvedWith(api, specs, [planOf(task("add the entry", ["src/main.tsx"], [A], command), task("add the helper and its test", ["src/b.ts", "src/extra.test.ts"], []))]);
+167 |     const job = await waitUntil(api, id, (j) => j.plan !== null || j.state === "stuck", "a saved plan");
+168 |     await end(api, id);
+169 |     expect(job.plan.tasks[0].unit_test_command).toBe(command);
+                                                      ^
+error: expect(received).toBe(expected)
+
+Expected: "bun test src/extra.test.ts"
+Received: ""
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:169:49)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC1 (b): task 1's unit test command running a not-yet-existing test file that task 2 lists is kept as written [3588.01ms]
+178 |     const goal = "make greet loud for src/louder.ts";
+179 |     const split = planOf(task(goal, ["src/greet.ts"], [A]), task("export it from src/louder.ts", ["src/louder.ts"], []));
+180 |     const id = await approvedWith(api, specs, [plan, finish, finish, writeFile, split]);
+181 |     const job = await waitUntil(api, id, (j) => (j.task_splits ?? []).length > 0 || j.state === "stuck" || j.state === "ready_for_sign_off" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "a split");
+182 |     await end(api, id);
+183 |     expect(callsOf(job, "split").map((c: any) => c.outcome)).toEqual(["ok"]);
+                                                                   ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "ok",
++   "invalid",
++   "invalid",
+  ]
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:183:62)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC1 (c): a split whose sub-task lists, names in its goal and checks another file of the same job is accepted as written [5399.86ms]
+224 |       reasons: [
+225 |         `Task 1's unit_test_command "bun test src/nowhere.test.ts" runs the test file "src/nowhere.test.ts", which does not exist yet and is not one of task 1's files. A task's unit test file must already exist or be one of that task's files. Add "src/nowhere.test.ts" to task 1's files, or run a test file that already exists.`,
+226 |       ],
+227 |     });
+228 |     const inJob = validatePlan({ tasks: [task("a", ["src/a.ts"], [], "bun test src/b.test.ts"), task("b", ["src/b.ts", "src/b.test.ts"], [])] }, opts);
+229 |     expect(inJob.ok).toBe(true);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanJobWideChecks.test.ts:229:22)
+(fail) plan and split checks are judged against the job's files, not one task's (M63zzzzzf T1, FR224) > M63zzzzzf-AC2: validatePlan turns down a unit test file outside the job with today's message, and accepts one another task lists [0.59ms]
+
+ 3 pass
+ 6 fail
+ 20 expect() calls
+Ran 9 tests across 1 file. [30.96s]

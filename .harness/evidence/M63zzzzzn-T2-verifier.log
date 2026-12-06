@@ -1,0 +1,18 @@
+commit: 5da6b9001c21205acf63c200b09dbf42d296e837
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver.test.ts
+bun test v1.4.0 (1381054db)
+
+ 158 pass
+ 0 fail
+ 635 expect() calls
+Ran 158 tests across 6 files. [41.42s]
+exit status: 0
+
+=== typecheck: cd server && bun run typecheck
+$ tsc --noEmit
+typecheck exit: 0 TS errors
+
+=== verifier static checks (commit 5da6b900 + working tree)
+server/ changes: M e2e-driver-core.ts, M e2e-driver.ts, ?? scripts/e2e-driver-code-changed.test.ts (allowed)
+removed or changed lines in tracked test files since c4869e2c: none (only addition e2e-driver-queue-retry.test.ts from T1)
+untracked server/ files outside list (fixtures/*, scripts/e2e-runner-package.test.ts, src/jobs/orkerTurn.ts) predate task by mtime (2026-11-07..2026-11-12)

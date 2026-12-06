@@ -1,0 +1,7 @@
+== commit: 47e713e132dc7d302e87b6e8eaf6e54bf82fb9c2
+== command: cd server && bun run typecheck && cd mobile && bun run typecheck
+$ tsc --noEmit
+== server exit: 0
+$ tsc --noEmit
+== mobile exit: 0
+== overall exit: 0

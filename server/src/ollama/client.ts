@@ -91,6 +91,7 @@ export interface OllamaChatResponse {
     tool_calls?: OllamaToolCall[];
   };
   done: boolean;
+  done_reason?: string;
   total_duration: number;
   load_duration: number;
   prompt_eval_count: number;
@@ -170,6 +171,21 @@ export class OllamaClient {
       throw new Error(`Ollama /api/ps failed: ${response.status}`);
     }
     return (await response.json()) as OllamaPsResponse;
+  }
+
+  /**
+   * The installed Ollama version (GET /api/version, `{"version":"0.32.14"}`), for FR77's pinned-version check
+   */
+  async version(): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/api/version`);
+    if (!response.ok) {
+      throw new Error(`Ollama /api/version failed: ${response.status}`);
+    }
+    const body = (await response.json()) as { version?: unknown };
+    if (typeof body.version !== "string" || body.version === "") {
+      throw new Error("Ollama /api/version gave no version");
+    }
+    return body.version;
   }
 
   /**

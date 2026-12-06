@@ -1,0 +1,28 @@
+OK launchd: state=running pid=85584
+OK process-start: Thu 22 Oct 19:40:21 2026 (epoch 1792694421)
+OK commit: HEAD f260ecec12ebdb076fe35d3a819cb232b69e3481 descends from 5f73b8d
+OK started-after-head: process start 1792694421 > HEAD commit time 1792694392
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+-- appended checks
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+OK job-model.json model/num_ctx/review_model
+OK ollama list: qwen3-coder-next:latest                     ca06e9e4087c    51 GB    2 weeks ago     
+OK ollama list: qwen3.8:27b                                 22130167c4c2    17 GB    6 weeks ago     
+ollama version is 0.32.14
+OK ollama 0.32.14
+HEAD f260ecec12ebdb076fe35d3a819cb232b69e3481 commit 2026-10-22T19:39:52+01:00; server start Thu 22 Oct 19:40:21 2026    
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_strptime.py", line 815, in _strptime_datetime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_strptime.py", line 555, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+                     (data_string, format))
+ValueError: time data 'Thu 22 Oct 19:40:21 2026' does not match format '%a %b %d %H:%M:%S %Y'
+post-restart jobs 113 {'ready_for_sign_off': 38, 'stuck': 68, 'thrown_away': 7}
+OK new server start 1792694421 > HEAD commit 1792694392 (epoch; my python strptime helper above mis-parsed the ps format, script's started-after-head line also OK)

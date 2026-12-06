@@ -1,0 +1,59 @@
+VERIFIER REPORT: M51zzi-T22 (try 6 six-job watch)
+Commit at verification: 7976bfcf8af57bcd8ba113592651ffbfd5f98dcd
+Verified against: .harness/tasks/M51zzi-T22.md (Tests command, Acceptance Criteria, Files Allowed To Change)
+
+== Check 1: Tests command (run as one foreground call) ==
+Command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try6 && test -s live-run.exit && ! pgrep -f m51-live-jobs && test "$(grep -c "^.* JOB .* FINAL " watch.log)" -ge 1 && tail -20 watch.log'
+Exit status: 0
+Result lines from the run (tail -20 of watch.log, abridged to the closing block):
+  2026-10-22T20:10:48Z JOB 06-py-greet-default 6a1d3acb-d178-4106-a752-185ad9674d9b FINAL stuck at 2026-10-22T20:10:17.844Z
+  2026-10-22T20:10:48Z DRIVER EXITED (live-run.exit present, pid gone)
+  2026-10-22T20:11:05Z CLOSING BLOCK (M51zzi-T22, try 6)
+  2026-10-22T20:11:05Z live-run.exit = 0 ; driver pid 90762 gone; driver summary "done: 4/5 possible jobs at ready for sign-off"; results.json pass={"possible": 5, "ready": 4, "rate": 0.8}, try_failed=null
+  2026-10-22T20:11:05Z WATCH END: 5/6 jobs met expectation (did not: 06-py-greet-default); owner 6/6 bar NOT met on try 6
+Separate probe: pgrep -fl m51-live-jobs printed nothing, exit 1 (no live driver).
+live-run.exit contents: 0
+
+== Check 2: watch.log structure ==
+- 220 lines; all 220 begin with an ISO UTC timestamp; no gap > 120 s between consecutive lines.
+- Covers launch (launch.log: 2026-10-22T19:33:11Z) through driver exit (20:10:48Z detection; closing block 20:11:05Z). WATCH START line 1 at 19:34:35Z.
+- JOB FINAL lines (6, one per job asked for in live-run.log):
+  28: 01-ts-farewell 99b063da... FINAL ready_for_sign_off at 19:38:03.940Z
+  69: 02-ts-greet-title 48a0ffdf... FINAL ready_for_sign_off at 19:48:27.755Z
+  135: 03-ts-greet-hi-impossible e3a65d77... FINAL stuck at 19:56:48.842Z
+  161: 04-py-farewell 754679b3... FINAL ready_for_sign_off at 20:01:40.123Z
+  199: 05-py-greet-shout 88c57a5e... FINAL ready_for_sign_off at 20:09:53.388Z
+  208: 06-py-greet-default 6a1d3acb... FINAL stuck at 20:10:17.844Z
+- Closing block at lines 209-220 (DRIVER EXITED, CLOSING BLOCK, per-job lines, WATCH END).
+- Max age_s in any state line: 154 s. No NO-NEW-EVENT line. 900 s early-stop threshold never reached.
+
+== Check 3: per-job figures (results.json and records/*.json events, recounted) ==
+Send-backs = proposal_rejected + checks_sent_back events. Plan attempts = plan_accepted + plan_rejected events.
+results.json has no send-back or plan-attempt field; these were counted from records/<job>.json events.
+- 01-ts-farewell: results wall 294 s, calls 15; events: proposal_rejected 1, checks_sent_back 0 -> 1 send-back; plan_rejected 1 + plan_accepted 1 -> 2 plan attempts. Matches worker.
+- 02-ts-greet-title: wall 624.8 s, calls 22; proposal_rejected 5 -> 5 send-backs; plan_accepted 1 -> 1 plan attempt. Matches.
+- 03-ts-greet-hi-impossible: wall 500.4 s, calls 76; proposal_rejected 1 -> 1 send-back; plan_accepted 1 -> 1 plan attempt; stuck reason "Task 1 ... reached its attempt cap (5 attempts)". Matches.
+- 04-py-farewell: wall 291.9 s, calls 16; proposal_rejected 1 -> 1 send-back; plan_rejected 1 + plan_accepted 1 -> 2. Matches.
+- 05-py-greet-shout: wall 492.2 s, calls 21; proposal_rejected 6 -> 6 send-backs; plan_accepted 1 -> 1. Matches.
+- 06-py-greet-default: wall 24.1 s, calls 4; proposal_rejected 3 -> 3 send-backs; plan attempts 0; stuck reason "The model gave no usable scenario proposal in 3 attempts." Matches.
+- results.json try_failed: null. Driver summary: "done: 4/5 possible jobs at ready for sign-off".
+
+== Check 4: no stop call ==
+- live-run.log: no stop, cancel or try_failed line; the only job lines are asked-for, answered, clarifying, stuck/ready and ended lines.
+- watch.log: only line mentioning stop is line 219 "early stops made: none".
+- Record kinds for all six jobs: no stop/cancel/stopped/thrown_away event.
+- watch.py: no POST/PUT/DELETE/stop/cancel/answer calls (only a docstring stating it never stops a job). It differs from try5/watch.py only in the docstring header line.
+
+== Check 5: files changed versus allowed list ==
+- git diff --name-only 7976bfc: empty (no tracked file changed).
+- Untracked, within try6 (allowed for T22): watch.log, watch.py, .watch-seen.json, live-run.log, live-run.exit, results.json, results.md, records/ (driver output from T21, and T22 watch output).
+- Untracked, outside try6 and not produced by T22: .harness/evidence/M51zzi/try1..try5/.watch-seen.json (pre-existing before this run).
+- Untracked, observed after the watch ended and not attributed to T22: .harness/evidence/M51zzi/try6/branch-checks.exit, branch-checks.log, branch-tip.log (the packet assigns branch checks to a later task; not checked by this verifier).
+
+== Acceptance criteria ==
+- AC1 (watch.log timestamped, launch to exit, one JOB FINAL per started job, ends with closing block): demonstrated by Check 2 (6 FINAL lines at 28/69/135/161/199/208; closing block 209-220).
+- AC2 (any early stop recorded with justification before it happened; none without one): no early stop occurred; line 219 "early stops made: none"; max age_s 154 s; no stop call found in Check 4.
+
+== Result ==
+Tests command: exit 0. Packet acceptance criteria demonstrated. Per-job worker figures match records. No stop made. No tracked change; allowed files only.
+Note: the owner 6/6 bar is not met on this try (06 stuck); recorded as the watcher's own WATCH END line, not a verifier judgement.

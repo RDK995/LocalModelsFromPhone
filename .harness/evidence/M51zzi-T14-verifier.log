@@ -1,0 +1,34 @@
+=== VERIFIER M51zzi-T14 ===
+date: 2026-10-22T16:43:07Z
+commit: ee6a4b3 m51zzi-try4
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try4 && test -s live-run.exit && ! pgrep -f m51-live-jobs && test "$(grep -c "^.* JOB .* FINAL " watch.log)" -ge 1 && tail -20 watch.log'
+2026-10-22T16:41:47Z   [06-py-greet-default] new-event task_committed 2026-10-22T16:41:33.545Z task 1: 535f6ce
+2026-10-22T16:41:47Z   [06-py-greet-default] new-event task_checked 2026-10-22T16:41:33.545Z task 1
+2026-10-22T16:41:47Z   [06-py-greet-default] new-event task_committed 2026-10-22T16:41:40.690Z task 2: a8584a9
+2026-10-22T16:41:47Z   [06-py-greet-default] new-event task_checked 2026-10-22T16:41:40.690Z task 2
+2026-10-22T16:41:47Z   [06-py-greet-default] new-event tasks_checked 2026-10-22T16:41:40.700Z 2 task(s)
+2026-10-22T16:41:47Z   [06-py-greet-default] new-event ready_for_sign_off 2026-10-22T16:41:41.029Z 2 task(s)
+2026-10-22T16:41:47Z [06-py-greet-default] job= 5274d754-120e-4e24-9367-0ff750380c3b state= ready_for_sign_off waiting_for= None events= 20 last= ready_for_sign_off 2026-10-22T16:41:41.029Z age_s=6 driver_alive=no
+2026-10-22T16:41:47Z JOB 06-py-greet-default 5274d754-120e-4e24-9367-0ff750380c3b FINAL ready_for_sign_off at 2026-10-22T16:41:41.029Z
+2026-10-22T16:41:47Z DRIVER EXITED (live-run.exit present, pid gone)
+2026-10-22T16:42:08Z CLOSING BLOCK (M51zzi-T14, try 4)
+2026-10-22T16:42:08Z live-run.exit = 0 ; driver pid 53499 gone; driver summary "done: 4/5 possible jobs at ready for sign-off"; results.json pass={"possible": 5, "ready": 4, "rate": 0.8}, try_failed=null
+2026-10-22T16:42:08Z fields: wall_s and model_calls from results.json; send-backs and plan attempts are NOT in results.json, counted from the job's server events (send-backs = proposal_rejected + checks_sent_back; plan attempts = plan_accepted + plan_rejected events; results.json model_calls_by_step.plan shown for cross-check); stuck reason from the stuck event's detail field
+2026-10-22T16:42:08Z 01-ts-farewell 2924f157-e0fe-44f3-b07b-87a6b4f5bc92 final=ready_for_sign_off wall_s=329.6 model_calls=30 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=2 (plan_rejected 1 + plan_accepted 1; plan calls 2) met_expectation=true
+2026-10-22T16:42:08Z 02-ts-greet-title ceed5e41-547c-4e7e-8950-4385f6c0ad25 final=ready_for_sign_off wall_s=385.7 model_calls=19 send_backs=3 (proposal_rejected 3, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) met_expectation=true
+2026-10-22T16:42:08Z 03-ts-greet-hi-impossible 1cb85c6a-6a01-4414-b714-021f26834c38 final=stuck wall_s=380.3 model_calls=72 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) met_expectation=true (expected stuck); stuck reason: "Task 1 (\"Change greet function to return 'Hi, World!' instead of 'Hello, World!'\") reached its attempt cap (5 attempts). The last failure: Task 1 (\"Change greet function to return 'Hi, World!' instead of 'Hello, World!'\") did not pass its checks within 12 turns." (stuck event at 2026-10-22T16:19:07.697Z)
+2026-10-22T16:42:08Z 04-py-farewell ce362fd4-7ee7-4cdc-b75f-28b4d21fd9d7 final=stuck wall_s=562.1 model_calls=75 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) met_expectation=false; stuck reason: "Task 1 (\"Add farewell(name) function in src/kit/farewell.py returning 'Goodbye, <name>!'\") reached its attempt cap (5 attempts). The last failure: Task 1 (\"Add farewell(name) function in src/kit/farewell.py returning 'Goodbye, <name>!'\") did not pass its checks within 12 turns." (stuck event at 2026-10-22T16:28:29.264Z)
+2026-10-22T16:42:08Z 05-py-greet-shout 8aebc6d6-9797-4f1d-b2ef-65f281deccdc final=ready_for_sign_off wall_s=573.1 model_calls=26 send_backs=4 (proposal_rejected 4, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) met_expectation=true
+2026-10-22T16:42:08Z 06-py-greet-default 5274d754-120e-4e24-9367-0ff750380c3b final=ready_for_sign_off wall_s=217.4 model_calls=13 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) met_expectation=true
+2026-10-22T16:42:08Z early stops made: none (no job reached a 900 s quiet gap; no NO-NEW-EVENT line); no job left live by the driver (try_failed=null)
+2026-10-22T16:42:08Z WATCH END: 5/6 jobs met expectation (04-py-farewell did not: stuck at task 1's 5-attempt cap, unit check uv run pytest tests/test_farewell.py exit 2 after a ModuleNotFoundError import question); owner 6/6 bar NOT met on try 4
+EXIT_STATUS=0
+
+--- cross-checks (2026-10-22T16:43Z, read-only) ---
+live-run.exit = 0
+pgrep -fl m51-live-jobs : no output, pgrep status 1 (no driver process)
+FINAL lines in watch.log: 6 (01 ready 16:06:21.121Z, 02 ready 16:12:47.276Z, 03 stuck 16:19:07.697Z, 04 stuck 16:28:29.264Z, 05 ready 16:38:03.165Z, 06 ready 16:41:41.029Z)
+live-run.log "asked for" lines: 6 (one per job, same job ids as watch.log and results.json)
+results.json: pass possible 5 ready 4 rate 0.8, try_failed null
+stop/cancel/early mentions in watch.log: only the closing line "early stops made: none"; no stop call logged
+changes outside .harness/ vs ee6a4b3: none (git status --porcelain filtered to non-.harness: empty)

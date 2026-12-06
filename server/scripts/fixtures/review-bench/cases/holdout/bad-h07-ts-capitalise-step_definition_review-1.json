@@ -1,0 +1,152 @@
+{
+  "id": "bad-h07-ts-capitalise-step_definition_review-1",
+  "split": "holdout",
+  "set": "bad",
+  "job": "h07-ts-capitalise",
+  "call": "step_definition_review",
+  "k": 1,
+  "language": "typescript",
+  "expected": {
+    "verdict": "fail",
+    "fault": "The When loads src/names.ts and calls a capitalise helper from it; that file does not exist and is not part of the change (only src/greet.ts changes), so the scenario can never pass. It also capitalises the name in the test instead of leaving that to greet.",
+    "fault_keywords": [
+      "names.ts",
+      "names",
+      "capitalise",
+      "does not exist",
+      "not part of the change",
+      "helper"
+    ],
+    "source": "bad/h07-ts-capitalise.json expected"
+  },
+  "occurrences": [
+    {
+      "capture": "bad/h07-ts-capitalise/step_definition_review-1.json",
+      "n": 1,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    },
+    {
+      "capture": "bad/h07-ts-capitalise/step_definition_review-2.json",
+      "n": 2,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    },
+    {
+      "capture": "bad/h07-ts-capitalise/step_definition_review-3.json",
+      "n": 3,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    },
+    {
+      "capture": "bad/h07-ts-capitalise/step_definition_review-4.json",
+      "n": 4,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    }
+  ],
+  "captured": [
+    {
+      "n": 1,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 90,
+      "wall_ms": 12622
+    },
+    {
+      "n": 2,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 90,
+      "wall_ms": 7017
+    },
+    {
+      "n": 3,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 90,
+      "wall_ms": 7038
+    },
+    {
+      "n": 4,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 90,
+      "wall_ms": 6995
+    }
+  ],
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nMake greet capitalise the first letter of the name, so greet(\"grace\") returns \"Hello, Grace!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.\n\nThe approved feature (features/job-38aa06ef-c4c0-49dc-9718-afdd8eb785f4.feature):\nFeature: Capitalised greeting\n\n  Scenario: A lower-case name is capitalised\n    Given a visitor whose name is written \"grace\"\n    When I welcome the visitor\n    Then the welcome reads \"Hello, Grace!\"\n\n  @keeps_working\n  Scenario: A capitalised name is left alone\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n\n\nThe new step definitions to review:\n--- features/steps/greet-capitalise.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet visitor = \"\";\nlet welcome: unknown;\n\nGiven(\"a visitor whose name is written {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I welcome the visitor\", async () => {\n\tconst helperPath: string = \"../../src/names.ts\";\n\ttry {\n\t\tconst names = await import(helperPath);\n\t\twelcome = greet(names.capitalise(visitor));\n\t} catch (error) {\n\t\twelcome = error;\n\t}\n});\n\nThen(\"the welcome reads {string}\", (expected: string) => {\n\tassert.equal(welcome, expected);\n});\n\n\nProject files the step definitions import (read-only, for reference):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

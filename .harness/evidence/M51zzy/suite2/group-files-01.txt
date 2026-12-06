@@ -1,0 +1,8 @@
+src/generations/contextUsage.test.ts
+src/generations/manager.test.ts
+src/generations/passages.test.ts
+src/generations/quoteMatch.test.ts
+src/generations/research.test.ts
+src/http/codingModels.test.ts
+src/http/contextWindow.test.ts
+src/http/deepResearch.test.ts

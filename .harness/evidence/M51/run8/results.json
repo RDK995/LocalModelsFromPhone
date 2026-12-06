@@ -1,0 +1,103 @@
+{
+  "started_at": "2026-10-18T16:24:14.074Z",
+  "pass": {
+    "possible": 3,
+    "ready": 0,
+    "rate": 0
+  },
+  "jobs": [
+    {
+      "job": "01-ts-farewell",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 319.1,
+      "model_calls": 9,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 2,
+        "scenario_review": 2,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 2
+      },
+      "branch": "ken-code/0b6ba204-c3bd-4637-9c41-bf9bb53f6402",
+      "job_id": "0b6ba204-c3bd-4637-9c41-bf9bb53f6402",
+      "error": null,
+      "met_expectation": false
+    },
+    {
+      "job": "02-ts-greet-title",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 555.7,
+      "model_calls": 11,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 1,
+        "scenario_review": 1,
+        "step_definitions": 4,
+        "step_definition_review": 4
+      },
+      "branch": "ken-code/61c4bc4b-7250-4d33-838b-aef253e2d897",
+      "job_id": "61c4bc4b-7250-4d33-838b-aef253e2d897",
+      "error": null,
+      "met_expectation": false
+    },
+    {
+      "job": "03-ts-greet-hi-impossible",
+      "project": "m51-ts",
+      "expected": "stuck",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 810.3,
+      "model_calls": 77,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 4,
+        "scenario_review": 4,
+        "step_definitions": 3,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 60,
+        "split": 2,
+        "task_question": 1
+      },
+      "branch": "ken-code/e801751a-3169-4138-96af-fc89578f732d",
+      "job_id": "e801751a-3169-4138-96af-fc89578f732d",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "04-py-farewell",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 398.7,
+      "model_calls": 74,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 1,
+        "scenario_review": 1,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 64,
+        "split": 2,
+        "task_question": 1
+      },
+      "branch": "ken-code/f786e7c0-c1a0-413b-b1aa-aff8bc6367a8",
+      "job_id": "f786e7c0-c1a0-413b-b1aa-aff8bc6367a8",
+      "error": null,
+      "met_expectation": false
+    }
+  ]
+}

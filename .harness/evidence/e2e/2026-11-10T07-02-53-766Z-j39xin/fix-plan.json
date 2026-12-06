@@ -1,0 +1,1 @@
+{"milestone": "M63zzzv", "phone_update": "The planning step will make sure each check sits on a step that is allowed to change the file the check looks at. When the tidy-up moves a check to a later step, that step now also gets permission to change the file. This should stop the start-command check from failing forever on a step that could never fix it."}

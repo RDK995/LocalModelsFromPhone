@@ -1,0 +1,7 @@
+$ python3 check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md && wc -l .harness/milestones.md .harness/archive/M63zzzf.md
+OK: 272 milestone(s), state schema v1
+exit=0
+    3717 .harness/milestones.md
+      55 .harness/archive/M63zzzf.md
+    3772 total
+ff379d83f1935cc4a167bc1de7660b77b2676b05

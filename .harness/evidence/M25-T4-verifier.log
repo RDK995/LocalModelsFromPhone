@@ -1,0 +1,92 @@
+VERIFICATION LOG FOR TASK M25-T4
+================================
+
+Task: In coding mode the Models screen lists only the server's coding models, suggested first, and taps load them through the existing flow
+
+Current Commit: 0a5df99 M25 T1: GET /v1/state marks coding models and the suggested one from ~/.phone-models/coding-models.json
+
+Test Command Executed:
+  cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+
+Test Output:
+  bun test v1.4.0 (1381054db)
+  
+   528 pass
+   0 fail
+   12327 expect() calls
+  Ran 528 tests across 38 files. [269.00ms]
+
+Typecheck Output:
+  $ tsc --noEmit
+  (No errors - clean output)
+
+Exit Status:
+  0
+
+Files Changed (git diff HEAD -- mobile/):
+  M mobile/src/app/models.tsx
+  M mobile/src/ui/modelActions.ts
+  M mobile/src/ui/modelList.test.ts
+  M mobile/src/ui/modelList.ts
+  ?? mobile/src/ui/codingModelList.test.ts (new file)
+
+All files are in the allowed list per packet.
+
+Test Coverage Analysis:
+
+AC3 Criteria Exercise:
+1. Coding view lists only coding:true models
+   - Test: mobile/src/ui/codingModelList.test.ts:36-41 (describe block "lists only coding models, suggested first and labelled")
+   - Assertion: line 38 verifies rows.map shows ["coder-best", "coder-a"] excluding chat-only and not-coding
+
+2. Suggested model first (reordering test)
+   - Test: mobile/src/ui/codingModelList.test.ts:36-41
+   - Fixture at lines 28-33 has suggested model (coder-best) at server index 2
+   - Output line 38 shows coder-best appears first, proving reordering works
+
+3. Suggested model labelled
+   - Test: mobile/src/ui/codingModelList.test.ts:36-41
+   - Assertion at line 39 verifies isSuggested is [true, false]
+
+4. Empty message when no coding models
+   - Test: mobile/src/ui/codingModelList.test.ts:43-47
+   - Assertions: line 45 (no rows), line 46 (emptyMessage set to "No coding model is installed on the Mac.")
+
+5. Models with coding absent excluded
+   - Test: mobile/src/ui/codingModelList.test.ts:36-41
+   - Fixture includes chat-only (no coding field, defaults false) and not-coding (coding: false)
+   - Output shows only models with coding: true included
+
+6. Chat view still lists every model
+   - Test: mobile/src/ui/codingModelList.test.ts:49-58
+   - Assertion at line 51 verifies all models present: ["chat-only", "coder-a", "coder-best", "not-coding"]
+   - Line 57 verifies no isSuggested flags in chat mode
+
+7. Load flow uses same handler for both modes
+   - Test: mobile/src/ui/codingModelList.test.ts:61-88
+   - Tests loadModelRow function with ConfirmationRequiredError pattern
+
+8. Confirmation callback exercised
+   - Test: mobile/src/ui/codingModelList.test.ts:61-88
+   - Lines 76-78 set up confirm callback
+   - Line 82 verifies confirm was called once
+   - Lines 83-86 verify both calls: first with confirm=false (throws), second with confirm=true
+
+9. Model name passed correctly
+   - Test: mobile/src/ui/codingModelList.test.ts:61-88
+   - Line 63 gets row.name ("coder-a")
+   - Lines 83-86 verify calls array shows ["coder-a", false] then ["coder-a", true]
+
+Models.tsx Implementation Review:
+
+Line 50: const mode = useAppMode(); - mode hook imported and used
+Lines 69-83: useEffect depends on [lastState, mode] - mode change re-filters without server call
+Line 75: toCodingModelListView(lastState) - filters for coding models when mode === "coding"
+Line 76: toModelListView(lastState) - shows all models in chat mode
+Line 296-298: Renders isSuggested label in both modes (same row tap path)
+Line 193-209: handleLoad uses loadModelRow with existing callback pattern
+Line 308: Row press calls handleLoad (same for both modes)
+Line 164: applyState called only from polling in runAction, never on mode change
+Line 121: setLastState(null) when error occurs, showing state persists until explicitly cleared
+
+No server calls triggered by mode change - confirmed by useEffect dependencies and applyState usage.

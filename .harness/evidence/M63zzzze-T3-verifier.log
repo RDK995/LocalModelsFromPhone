@@ -1,0 +1,10 @@
+M63zzzze T3 verifier (harness:verifier, read-only; recorded by orchestrator from its return), 2026-11-11, HEAD f91c816f + uncommitted T3 diff
+Command: cd server && bun test src/http/jobsRedSendBack.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsLoopGuards.test.ts src/http/jobsLadder.test.ts src/http/jobsRedCrash.test.ts src/http/jobsCheckOnlyTask.test.ts && bun test src/http/jobsWorkerActions.test.ts src/http/jobsPackages.test.ts && bun test src/jobs/redIsolation.test.ts src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts src/jobs/taskRedGreenClimbing.test.ts && bun run typecheck
+Exit status: 0
+Run 1: 44 pass, 0 fail, 403 expect() calls, 8 files [201.53s]
+Run 2: 22 pass, 0 fail, 139 expect() calls, 2 files [85.32s]
+Run 3: 48 pass, 0 fail, 99 expect() calls, 4 files [649ms]
+tsc --noEmit: exit 0
+Files changed: server/src/jobs/jobs.ts (+34 -2), server/src/http/jobsRedSendBack.test.ts (new). No existing test file changed (jobsRedScenariosClash.test.ts, jobsRedIsolationClash.test.ts unmodified). Tests weakened: NO. No prompt/schema change.
+Acceptance in jobsRedSendBack.test.ts: (a) 146-174, (b) 176-199, (c) 201-208, (d) 210-218, (e) 220-228.
+Verifier notes: guard-violation trigger (jobs.ts:3608) untested; (d)/(e) do not assert that the refused edit happened; feedback asserted by substrings ("The unit check failed", "earlier task"); send-back at attempt 1 resets ladder.attempts to 0 so the FR199 (2) check-only probe (jobs.ts:2881) could run again for a keeps-working-only task (untested edge).

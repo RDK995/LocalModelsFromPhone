@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzx",
+  "phone_update": "The server will now switch on web page support in a project's settings by itself whenever a job builds a screen, before the coding starts. If a type check still fails only because that support is missing, the server switches it on and checks again instead of spending the remaining tries. This should stop screen jobs getting stuck on a settings file the step is not allowed to change.",
+  "resume_ok": false,
+  "resume_reason": "no checkpoint for this run",
+  "fault_stage": "job_plan"
+}

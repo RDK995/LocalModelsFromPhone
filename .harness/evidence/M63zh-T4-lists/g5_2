@@ -1,0 +1,12 @@
+src/jobs/featureLegacyPause.test.ts
+src/jobs/featureLiveWords.test.ts
+src/jobs/featurePlan.test.ts
+src/jobs/featureQuestionRounds.test.ts
+src/jobs/featureQuestions.test.ts
+src/jobs/featureReplan.test.ts
+src/jobs/featureRetry.test.ts
+src/jobs/featureSlot.test.ts
+src/jobs/featureStoppedWords.test.ts
+src/jobs/featureStore.test.ts
+src/jobs/greetingKitsFixture.test.ts
+src/jobs/jobActions.test.ts

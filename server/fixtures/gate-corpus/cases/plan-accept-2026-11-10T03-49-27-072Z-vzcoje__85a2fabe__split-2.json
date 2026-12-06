@@ -1,0 +1,27 @@
+{
+  "id": "plan-accept-2026-11-10T03-49-27-072Z-vzcoje__85a2fabe__split-2",
+  "gate": "plan-accept",
+  "kind": "split",
+  "run_id": "2026-11-10T03-49-27-072Z-vzcoje",
+  "job_id": "85a2fabe-8324-4009-bc12-ce8f227cd54e",
+  "task": null,
+  "attempt": 2,
+  "saved": {
+    "outcome": "invalid",
+    "at": "2026-11-10T04:03:58.106Z"
+  },
+  "replay": "plan_accept",
+  "input": {
+    "plan_reply_fixture": "2026-11-10T03-49-27-072Z-vzcoje__85a2fabe__split-2",
+    "note": "the saved model reply and accept context, referenced from the FR179 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T03-49-27-072Z-vzcoje/diagnosis.md",
+    "quote": "the planner gave no valid split in 2 tries"
+  }
+}

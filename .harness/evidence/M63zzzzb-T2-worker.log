@@ -1,0 +1,21 @@
+ 5 pass
+ 0 fail
+Ran 5 tests across 1 file. [10.60s]
+ 5 pass
+ 0 fail
+Ran 5 tests across 1 file. [20.28s]
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [5.82s]
+jobsRedGreen
+ 12 pass
+ 0 fail
+Ran 12 tests across 1 file. [62.78s]
+jobsRedGate
+ 23 pass
+ 0 fail
+Ran 23 tests across 1 file. [87.48s]
+jobsRedCrash
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [11.60s]

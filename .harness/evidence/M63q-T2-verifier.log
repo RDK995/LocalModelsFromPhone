@@ -1,0 +1,9 @@
+COMMIT: 6178ce3e87ee986774003b814d9fe7905dabf890
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsStages.test.ts src/http/jobsRefactor.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 29 pass
+ 0 fail
+ 164 expect() calls
+Ran 29 tests across 4 files. [145.06s]
+EXIT STATUS: 0

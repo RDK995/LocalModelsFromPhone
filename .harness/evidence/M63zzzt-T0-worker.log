@@ -1,0 +1,14 @@
+M63zzzt-T0 worker log: archive M63zzzr detail to .harness/archive/M63zzzr.md
+Source of truth: git show HEAD:.harness/milestones.md, lines 3357-3417 (M63zzzr heading through blank before ## M63zzzs at 3418)
+
+cmp /tmp/M63zzzr-archive-src.md .harness/archive/M63zzzr.md -> identical (exit 0)
+cmp <(git show HEAD:.harness/milestones.md | sed -n '3357,3417p') .harness/archive/M63zzzr.md -> identical (exit 0)
+wc -l before (HEAD-era working copy): 3938
+wc -l after: 3889
+wc -l archive/M63zzzr.md: 61
+removed lines: 49 = 61 archive lines - 12 retained lines
+retained section lines 3357-3366 (heading, blank, Status, blank, ### Outcome, blank, outcome, blank, Owns, blank) plus Detail line and blank = 12
+prefix lines 1-3366 identical to before; suffix from ## M63zzzs identical to before
+M63zzzt working-copy edit (Status: IN_PROGRESS, Baseline line) preserved
+git diff --stat .harness/milestones.md: 4 insertions, 51 deletions (includes pre-existing M63zzzt edit: +3 -1)
+Result: PASS

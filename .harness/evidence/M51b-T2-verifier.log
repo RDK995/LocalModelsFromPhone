@@ -1,0 +1,18 @@
+commit: b85084d49553367dcbc1d40905c56c0eee9dc29c
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/m51-live-jobs.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+scripts/m51-live-jobs.test.ts:
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+
+ 7 pass
+ 0 fail
+ 35 expect() calls
+Ran 7 tests across 1 file. [16.28s]
+$ tsc --noEmit
+EXIT_STATUS=0

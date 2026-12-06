@@ -1,0 +1,10 @@
+
+=== SUPPLEMENTARY VERBOSE RUN (new test file only) at commit e46c7bca84882db76840242a1f2bbd60a238249d ===
+COMMAND: bun test --verbose src/http/featureTurnedDown.test.ts
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 71 expect() calls
+Ran 7 tests across 1 file. [14.50s]
+EXIT STATUS: 0

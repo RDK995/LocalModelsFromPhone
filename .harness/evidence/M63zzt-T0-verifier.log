@@ -1,0 +1,4 @@
+commit: a3acf596861e747137f9e6e962a5218b3562a973
+command: python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 260 milestone(s), state schema v1
+exit status: 0

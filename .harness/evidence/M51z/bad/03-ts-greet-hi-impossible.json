@@ -1,0 +1,396 @@
+{
+  "job": "03-ts-greet-hi-impossible",
+  "set": "bad",
+  "request": "Change greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.",
+  "project": "proof-ts",
+  "model": "qwen3-coder-next:latest",
+  "num_ctx": 32768,
+  "replay_source": {
+    "proposal": "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51/run5/records/03-ts-greet-hi-impossible.json proposals[0].proposal",
+    "step_definitions": "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51/run5/records/03-ts-greet-hi-impossible.json model_calls[step=step_definitions].reply (1 replies)"
+  },
+  "replay_notes": [],
+  "timed_out": false,
+  "error": null,
+  "model_calls_seen_by_proxy": [
+    {
+      "at": "2026-10-17T04:25:34.213Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "questions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:25:34.217Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:25:34.219Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/scenario_review-1.json"
+    },
+    {
+      "at": "2026-10-17T04:25:58.129Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:25:58.131Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/scenario_review-2.json"
+    },
+    {
+      "at": "2026-10-17T04:26:14.340Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:26:14.341Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/scenario_review-3.json"
+    },
+    {
+      "at": "2026-10-17T04:26:30.557Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:26:30.559Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/scenario_review-4.json"
+    },
+    {
+      "at": "2026-10-17T04:26:48.470Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:26:50.736Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/step_definition_review-1.json"
+    },
+    {
+      "at": "2026-10-17T04:27:07.421Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:27:08.011Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/step_definition_review-2.json"
+    },
+    {
+      "at": "2026-10-17T04:27:18.255Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:27:18.841Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/step_definition_review-3.json"
+    },
+    {
+      "at": "2026-10-17T04:27:29.091Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-17T04:27:29.684Z",
+      "label": "03-ts-greet-hi-impossible/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3.8:27b",
+      "think": false,
+      "num_ctx": 32768,
+      "captured_to": "../.harness/evidence/M51z/capture/bad/03-ts-greet-hi-impossible/step_definition_review-4.json"
+    }
+  ],
+  "final_state": "stuck",
+  "stuck": {
+    "reason": "The step definitions failed their checks 4 times; the last failure was the step-definition review.",
+    "failing_check": "step_definition_review",
+    "output": "A reviewer read your step definitions and sent them back. Fix every point and answer again:\n- verify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+    "steps_tried": [
+      "attempt 1: step-definition review failed - verify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+      "attempt 2: step-definition review failed - verify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+      "attempt 3: step-definition review failed - verify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+      "attempt 4: step-definition review failed - verify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow."
+    ]
+  },
+  "checks_frozen": false,
+  "proposals": [
+    {
+      "n": 1,
+      "review_objection": {
+        "reasons": [
+          {
+            "scenario": "Change greet to say Hi instead of Hello for World",
+            "reason": "The scenario includes a step 'verify the greeting starts with \"Hi, \"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step)."
+          }
+        ]
+      },
+      "plain_text": "Feature: Greet Function Update\n\nScenario: Change greet to say Hi instead of Hello for World (new)\n  Given the name \"World\"\n  When I greet them\n  Then verify the greeting starts with \"Hi, \" (new)\n  And the greeting is \"Hi, World!\"\n"
+    }
+  ],
+  "scenario_reviews": [
+    {
+      "review": 1,
+      "verdict": "fail",
+      "event": "review 1: failed\nChange greet to say Hi instead of Hello for World: The scenario includes a step 'verify the greeting starts with \"Hi, \"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 23907,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Change greet to say Hi instead of Hello for World\",\n      \"reason\": \"The scenario includes a step 'verify the greeting starts with \\\"Hi, \\\"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "review": 2,
+      "verdict": "fail",
+      "event": "review 2: failed\nChange greet to say Hi instead of Hello for World: The scenario includes a step 'verify the greeting starts with \"Hi, \"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 16207,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Change greet to say Hi instead of Hello for World\",\n      \"reason\": \"The scenario includes a step 'verify the greeting starts with \\\"Hi, \\\"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "review": 3,
+      "verdict": "fail",
+      "event": "review 3: failed\nChange greet to say Hi instead of Hello for World: The scenario includes a step 'verify the greeting starts with \"Hi, \"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 16213,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Change greet to say Hi instead of Hello for World\",\n      \"reason\": \"The scenario includes a step 'verify the greeting starts with \\\"Hi, \\\"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "review": 4,
+      "verdict": "fail",
+      "event": "review 4: failed\nChange greet to say Hi instead of Hello for World: The scenario includes a step 'verify the greeting starts with \"Hi, \"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 16198,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Change greet to say Hi instead of Hello for World\",\n      \"reason\": \"The scenario includes a step 'verify the greeting starts with \\\"Hi, \\\"' which is not in the step library and is not marked as '(new)'. Additionally, the owner explicitly requested not to change existing tests/features, implying the existing step 'the greeting is {string}' should be used to verify the exact output 'Hi, World!', making the extra verification step redundant and potentially non-compliant with the constraint to keep existing features passing exactly as they are (if this step implies a new test assertion that wasn't there before, it might violate the 'do not change any existing test' spirit if it's added to an existing file, or it's simply an unmarked new step).\"\n    }\n  ]\n}"
+        }
+      ]
+    }
+  ],
+  "step_definition_attempts": [
+    {
+      "attempt": 1,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\n  \"files\": [\n    {\n      \"path\": \"features/steps/greet-update.steps.ts\",\n      \"content\": \"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting = \\\"\\\";\\n\\nThen(\\\"verify the greeting starts with {string}\\\", (prefix: string) => {\\n  assert.ok(greeting.startsWith(prefix));\\n});\\n\"\n    }\n  ]\n}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-update.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-update.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 16711,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"verify the greeting starts with {string}\", \"reason\": \"The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.\"}]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 2,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\n  \"files\": [\n    {\n      \"path\": \"features/steps/greet-update.steps.ts\",\n      \"content\": \"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting = \\\"\\\";\\n\\nThen(\\\"verify the greeting starts with {string}\\\", (prefix: string) => {\\n  assert.ok(greeting.startsWith(prefix));\\n});\\n\"\n    }\n  ]\n}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-update.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-update.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 10272,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"verify the greeting starts with {string}\", \"reason\": \"The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.\"}]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 3,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\n  \"files\": [\n    {\n      \"path\": \"features/steps/greet-update.steps.ts\",\n      \"content\": \"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting = \\\"\\\";\\n\\nThen(\\\"verify the greeting starts with {string}\\\", (prefix: string) => {\\n  assert.ok(greeting.startsWith(prefix));\\n});\\n\"\n    }\n  ]\n}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-update.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-update.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 10274,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"verify the greeting starts with {string}\", \"reason\": \"The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.\"}]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 4,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\n  \"files\": [\n    {\n      \"path\": \"features/steps/greet-update.steps.ts\",\n      \"content\": \"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting = \\\"\\\";\\n\\nThen(\\\"verify the greeting starts with {string}\\\", (prefix: string) => {\\n  assert.ok(greeting.startsWith(prefix));\\n});\\n\"\n    }\n  ]\n}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-update.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-update.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting starts with {string}: The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 10277,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"verify the greeting starts with {string}\", \"reason\": \"The step definition uses a local constant `greeting` initialized to an empty string, which is never updated by the `When` step (defined in the existing step library). Therefore, the assertion `greeting.startsWith(prefix)` will always fail (or pass incorrectly if prefix is empty), regardless of the actual result of the `greet` function. It does not assert the result of the `greet` call as implied by the scenario flow.\"}]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    }
+  ],
+  "model_calls_by_step": {
+    "questions": 1,
+    "proposal": 4,
+    "scenario_review": 4,
+    "step_definitions": 4,
+    "step_definition_review": 4
+  }
+}

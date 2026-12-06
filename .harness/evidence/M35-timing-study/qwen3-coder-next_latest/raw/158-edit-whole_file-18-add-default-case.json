@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-18-add-default-case",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Add a `default` case to the switch that returns \"unknown\".\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function dayType(day: string): string {\n  switch (day) {\n    case \"sat\":\n    case \"sun\":\n      return \"weekend\";\n    case \"mon\":\n    case \"tue\":\n      return \"weekday\";\n  }\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:57:24.031342Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function dayType(day: string): string {\n  switch (day) {\n    case \"sat\":\n    case \"sun\":\n      return \"weekend\";\n    case \"mon\":\n    case \"tue\":\n      return \"weekday\";\n    default:\n      return \"unknown\";\n  }\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2254696833,
+    "load_duration": 136695708,
+    "prompt_eval_count": 94,
+    "prompt_eval_duration": 471250000,
+    "eval_count": 60,
+    "eval_duration": 1314747000
+  },
+  "status": 200,
+  "wall_ms": 2255,
+  "started_at": "2026-10-08T08:57:21.776Z"
+}

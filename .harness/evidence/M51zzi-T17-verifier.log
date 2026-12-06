@@ -1,0 +1,36 @@
+VERIFIER REPORT: M51zzi-T17 (try 5), read-only, run 2026-10-22T18:41Z by verifier
+Commit at verification: f260ecec12ebdb076fe35d3a819cb232b69e3481 (committed 2026-10-22T19:39:52+01:00 = 18:39:52Z)
+
+Command (packet Tests):
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try5 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+Exit status: 0
+Output:
+2026-10-22T18:40:37.632Z 01-ts-farewell: job 904a234c-7be8-4106-a469-b59343bb0361 asked for
+85725 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts ...
+85727 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try5
+
+Checks:
+- readiness.exit = 0; grep -c "^FAIL" readiness.log = 0.
+- restart.log: "kickstart exit 0 at 2026-10-22T18:40:21Z", "old pid 53362 ... runs 20", "new pid 85584 ... runs 21", "kickstart calls: 1".
+- launchctl print now: runs = 21, pid = 85584 (one kickstart: runs 20 -> 21). ps: 85584 started Thu 22 Oct 19:40:21 2026 local (18:40:21Z), command /opt/homebrew/bin/bun src/index.ts.
+- Server start epoch 1792694421 (18:40:21Z) > HEAD commit epoch 1792694392 (18:39:52Z). Independently recomputed by verifier.
+- git diff --name-only f0429b4 HEAD -- . ':!.harness' : empty.
+- git status --porcelain: only untracked .harness paths (try5/ dir; try1/, try3/, try4/ .watch-seen.json, not T17's). No repo changes outside .harness.
+- Jobs (GET /v1/jobs, token not printed): 114 now = clarifying 1 (job 01 under the driver), ready_for_sign_off 38, stuck 68, thrown_away 7. Pre-check and post-restart counts were 113 (38/68/7) before the launch.
+- Driver alive: pids 85725 (bash wrapper) and 85727 (bun). live-run.exit absent (driver still running; expected).
+- launch.log: launch 2026-10-22T18:40:37Z; first job 01-ts-farewell 904a234c-7be8-4106-a469-b59343bb0361 state clarifying, waiting_for None, 4 events, last scenario_review 18:41:17.959Z.
+- ~/.phone-models/job-model.json asserted OK in readiness.log (qwen3-coder-next:latest, num_ctx 32768, review_model qwen3.8:27b); ollama 0.32.14; ollama list shows both models.
+- Note: /api/ps at verification time returned {"models":[]} (qwen3-coder-next not resident at that instant); not a packet requirement.
+
+Readiness.log traceback judgment: a python strptime helper in the worker's append step failed to parse ps's "Thu 22 Oct 19:40:21 2026" (format mismatch in the helper). It produced no FAIL line and does not mask anything: the start-after-head OK line in readiness.log (epoch 1792694421 > 1792694392) is reproduced independently above, and launchctl/ps/restart.log agree on pid 85584 and 18:40:21Z.
+
+Pre-restart.log slip: a "ps: option requires an argument -- p" error from an empty pid parse, followed by a correct "old pid 53362 start Thu 22 Oct 17:00:34 2026" line before the kickstart. Harmless; old pid and runs 20 are confirmed by the restart.log and launchctl lines.
+
+Files Changed (allowed): try5/{pre-restart.log,jobs-before.json,restart.log,readiness.log,readiness.exit,launch.log,driver.pid,live-run.log,records/} plus this report. No file outside .harness changed.
+Tests Weakened: NO (no test files changed).
+Criteria exercised:
+- M51zzi-AC1 (readiness half): restart.log + launchctl (runs 20->21, one kickstart, pid 53362->85584, start after HEAD), readiness.exit=0, grep "^FAIL" = 0, readiness.log OK lines for model/num_ctx/review model/Ollama 0.32.14.
+- M51zzi-AC2 (launch half): live-run.log "asked for" line for 904a234c-7be8-4106-a469-b59343bb0361, pgrep shows driver pids 85725/85727, launch.log GET summary.
+
+Result: PASS
+Discrepancies with worker claim: NONE of substance. Worker's stated values (pid 53362 -> 85584, runs 20 -> 21, restart 18:40:21Z, readiness.exit 0, launch 18:40:37Z, driver pid 85727, job 904a234c-...) all match observation. Only observed difference: the job-state count now includes 1 clarifying job (the driver's first job), so the total is 114 not 113, as expected after launch.

@@ -1,0 +1,16 @@
+M63c-T4 verifier log
+Commit at verification: 9897e29b51c9778f8f346053ce2102663d65d714 (branch m63c-feature-cards), uncommitted working tree
+Date: 2026-10-28
+
+Changed files (git diff --name-only 9897e29b, plus untracked under .harness/evidence/):
+- server/src/http/jobsSplitReplay04.test.ts (+4/-1), allowed
+- No production file changed.
+
+Test-weakening review: the only hunk replaces `const job = await waitUntil(...)` with `await waitUntil(...)` followed by a fresh
+`GET /v1/jobs/${created.id}`. Waiting predicate, timeout (480000 in waitUntil, 900000 test), and all expect() lines (68-70, 72, 79, 80, 91, 93, 94, 98, 99, 100) unchanged.
+
+Solo runs: `cd server && bun test src/http/jobsSplitReplay04.test.ts` x15, each exit 0, each "2 pass 0 fail" (see .harness/evidence/M63c-T4-verifier-repeat.log).
+Typecheck: `cd server && bun run typecheck` (tsc --noEmit), exit 0 (see .harness/evidence/M63c-T4-verifier-typecheck.log).
+Group 7 not rerun (not required; worker's T4-group7.log not re-verified by this verifier).
+
+Result: PASS for the requested checks (15/15 solo, typecheck 0).

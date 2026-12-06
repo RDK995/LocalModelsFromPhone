@@ -1,0 +1,82 @@
+{
+  "label": "decision-093",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 94: Add a null check before reading the name (variant 9).\nFile src/user.ts (line 10 onward):\nfunction label(u) { return u.name.toUpperCase(); }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:06:57.914958Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/user.ts\",\n  \"start_line\": 10,\n  \"end_line\": 10,\n  \"replace\": \"function label(u) { return u && u.name ? u.name.toUpperCase() : ''; }\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1430242750,
+    "load_duration": 111732875,
+    "prompt_eval_count": 80,
+    "prompt_eval_duration": 258410000,
+    "eval_count": 61,
+    "eval_duration": 1039224999
+  },
+  "status": 200,
+  "wall_ms": 1431,
+  "started_at": "2026-10-07T21:06:56.484Z"
+}

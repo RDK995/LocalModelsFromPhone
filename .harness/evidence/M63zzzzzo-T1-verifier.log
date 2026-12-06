@@ -1,0 +1,34 @@
+VERIFIER LOG M63zzzzzo-T1
+Commit: 1de418e957801416db307962f35275a52db38de0
+
+=== Command 1 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-resume-holders.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-leftover.test.ts
+commit: 1de418e957801416db307962f35275a52db38de0
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-resume-holders.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-leftover.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T16:40:28.356Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-ndZ7us/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:40:28.757Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-Al3bVc/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:40:29.164Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-w5BYIo/repo/.harness/evidence/e2e/run-table.md'
+
+ 41 pass
+ 0 fail
+ 138 expect() calls
+Ran 41 tests across 5 files. [73.38s]
+EXIT_STATUS=0
+
+=== Command 2 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+
+=== git status server/scripts ===
+ M server/scripts/e2e-driver.ts
+ M server/scripts/e2e-runner.ts
+?? server/scripts/e2e-runner-package.test.ts
+?? server/scripts/e2e-runner-resume-holders.test.ts
+=== diff stat server/ since 1de418e9 ===
+ server/scripts/e2e-driver.ts | 23 +++--------------------
+ server/scripts/e2e-runner.ts | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 32 insertions(+), 20 deletions(-)

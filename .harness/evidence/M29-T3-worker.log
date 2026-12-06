@@ -1,0 +1,16 @@
+commit: 5d658ad68bbf887c307276b36b548ae335ab6e88 (plus uncommitted M29-T3 changes)
+cmd: bun test src/chat/replyTokenCountSaved.test.ts && bun test && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 18 expect() calls
+Ran 6 tests across 1 file. [9.00ms]
+bun test v1.4.0 (1381054db)
+
+ 691 pass
+ 0 fail
+ 13180 expect() calls
+Ran 691 tests across 54 files. [292.00ms]
+$ tsc --noEmit
+exit: 0

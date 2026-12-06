@@ -1,0 +1,845 @@
+{
+  "id": "c5859bd9-1cf5-4e99-b909-0e95006dde2d",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen: header, text input, submit button with confirmation",
+  "state": "paused",
+  "created_at": "2026-11-08T09:05:02.754Z",
+  "updated_at": "2026-11-08T09:30:35.704Z",
+  "model_calls": [
+    {
+      "at": "2026-11-08T09:06:23.852Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 77535,
+        "load_duration": 192314625,
+        "prompt_eval_count": 779,
+        "prompt_eval_duration": 4209779000,
+        "eval_count": 308,
+        "eval_duration": 25020827000,
+        "thinking_chars": 1998,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T09:07:30.332Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 65019,
+        "load_duration": 238102250,
+        "prompt_eval_count": 836,
+        "prompt_eval_duration": 2670549000,
+        "eval_count": 328,
+        "eval_duration": 26447307000,
+        "thinking_chars": 1347,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T09:09:10.727Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 98913,
+        "load_duration": 231128083,
+        "prompt_eval_count": 1245,
+        "prompt_eval_duration": 6480944000,
+        "eval_count": 276,
+        "eval_duration": 28975548000,
+        "thinking_chars": 2660,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T09:11:43.094Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 152352,
+        "load_duration": 209055166,
+        "prompt_eval_count": 2006,
+        "prompt_eval_duration": 10498143000,
+        "eval_count": 437,
+        "eval_duration": 39125439000,
+        "thinking_chars": 4856,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T09:14:18.886Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 2,
+        "wall_ms": 155765,
+        "load_duration": 212684000,
+        "prompt_eval_count": 2613,
+        "prompt_eval_duration": 11610381000,
+        "eval_count": 491,
+        "eval_duration": 29696792000,
+        "thinking_chars": 5391,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-08T09:15:20.615Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 61195,
+        "load_duration": 233328833,
+        "prompt_eval_count": 932,
+        "prompt_eval_duration": 4251786000,
+        "eval_count": 115,
+        "eval_duration": 11840993000,
+        "thinking_chars": 1945,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which UI stack should the screen be built with?",
+      "options": [
+        {
+          "label": "React (with Vite or Bun's built-in dev server)",
+          "suggested": true
+        },
+        {
+          "label": "Svelte (with Vite or Bun's built-in dev server)",
+          "suggested": false
+        },
+        {
+          "label": "Plain HTML/CSS/JS served by Bun (no framework)",
+          "suggested": false
+        },
+        {
+          "label": "Next.js / SvelteKit / Nuxt (full meta-framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite or Bun's built-in dev server)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Show a confirmation / success message on the same page",
+          "suggested": true
+        },
+        {
+          "label": "POST the text to a backend API endpoint",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to a different page/route",
+          "suggested": false
+        },
+        {
+          "label": "Just clear the input field (no other action)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Show a confirmation / success message on the same page"
+    },
+    {
+      "question": "Should the text input have any validation before submit is allowed?",
+      "options": [
+        {
+          "label": "Required (non-empty) — disable or alert on empty submit",
+          "suggested": true
+        },
+        {
+          "label": "No validation; anything goes (even empty)",
+          "suggested": false
+        },
+        {
+          "label": "Min/max length and/or a specific pattern (e.g. email, number)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Required (non-empty) — disable or alert on empty submit"
+    },
+    {
+      "question": "What styling approach should the screen use?",
+      "options": [
+        {
+          "label": "Plain CSS (a single .css file imported by the component)",
+          "suggested": false
+        },
+        {
+          "label": "CSS Modules (scoped .module.css files)",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        },
+        {
+          "label": "Styled-components / Emotion (CSS-in-JS)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The success message after submit — what should it contain?",
+      "options": [
+        {
+          "label": "A fixed string like 'Submitted successfully!', no echo of input",
+          "suggested": false
+        },
+        {
+          "label": "Echo back the text the user typed, e.g. 'You submitted: <text>'",
+          "suggested": true
+        },
+        {
+          "label": "Fixed string + show the typed text in a separate element",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The project already has a Cucumber setup (cucumber.json, features/steps). Should this feature include a .feature file with scenarios and matching step definitions?",
+      "options": [
+        {
+          "label": "Yes — write a .feature file (e.g. header visible, input required, submit shows message) plus step definitions in features/steps/",
+          "suggested": true
+        },
+        {
+          "label": "No — just the React component and a unit/integration test (e.g. Testing Library)",
+          "suggested": false
+        },
+        {
+          "label": "Both — Cucumber scenarios AND a component-level test",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-08T09:06:23.856Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 77535,
+        "load_duration": 192314625,
+        "prompt_eval_count": 779,
+        "prompt_eval_duration": 4209779000,
+        "eval_count": 308,
+        "eval_duration": 25020827000,
+        "thinking_chars": 1998,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-08T09:06:25.299Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-08T09:07:30.334Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 65019,
+        "load_duration": 238102250,
+        "prompt_eval_count": 836,
+        "prompt_eval_duration": 2670549000,
+        "eval_count": 328,
+        "eval_duration": 26447307000,
+        "thinking_chars": 1347,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-08T09:07:31.802Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-08T09:09:10.730Z",
+    "title": "Front-end screen: header, text input, submit button with confirmation",
+    "jobs": [
+      {
+        "title": "Scaffold the Vite + React entry point",
+        "request": "Set up the app so it actually renders in the browser: add an index.html that loads a React bundle, and a src/main.tsx that mounts a React root element. The app should show a plain placeholder heading for now so I can open it and confirm the toolchain works.",
+        "builds_on": []
+      },
+      {
+        "title": "Build the screen layout with header, input, and disabled-when-empty submit",
+        "request": "Replace the placeholder with a small screen: a <h1> header (say \"Send a message\"), a single-line text input, and a Submit button. The button should be disabled whenever the input is empty so I can't submit a blank value. Keep it to one component in src/App.tsx with basic inline or simple CSS — no fancy styling needed.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Show a confirmation message on successful submit",
+        "request": "When I click Submit with text in the field, show a green success line below the button (e.g. \"Message sent: <what I typed>\") and clear the input so I can type again. The message should stay visible until I submit a new message.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Vite build produces a working bundle from the React entry point",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains an index.html that references a module script pointing to \"src/main.tsx\""
+            },
+            {
+              "new_step": "\"src/main.tsx\" imports React and mounts a React root element into the document"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the project's build command \"(bun\" run \"build)\" is executed"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the build exits with status code 0"
+            },
+            {
+              "new_step": "the dist output directory contains an index.html file and at least one JavaScript bundle file"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Screen renders header, input, and a submit button that is disabled when the input is empty",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/App.tsx\" exports a React component that renders the screen layout"
+            },
+            {
+              "new_step": "the component is mounted in a test DOM with the input field in its default \"(empty)\" state"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the rendered DOM tree is queried"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "an h1 element with the visible text \"Send a message\" exists"
+            },
+            {
+              "new_step": "a single-line text input element exists"
+            },
+            {
+              "new_step": "a submit button element exists and carries the disabled attribute"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submitting non-empty text shows the typed message as a confirmation and clears the input",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component defined in \"src/App.tsx\" is mounted into a test DOM"
+            },
+            {
+              "new_step": "the text input field holds the value \"Hello world\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the Submit button is clicked"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "an element displaying the text \"Message sent: Hello world\" is present in the DOM"
+            },
+            {
+              "new_step": "the value of the text input field is the empty string"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "A second submission replaces the previous confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component defined in \"src/App.tsx\" is mounted into a test DOM"
+            },
+            {
+              "new_step": "the text input field holds the value \"First\" and the Submit button has been clicked"
+            },
+            {
+              "new_step": "an element displaying the text \"Message sent: First\" is present in the DOM"
+            },
+            {
+              "new_step": "the text input field now holds the value \"Second\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the Submit button is clicked again"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "an element displaying the text \"Message sent: Second\" is present in the DOM"
+            },
+            {
+              "new_step": "an element displaying the text \"Message sent: First\" is no longer present in the DOM"
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field, and a submit button"
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-08T09:11:43.107Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Scaffold the Vite + React entry point",
+          "request": "Set up the app so it actually renders in the browser: add an index.html that loads a React bundle, and a src/main.tsx that mounts a React root element. The app should show a plain placeholder heading for now so I can open it and confirm the toolchain works.",
+          "builds_on": []
+        },
+        {
+          "title": "Build the screen layout with header, input, and disabled-when-empty submit",
+          "request": "Replace the placeholder with a small screen: a <h1> header (say \"Send a message\"), a single-line text input, and a Submit button. The button should be disabled whenever the input is empty so I can't submit a blank value. Keep it to one component in src/App.tsx with basic inline or simple CSS — no fancy styling needed.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Show a confirmation message on successful submit",
+          "request": "When I click Submit with text in the field, show a green success line below the button (e.g. \"Message sent: <what I typed>\") and clear the input so I can type again. The message should stay visible until I submit a new message.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field, and a submit button",
+        "scenarios": [
+          {
+            "name": "Vite build produces a working bundle from the React entry point",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains an index.html that references a module script pointing to src/main.tsx"
+              },
+              {
+                "new_step": "src/main.tsx imports React and mounts a React root element into the document"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the project's build command (bun run build) is executed"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the build exits with status code 0"
+              },
+              {
+                "new_step": "the dist output directory contains an index.html file and at least one JavaScript bundle file"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Screen renders header, input, and a submit button that is disabled when the input is empty",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "src/App.tsx exports a React component that renders the screen layout"
+              },
+              {
+                "new_step": "the component is mounted in a test DOM with the input field in its default (empty) state"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the rendered DOM tree is queried"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "an h1 element with the visible text \"Send a message\" exists"
+              },
+              {
+                "new_step": "a single-line text input element exists"
+              },
+              {
+                "new_step": "a submit button element exists and carries the disabled attribute"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submitting non-empty text shows a confirmation message and clears the input",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "src/App.tsx exports the screen component with submit logic"
+              },
+              {
+                "new_step": "the component is mounted in a test DOM"
+              },
+              {
+                "new_step": "the text input field is set to the value \"Hello world\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the submit button is clicked"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "a success message element is present in the DOM whose text contains \"Hello world\""
+              },
+              {
+                "new_step": "the text input field's value is empty (\"\""
+              },
+              {
+                "new_step": "the previously displayed success message remains visible"
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": false,
+      "detail": "the feature checks do not fit the scenario form: Scenario \"Submitting non-empty text shows a confirmation message and clears the input\", Then step \"the text input field's value is empty (\"\"\": this new step contains the character \"(\". A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\")."
+    },
+    {
+      "at": "2026-11-08T09:14:18.897Z",
+      "attempt": 2,
+      "jobs": [
+        {
+          "title": "Scaffold the Vite + React entry point",
+          "request": "Set up the app so it actually renders in the browser: add an index.html that loads a React bundle, and a src/main.tsx that mounts a React root element. The app should show a plain placeholder heading for now so I can open it and confirm the toolchain works.",
+          "builds_on": []
+        },
+        {
+          "title": "Build the screen layout with header, input, and disabled-when-empty submit",
+          "request": "Replace the placeholder with a small screen: a <h1> header (say \"Send a message\"), a single-line text input, and a Submit button. The button should be disabled whenever the input is empty so I can't submit a blank value. Keep it to one component in src/App.tsx with basic inline or simple CSS — no fancy styling needed.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Show a confirmation message on successful submit",
+          "request": "When I click Submit with text in the field, show a green success line below the button (e.g. \"Message sent: <what I typed>\") and clear the input so I can type again. The message should stay visible until I submit a new message.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header a text input field and a…",
+        "scenarios": [
+          {
+            "name": "Submitting non-empty text shows the typed message as a confirmation and clears the input",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the App component defined in src/App.tsx is mounted into a test DOM"
+              },
+              {
+                "new_step": "the text input field holds the value \"Hello world\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the Submit button is clicked"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "an element displaying the text \"Message sent: Hello world\" is present in the DOM"
+              },
+              {
+                "new_step": "the value of the text input field is the empty string"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "A second submission replaces the previous confirmation message",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the App component defined in src/App.tsx is mounted into a test DOM"
+              },
+              {
+                "new_step": "the text input field holds the value \"First\" and the Submit button has been clicked"
+              },
+              {
+                "new_step": "an element displaying the text \"Message sent: First\" is present in the DOM"
+              },
+              {
+                "new_step": "the text input field now holds the value \"Second\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "the Submit button is clicked again"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "an element displaying the text \"Message sent: Second\" is present in the DOM"
+              },
+              {
+                "new_step": "an element displaying the text \"Message sent: First\" is no longer present in the DOM"
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true,
+      "asked_jobs": [
+        3
+      ]
+    }
+  ],
+  "turned_down": [
+    {
+      "at": "2026-11-08T09:11:43.109Z",
+      "step": "checks",
+      "attempt": 1,
+      "answer": "{\"feature\":\"Front end screen with a header, a text input field, and a submit button\",\"scenarios\":[{\"name\":\"Vite build produces a working bundle from the React entry point\",\"label\":\"new\",\"given\": [{ \"new_step\":\"the project contains an index.html that references a module script pointing to src/main.tsx\"},{\"new_step\":\"src/main.tsx imports React and mounts a React root element into the document\"}],\"when\":[{ \"new_step\":\"the project's build command (bun run build) is executed\"}],\"then\":[{ \"new_step\":\"the build exits with status code 0\"},{\"new_step\":\"the dist output directory contains an index.html file and at least one JavaScript bundle file\"}],\"job\":1},{\"name\":\"Screen renders header, input, and a submit button that is disabled when the input is empty\",\"label\":\"new\",\"given\":[{ \"new_step\":\"src/App.tsx exports a React component that renders the screen layout\"},{\"new_step\":\"the component is mounted in a test DOM with the input field in its default (empty) state\"}],\"when\":[{ \"new_step\":\"the rendered DOM tree is queried\"}],\"then\":[{ \"new_step\":\"an h1 element with the visible text \\\"Send a message\\\" exists\"},{\"new_step\":\"a single-line text input element exists\"},{\"new_step\":\"a submit button element exists and carries the disabled attribute\"}],\"job\":2},{\"name\":\"Submitting non-empty text shows a confirmation message and clears the input\",\"label\":\"new\",\"given\":[{ \"new_step\":\"src/App.tsx exports the screen component with submit logic\"},{\"new_step\":\"the component is mounted in a test DOM\"},{\"new_step\":\"the text input field is set to the value \\\"Hello world\\\"\"}],\"when\":[{ \"new_step\":\"the submit button is clicked\"}],\"then\":[{ \"new_step\":\"a success message element is present in the DOM whose text contains \\\"Hello world\\\"\"},{\"new_step\":\"the text input field's value is empty (\\\"\\\"\"},{\"new_step\":\"the previously displayed success message remains visible\"}],\"job\":3}]}",
+      "thinking": "Let me analyze the project and job list to write feature checks.\n\nProject: e2e-front-end-screen (TypeScript)\nFeature: Front end screen with a header, a text input field, and a submit button\n\nThe project uses React with Vite. Looking at the code map:\n- .gitignore\n- README.md\n- biome.json\n- bun.lock\n- cucumber.json\n- features/steps/.gitkeep\n- kit-placeholder.test.ts\n- package.json\n- src/.gitkeep\n- tsconfig.json\n\nThe step library has no phrases, and there are no scenario names. I need to write feature checks using Given/When/Then scenarios.\n\nLet me think about what's provable by a test run:\n- Job 1: Scaffold Vite + React entry point. The check would be: the project builds successfully (e.g., `bun run build` or `npm run build`), and the entry files exist (index.html, src/main.tsx). The placeholder heading should be in the rendered output. Since we can't open a browser, we can check that the build succeeds and that the files exist with the right content.\n- Job 2: Build the screen layout. The check would be: the App.tsx component contains an h1, a text input, and a submit button that is disabled when empty. We can verify by building the project and checking the component's logic (e.g., by reading the source or by a unit test).\n- Job 3: Show confirmation message on submit. The check would be: when submit is clicked with text, a success message appears and input clears. This can be tested with a component test (e.g., using React Testing Library or similar).\n\nLet me think about what's actually provable:\n- Running `bun run build` (or `npm run build`) to verify the toolchain works\n- Reading source files to verify structure\n- Running tests (like the existing kit-placeholder.test.ts)\n- Using a headless component test approach\n\nSince there's no step library and no existing scenario names, I'll use \"new\" for all labels.\n\nLet me write the scenarios:\n\nJob 1: Scaffold the Vite + React entry point\n- Check: The project builds successfully and the entry point files exist with expected content.\n- Given: The project files exist (index.html, src/main.tsx, package.json)\n- When: Run the build command (e.g., `bun run build`)\n- Then: The build completes with exit code 0, and the output directory contains a bundle\n\nJob 2: Build the screen layout\n- Check: The App component renders a header, input, and disabled button when empty.\n- Given: The App.tsx component exists with the screen layout\n- When: The component is rendered with an empty input state\n- Then: A heading \"Send a message\" is present, a text input is present, and the submit button has the disabled attribute\n\nJob 3: Show confirmation message\n- Check: Submitting with text shows a success message and clears input.\n- Given: The App component is rendered with the submit functionality\n- When: Text is entered in the input and the submit button is clicked\n- Then: A success message containing the typed text is displayed, and the input field is cleared\n\nLet me refine these to be provable by test runs:\n\nFor Job 1: I can check that `bun run build` succeeds (or whatever the build script is in package.json). The kit-placeholder.test.ts might be a test that checks the placeholder.\n\nFor Job 2 and 3: I can use React Testing Library in a test file to render the component and check its behavior.\n\nSince there's no step library, all steps will be \"new\". Let me write them as concrete, executable checks.\n\nActually, let me re-read the instructions: \"Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code.\"\n\nSo I can:\n1. Read files to verify structure\n2. Run build/typecheck\n3. Call code (e.g., render a component in a test)\n\nLet me write the scenarios:\n\nScenario 1 (Job 1): Build succeeds and entry point renders placeholder\n- Given: The project has index.html and src/main.tsx configured for a Vite + React app\n- When: The project build command is executed\n- Then: The build exits with code 0 and the dist output contains an HTML file and a JavaScript bundle\n\nScenario 2 (Job 2): Screen layout renders with disabled button\n- Given: The App component in src/App.tsx is mounted with an empty input state\n- When: The rendered DOM is inspected\n- Then: An h1 element with text \"Send a message\" is present, a text input element is present, and the submit button has a disabled attribute\n\nScenario 3 (Job 3): Submit shows confirmation and clears input\n- Given: The App component is mounted and the text input contains \"Hello\"\n- When: The submit button is clicked\n- Then: A success message containing \"Hello\" is displayed and the text input value is empty\n\nThese are all provable by running a test (e.g., a Vitest or similar test that uses React Testing Library to render and interact with the component).\n\nLet me format these properly.",
+      "reason": "the feature checks do not fit the scenario form: Scenario \"Submitting non-empty text shows a confirmation message and clears the input\", Then step \"the text input field's value is empty (\"\"\": this new step contains the character \"(\". A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\")."
+    }
+  ],
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen: header, text input, submit button with confirmation",
+    "jobs": [
+      {
+        "title": "Scaffold the Vite + React entry point",
+        "request": "Set up the app so it actually renders in the browser: add an index.html that loads a React bundle, and a src/main.tsx that mounts a React root element. The app should show a plain placeholder heading for now so I can open it and confirm the toolchain works.",
+        "builds_on": []
+      },
+      {
+        "title": "Build the screen layout with header, input, and disabled-when-empty submit",
+        "request": "Replace the placeholder with a small screen: a <h1> header (say \"Send a message\"), a single-line text input, and a Submit button. The button should be disabled whenever the input is empty so I can't submit a blank value. Keep it to one component in src/App.tsx with basic inline or simple CSS — no fancy styling needed.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Show a confirmation message on successful submit",
+        "request": "When I click Submit with text in the field, show a green success line below the button (e.g. \"Message sent: <what I typed>\") and clear the input so I can type again. The message should stay visible until I submit a new message.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field, and a submit button",
+      "scenarios": [
+        {
+          "name": "Vite build produces valid bundle from React entry point",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project root contains an index.html file"
+            },
+            {
+              "new_step": "the src folder contains main.tsx"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I run the build script in package.json"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the dist directory exists"
+            },
+            {
+              "new_step": "the dist directory contains an index.html file"
+            },
+            {
+              "new_step": "the dist index.html contains a reference to a JavaScript bundle"
+            }
+          ]
+        },
+        {
+          "name": "Screen renders header, input, and a submit button that is disabled when the input is empty",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/App.tsx\" exports a React component that renders the screen layout"
+            },
+            {
+              "new_step": "the component is mounted in a test DOM with the input field in its default \"(empty)\" state"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the rendered DOM tree is queried"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "an h1 element with the visible text \"Send a message\" exists"
+            },
+            {
+              "new_step": "a single-line text input element exists"
+            },
+            {
+              "new_step": "a submit button element exists and carries the disabled attribute"
+            }
+          ]
+        },
+        {
+          "name": "Submitting non-empty text shows the typed message as a confirmation and clears the input",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component defined in \"src/App.tsx\" is mounted into a test DOM"
+            },
+            {
+              "new_step": "the text input field holds the value \"Hello world\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the Submit button is clicked"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "an element displaying the text \"Message sent: Hello world\" is present in the DOM"
+            },
+            {
+              "new_step": "the value of the text input field is the empty string"
+            }
+          ]
+        },
+        {
+          "name": "A second submission replaces the previous confirmation message",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component defined in \"src/App.tsx\" is mounted into a test DOM"
+            },
+            {
+              "new_step": "the text input field holds the value \"First\" and the Submit button has been clicked"
+            },
+            {
+              "new_step": "an element displaying the text \"Message sent: First\" is present in the DOM"
+            },
+            {
+              "new_step": "the text input field now holds the value \"Second\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "the Submit button is clicked again"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "an element displaying the text \"Message sent: Second\" is present in the DOM"
+            },
+            {
+              "new_step": "an element displaying the text \"Message sent: First\" is no longer present in the DOM"
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field, and a submit button\n\n  Scenario: Vite build produces valid bundle from React entry point\n    Given the project root contains an index.html file\n    And the src folder contains main.tsx\n    When I run the build script in package.json\n    Then the dist directory exists\n    And the dist directory contains an index.html file\n    And the dist index.html contains a reference to a JavaScript bundle\n\n  Scenario: Screen renders header, input, and a submit button that is disabled when the input is empty\n    Given \"src/App.tsx\" exports a React component that renders the screen layout\n    And the component is mounted in a test DOM with the input field in its default \"(empty)\" state\n    When the rendered DOM tree is queried\n    Then an h1 element with the visible text \"Send a message\" exists\n    And a single-line text input element exists\n    And a submit button element exists and carries the disabled attribute\n\n  Scenario: Submitting non-empty text shows the typed message as a confirmation and clears the input\n    Given the App component defined in \"src/App.tsx\" is mounted into a test DOM\n    And the text input field holds the value \"Hello world\"\n    When the Submit button is clicked\n    Then an element displaying the text \"Message sent: Hello world\" is present in the DOM\n    And the value of the text input field is the empty string\n\n  Scenario: A second submission replaces the previous confirmation message\n    Given the App component defined in \"src/App.tsx\" is mounted into a test DOM\n    And the text input field holds the value \"First\" and the Submit button has been clicked\n    And an element displaying the text \"Message sent: First\" is present in the DOM\n    And the text input field now holds the value \"Second\"\n    When the Submit button is clicked again\n    Then an element displaying the text \"Message sent: Second\" is present in the DOM\n    And an element displaying the text \"Message sent: First\" is no longer present in the DOM\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field, and a submit button\n\nScenario: Vite build produces valid bundle from React entry point (new)\n  Given the project root contains an index.html file (new)\n  And the src folder contains main.tsx (new)\n  When I run the build script in package.json (new)\n  Then the dist directory exists (new)\n  And the dist directory contains an index.html file (new)\n  And the dist index.html contains a reference to a JavaScript bundle (new)\n\nScenario: Screen renders header, input, and a submit button that is disabled when the input is empty (new)\n  Given \"src/App.tsx\" exports a React component that renders the screen layout (new)\n  And the component is mounted in a test DOM with the input field in its default \"(empty)\" state (new)\n  When the rendered DOM tree is queried (new)\n  Then an h1 element with the visible text \"Send a message\" exists (new)\n  And a single-line text input element exists (new)\n  And a submit button element exists and carries the disabled attribute (new)\n\nScenario: Submitting non-empty text shows the typed message as a confirmation and clears the input (new)\n  Given the App component defined in \"src/App.tsx\" is mounted into a test DOM (new)\n  And the text input field holds the value \"Hello world\" (new)\n  When the Submit button is clicked (new)\n  Then an element displaying the text \"Message sent: Hello world\" is present in the DOM (new)\n  And the value of the text input field is the empty string (new)\n\nScenario: A second submission replaces the previous confirmation message (new)\n  Given the App component defined in \"src/App.tsx\" is mounted into a test DOM (new)\n  And the text input field holds the value \"First\" and the Submit button has been clicked (new)\n  And an element displaying the text \"Message sent: First\" is present in the DOM (new)\n  And the text input field now holds the value \"Second\" (new)\n  When the Submit button is clicked again (new)\n  Then an element displaying the text \"Message sent: Second\" is present in the DOM (new)\n  And an element displaying the text \"Message sent: First\" is no longer present in the DOM (new)\n",
+    "check_jobs": [
+      1,
+      2,
+      3,
+      3
+    ]
+  },
+  "branch": "ken-code/feature-c5859bd9-1cf5-4e99-b909-0e95006dde2d",
+  "base_commit": "f5926fda16417ac90537ca8377c7ab9fb21cd7f8",
+  "plan_approved_at": "2026-11-08T09:14:19.358Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "c5150c2a-3609-477b-93f3-f906ac4539db",
+      "title": "Scaffold the Vite + React entry point",
+      "outcome": "stuck",
+      "ended_at": "2026-11-08T09:30:35.704Z",
+      "stopped_reason": "Stuck: The step definitions failed their checks 4 times; the last failure was the lint."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "c5150c2a-3609-477b-93f3-f906ac4539db",
+      "planned_request": "Set up the app so it actually renders in the browser: add an index.html that loads a React bundle, and a src/main.tsx that mounts a React root element. The app should show a plain placeholder heading for now so I can open it and confirm the toolchain works.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which UI stack should the screen be built with?\nA: React (with Vite or Bun's built-in dev server)\nQ: What should happen when the user clicks the submit button?\nA: Show a confirmation / success message on the same page\nQ: Should the text input have any validation before submit is allowed?\nA: Required (non-empty) — disable or alert on empty submit\n\nApproved job list:\n1. Scaffold the Vite + React entry point - next\n2. Build the screen layout with header, input, and disabled-when-empty submit - not made yet\n3. Show a confirmation message on successful submit - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "The src folder is still empty (just the .gitkeep) and there's no index.html yet, so nothing renders. Add an index.html at the project root with a div for React and a module script pointing to src/main.tsx, then create src/main.tsx that mounts a small React component showing a plain placeholder heading (something like \"It works\"). That's it for this step — I just want to open the dev server in the browser and confirm Vite + React are wired up correctly before we build the real screen.",
+      "at": "2026-11-08T09:15:20.620Z"
+    }
+  ],
+  "pause_reason": "Job 1 (Scaffold the Vite + React entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the lint.",
+  "paused_job": {
+    "index": 1,
+    "job_id": "c5150c2a-3609-477b-93f3-f906ac4539db",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

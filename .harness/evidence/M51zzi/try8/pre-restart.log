@@ -1,0 +1,32 @@
+== pre-restart 2026-10-24T07:17:42Z
+-- 1a
+?? .harness/evidence/M51zzi/try1/.watch-seen.json
+?? .harness/evidence/M51zzi/try3/.watch-seen.json
+?? .harness/evidence/M51zzi/try4/.watch-seen.json
+?? .harness/evidence/M51zzi/try5/.watch-seen.json
+?? .harness/evidence/M51zzi/try6/.watch-seen.json
+?? .harness/evidence/M51zzi/try7/.watch-seen.json
+?? .harness/evidence/M51zzi/try8/
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+HEAD 38aae8b6f59904d24d3924d41d8026c0e5c63f7d commit time 2026-10-24T08:17:31+01:00
+-- 1b
+no driver running
+live-run.log absent OK
+-- 1c
+	runs = 23
+	pid = 46391
+pid=46391
+start: Fri 23 Oct 06:29:47 2026    
+-- holdsQueue
+24:const holdsQueue = (j: Job): boolean =>
+25-  j.state === "running" ||
+26-  j.state === "interrupted" ||
+27-  j.state === "stopped" ||
+28-  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+29-
+-- 1d
+curl exit 0
+total 131 {'ready_for_sign_off': 49, 'stuck': 75, 'thrown_away': 7}
+-- 1e
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-02-02T06:12:24.315164807Z","size_vram":52193153513,"context_length":32768}]}JUDGED 1a: untracked reports/ and research_notes/ (owner research notes, not code, no tracked change; server code = c4d9d91); proceeding. old pid 46391 start Fri 23 Oct 06:29:47 2026; runs before 23

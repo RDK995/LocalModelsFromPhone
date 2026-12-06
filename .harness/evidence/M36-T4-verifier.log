@@ -1,0 +1,47 @@
+VERIFICATION LOG FOR M36-T4
+============================
+
+Task: Record the agreed job component as a Deviation in the architecture
+
+Command Run:
+cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n '^### D-M36-1' .harness/architecture.md && git diff --stat -- .harness/architecture.md
+
+Exit Status: 0
+
+Output:
+668:### D-M36-1 — New server component C16 (jobs and projects) owns listed projects, starter kits and the job lifecycle
+ .harness/architecture.md | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+Verification: No deletions found (git diff -- .harness/architecture.md | grep '^-[^-]' returned 0 lines).
+
+Files Changed:
+- .harness/architecture.md (allowed)
+
+Acceptance Criteria Verification:
+
+1. Entry title: "### D-M36-1 — New server component C16 (jobs and projects) owns listed projects, starter kits and the job lifecycle" 
+   - PASS: Found at line 668, matches exactly
+
+2. Milestone line: "M36 (implementation 2026-10-08)"
+   - PASS: Present at line 670, matches exactly
+
+3. Material line with owner agreement and decision quote: "yes — agreed by the owner 2026-10-08 (Decisions, "Jobs get their own server component", answer "Its own separate part (Recommended)")"
+   - PASS: Present at line 671, quotes verified against .harness/requirements.md line 1471
+
+4. Change field with C16 details:
+   - PASS: Present at line 672, includes all required details:
+     * location server/src/jobs/
+     * listed-projects registry configuration
+     * starter kit details (FR64)
+     * routes via server/src/http/projectRoutes.ts
+     * dependency on C7, realises FR63-FR77
+     * FR68 forgiving applier note
+
+5. Why field: "a job is not a reply (unlike deep research, D-M15-1), so placing it in C6 would make chat own a long-running, file-writing lifecycle; the owner chose a separate part. Resolves the placement question D-M34-1 deferred to M36."
+   - PASS: Present at line 673, matches exactly
+
+6. No other changes: Only .harness/architecture.md modified (7 insertions, 0 deletions)
+   - PASS: Verified via git status and git diff
+
+Entry format matches D-M34-1 pattern with all required fields in correct order.

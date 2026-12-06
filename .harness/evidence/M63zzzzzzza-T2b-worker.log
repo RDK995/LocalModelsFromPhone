@@ -1,0 +1,68 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureRetrySkip.test.ts:
+246 |     expect(retry.id).not.toBe(job2);
+247 |     expect(retry.index).toBe(2);
+248 |     expect(f.jobs[1].outcome).toBe("stuck");
+249 |     expect(rewriteCalls().length - before).toBe(1);
+250 |     const entry = f.job_requests.filter((r: any) => r.index === 2);
+251 |     expect(entry.length).toBe(2);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:251:26)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, keeping its approved checks (FR132), and signing it off moves the feature on [14620.83ms]
+156 | 
+157 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+158 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+159 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+160 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+161 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:161:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:187:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:277:26)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip is refused when a later job builds on the paused one, and the feature stays paused [0.76ms]
+156 | 
+157 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+158 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+159 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+160 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+161 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:161:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:293:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip goes on to the next job when nothing builds on the paused one [0.59ms]
+156 | 
+157 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+158 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+159 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+160 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+161 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:161:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:313:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skipping the last job makes the feature done [0.45ms]
+
+ 17 pass
+ 4 fail
+ 252 expect() calls
+Ran 21 tests across 4 files. [80.20s]

@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The word-count run stopped on its second task, which was to add a small front-door file that passes the counting function on. The model's test kept pointing at the wrong place for that new file, three times in a row, and the server only said 'use the code' without saying which path was wrong. After that the job asked a question the test runner never answers, so it sat waiting. The fix is for the server to correct that kind of wrong path itself, or tell the model the exact right one."
+}

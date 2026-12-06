@@ -1,0 +1,26 @@
+HEAD a77b41c080d63ce36a23cb7baf655307c73fcae7
+library: ["the name {string}","I greet them","the greeting is {string}"]
+OK   library is the three fixture phrases
+OK   saved reply is under the 4000-char cut, so it is complete
+      length 977
+OK   saved reply parses as JSON (so detail 'not a valid scenario proposal', not 'not JSON')
+OK   validateProposal(reply) is null - the server rejects it
+OK   the rejected reply CONFORMS to proposalSchema(library) - the format constraint allowed it
+OK   all 3 Then steps use phrase 'I greet them' with exactly one arg
+      [{"phrase":"I greet them","args":["Goodbye, Alice!"]},{"phrase":"I greet them","args":["Goodbye, John Doe!"]},{"phrase":"I greet them","args":["Goodbye, !"]}]
+OK   control: the known-good base proposal validates
+steps that fail alone: ["scenarios[0].then[0]","scenarios[1].then[0]","scenarios[2].then[0]"]
+OK   only the three Then steps fail; every Given and When step is valid
+OK   same reply with Then args emptied VALIDATES -> Then reusing the When phrase is allowed; the arg count was the fault
+OK   same reply with Then phrase swapped to 'the greeting is {string}' (args kept) VALIDATES
+OK   if not rejected, the Then would render as 'Then I greet them' with no expected value (no assertion possible)
+      Feature: Farewell Function /  /   Scenario: returns greeting with provided name /     Given the name "Alice" /     When I greet them /     Then I greet them
+OK   run-1 proposal 1 has Then 'I greet them' with args [] and validates against the same library
+OK   rerun proposal 1 (accepted) validates against the same library
+OK   3 proposal calls, all 'invalid' with the same generic detail
+OK   proposalRequest body found
+OK   prompt text never mentions args / placeholder / {string} / the library phrases
+OK   the only retry input is the owner's rejection notes (p.decision.note) - no validator reason
+
+ALL CLAIMS HOLD
+EXIT 0

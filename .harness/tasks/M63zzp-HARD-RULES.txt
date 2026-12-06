@@ -1,0 +1,9 @@
+HARD RULES (no exceptions):
+- Never push. Never commit on, merge into or switch to main/master. Work stays on branch m63zzp-split-reset-react-tsconfig. Workers and verifiers do NOT commit at all; the orchestrator commits.
+- Never restart the owner's real server com.harness.server (no launchctl); only GET requests to 127.0.0.1:7789. 127.0.0.1:7799 is a test server.
+- Never git stash, git reset --hard, git checkout -- <path>, git restore, git clean in the repository /Users/ryankenny/Projects/CodingHarnessv2. (The server's own code running git inside temporary job worktrees made by tests is fine.) The tree has others' uncommitted changes under .harness/evidence/e2e/ and untracked files elsewhere: leave them alone.
+- No shell polling loops (no while/until, no sleep-and-check). Run long commands once in the foreground with a timeout; never background test runs.
+- Never copy tokens into any file, commit, log or message.
+- Tests: the focused tests named in the packet plus `cd server && bun run typecheck` only. No full server suite; if more is needed, run foreground groups of ~8 files.
+- Keep existing tests' assertions unchanged. Do not edit any existing test file. If a fix needs an existing test's expect line changed, STOP and return FAIL naming the assertion (FR137 stop).
+- Do not touch .harness/ (the orchestrator owns it).

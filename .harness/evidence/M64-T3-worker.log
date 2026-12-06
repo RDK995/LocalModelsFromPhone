@@ -1,0 +1,19 @@
+M64-T3 archive M63b
+c606fcdcfcc01cd2b6f9d39c8470ea96fc53e39a
+ .harness/milestones.md | 52 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 51 deletions(-)
+2212:## M63b — The Jobs screen opens on a Features tab left of a Jobs tab, the Jobs tab lists only single jobs, and each tab shows only its own new-item form
+2213-
+2214-Status: DONE
+2215-
+2216-### Outcome
+2217-
+2218-FR109 tabs, Jobs tab and forms on the phone (AC106 part). Under FR90's filter row the Jobs screen has two tabs, Features on the left and Jobs on the right; it always opens on Features, from the menu and from a project tap (FR89), and the chosen tab is not stored on the phone; the filter applies to both tabs. The Jobs tab lists only single jobs, otherwise as today (FR90, FR96, FR98), and its small "Delete all dead jobs" link covers only the dead single jobs shown (FR110, served by M63a). The Features tab shows only the New feature form and the Jobs tab only the New job form, each hidden with words under "All" and for a not-ready project as FR99 says; a project held by a feature still refuses as FR100 says. An empty tab says so in words. In this slice the Features tab lists features as the screen does today; the closed/open cards are M63c. Phone only (C1, C2). Existing tests (AC108): an existing test may be updated only where it pins the replaced behaviour (features listed above single jobs in one list; both forms on one screen; delete-all removing feature jobs; owner OK 2026-10-27), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC108, M63c). Signals: none (C1/C2, about 2-3 production files, 3 worker tasks).
+2219-
+2220-Owns: none (traces only). Traces to: FR109, FR110, FR89, FR90, FR98, FR99, FR100, AC106.
+2221-
+2222-Detail: `.harness/archive/M63b.md`
+2223-
+2224-## M63c — On the Features tab each feature is a closed card that opens to show its jobs and an Open feature button, and the batch's full server and mobile suites pass
+      62 .harness/archive/M63b.md
+IDENTICAL-check-done

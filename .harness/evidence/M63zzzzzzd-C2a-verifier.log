@@ -1,0 +1,58 @@
+VERIFIER M63zzzzzzd-C2a
+commit: 1318b41e2e9197e70f6e974be66c3b4b1dafc3ee
+Mon Nov 16 17:36:21 UTC 2026
+== LINE A
+command: cd server && bun test src/http/jobsOffLimitsDecision.test.ts src/http/jobsOffLimitsDecisionOnce.test.ts src/http/jobsOffLimitsStale.test.ts src/jobs/offLimitsDecision.test.ts
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 139 expect() calls
+Ran 24 tests across 4 files. [38.58s]
+exit=0
+== LINE B
+command: cd server && bun test src/http/jobsRedDisputeReview.test.ts src/jobs/redDispute.test.ts src/jobs/redDisputeVerdict.test.ts
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 133 expect() calls
+Ran 25 tests across 3 files. [36.08s]
+exit=0
+== LINE C
+command: cd server && bun test src/http/jobsRedDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 122 expect() calls
+Ran 11 tests across 1 file. [97.74s]
+exit=0
+== LINE D
+command: cd server && bun test src/http/jobsOffLimitsAllow.test.ts src/http/jobsOffLimitsDecisionRed.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 184 expect() calls
+Ran 24 tests across 4 files. [102.37s]
+exit=0
+== LINE E
+command: cd server && bun test scripts/e2e-runner-disputes.test.ts scripts/e2e-runner-offlimits.test.ts
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 36 expect() calls
+Ran 12 tests across 2 files. [386.00ms]
+exit=0
+== LINE F
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+== CHECKS (verifier notes)
+tracked changed (server): server/src/http/jobsOffLimitsDecision.test.ts server/src/http/jobsOffLimitsDecisionOnce.test.ts server/src/http/jobsRedDispute.test.ts server/src/http/jobsRedDisputeReview.test.ts server/src/jobs/jobs.ts server/src/jobs/offLimitsDecision.ts 
+untracked outside list: server/src/http/jobsOffLimitsAttemptEnd.test.ts (mtime Nov 16 17:10, before task packet 17:26; C2b file)
+untracked pre-existing, not this task: server/src/jobs/orkerTurn.ts (0 bytes, Nov 10), server/scripts/e2e-runner-package.test.ts (Nov 7)
+deleted it( lines in test diff: 0
+removed expect lines without 1:1 replacement: none observed in diff review

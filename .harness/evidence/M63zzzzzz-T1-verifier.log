@@ -1,0 +1,97 @@
+HEAD: e9e8958d914344fd68c99071844f0de37c180e80
+COMMAND: bash kits/typescript-screen.proof.sh
++ bun install
+bun install v1.4.0 (1381054db)
+Resolving dependencies
+Resolved, downloaded and extracted [0]
+Saved lockfile
+
++ @biomejs/biome@2.5.15
++ @cucumber/cucumber@13.3.0
++ @happy-dom/global-registrator@20.12.0
++ @testing-library/dom@10.4.2
++ @testing-library/react@16.3.3
++ @types/bun@1.4.2
++ @types/react@19.2.18
++ @types/react-dom@19.2.7
++ typescript@5.9.3
++ react@19.2.3
++ react-dom@19.2.3
+
+117 packages installed [107.00ms]
++ bun test
+bun test v1.4.0 (1381054db)
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 2 files. [189.00ms]
+exit status: 0
++ bun run typecheck
+$ tsc --noEmit
+exit status: 0
++ bun run lint
+$ biome lint --no-errors-on-unmatched src features
+Checked 2 files in 6ms. No fixes applied.
+exit status: 0
++ bun run scenarios
+$ bun --bun cucumber-js
+
+
+0 scenarios
+0 steps
+0m 0.001s (0m 0.000s executing your code)
+exit status: 0
+PROOF OK: 4 commands exit 0 on the base kit with the screen layer, the App placeholder test passed and no scenarios ran
+EXIT: 0
+
+HEAD: e9e8958d914344fd68c99071844f0de37c180e80
+COMMAND: bash kits/typescript.proof.sh
++ bun install
+bun install v1.4.0 (1381054db)
+Resolving dependencies
+Resolved, downloaded and extracted [0]
+Saved lockfile
+
++ @biomejs/biome@2.5.15
++ @cucumber/cucumber@13.3.0
++ @types/bun@1.4.2
++ typescript@5.9.3
+
+92 packages installed [77.00ms]
++ bun test
+bun test v1.4.0 (1381054db)
+
+ 0 pass
+ 0 fail
+Ran 0 tests across 1 file. [8.00ms]
+exit status: 0
++ bun run typecheck
+$ tsc --noEmit
+exit status: 0
++ bun run lint
+$ biome lint --no-errors-on-unmatched src features
+Checked 0 files in 2ms. No fixes applied.
+exit status: 0
++ bun run scenarios
+$ bun --bun cucumber-js
+
+
+0 scenarios
+0 steps
+0m 0.000s (0m 0.000s executing your code)
+exit status: 0
+PROOF OK: 4 commands exit 0 on the empty kit, no unit tests and no scenarios ran
+EXIT: 0
+
+HEAD: e9e8958d914344fd68c99071844f0de37c180e80
+COMMAND: git -C /Users/ryankenny/Projects/CodingHarnessv2 diff --exit-code eddc6c97417d8648afe7601d73ef89ac8f98cbbb -- kits/typescript kits/typescript.proof.sh
+EXIT: 0
+
+== Static criterion checks run after the three Tests commands (HEAD e9e8958d914344fd68c99071844f0de37c180e80)
+happydom.ts byte-compare with DOM_TEST_PRELOAD_SOURCE: IDENTICAL
+screen README first 21 lines byte-identical to kits/typescript/README.md: yes
+screen package.json: no ^ ~ * latest or range specifiers; base scripts and devDependencies present with same values
+git status outside .harness (excluding pre-existing reports/, research_notes/, server/fixtures/, orkerTurn, e2e-runner-package): only kits/typescript-screen.proof.sh and kits/typescript-screen/ (new)
+tracked changes since e9e8958d outside .harness: none
+kits/typescript-screen.proof.sh mode 644, same as base kits/typescript.proof.sh (100644)

@@ -1,0 +1,12 @@
+=== Running Test Command ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/timing-study.test.ts && bun run typecheck
+Working directory: /Users/ryankenny/Projects/CodingHarnessv2/server
+Starting tests...
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 735 expect() calls
+Ran 19 tests across 1 file. [129.00ms]
+$ tsc --noEmit
+Exit status: 0

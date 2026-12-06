@@ -1,0 +1,145 @@
+{
+  "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-2",
+  "run_id": "2026-11-10T10-31-13-818Z-9hursh",
+  "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+  "step": "split",
+  "at": "2026-11-10T10:42:50.878Z",
+  "outcome": "invalid",
+  "detail": "Task 1 names the file \"package.json\", which is not one of the failing task's files.\nTask 2 names the file \"src/main.tsx\", which is not one of the failing task's files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Update package.json with required dev dependencies.\",\n      \"files\": [\n        \"package.json\",\n        \"vite.config.ts\"\n      ],\n      \"scenarios\": [\n        \"Vite config and entry HTML are set up for React\"\n      ]\n    },\n    {\n      \"goal\": \"Create index.html and src/main.tsx files.\",\n      \"files\": [\n        \"index.html\",\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": [\n        \"Vite config and entry HTML are set up for React\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": null,
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Project dependencies are declared and installed",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "vite"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "typescript"
+            ]
+          },
+          {
+            "phrase": "the package {string} is installed",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "the package {string} is installed",
+            "args": [
+              "vite"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Vite config and entry HTML are set up for React",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "react"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "/src/main.tsx"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Vite config and entry HTML are set up for React"
+    ],
+    "files": null,
+    "parent_task": {
+      "goal": "Create vite.config.ts for React and index.html entry point.",
+      "files": [
+        "vite.config.ts",
+        "index.html",
+        "/src/main.tsx",
+        "tsconfig.json"
+      ],
+      "scenarios": [
+        "Vite config and entry HTML are set up for React"
+      ],
+      "unit_test_command": "bun test vite.config.test.ts",
+      "test_file": "vite.config.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "language",
+    "files committed by earlier tasks",
+    "tsconfig.json content"
+  ]
+}

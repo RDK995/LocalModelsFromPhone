@@ -1,0 +1,21 @@
+# M51zi-T2 worker log. HEAD at start: f461f57d084487758725b2f04c5b7ef61bd92196
+## RED: bun test server/src/http/jobsPlanTestOnlyTask.test.ts (before jobs.ts change) exit 1: AC1 and AC2 pass, AC3 fails (NEW_TEST_SAME_TASK_RULE not in planner system prompt)
+(fail) plan check fix wording and test-only tasks (M51zi) > M51zi-AC3: the planning request says a new test goes in the same task as the code it tests [3136.58ms]
+ 3 pass
+ 1 fail
+Ran 4 tests across 1 file. [12.11s]
+## GREEN: bun test (4 focused files) exit 0
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanAllowList.test.ts:
+
+src/http/jobsPlanTestFile.test.ts:
+
+src/http/jobsPlanTestOnlyTask.test.ts:
+
+ 44 pass
+ 0 fail
+ 111 expect() calls
+Ran 44 tests across 4 files. [33.40s]
+## typecheck exit 0
+$ tsc --noEmit

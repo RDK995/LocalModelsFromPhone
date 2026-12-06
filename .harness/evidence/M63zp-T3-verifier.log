@@ -1,0 +1,31 @@
+== VERIFIER M63zp-T3 ==
+HEAD: 08d61fc63e28d4399d3f38c1ff69324d26014b87
+Date: Fri  6 Nov 2026 20:35:52 UTC
+Command 1: cd server && bun run typecheck
+$ tsc --noEmit
+Exit Status: 0
+
+Command 2: cd server && bun test scripts/e2e-dry-run-clean-rerun.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 28 expect() calls
+Ran 3 tests across 1 file. [14.22s]
+Exit Status: 0
+
+Command 3: cd server && bun test scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 543 expect() calls
+Ran 3 tests across 1 file. [7.67s]
+Exit Status: 0
+
+Command 4: cd server && bun run scripts/e2e-dry-run.ts --clean-rerun
+PASS e2e-front-end-screen (feature 5c48ad3d-3c8b-4ae5-b5d6-c9f8a68b4d96): the feature is done with all 1 planned jobs approved
+moved: /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-dry-run-1IVXCW/test-home/moved-aside/2026-11-06T20-36-31-036Z-e2e-front-end-screen (entry, folder, 1 features, 1 jobs, 0 worktrees, step library)
+PASS e2e-front-end-screen (feature 90bdaa09-95a1-4419-8c06-3f01273cf37b): the feature is done with all 1 planned jobs approved
+The clean re-run dry run went as planned: two passes, no 409, moved-aside folder kept. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run-clean-rerun/round-log.md; moved-aside: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run-clean-rerun/moved-aside.md
+Exit Status: 0

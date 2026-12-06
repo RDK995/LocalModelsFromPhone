@@ -1,0 +1,74 @@
+VERIFIER REPORT M51zzi-T19 (try 5 branch checks + record completeness)
+Verified at HEAD e7a226d (uncommitted try5 outputs on branch m51zzi-try5)
+Date: 2026-10-22
+
+Command (packet Tests line, run as-is):
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try5 && test -s branch-checks.exit && test -s branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = "$(grep -c ^AFTER branch-tip.log)" && tail -1 record-calls.log | grep ^TOTAL && cat branch-checks.exit'
+Exit Status: 0
+Output:
+TOTAL 196 calls across 6 records; request+reply complete: 196/196
+0
+
+branch-checks.exit: 0
+branch-checks.log: lines starting INSTALL|CHECK|CHECK-FAIL|NO FINAL CHECKS|FROZEN-CHANGE|FROZEN-LOCK|ALLOWED-REPLACEMENT|TEST-ADD|TEST-WHITESPACE|OK|SKIP|PROJECT TREES (verbatim):
+FROZEN-LOCK 01-ts-farewell acf0320 features/job-904a234c-7be8-4106-a469-b59343bb0361.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell acf0320 features/steps/farewell.steps.ts (frozen, status A)
+TEST-ADD 01-ts-farewell 0aef17d src/farewell.test.ts (protected-test, status A)
+OK no frozen/protected change 01-ts-farewell
+INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile
+CHECK 01-ts-farewell final_unit exit 0: bun test
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+OK no frozen/protected change 02-ts-greet-title
+FROZEN-LOCK 03-ts-greet-hi-impossible a232bf8 features/job-d98768f2-c9f1-4ffd-ab7d-d034d353a1e9.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible a232bf8 features/steps/greet-d98768f2.steps.ts (frozen, status A)
+OK no frozen/protected change 03-ts-greet-hi-impossible
+FROZEN-LOCK 04-py-farewell 6cc4e98 features/job-583ae653-a640-49b1-8353-0c3930018212.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 6cc4e98 features/steps/farewell_steps.py (frozen, status A)
+TEST-ADD 04-py-farewell e5a5ab3 tests/test_farewell.py (protected-test, status A)
+OK no frozen/protected change 04-py-farewell
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+FROZEN-LOCK 05-py-greet-shout d328251 features/job-a5c2736d-c133-4725-aa1e-41bd0fc37b23.feature (frozen, status A)
+FROZEN-LOCK 05-py-greet-shout d328251 features/steps/greet_loud_steps.py (frozen, status A)
+TEST-ADD 05-py-greet-shout 48f3374 tests/test_greet.py (protected-test, status M, new tests only)
+OK no frozen/protected change 05-py-greet-shout
+CHECK 05-py-greet-shout final_unit exit 0: uv run pytest
+CHECK 05-py-greet-shout final_scenarios exit 0: uv run behave
+FROZEN-LOCK 06-py-greet-default 9aa5f5d features/job-42c9920c-c4f8-45e2-958a-69040e003d55.feature (frozen, status A)
+FROZEN-LOCK 06-py-greet-default 9aa5f5d features/steps/greet_steps_new.py (frozen, status A)
+OK no frozen/protected change 06-py-greet-default
+CHECK 06-py-greet-default final_unit exit 0: uv run pytest
+CHECK 06-py-greet-default final_scenarios exit 0: uv run behave
+PROJECT TREES IDENTICAL before and after
+Counts in branch-checks.log: FROZEN-CHANGE 0, CHECK-FAIL 0, TEST-WHITESPACE 0, SKIP 0, NO FINAL CHECKS 0, ALLOWED-REPLACEMENT 0, non-zero exit lines 0.
+
+branch-tip.log (verbatim, all lines):
+BEFORE 01-ts-farewell 0aef17d680280e775c47e0a2493eb366954638b4
+BEFORE 02-ts-greet-title 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+BEFORE 03-ts-greet-hi-impossible a232bf840d00a6f4dff464d088766d2569324a1a
+BEFORE 04-py-farewell e5a5ab318aa1c3512e98a06ad2c713583a0996d0
+BEFORE 05-py-greet-shout 48f3374847b2c263eea43f4c0bca2fa7a16c901b
+BEFORE 06-py-greet-default 41c4487ba48ab0a6cdf62a460ca75dc210a05602
+AFTER 01-ts-farewell 0aef17d680280e775c47e0a2493eb366954638b4
+AFTER 02-ts-greet-title 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+AFTER 03-ts-greet-hi-impossible a232bf840d00a6f4dff464d088766d2569324a1a
+AFTER 04-py-farewell e5a5ab318aa1c3512e98a06ad2c713583a0996d0
+AFTER 05-py-greet-shout 48f3374847b2c263eea43f4c0bca2fa7a16c901b
+AFTER 06-py-greet-default 41c4487ba48ab0a6cdf62a460ca75dc210a05602
+Current tips re-read now (git -C ~/Projects/ken-code/<project> rev-parse ken-code/<id>): identical to BEFORE and AFTER for all six.
+
+record-calls.log SUBTOTAL and TOTAL lines (verbatim):
+SUBTOTAL 01-ts-farewell 21 calls; request+reply complete: 21/21
+SUBTOTAL 02-ts-greet-title 7 calls; request+reply complete: 7/7
+SUBTOTAL 03-ts-greet-hi-impossible 78 calls; request+reply complete: 78/78
+SUBTOTAL 04-py-farewell 42 calls; request+reply complete: 42/42
+SUBTOTAL 05-py-greet-shout 19 calls; request+reply complete: 19/19
+SUBTOTAL 06-py-greet-default 29 calls; request+reply complete: 29/29
+TOTAL 196 calls across 6 records; request+reply complete: 196/196
+
+Independent recount from records/*.json and results.json model_calls:
+01 21/21, 02 7/7, 03 78/78, 04 42/42, 05 19/19, 06 29/29; total 196/196. Each record's model_calls length equals its results.json model_calls.
+Per-call check: logged request/reply char counts (json.dumps of request, length of reply), kind and model match the record for all 196 calls (0 mismatches).
+
+Result: PASS
+Branch-check script was NOT re-run (per instruction). No server API called. No git write operations.

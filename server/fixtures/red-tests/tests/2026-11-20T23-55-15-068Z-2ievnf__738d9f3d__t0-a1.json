@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-20T23-55-15-068Z-2ievnf__738d9f3d__t0-a1",
+  "run_id": "2026-11-20T23-55-15-068Z-2ievnf",
+  "job_id": "738d9f3d-8fde-4789-9e69-3934c17d209d",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-21T00:26:38.916Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App shows its heading\", () => {\n  const { getByText } = render(<App />);\n  expect(getByText(\"Hello from the screen kit\")).toBeTruthy();\n});\n\ntest(\"App renders a text input\", () => {\n  const { getByRole } = render(<App />);\n  expect(getByRole(\"textbox\")).toBeTruthy();\n});\n\ntest(\"App renders an Add button\", () => {\n  const { getByRole } = render(<App />);\n  expect(getByRole(\"button\", { name: /add/i })).toBeTruthy();\n});\n\ntest(\"App renders a list container\", () => {\n  const { getByRole } = render(<App />);\n  expect(getByRole(\"list\")).toBeTruthy();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "src/index.html",
+    "package.json",
+    "App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-738d9f3d-8fde-4789-9e69-3934c17d209d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

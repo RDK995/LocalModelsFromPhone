@@ -1,0 +1,12 @@
+commit: e093d48c83632fddb4bf3f60e41a8657ae68a69c
+command: cd server && bun test src/http/jobsRedNoTestChange.test.ts src/jobs/taskRedGreen.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 29 pass
+ 0 fail
+ 105 expect() calls
+Ran 29 tests across 2 files. [18.93s]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0
+verifier: M63zzzzl-T1 post-run checks: working tree server/ changes = jobs.ts, taskRedGreen.ts, taskRedGreen.test.ts (modified), http/jobsRedNoTestChange.test.ts (new); taskRedGreen.test.ts diff = 47 insertions, 0 deletions

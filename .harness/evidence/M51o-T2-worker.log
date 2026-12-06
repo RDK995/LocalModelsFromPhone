@@ -1,0 +1,13 @@
+commit 1426a94f69c34f13988cebd8ac40dcfd31ad7f1e (+uncommitted M51o-T2 work)
+== full bun test (before final test-assertion fixes): 1120 pass, 6 fail
+(fail) plan unit_test_command against the allow-list (M51l) > M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted [240001.73ms]
+(fail) plan unit_test_command against the allow-list (M51l) > M51l-AC2: the plan request names the allowed unit test commands of a Python project [240001.08ms]
+(fail) a job loads its model through the model manager (FR73, FR3, FR6, M46-AC3) > (a) starting a job unloads the other model, then loads the job model at JOB_NUM_CTX, before its first model call [106.79ms]
+(fail) a job loads its model through the model manager (FR73, FR3, FR6, M46-AC3) > (d) when the job model is already resident and loaded by this server, no load is sent [158.85ms]
+(fail) a stuck job says why (M51m) > M51m-AC2: the step definitions fail the red gate every time (keeps its richer stuck view) [109.56ms]
+(fail) package requests (FR70, M44b-AC1) > a Python project's pypi request, allowed, runs uv add with an exact version [240002.05ms]
+ 1120 pass
+ 6 fail
+Ran 1126 tests across 101 files. [1502.82s]
+exit 1
+== re-run after fixes of the 6 (jobsStuckReason, jobsPackages, jobsPlanAllowList, jobsAllowList, jobsJobModel, jobsModelConfig, StepFileChecks, RedGate*): all pass; bun run typecheck exit 0

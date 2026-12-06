@@ -1,0 +1,44 @@
+## 04-py-farewell (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the step-definition review.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Verify farewell message for a specific user: The step 'the function farewell is defined in src/kit/farewell.py' holds implementation detail (a file path and function definition) rather than describing behaviour.
+  - Verify farewell message for a specific user: The When step says 'I greet them' and the Then step says 'the greeting is', but the owner requested a farewell function. The scenario does not match the owner's request for a farewell.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence, pytest execution, 'all tests pass') rather than the behaviour of the farewell function itself.
+- Scenario review 2: fail
+  - Verify farewell message for a specific user: The step 'the function farewell is defined in src/kit/farewell.py' holds implementation detail (a file path and function definition) rather than describing behaviour.
+  - Verify farewell message for a specific user: The When step says 'I greet them' and the Then step says 'the greeting is', but the owner requested a farewell function. The scenario does not match the owner's request for a farewell.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence, pytest execution, 'all tests pass') rather than the behaviour of the farewell function itself.
+- Scenario review 3: fail
+  - Verify farewell message for a specific user: The step 'the function farewell is defined in src/kit/farewell.py' holds implementation detail (a file path and function definition) rather than describing behaviour.
+  - Verify farewell message for a specific user: The When step says 'I greet them' and the Then step says 'the greeting is', but the owner requested a farewell function. The scenario does not match the owner's request for a farewell.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence, pytest execution, 'all tests pass') rather than the behaviour of the farewell function itself.
+- Scenario review 4: fail
+  - Verify farewell message for a specific user: The step 'the function farewell is defined in src/kit/farewell.py' holds implementation detail (a file path and function definition) rather than describing behaviour.
+  - Verify farewell message for a specific user: The When step says 'I greet them' and the Then step says 'the greeting is', but the owner requested a farewell function. The scenario does not match the owner's request for a farewell.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence, pytest execution, 'all tests pass') rather than the behaviour of the farewell function itself.
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - Given the name "Ken": No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - When I greet them: No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - Then the greeting is "Goodbye, Ken!": No step definition exists for this Then step. The red gate cannot execute Scenario 1 because this step has no matching definition, so the scenario will error with 'no step definition found' rather than failing on an assertion.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - Given the name "Ken": No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - When I greet them: No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - Then the greeting is "Goodbye, Ken!": No step definition exists for this Then step. The red gate cannot execute Scenario 1 because this step has no matching definition, so the scenario will error with 'no step definition found' rather than failing on an assertion.
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - Given the name "Ken": No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - When I greet them: No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - Then the greeting is "Goodbye, Ken!": No step definition exists for this Then step. The red gate cannot execute Scenario 1 because this step has no matching definition, so the scenario will error with 'no step definition found' rather than failing on an assertion.
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - Given the name "Ken": No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - When I greet them: No step definition exists for this step. The red gate cannot execute Scenario 1 because this step has no matching definition.
+    - Then the greeting is "Goodbye, Ken!": No step definition exists for this Then step. The red gate cannot execute Scenario 1 because this step has no matching definition, so the scenario will error with 'no step definition found' rather than failing on an assertion.

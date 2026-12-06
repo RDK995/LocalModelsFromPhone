@@ -1,0 +1,51 @@
+commit 84515598cd2201511683351cb759273be1d543d7; Before-hook clear temporarily removed
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuStorage.test.ts:
+ 97 |           'Then the page contains the text "Saved items: 1"',
+ 98 |         ],
+ 99 |       },
+100 |       { name: "fresh", steps: ['When I open the component in "src/List.tsx"', 'Then the page contains the text "No saved items"'] },
+101 |     ]);
+102 |     expect(r.output).toContain("2 scenarios (2 passed)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "2 scenarios (2 passed)"
+Received: ".........F.\n\nFailed scenarios:\n  1) fresh # features/job.feature:11\n       Then the page contains the text \"No saved items\" # features/steps/ken-menu.steps.ts:332\n           AssertionError [ERR_ASSERTION]: the page contains the text \"No saved items\": the page text does not contain it (first 300 characters: \"Add Saved items: 1 Persistent item\")\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/tmp/check-menu-storage-YQ2hAD/projects/storage-demo/features/steps/ken-menu.steps.ts:335:10)\n\n1 hook (1 passed)\n2 scenarios (1 passed, 1 failed)\n10 steps (9 passed, 1 failed)\n0m 0.113s (0m 0.101s executing your code)\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuStorage.test.ts:102:22)
+(fail) saved browser data lives for the whole scenario (FR245 (1)) > keeps a component's saved list when it is opened again, and starts the next scenario empty [315.56ms]
+109 |         name: "save",
+110 |         steps: ['When I open the component in "src/List.tsx"', 'When I type "Persistent item" into "input[type=text]"', 'When I click the button with the text "Add"', 'Then the page contains the text "Saved items: 1"'],
+111 |       },
+112 |       { name: "empty", steps: ['When I open the component in "src/List.tsx"', 'Then the page contains the text "No saved items"'] },
+113 |     ]);
+114 |     expect(r.output).toContain("2 scenarios (2 passed)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "2 scenarios (2 passed)"
+Received: ".......F.\n\nFailed scenarios:\n  1) empty # features/job.feature:9\n       Then the page contains the text \"No saved items\" # features/steps/ken-menu.steps.ts:332\n           AssertionError [ERR_ASSERTION]: the page contains the text \"No saved items\": the page text does not contain it (first 300 characters: \"Add Saved items: 1 Persistent item\")\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/tmp/check-menu-storage-YQ2hAD/projects/storage-demo/features/steps/ken-menu.steps.ts:335:10)\n\n1 hook (1 passed)\n2 scenarios (1 passed, 1 failed)\n8 steps (7 passed, 1 failed)\n0m 0.103s (0m 0.092s executing your code)\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuStorage.test.ts:114:22)
+(fail) saved browser data lives for the whole scenario (FR245 (1)) > starts the next scenario with no saved data [235.69ms]
+121 |         name: "page reopen",
+122 |         steps: ['When I open the page "src/index.html"', 'Then the page contains the text "First visit session-ok"', 'When I open the page "src/index.html"', 'Then the page contains the text "Seen before session-ok"'],
+123 |       },
+124 |       { name: "page fresh", steps: ['When I open the page "src/index.html"', 'Then the page contains the text "First visit session-ok"'] },
+125 |     ]);
+126 |     expect(r.output).toContain("2 scenarios (2 passed)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "2 scenarios (2 passed)"
+Received: ".......F.\n\nFailed scenarios:\n  1) page fresh # features/job.feature:9\n       Then the page contains the text \"First visit session-ok\" # features/steps/ken-menu.steps.ts:332\n           AssertionError [ERR_ASSERTION]: the page contains the text \"First visit session-ok\": the page text does not contain it (first 300 characters: \"Seen before session-ok\")\n               + expected - actual\n           \n               -false\n               +true\n           \n               at <anonymous> (/private/tmp/check-menu-storage-YQ2hAD/projects/storage-demo/features/steps/ken-menu.steps.ts:335:10)\n\n1 hook (1 passed)\n2 scenarios (1 passed, 1 failed)\n8 steps (7 passed, 1 failed)\n0m 0.076s (0m 0.068s executing your code)\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuStorage.test.ts:126:22)
+(fail) saved browser data lives for the whole scenario (FR245 (1)) > keeps saved data through opening a page twice, and starts the next scenario empty [215.09ms]
+
+ 1 pass
+ 3 fail
+ 7 expect() calls
+Ran 4 tests across 1 file. [1435.00ms]

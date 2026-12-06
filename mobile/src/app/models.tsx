@@ -14,7 +14,7 @@
  * busy label, no error, nothing sent to the server.
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -26,19 +26,36 @@ import {
   Alert,
   TouchableOpacity,
 } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import type { StateResponse } from "@shared/api";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import { UnauthorizedError } from "@/api/client";
 import { UNAUTHORIZED_MESSAGE } from "@/chat/chatController";
 import { describeError } from "@/api/errorMessages";
-import { toModelListView, type ModelRow } from "@/ui/modelList";
-import { runModelAction } from "@/ui/modelActions";
+import {
+  toModelListView,
+  toCodingModelListView,
+  type ModelRow,
+} from "@/ui/modelList";
+import {
+  runModelAction,
+  loadModelRow,
+  type RunModelActionOptions,
+} from "@/ui/modelActions";
 import { buildConfirmationWarning } from "@/ui/confirmation";
+import type { FlipOutcome } from "@/ui/modeFlipRestore";
+import { flipCompleted } from "@/ui/modeSwitchTap";
+import { stackAfterFlip } from "@/ui/modelsBack";
+import { ModeSwitch, useAppMode } from "@/ui/useAppMode";
+import { useLook } from "@/ui/useLook";
 
 export default function ModelsScreen() {
+  const mode = useAppMode();
+  const look = useLook();
+  const [lastState, setLastState] = useState<StateResponse | null>(null);
   const [rows, setRows] = useState<ModelRow[]>([]);
+  const [emptyMessage, setEmptyMessage] = useState<string | null>(null);
   const [residentLabel, setResidentLabel] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
@@ -49,15 +66,45 @@ export default function ModelsScreen() {
   const [isActionPending, setIsActionPending] = useState(false);
   const router = useRouter();
   const clientRef = useRef(createAPIClient());
+  const navigation = useNavigation();
+
+  // FR55: after a completed flip, rewrite the stack beneath models so the
+  // phone's own back (header or swipe, carried out natively and impossible to
+  // intercept) lands on the entered mode's conversation list, never on a
+  // conversation of the other mode. Same models route key: no remount.
+  const handleFlipped = useCallback(
+    (outcome: FlipOutcome) => {
+      if (!flipCompleted(outcome)) return;
+      const state = navigation.getState();
+      if (!state) return;
+      const routes = stackAfterFlip(state.routes);
+      navigation.dispatch({
+        type: "RESET",
+        payload: { ...state, routes, index: routes.length - 1 },
+      });
+    },
+    [navigation]
+  );
 
   const applyState = useCallback((state: StateResponse) => {
-    const view = toModelListView(state);
+    setLastState(state);
+  }, []);
+
+  // The list is derived from the last server state and the mode, so flipping
+  // the mode re-filters without any server call.
+  useEffect(() => {
+    if (!lastState) return;
+    const view =
+      mode === "coding"
+        ? toCodingModelListView(lastState)
+        : { ...toModelListView(lastState), emptyMessage: null };
+    setEmptyMessage(view.emptyMessage);
     setRows(view.rows);
     setResidentLabel(view.residentLabel);
     setBusyLabel(view.busyLabel);
     setFailureMessage(view.failureMessage);
     setCanUnload(view.canUnload);
-  }, []);
+  }, [lastState, mode]);
 
   // Sent to Settings with the token form open, the same 401 pattern as
   // chat.tsx (FR13).
@@ -95,7 +142,9 @@ export default function ModelsScreen() {
           return;
         }
 
+        setLastState(null);
         setRows([]);
+        setEmptyMessage(null);
         setResidentLabel("");
         setBusyLabel(null);
         setFailureMessage(null);
@@ -115,7 +164,9 @@ export default function ModelsScreen() {
   // confirmation was needed, or because the user confirmed.
   const runAction = useCallback(
     async (
-      start: (confirm: boolean) => Promise<unknown>,
+      run: (
+        options: Omit<RunModelActionOptions, "start">
+      ) => Promise<unknown>,
       confirmButtonLabel: string,
       residentModelName: string | null,
       loadingModelName?: string
@@ -130,8 +181,7 @@ export default function ModelsScreen() {
         }
         clientRef.current.setToken(token);
 
-        await runModelAction({
-          start,
+        await run({
           getState: () => clientRef.current.getState(),
           onPoll: (state) => {
             setErrorMessage(null);
@@ -168,7 +218,12 @@ export default function ModelsScreen() {
     (name: string) => {
       const residentRow = rows.find((row) => row.isResident);
       runAction(
-        (confirm) => clientRef.current.loadModel({ name, confirm }),
+        (options) =>
+          loadModelRow(name, {
+            ...options,
+            loadModel: (modelName, confirm) =>
+              clientRef.current.loadModel({ name: modelName, confirm }),
+          }),
         "Load anyway",
         residentRow ? residentRow.name : null,
         name
@@ -180,7 +235,11 @@ export default function ModelsScreen() {
   const handleUnload = useCallback(() => {
     const residentRow = rows.find((row) => row.isResident);
     runAction(
-      (confirm) => clientRef.current.unloadModel({ confirm }),
+      (options) =>
+        runModelAction({
+          ...options,
+          start: (confirm) => clientRef.current.unloadModel({ confirm }),
+        }),
       "Unload anyway",
       residentRow ? residentRow.name : null
     );
@@ -201,41 +260,45 @@ export default function ModelsScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#007AFF" />
+          <ActivityIndicator size="large" color={look.spinner} />
         </View>
       </SafeAreaView>
     );
   }
 
+  const font = { fontFamily: look.fontFamily };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+      <ModeSwitch onPoll={applyState} onFlipped={handleFlipped} />
       {residentLabel !== "" && (
-        <Text style={styles.residentLabel}>{residentLabel}</Text>
+        <Text style={[styles.residentLabel, font, { color: look.text }]}>{residentLabel}</Text>
       )}
       {busyLabel !== null && (
         <View style={styles.busyRow}>
-          <ActivityIndicator size="small" color="#007AFF" />
-          <Text style={styles.busyLabel}>{busyLabel}</Text>
+          <ActivityIndicator size="small" color={look.spinner} />
+          <Text style={[styles.busyLabel, font, { color: look.textSecondary }]}>{busyLabel}</Text>
         </View>
       )}
       {failureMessage !== null && (
-        <Text style={styles.errorText}>{failureMessage}</Text>
+        <Text style={[styles.errorText, font, { color: look.danger }]}>{failureMessage}</Text>
       )}
       {errorMessage !== null && (
-        <Text style={styles.errorText}>{errorMessage}</Text>
+        <Text style={[styles.errorText, font, { color: look.danger }]}>{errorMessage}</Text>
       )}
       {canUnload && (
         <TouchableOpacity
           style={[
             styles.unloadButton,
+            { backgroundColor: look.dangerFill },
             isActionPending && styles.buttonDisabled,
           ]}
           onPress={handleUnload}
           disabled={isActionPending}
         >
-          <Text style={styles.buttonText}>Unload</Text>
+          <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Unload</Text>
         </TouchableOpacity>
       )}
       <FlatList
@@ -247,24 +310,41 @@ export default function ModelsScreen() {
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
+        ListEmptyComponent={
+          emptyMessage !== null ? (
+            <Text style={[styles.emptyText, font, { color: look.textSecondary }]}>{emptyMessage}</Text>
+          ) : null
+        }
         renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Text style={styles.rowName}>{item.name}</Text>
+          <View style={[styles.row, { borderBottomColor: look.divider }]}>
+            <Text style={[styles.rowName, font, { color: look.text }]}>{item.name}</Text>
             <View style={styles.rowMeta}>
-              <Text style={styles.rowSize}>{item.sizeLabel}</Text>
+              <Text style={[styles.rowSize, font, { color: look.textSecondary }]}>{item.sizeLabel}</Text>
+              {item.isSuggested && (
+                <Text style={[styles.suggestedMarker, font, { color: look.accent }]}>suggested</Text>
+              )}
               {item.isResident && (
-                <Text style={styles.residentMarker}>Loaded</Text>
+                <Text
+                  style={[
+                    styles.residentMarker,
+                    font,
+                    { color: look.success, borderColor: look.success },
+                  ]}
+                >
+                  Loaded
+                </Text>
               )}
               {item.canLoad && (
                 <TouchableOpacity
                   style={[
                     styles.loadButton,
+                    { backgroundColor: look.buttonPrimary },
                     isActionPending && styles.buttonDisabled,
                   ]}
                   onPress={() => handleLoad(item.name)}
                   disabled={isActionPending}
                 >
-                  <Text style={styles.loadButtonText}>Load</Text>
+                  <Text style={[styles.loadButtonText, font, { color: look.onAccent }]}>Load</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -278,7 +358,6 @@ export default function ModelsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
   },
   loadingContainer: {
     flex: 1,
@@ -288,14 +367,12 @@ const styles = StyleSheet.create({
   residentLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#000",
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 8,
   },
   errorText: {
     fontSize: 14,
-    color: "#ff3b30",
     paddingHorizontal: 20,
     paddingBottom: 8,
   },
@@ -308,10 +385,8 @@ const styles = StyleSheet.create({
   },
   busyLabel: {
     fontSize: 14,
-    color: "#666",
   },
   unloadButton: {
-    backgroundColor: "#ff3b30",
     borderRadius: 8,
     marginHorizontal: 20,
     marginBottom: 8,
@@ -319,18 +394,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   loadButton: {
-    backgroundColor: "#007AFF",
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   loadButtonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 13,
   },
   buttonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 14,
   },
@@ -347,11 +419,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   rowName: {
     fontSize: 15,
-    color: "#000",
     flexShrink: 1,
   },
   rowMeta: {
@@ -361,14 +431,20 @@ const styles = StyleSheet.create({
   },
   rowSize: {
     fontSize: 14,
-    color: "#666",
+  },
+  emptyText: {
+    fontSize: 14,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  suggestedMarker: {
+    fontSize: 12,
+    fontWeight: "700",
   },
   residentMarker: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#34c759",
     borderWidth: 1,
-    borderColor: "#34c759",
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,

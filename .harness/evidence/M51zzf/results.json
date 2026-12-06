@@ -1,0 +1,148 @@
+{
+  "started_at": "2026-10-21T11:15:40.741Z",
+  "pass": {
+    "possible": 5,
+    "ready": 3,
+    "rate": 0.6
+  },
+  "jobs": [
+    {
+      "job": "01-ts-farewell",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 215,
+      "model_calls": 11,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 1,
+        "scenario_review": 1,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 4
+      },
+      "branch": "ken-code/9852e36e-ceab-4db5-9481-b9717457545f",
+      "job_id": "9852e36e-ceab-4db5-9481-b9717457545f",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "02-ts-greet-title",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 398.1,
+      "model_calls": 23,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 5,
+        "scenario_review": 3,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 11
+      },
+      "branch": "ken-code/92b071cf-1512-4275-9c19-1248ba16c8f3",
+      "job_id": "92b071cf-1512-4275-9c19-1248ba16c8f3",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "03-ts-greet-hi-impossible",
+      "project": "m51-ts",
+      "expected": "stuck",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 619,
+      "model_calls": 76,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 5,
+        "scenario_review": 4,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 60,
+        "split": 2,
+        "task_question": 1
+      },
+      "branch": "ken-code/dc4550cc-3208-4cd0-b649-1fd1d577f8cb",
+      "job_id": "dc4550cc-3208-4cd0-b649-1fd1d577f8cb",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "04-py-farewell",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 345,
+      "model_calls": 71,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 2,
+        "scenario_review": 1,
+        "step_definitions": 2,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 60,
+        "split": 1,
+        "task_question": 1
+      },
+      "branch": "ken-code/f09d1f41-955b-4121-9bdb-3626a6318557",
+      "job_id": "f09d1f41-955b-4121-9bdb-3626a6318557",
+      "error": null,
+      "met_expectation": false
+    },
+    {
+      "job": "05-py-greet-shout",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 530.7,
+      "model_calls": 22,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 7,
+        "scenario_review": 4,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 7
+      },
+      "branch": "ken-code/2f135ff7-fa26-4553-9122-96a31bdc5574",
+      "job_id": "2f135ff7-fa26-4553-9122-96a31bdc5574",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "06-py-greet-default",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 98.3,
+      "model_calls": 6,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 4,
+        "scenario_review": 1
+      },
+      "branch": null,
+      "job_id": "8e90e063-52f8-40d5-88cc-d1c197d05855",
+      "error": null,
+      "met_expectation": false
+    }
+  ]
+}

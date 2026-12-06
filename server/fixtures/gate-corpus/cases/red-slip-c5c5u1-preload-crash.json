@@ -1,0 +1,36 @@
+{
+  "id": "red-slip-c5c5u1-preload-crash",
+  "gate": "red",
+  "kind": "rejection",
+  "run_id": "2026-11-11T07-47-25-097Z-c5c5u1",
+  "job_id": "a25adaaa-6bee-430e-b202-cf42a36c78dc",
+  "task": 0,
+  "attempt": 1,
+  "slip": "screen-test (jest-dom) preload written by the server crashed and was blamed on the test file",
+  "saved": {
+    "verdict": "turned down",
+    "reason": "Red stage: src/App.test.tsx crashed before any test ran (TypeError: expect.extend: `default` is not a valid matcher. Must be a function, is \"object\"). Fix the test file so its tests run and fail on the missing code."
+  },
+  "replay": "run_output",
+  "input": {
+    "test_file": "src/App.test.tsx",
+    "output": "bun test v1.4.0 (1381054db)\n\nsrc/App.test.tsx:\n\n# Unhandled error between tests\n-------------------------------\n1 | import { expect } from \"bun:test\";\n2 | import * as matchers from \"@testing-library/jest-dom/matchers\";\n3 | expect.extend(matchers);\n           ^\nTypeError: expect.extend: `default` is not a valid matcher. Must be a function, is \"object\"\n code: \"ERR_INVALID_ARG_TYPE\"\n\n      at /Users/ryankenny/.phone-models-test/worktrees/a25adaaa-6bee-430e-b202-cf42a36c78dc/test/jest-dom.ts:3:8\n-------------------------------\n\n 0 pass\n 1 fail\n 1 error\nRan 1 test across 1 file. [130.00ms]",
+    "output_source": "the attempt-2 red prompt's \"The previous attempt failed:\" block (the shown red run output)",
+    "roots": [
+      "/Users/ryankenny/.phone-models-test/worktrees/a25adaaa-6bee-430e-b202-cf42a36c78dc"
+    ],
+    "cwd": "/Users/ryankenny/.phone-models-test/worktrees/a25adaaa-6bee-430e-b202-cf42a36c78dc",
+    "server_files": [
+      "test/jest-dom.ts"
+    ]
+  },
+  "right_answer": {
+    "outcomes": [
+      "server fault"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/diagnosis.md",
+    "quote": "The server then reported it to the worker as a fault in the test file, though the server wrote that file itself."
+  }
+}

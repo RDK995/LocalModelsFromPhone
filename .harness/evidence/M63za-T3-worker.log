@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/app-routing/featureProgressPopup.structure.test.ts:
+46 |       "featureCommentaryLines(",
+47 |       "nextFeatureLiveWindow(",
+48 |       "poller.start()",
+49 |       "poller.stop()",
+50 |     ]) {
+51 |       expect(popup.includes(f)).toBe(true);
+                                     ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureProgressPopup.structure.test.ts:51:33)
+(fail) M63t-AC1: FeatureProgressPopup > polls while open and stops on close [0.18ms]
+
+ 59 pass
+ 1 fail
+ 198 expect() calls
+Ran 60 tests across 8 files. [18.00ms]

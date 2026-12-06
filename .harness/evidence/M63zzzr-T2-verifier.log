@@ -1,0 +1,51 @@
+M63zzzr-T2 verifier evidence
+Verified at: 2026-11-10T02:12:59Z
+HEAD: a5237ee07edb0280dd43d296be89dd0fd9f46c1e (branch m63zzzr-jest-dom-types); task work uncommitted
+
+NOTE: first attempt of command A used a 'timeout' wrapper, which is not present in this shell (exit 127, no tests ran). Command A was re-run without the wrapper; only the re-run is recorded below.
+
+=== A: cd server && bun test src/http/jobsJestDomTypes.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/planReplay.test.ts
+exit status: 0
+src/jobs/planReplay.test.ts:
+accepted 40 of 78, 33 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 16 pass
+ 0 fail
+ 82 expect() calls
+Ran 16 tests across 3 files. [49.90s]
+
+=== B: cd server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts
+exit status: 0
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 55 expect() calls
+Ran 8 tests across 2 files. [21.84s]
+
+=== C: cd server && bun test src/http/jobsPackages.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsRedGreen.test.ts
+exit status: 0
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 181 expect() calls
+Ran 25 tests across 3 files. [110.62s]
+
+=== D: cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsPlanRedGreen.test.ts
+exit status: 0
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 26 pass
+ 0 fail
+ 225 expect() calls
+Ran 26 tests across 2 files. [94.60s]
+
+=== E: cd server && bun run typecheck
+exit status: 0
+$ tsc --noEmit

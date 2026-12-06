@@ -1,0 +1,533 @@
+{
+  "id": "9aca8162-6127-4d20-8eb1-0bb53c790ce2",
+  "project": "e2e-list-screen",
+  "language": "typescript",
+  "description": "A list screen where items can be added and removed",
+  "title": "List screen",
+  "state": "done",
+  "created_at": "2026-11-16T21:14:27.501Z",
+  "updated_at": "2026-11-16T21:14:37.713Z",
+  "model_calls": [
+    {
+      "at": "2026-11-16T21:14:27.510Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 2,
+        "load_duration": 0,
+        "prompt_eval_count": 416,
+        "prompt_eval_duration": 416000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T21:14:27.558Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 0,
+        "load_duration": 0,
+        "prompt_eval_count": 121,
+        "prompt_eval_duration": 121000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T21:14:27.562Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 588,
+        "prompt_eval_duration": 588000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T21:14:27.567Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 4561,
+        "prompt_eval_duration": 4561000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-16T21:14:29.454Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 619,
+        "prompt_eval_duration": 619000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Should the list still be there after the page is reloaded?",
+      "options": [
+        {
+          "label": "No, the list only lasts while the screen is open",
+          "suggested": true
+        },
+        {
+          "label": "Yes, save the list in the browser so it comes back",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "No, the list only lasts while the screen is open"
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-16T21:14:27.511Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 2,
+        "load_duration": 0,
+        "prompt_eval_count": 416,
+        "prompt_eval_duration": 416000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-16T21:14:27.556Z"
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-16T21:14:27.559Z",
+    "by": "model",
+    "round": 1
+  },
+  "job_list": {
+    "at": "2026-11-16T21:14:27.563Z",
+    "title": "List screen",
+    "jobs": [
+      {
+        "title": "Add and remove items on the list screen",
+        "request": "Make the screen in src/App.tsx (the App component, exported by name and as the default) a list screen: a text field labelled \"New item\" (id \"new-item\") with an \"Add\" submit button adds the typed item (spaces trimmed; a blank item is not added) to a list of li elements, each showing its text in a span and a \"Remove\" button that takes that item out of the list; when the list is empty the screen shows \"No items yet\". The list only lasts while the screen is open. Replace the placeholder test in src/App.test.tsx with unit tests for it using @testing-library/react.",
+        "builds_on": []
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Add an item to the list",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component {string} in {string}",
+              "args": [
+                "App",
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Milk",
+                "input#new-item"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Add"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the element {string} has the text {string}",
+              "args": [
+                "li span",
+                "Milk"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Remove an item from the list",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component {string} in {string}",
+              "args": [
+                "App",
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Milk",
+                "input#new-item"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Add"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Remove"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "No items yet"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      }
+    ],
+    "feature_title": "List screen"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "List screen",
+    "jobs": [
+      {
+        "title": "Add and remove items on the list screen",
+        "request": "Make the screen in src/App.tsx (the App component, exported by name and as the default) a list screen: a text field labelled \"New item\" (id \"new-item\") with an \"Add\" submit button adds the typed item (spaces trimmed; a blank item is not added) to a list of li elements, each showing its text in a span and a \"Remove\" button that takes that item out of the list; when the list is empty the screen shows \"No items yet\". The list only lasts while the screen is open. Replace the placeholder test in src/App.test.tsx with unit tests for it using @testing-library/react.",
+        "builds_on": []
+      }
+    ],
+    "checks": {
+      "feature": "List screen",
+      "scenarios": [
+        {
+          "name": "Add an item to the list",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component {string} in {string}",
+              "args": [
+                "App",
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Milk",
+                "input#new-item"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Add"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the element {string} has the text {string}",
+              "args": [
+                "li span",
+                "Milk"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Remove an item from the list",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component {string} in {string}",
+              "args": [
+                "App",
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Milk",
+                "input#new-item"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Add"
+              ]
+            },
+            {
+              "phrase": "I click the button with the text {string}",
+              "args": [
+                "Remove"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "No items yet"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: List screen\n\n  Scenario: Add an item to the list\n    Given the project folder has a package.json\n    When I open the component \"App\" in \"src/App.tsx\"\n    And I type \"Milk\" into \"input#new-item\"\n    And I click the button with the text \"Add\"\n    Then the element \"li span\" has the text \"Milk\"\n\n  Scenario: Remove an item from the list\n    Given the project folder has a package.json\n    When I open the component \"App\" in \"src/App.tsx\"\n    And I type \"Milk\" into \"input#new-item\"\n    And I click the button with the text \"Add\"\n    And I click the button with the text \"Remove\"\n    Then the page contains the text \"No items yet\"\n",
+    "checks_text": "Feature: List screen\n\nScenario: Add an item to the list (new)\n  Given the project folder has a package.json\n  When I open the component \"App\" in \"src/App.tsx\"\n  And I type \"Milk\" into \"input#new-item\"\n  And I click the button with the text \"Add\"\n  Then the element \"li span\" has the text \"Milk\"\n\nScenario: Remove an item from the list (new)\n  Given the project folder has a package.json\n  When I open the component \"App\" in \"src/App.tsx\"\n  And I type \"Milk\" into \"input#new-item\"\n  And I click the button with the text \"Add\"\n  And I click the button with the text \"Remove\"\n  Then the page contains the text \"No items yet\"\n",
+    "check_jobs": [
+      1,
+      1
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-16T21:14:27.569Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Add and remove items on the list screen",
+          "request": "Make the screen in src/App.tsx (the App component, exported by name and as the default) a list screen: a text field labelled \"New item\" (id \"new-item\") with an \"Add\" submit button adds the typed item (spaces trimmed; a blank item is not added) to a list of li elements, each showing its text in a span and a \"Remove\" button that takes that item out of the list; when the list is empty the screen shows \"No items yet\". The list only lasts while the screen is open. Replace the placeholder test in src/App.test.tsx with unit tests for it using @testing-library/react.",
+          "builds_on": []
+        }
+      ],
+      "answer": {
+        "feature": "List screen",
+        "scenarios": [
+          {
+            "name": "Add an item to the list",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component {string} in {string}",
+                "args": [
+                  "App",
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Milk",
+                  "input#new-item"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Add"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the element {string} has the text {string}",
+                "args": [
+                  "li span",
+                  "Milk"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Remove an item from the list",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component {string} in {string}",
+                "args": [
+                  "App",
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Milk",
+                  "input#new-item"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Add"
+                ]
+              },
+              {
+                "phrase": "I click the button with the text {string}",
+                "args": [
+                  "Remove"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "No items yet"
+                ]
+              }
+            ],
+            "job": 1
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "base_check_run": {
+    "at": "2026-11-16T21:14:28.236Z",
+    "after_job": 0,
+    "commit": "cb8ddec15a173a26e8c98216b313fe403c9511b6",
+    "results": [
+      {
+        "name": "Add an item to the list",
+        "result": "not_yet_runnable",
+        "detail": "...Add an item to the list # features/feature-checks-360b163d.feature:3\n       Given the project folder has a package.json\n       When I open the component \"App\" in \"src/App.tsx\"\n       And I type \"Milk\" into \"input#new-item\"\n       And I click the button with the text \"Add\"\n       Then the element \"li span\" has the text \"Milk\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component {string} in {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I type {string} into {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I click the button with the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the element {string} has the text {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-360b163d.feature\" --name \"^Add an item to the list\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Remove an item from the list",
+        "result": "not_yet_runnable",
+        "detail": "...checks-360b163d.feature:10\n       Given the project folder has a package.json\n       When I open the component \"App\" in \"src/App.tsx\"\n       And I type \"Milk\" into \"input#new-item\"\n       And I click the button with the text \"Add\"\n       And I click the button with the text \"Remove\"\n       Then the page contains the text \"No items yet\"\n\n1 scenario (1 undefined)\n6 steps (6 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component {string} in {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I type {string} into {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I click the button with the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page contains the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-360b163d.feature\" --name \"^Remove an item from the list\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      }
+    ],
+    "passed": 0,
+    "total": 2,
+    "summary": "0 of 2 feature checks pass"
+  },
+  "branch": "ken-code/feature-9aca8162-6127-4d20-8eb1-0bb53c790ce2",
+  "base_commit": "cb8ddec15a173a26e8c98216b313fe403c9511b6",
+  "plan_approved_at": "2026-11-16T21:14:28.517Z",
+  "events": [
+    {
+      "at": "2026-11-16T21:14:29.389Z",
+      "kind": "screen_kit_set",
+      "detail": "The screen kit was set up on the feature's branch before the first job.",
+      "commit": "83f477f32b5e1785679620cef5cc4113ea06d415",
+      "files": [
+        "bun.lock",
+        "bunfig.toml",
+        "package.json",
+        "src/App.test.tsx",
+        "src/App.tsx",
+        "test/happydom.ts",
+        "tsconfig.json"
+      ]
+    },
+    {
+      "at": "2026-11-16T21:14:29.389Z",
+      "kind": "screen_kit_file_kept",
+      "detail": "The project's own README.md was kept as it is and not overwritten by the screen kit."
+    }
+  ],
+  "progress": "job 1 of 1",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "83a4f448-89c0-4bad-acd2-3a96f91f8b03",
+      "title": "Add and remove items on the list screen",
+      "outcome": "approved",
+      "ended_at": "2026-11-16T21:14:37.655Z"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "83a4f448-89c0-4bad-acd2-3a96f91f8b03",
+      "planned_request": "Make the screen in src/App.tsx (the App component, exported by name and as the default) a list screen: a text field labelled \"New item\" (id \"new-item\") with an \"Add\" submit button adds the typed item (spaces trimmed; a blank item is not added) to a list of li elements, each showing its text in a span and a \"Remove\" button that takes that item out of the list; when the list is empty the screen shows \"No items yet\". The list only lasts while the screen is open. Replace the placeholder test in src/App.test.tsx with unit tests for it using @testing-library/react.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nA list screen where items can be added and removed\n\nQ: Should the list still be there after the page is reloaded?\nA: No, the list only lasts while the screen is open\n\nApproved job list:\n1. Add and remove items on the list screen - next\n\nThis is the feature's first job.",
+      "rewritten_request": "Make the screen in src/App.tsx (the App component, exported by name and as the default) a list screen: a text field labelled \"New item\" (id \"new-item\") with an \"Add\" submit button adds the typed item (spaces trimmed; a blank item is not added) to a list of li elements, each showing its text in a span and a \"Remove\" button that takes that item out of the list; when the list is empty the screen shows \"No items yet\". The list only lasts while the screen is open. Replace the placeholder test in src/App.test.tsx with unit tests for it using @testing-library/react.",
+      "at": "2026-11-16T21:14:29.455Z"
+    }
+  ],
+  "done_at": "2026-11-16T21:14:37.713Z"
+}

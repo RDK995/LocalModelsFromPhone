@@ -1,0 +1,407 @@
+M63zzzzzzl T4 (attempt 3) VERIFIER LOG
+Repository: /Users/ryankenny/Projects/CodingHarnessv2  branch m63zzzzzzl-role-lookup-widen
+Commit verified against: HEAD 8de62b09 plus uncommitted working tree (T4 changes)
+Baseline worktree: 369edc7a (detached, temporary, removed). HEAD worktree: 8de62b09 (detached, temporary, removed).
+
+Command 1 (run in server/, exit captured):
+  bun test src/jobs/redTestIds.test.ts src/jobs/redRules.test.ts src/http/jobsRedTestIdClash.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedScenariosClashWorkerRuns.test.ts
+  EXIT=1
+  Result lines: 46 pass / 4 fail / Ran 50 tests across 6 files
+  Failing tests (all 4 are in files outside the T4 allowed list):
+    (fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red
+    (fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash
+    (fail) a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event
+    (fail) the clash memory moves to a split's sub-task when its re-locked test has the same shape (FR232 A3) > different call of the task file's name: ... [240001.07ms]
+
+Command 2 (server/): bun run typecheck  -> EXIT=0 (tsc --noEmit, no errors)
+
+Command 3 (server/): bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+  EXIT=0  Result: 177 pass / 0 fail / Ran 177 tests across 3 files
+
+Pre-existing check (worktrees, same two files as the failing run):
+  bun test src/http/jobsRedScenariosClash.test.ts src/http/jobsRedScenariosClashWorkerRuns.test.ts
+  369edc7a (baseline, before M63zzzzzzl T1-T4 work): EXIT=1  11 pass / 4 fail  -- same 4 tests fail
+  8de62b09 (HEAD, before T4):                      EXIT=1  11 pass / 4 fail  -- same 4 tests fail
+  Failure diff at 8de62b09 for the first clash test: an extra "red:ok" record (the check record the worker described).
+  Conclusion: the 4 failures exist before the T4 working-tree changes and are not caused by T4.
+  Bisect to a single commit not run: baseline already fails, so the bisect rule does not apply.
+
+Files changed (git status, excluding .harness/): see return. Test files: no expect line removed or changed
+  vs 8de62b09 (tracked test diff empty); vs 369edc7a tracked test diff is insertions only.
+
+===== RAW OUTPUT: command 1 =====
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedTestIdClash.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":5,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":6,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+
+src/http/jobsRedScenariosClash.test.ts:
+214 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+215 |     expect(clashes(job).length).toBe(1);
+216 |     expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+217 |     expectOnlyGreenFailuresBeforeClash(job);
+218 |     // the server's own scenarios run on the unit-failing tree (index 5) is a check record like any other
+219 |     expect(checksOf(job).slice(0, 10)).toEqual(UNIT_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:ok",
+-   "scenarios:fail",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClash.test.ts:219:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red [8677.62ms]
+229 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+230 |     expect(clashes(job).length).toBe(1);
+231 |     expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+232 |     expectOnlyGreenFailuresBeforeClash(job);
+233 |     // the server's own scenarios run on the unit-failing tree (index 9) is a check record like any other
+234 |     expect(checksOf(job).slice(0, 10)).toEqual(SCENARIOS_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:fail",
+-   "scenarios:ok",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClash.test.ts:234:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash [8795.73ms]
+241 |     const id = await approved([planOf(task), edit(LOUD, "", SAYS_HI), finish, fix, finish, HI_CODE, finish, edit(LOUD, "", SAYS_HEY), finish, fix, finish, HEY_CODE, finish]);
+242 |     const job = await waitUntil(id, (j) => j.state !== "running" && j.state !== "planning" && j.events.some((e: any) => e.kind === "red_test_scenarios_clash") && j.model_calls.length > 14, "past the second clash");
+243 |     expect(clashes(job).length).toBe(1);
+244 |     // today's path after the fresh red test clashes again: no server scenarios run, the green turns run out,
+245 |     // the ladder retries (a second attempt is used), and the task ends at its attempt cap
+246 |     expect(checksOf(job).slice(0, 10)).toEqual(UNIT_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:ok",
+-   "scenarios:fail",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClash.test.ts:246:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event [9318.02ms]
+
+src/http/jobsRedScenariosClashWorkerRuns.test.ts:
+(fail) the clash memory moves to a split's sub-task when its re-locked test has the same shape (FR232 A3) > different call of the task file's name: the re-locked test starts with no memory, so the other half alone does not fire [240001.07ms]
+  ^ this test timed out after 240000ms.
+
+# Unhandled error between tests
+-------------------------------
+444 |     await splitWait(created.id, (j) => done(j) || j.state === "waiting_for_you", "the job to end");
+445 |     splitServer?.stop(true);
+446 |     return job;
+447 |   }
+448 |   let currentSplitJobId = "";
+449 |   const afterSplit = (job: any) => job.events.slice(job.events.findIndex((e: any) => e.kind === "task_split") + 1);
+                                             ^
+TypeError: undefined is not an object (evaluating 'job.events.slice')
+      at afterSplit (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:449:40)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:486:14)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:441:52)
+      at splitWait (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:390:11)
+-------------------------------
+
+
+ 46 pass
+ 4 fail
+ 1 error
+ 728 expect() calls
+Ran 50 tests across 6 files. [404.58s]
+===== RAW OUTPUT: command 2 =====
+$ tsc --noEmit
+===== RAW OUTPUT: command 3 =====
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 251, 206 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 73 of 77, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [386.00ms]
+===== RAW OUTPUT: baseline 369edc7a clash files =====
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedScenariosClash.test.ts:
+214 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+215 |     expect(clashes(job).length).toBe(1);
+216 |     expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+217 |     expectOnlyGreenFailuresBeforeClash(job);
+218 |     // the server's own scenarios run on the unit-failing tree (index 5) is a check record like any other
+219 |     expect(checksOf(job).slice(0, 10)).toEqual(UNIT_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:ok",
+-   "scenarios:fail",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63l-base/server/src/http/jobsRedScenariosClash.test.ts:219:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red [8973.77ms]
+229 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+230 |     expect(clashes(job).length).toBe(1);
+231 |     expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+232 |     expectOnlyGreenFailuresBeforeClash(job);
+233 |     // the server's own scenarios run on the unit-failing tree (index 9) is a check record like any other
+234 |     expect(checksOf(job).slice(0, 10)).toEqual(SCENARIOS_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:fail",
+-   "scenarios:ok",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63l-base/server/src/http/jobsRedScenariosClash.test.ts:234:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash [8815.30ms]
+241 |     const id = await approved([planOf(task), edit(LOUD, "", SAYS_HI), finish, fix, finish, HI_CODE, finish, edit(LOUD, "", SAYS_HEY), finish, fix, finish, HEY_CODE, finish]);
+242 |     const job = await waitUntil(id, (j) => j.state !== "running" && j.state !== "planning" && j.events.some((e: any) => e.kind === "red_test_scenarios_clash") && j.model_calls.length > 14, "past the second clash");
+243 |     expect(clashes(job).length).toBe(1);
+244 |     // today's path after the fresh red test clashes again: no server scenarios run, the green turns run out,
+245 |     // the ladder retries (a second attempt is used), and the task ends at its attempt cap
+246 |     expect(checksOf(job).slice(0, 10)).toEqual(UNIT_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:ok",
+-   "scenarios:fail",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63l-base/server/src/http/jobsRedScenariosClash.test.ts:246:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event [9384.60ms]
+
+src/http/jobsRedScenariosClashWorkerRuns.test.ts:
+(fail) the clash memory moves to a split's sub-task when its re-locked test has the same shape (FR232 A3) > different call of the task file's name: the re-locked test starts with no memory, so the other half alone does not fire [240003.43ms]
+  ^ this test timed out after 240000ms.
+
+# Unhandled error between tests
+-------------------------------
+386 |   async function splitWait(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+387 |     const deadline = Date.now() + 240000;
+388 |     for (;;) {
+389 |       const job = (await (await splitGet(`/v1/jobs/${id}`)).json()) as any;
+390 |       if (ok(job)) return job;
+391 |       if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+                                                 ^
+error: job stayed waiting_for_you/working, wanted the sub-task's runs
+      at splitWait (/private/tmp/m63l-base/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:391:44)
+-------------------------------
+
+
+ 11 pass
+ 4 fail
+ 1 error
+ 157 expect() calls
+Ran 15 tests across 2 files. [352.88s]
+===== RAW OUTPUT: HEAD 8de62b09 clash files =====
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedScenariosClash.test.ts:
+214 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+215 |     expect(clashes(job).length).toBe(1);
+216 |     expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+217 |     expectOnlyGreenFailuresBeforeClash(job);
+218 |     // the server's own scenarios run on the unit-failing tree (index 5) is a check record like any other
+219 |     expect(checksOf(job).slice(0, 10)).toEqual(UNIT_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:ok",
+-   "scenarios:fail",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClash.test.ts:219:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red [8924.96ms]
+229 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+230 |     expect(clashes(job).length).toBe(1);
+231 |     expect(clashes(job)[0].detail).toBe(CLASH_DETAIL);
+232 |     expectOnlyGreenFailuresBeforeClash(job);
+233 |     // the server's own scenarios run on the unit-failing tree (index 9) is a check record like any other
+234 |     expect(checksOf(job).slice(0, 10)).toEqual(SCENARIOS_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:fail",
+-   "scenarios:ok",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClash.test.ts:234:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash [8896.38ms]
+241 |     const id = await approved([planOf(task), edit(LOUD, "", SAYS_HI), finish, fix, finish, HI_CODE, finish, edit(LOUD, "", SAYS_HEY), finish, fix, finish, HEY_CODE, finish]);
+242 |     const job = await waitUntil(id, (j) => j.state !== "running" && j.state !== "planning" && j.events.some((e: any) => e.kind === "red_test_scenarios_clash") && j.model_calls.length > 14, "past the second clash");
+243 |     expect(clashes(job).length).toBe(1);
+244 |     // today's path after the fresh red test clashes again: no server scenarios run, the green turns run out,
+245 |     // the ladder retries (a second attempt is used), and the task ends at its attempt cap
+246 |     expect(checksOf(job).slice(0, 10)).toEqual(UNIT_FAIL_FIRST);
+                                             ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "red:ok",
++   "red:ok",
+    "red:fail",
+@@ -10,3 +11,2 @@
+    "unit:ok",
+-   "scenarios:fail",
+  ]
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClash.test.ts:246:40)
+(fail) a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event [9525.25ms]
+
+src/http/jobsRedScenariosClashWorkerRuns.test.ts:
+(fail) the clash memory moves to a split's sub-task when its re-locked test has the same shape (FR232 A3) > different call of the task file's name: the re-locked test starts with no memory, so the other half alone does not fire [240000.45ms]
+  ^ this test timed out after 240000ms.
+
+# Unhandled error between tests
+-------------------------------
+444 |     await splitWait(created.id, (j) => done(j) || j.state === "waiting_for_you", "the job to end");
+445 |     splitServer?.stop(true);
+446 |     return job;
+447 |   }
+448 |   let currentSplitJobId = "";
+449 |   const afterSplit = (job: any) => job.events.slice(job.events.findIndex((e: any) => e.kind === "task_split") + 1);
+                                             ^
+TypeError: undefined is not an object (evaluating 'job.events.slice')
+      at afterSplit (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:449:40)
+      at <anonymous> (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:486:14)
+      at <anonymous> (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:441:52)
+      at splitWait (/private/tmp/m63l-head/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:390:11)
+-------------------------------
+
+
+ 11 pass
+ 4 fail
+ 1 error
+ 157 expect() calls
+Ran 15 tests across 2 files. [352.56s]

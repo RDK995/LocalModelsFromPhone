@@ -16,6 +16,7 @@ import type {
   OllamaToolCall,
 } from "../ollama/client";
 import { createWebTools, type WebEvent, type WebToolCall } from "../web/tools";
+import { ContextUsageMemory } from "./contextUsage";
 import { createPageNumberer } from "../web/pageNumbers";
 import { DEFAULT_RESEARCH_SETTINGS, logModelCall, runResearch, type ModelCallLog, type ResearchSettings, type ResearchWebTools } from "./research";
 import type {
@@ -45,6 +46,8 @@ export interface OllamaChatClient {
     signal?: AbortSignal,
     tools?: OllamaTool[]
   ): AsyncGenerator<OllamaChatResponse & { toolCalls?: OllamaToolCall[] }, void, unknown>;
+  /** Resident models (GET /api/ps); `context_length` is the window each was loaded with (FR61). */
+  ps?(): Promise<{ models: Array<{ name: string; model?: string; context_length?: number }> }>;
 }
 
 /** The web tools (C12) the generation loop depends on; satisfied by createWebTools(). */
@@ -102,6 +105,15 @@ export class GenerationManager {
   private log: (line: ModelCallLog) => void;
 
   private now: () => Date;
+
+  /** FR61: the previous model call per model name, for the whole-prompt correction. */
+  private contextMemory = new ContextUsageMemory();
+
+  /**
+   * FR61: longest wait for the optional /api/ps lookup behind the context figure.
+   * A stalled lookup must not hold the reply slot or the terminal event.
+   */
+  contextLookupTimeoutMs = 2000;
 
   constructor(
     ollamaClient: OllamaChatClient,
@@ -237,6 +249,11 @@ export class GenerationManager {
     const signal = record.abortController.signal;
     const startTime = Date.now();
     let contentChunks = 0;
+    // Ollama's eval_count / eval_duration summed over every model call (round) of the reply.
+    let evalCountSum: number | undefined;
+    let evalDurationSum: number | undefined;
+    // FR61: whole prompt + output of the last model call, once Ollama has reported its prompt count.
+    let lastUsed: number | undefined;
     let terminal: { type: "done" | "error"; data: string };
 
     // Resolves when cancelled, so a chat stream that ignores the signal
@@ -266,6 +283,8 @@ export class GenerationManager {
           ? this.ollamaClient.chat(request, signal, this.webTools.tools())
           : this.ollamaClient.chat(request, signal);
         finalChunk = undefined;
+        lastUsed = undefined;
+        const sentMessages = JSON.parse(JSON.stringify(request.messages));
         const roundCalls: OllamaToolCall[] = [];
         let roundContent = "";
 
@@ -291,6 +310,21 @@ export class GenerationManager {
           if (chunk.done) {
             finalChunk = chunk;
             break;
+          }
+        }
+
+        if (finalChunk) {
+          if (typeof finalChunk.eval_count === "number") evalCountSum = (evalCountSum ?? 0) + finalChunk.eval_count;
+          if (typeof finalChunk.eval_duration === "number") {
+            evalDurationSum = (evalDurationSum ?? 0) + finalChunk.eval_duration;
+          }
+          if (typeof finalChunk.prompt_eval_count === "number") {
+            lastUsed = this.contextMemory.record(
+              request.model,
+              sentMessages,
+              finalChunk.prompt_eval_count,
+              typeof finalChunk.eval_count === "number" ? finalChunk.eval_count : 0
+            );
           }
         }
 
@@ -367,10 +401,10 @@ export class GenerationManager {
         throw new DOMException("Generation cancelled", "AbortError");
       }
 
-      terminal = {
-        type: "done",
-        data: JSON.stringify(this.completeStats(request.model, finalChunk, contentChunks, startTime)),
-      };
+      const stats = this.completeStats(request.model, evalCountSum, evalDurationSum, contentChunks, startTime);
+      const context = await this.contextFigure(request.model, lastUsed, signal);
+      if (context) stats.context = context;
+      terminal = { type: "done", data: JSON.stringify(stats) };
     } catch (error) {
       if (signal.aborted) {
         const cancelled: DoneEvent = {
@@ -379,6 +413,8 @@ export class GenerationManager {
           eval_count: contentChunks,
           tokens_per_second: 0,
         };
+        const context = await this.contextFigure(request.model, lastUsed);
+        if (context) cancelled.context = context;
         terminal = { type: "done", data: JSON.stringify(cancelled) };
       } else {
         const failure: ErrorEvent = {
@@ -414,18 +450,56 @@ export class GenerationManager {
   }
 
   /**
-   * Stats for a completed reply: Ollama's final-chunk eval_count and
-   * eval_duration (ns) when present, otherwise a wall-clock estimate.
+   * FR61: { used, size } for a finished reply. `size` is the context_length /api/ps
+   * reports for the model; undefined (nothing shown) when `used` is not known or
+   * ps fails, does not list the model, or has no context_length.
+   */
+  private async contextFigure(
+    model: string,
+    used: number | undefined,
+    signal?: AbortSignal
+  ): Promise<DoneEvent["context"]> {
+    if (used === undefined || !this.ollamaClient.ps) return undefined;
+    // Bounded, and cut short by a Stop that arrives while it is pending: the figure
+    // is optional, the slot release and the terminal event are not.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let onAbort: (() => void) | undefined;
+    const giveUp = new Promise<undefined>((resolve) => {
+      timer = setTimeout(() => resolve(undefined), this.contextLookupTimeoutMs);
+      if (signal && !signal.aborted) {
+        onAbort = () => resolve(undefined);
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+    });
+    const lookup = this.ollamaClient.ps().then((ps) => {
+      const size = ps.models.find((m) => m.name === model || m.model === model)?.context_length;
+      return typeof size === "number" && size > 0 ? { used, size } : undefined;
+    });
+    lookup.catch(() => {});
+    try {
+      return await Promise.race([lookup, giveUp]);
+    } catch {
+      return undefined;
+    } finally {
+      clearTimeout(timer);
+      if (onAbort) signal?.removeEventListener("abort", onAbort);
+    }
+  }
+
+  /**
+   * Stats for a completed reply: Ollama's eval_count and eval_duration (ns),
+   * each summed over every model call of the reply, when present, otherwise
+   * a wall-clock estimate.
    */
   private completeStats(
     model: string,
-    finalChunk: OllamaChatResponse | undefined,
+    summedEvalCount: number | undefined,
+    summedEvalDuration: number | undefined,
     contentChunks: number,
     startTime: number
   ): DoneEvent {
-    const evalCount =
-      typeof finalChunk?.eval_count === "number" ? finalChunk.eval_count : contentChunks;
-    const evalDuration = finalChunk?.eval_duration;
+    const evalCount = summedEvalCount ?? contentChunks;
+    const evalDuration = summedEvalDuration;
     let tokensPerSecond: number;
     if (typeof evalDuration === "number" && evalDuration > 0) {
       tokensPerSecond = evalCount / (evalDuration / 1e9);

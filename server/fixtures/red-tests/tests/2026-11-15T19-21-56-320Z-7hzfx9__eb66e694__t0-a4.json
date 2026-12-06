@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-15T19-21-56-320Z-7hzfx9__eb66e694__t0-a4",
+  "run_id": "2026-11-15T19-21-56-320Z-7hzfx9",
+  "job_id": "eb66e694-e8ad-46b2-8356-82f3d82b3875",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-15T19:30:07.360Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { describe, it, expect } from \"bun:test\";\ndescribe('index.html', () => {\n  it('has required header, input, button, and success message container', async () => {\n    const content = await Bun.file('src/index.html').text();\n    \n    expect(content).toContain('<h1');\n    expect(content).toContain('<input');\n    expect(content).toContain('<button');\n    expect(content).toContain('<div id=\"success-message\"');\n  });\n});\n\ndescribe('index.ts', () => {\n  it('exists and exports a function to wire up submit button', async () => {\n    const content = await Bun.file('src/index.ts').text();\n    \n    expect(content).toBeDefined();\n    expect(content).toContain('submit-btn');\n    expect(content).toContain('success-message');\n    expect(content).toContain('addEventListener');\n  });\n});",
+  "task_files": [
+    "src/index.ts",
+    "src/index.html",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "features/steps/ken-menu.steps.ts": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-e5d423bb-7f2a-40b4-8e02-09b3adc0e24f.feature",
+    "features/job-eb66e694-e8ad-46b2-8356-82f3d82b3875.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/index.html",
+    "src/index.test.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

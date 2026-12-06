@@ -1,0 +1,31 @@
+{
+  "label": "load-ps",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": [
+      {
+        "name": "qwen3-coder-next:latest",
+        "model": "qwen3-coder-next:latest",
+        "size": 52308496873,
+        "digest": "ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen3next",
+          "families": [
+            "qwen3next"
+          ],
+          "parameter_size": "79.7B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2319-01-18T08:39:59.907384807Z",
+        "size_vram": 52308496873,
+        "context_length": 40960
+      }
+    ]
+  },
+  "status": 200,
+  "wall_ms": 1,
+  "started_at": "2026-10-08T08:52:43.053Z"
+}

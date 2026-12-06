@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzr",
+  "phone_update": "When a run picks up where it left off, the app will now put back the libraries you already approved instead of losing them. Before saving each step, it will also check that every library the code uses is on the project's list, and put it back or stop with a clear message if not. This should stop a later job from failing because an earlier one quietly relied on a library that was never saved.",
+  "resume_ok": false,
+  "resume_reason": "no checkpoint for this run",
+  "fault_stage": "task"
+}

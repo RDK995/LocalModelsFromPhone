@@ -1,0 +1,4 @@
+{
+  "action": "finish",
+  "summary": "Made App in src/App.tsx a list screen: the New item field and Add button add a trimmed, non-blank item; each item has a Remove button; an empty list shows \"No items yet\"."
+}

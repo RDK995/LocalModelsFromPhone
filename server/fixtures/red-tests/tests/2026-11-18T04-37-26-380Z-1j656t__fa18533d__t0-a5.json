@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-18T04-37-26-380Z-1j656t__fa18533d__t0-a5",
+  "run_id": "2026-11-18T04-37-26-380Z-1j656t",
+  "job_id": "fa18533d-ab3c-46f0-9327-9eb23b7d3994",
+  "task": 0,
+  "attempt": 5,
+  "at": "2026-11-18T05:24:22.414Z",
+  "verdict": "turned down",
+  "reason": "Red stage: there was no test change; src/App.test.tsx is the same as before. Write or extend the test in src/App.test.tsx so it fails until the task's code exists.",
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App displays a static header element\", () => {\n  const { getByRole } = render(<App />);\n  const header = getByRole(\"heading\", { level: 1 });\n  expect(header).toBeTruthy();\n  expect(header.tagName).toBe(\"H1\");\n});\n\ntest(\"App header contains the title text 'My App'\", () => {\n  const { getByText } = render(<App />);\n  const title = getByText(\"My App\");\n  expect(title).toBeTruthy();\n  expect(title.tagName).toBe(\"H1\");\n});\n\ntest(\"App has a text input field\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n  expect(input.tagName).toBe(\"INPUT\");\n  expect(input.getAttribute(\"type\")).toBe(\"text\");\n});\n\ntest(\"App text input field is usable (can type into it)\", () => {\n  render(<App />);\n  const input = screen.getByRole(\"textbox\");\n  expect(input).toBeTruthy();\n  (input as HTMLInputElement).value = \"hello\";\n  expect((input as HTMLInputElement).value).toBe(\"hello\");\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-58478b50-8e68-45f7-b128-ed05b33ab40d.feature",
+    "features/job-b6e3e6d7-792c-4dc6-86e9-4681db7a8b7a.feature",
+    "features/job-fa18533d-ab3c-46f0-9327-9eb23b7d3994.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

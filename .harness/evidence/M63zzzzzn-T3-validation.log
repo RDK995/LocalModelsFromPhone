@@ -1,0 +1,285 @@
+=== T3 validation log, 2026-11-14T16:11:29Z, HEAD d11b10b3d8f7d0de3df80f37126f9c94124e6ea4 ===
+=== D1 ===
+scripts/e2e-driver-code-changed.test.ts
+scripts/e2e-driver-leftover.test.ts
+scripts/e2e-driver-queue-holders.test.ts
+scripts/e2e-driver-queue-retry.test.ts
+scripts/e2e-driver.test.ts
+=== D2 ===
+scripts/e2e-driver-core.test.ts
+scripts/e2e-driver-helped.test.ts
+scripts/e2e-driver-max-rounds.test.ts
+scripts/e2e-driver-recheck.test.ts
+scripts/e2e-driver-resume-loop.test.ts
+scripts/e2e-driver-resume-run.test.ts
+scripts/e2e-driver-resume.test.ts
+=== D3 ===
+scripts/e2e-driver-practice.test.ts
+scripts/e2e-driver-sessions.test.ts
+=== R ===
+src/jobs/planReplay.test.ts
+src/jobs/redReplay.test.ts
+=== D1 command: bun test scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-code-changed.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T16:11:33.125Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-cYQtAI/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:11:33.527Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-mqw6qa/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:11:33.932Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-4cHeDk/repo/.harness/evidence/e2e/run-table.md'
+
+scripts/e2e-driver.test.ts:
+252 |     const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 30`), sessionLimitMs: 300 }));
+253 |     const r = await steps.diagnose("run-a");
+254 |     expect(r.finished).toBe(false);
+255 |     expect(r.reason).toContain("time limit");
+256 |     const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
+257 |     expect(() => process.kill(pid, 0)).toThrow();
+                                             ^
+error: expect(received).toThrow()
+
+Received function did not throw
+Received value: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:257:40)
+(fail) judgement steps > a session past its (short) time limit is killed and not finished [382.69ms]
+
+ 115 pass
+ 1 fail
+ 388 expect() calls
+Ran 116 tests across 5 files. [55.63s]
+EXIT_STATUS=1
+=== D2 command: bun test scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-max-rounds.test.ts
+bun test v1.4.0 (1381054db)
+
+ 93 pass
+ 0 fail
+ 422 expect() calls
+Ran 93 tests across 7 files. [3.50s]
+EXIT_STATUS=0
+=== D3 command: bun test scripts/e2e-driver-practice.test.ts scripts/e2e-driver-sessions.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-practice.test.ts:
+FAIL full: outcome failed-twice, expected end-condition; step order run:pass > run:fail > diagnose > diagnose > end, expected run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 2 judgement steps, expected 4; alert does not contain "all three tests passed"; alert order alert, expected problem > fix > alert; the first update does not contain the diagnosis's phone_update text; the second update does not contain the plan's phone_update text; round log has 0 update notes (), expected one "sent" note each for problem and fix
+FAIL update-not-sent: outcome failed-twice, expected end-condition; step order run:pass > run:fail > diagnose > diagnose > end, expected run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 2 judgement steps, expected 4; alert does not contain "all three tests passed"; round log has 0 update notes (), expected one "not sent" note each for problem and fix
+FAIL no-fix: outcome failed-twice, expected no-fix; step order run:fail > diagnose > diagnose > end, expected run:fail > diagnose > end; 2 judgement steps, expected 1; alert does not contain "could not find a fix"
+PASS failed-twice
+PASS stop-command
+summary: /tmp/e2e-driver-practice-test-zhovdM/summary.md
+
+43 |     });
+44 |     output = (await new Response(p.stdout).text()) + (await new Response(p.stderr).text());
+45 |     exit = await p.exited;
+46 |     if (exit !== 0) console.log(output);
+47 |     if (existsSync(join(OUT, "results.json"))) results = JSON.parse(readFileSync(join(OUT, "results.json"), "utf8")).scenarios;
+48 |     expect(exit).toBe(0);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:48:18)
+(fail) driver practice script > runs the five scenarios to their expected outcomes and files the evidence [10871.96ms]
+49 |     expect(results.map((r) => r.name)).toEqual(["full", "update-not-sent", "no-fix", "failed-twice", "stop-command"]);
+50 |   }, 180_000);
+51 | 
+52 |   it("ends each scenario the planned way with the planned order of steps", () => {
+53 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+54 |     expect(by["full"].outcomeKind).toBe("end-condition");
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: "end-condition"
+Received: "failed-twice"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:54:36)
+(fail) driver practice script > ends each scenario the planned way with the planned order of steps [0.38ms]
+66 |   });
+67 | 
+68 |   it("sends exactly one alert in each scenario, to the alerts file", () => {
+69 |     for (const r of results) expect(r.alerts.length).toBe(1);
+70 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+71 |     expect(by["full"].alerts[0]).toContain("all three tests passed");
+                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "all three tests passed"
+Received: "2026-11-14T16:12:39.630Z\tOne step failed to finish twice in a row (working out what went wrong). I stopped rather than try a third time. Last note: no result: diagnosis.json is not valid. Do you want me to try again?"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:71:34)
+(fail) driver practice script > sends exactly one alert in each scenario, to the alerts file [0.24ms]
+74 |     expect(by["stop-command"].alerts[0]).toContain("stopped the loop as you asked");
+75 |   });
+76 | 
+77 |   it("sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log", () => {
+78 |     const full = results.find((r) => r.name === "full")!;
+79 |     expect(full.alertOrder).toEqual(["problem", "fix", "alert"]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -1,4 +1,2 @@
+  [
+-   "problem",
+-   "fix",
+    "alert",
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:79:29)
+(fail) driver practice script > sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log [0.32ms]
+89 | 
+90 |   it("notes both updates as not sent when the sender fails, and the loop still carries on to its end", () => {
+91 |     const r = results.find((x) => x.name === "update-not-sent")!;
+92 |     expect(r.updates).toEqual([]);
+93 |     expect(r.alertOrder).toEqual(["alert"]);
+94 |     expect(r.updateNotes.filter((l) => l.startsWith("- Phone update (problem): not sent: ")).length).toBe(1);
+                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:94:102)
+(fail) driver practice script > notes both updates as not sent when the sender fails, and the loop still carries on to its end [0.19ms]
+ 98 |     expect(r.alerts[0]).toContain("all three tests passed");
+ 99 |   });
+100 | 
+101 |   it("started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789", () => {
+102 |     for (const r of results) {
+103 |       expect(r.ok).toBe(true);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:103:20)
+(fail) driver practice script > started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789 [0.24ms]
+
+ 101 pass
+ 6 fail
+ 530 expect() calls
+Ran 107 tests across 2 files. [10.91s]
+EXIT_STATUS=1
+=== R command: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [197.00ms]
+EXIT_STATUS=0
+=== TC command: bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+=== DIFF 2a: git diff --stat c4869e2c HEAD
+ .harness/evidence/M63zzzzzn-T1-verifier.log    |  16 ++
+ .harness/evidence/M63zzzzzn-T1-worker.log      |  11 ++
+ .harness/evidence/M63zzzzzn-T2-verifier.log    |  18 +++
+ .harness/evidence/M63zzzzzn-T2-worker.log      |  11 ++
+ .harness/milestones.md                         |   4 +-
+ .harness/state.json                            |   4 +-
+ .harness/tasks/M63zzzzzn-T1.md                 |  49 ++++++
+ .harness/tasks/M63zzzzzn-T2.md                 |  47 ++++++
+ .harness/tasks/_M63zzzzzn-rules.txt            |  21 +++
+ server/scripts/e2e-driver-code-changed.test.ts | 141 +++++++++++++++++
+ server/scripts/e2e-driver-core.ts              |  18 ++-
+ server/scripts/e2e-driver-queue-retry.test.ts  | 197 ++++++++++++++++++++++++
+ server/scripts/e2e-driver.ts                   | 201 ++++++++++++++++++-------
+ 13 files changed, 679 insertions(+), 59 deletions(-)
+=== DIFF 2b: git diff c4869e2c HEAD --name-only
+.harness/evidence/M63zzzzzn-T1-verifier.log
+.harness/evidence/M63zzzzzn-T1-worker.log
+.harness/evidence/M63zzzzzn-T2-verifier.log
+.harness/evidence/M63zzzzzn-T2-worker.log
+.harness/milestones.md
+.harness/state.json
+.harness/tasks/M63zzzzzn-T1.md
+.harness/tasks/M63zzzzzn-T2.md
+.harness/tasks/_M63zzzzzn-rules.txt
+server/scripts/e2e-driver-code-changed.test.ts
+server/scripts/e2e-driver-core.ts
+server/scripts/e2e-driver-queue-retry.test.ts
+server/scripts/e2e-driver.ts
+=== DIFF 3: modified test files (diff-filter=M) c4869e2c..HEAD
+=== DIFF 3b: removed/changed lines containing expect in existing test files
++import { afterEach, beforeEach, describe, expect, it } from "bun:test";
++    expect(out.kind).toBe("code-changed");
++    expect(out.feature).toBe("a");
++    expect(out.round).toBe(1);
++    expect(out.resumeFrom).toBe("r1");
++    expect(h.calls).toEqual(["run:a", "diagnose:r1"]);
++    expect(h.alerts).toEqual([]);
++    expect(h.ends).toEqual([]);
++    expect(out.kind).toBe("code-changed");
++    expect(out.feature).toBe("a");
++    expect(out.resumeFrom).toBeUndefined();
++    expect(h.calls).toEqual([]);
++    expect(h.alerts).toEqual([]);
++      expect(out.kind).toBe("end-condition");
++      expect(h.alerts.length).toBe(1);
++      expect(h.ends.length).toBe(1);
++    expect(alertText("code-changed", {}).length).toBeGreaterThan(0);
++    expect(h.calls[0]).toBe("run:b:resume-from:r1");
++    expect(h.calls[1]).toBe("run:a");
++    expect(runStartFromArgs(parseArgs(["--feature", "b", "--resume-from", "r1"]).values)).toEqual({ at: "run", feature: "b", resumeFrom: "r1" });
++    expect(runStartFromArgs(parseArgs(["--feature", "b"]).values)).toEqual({ at: "run", feature: "b" });
++    expect(runStartFromArgs(parseArgs([]).values)).toBeUndefined();
++    expect(() => runStartFromArgs(parseArgs(["--resume-from", "r1"]).values)).toThrow(/--resume-from/);
++    expect(args).toEqual(["--state-dir", "s", "--no-real-url", "--max-rounds", "7", "--feature", "b", "--round", "3", "--resume-from", "r4"]);
++    expect(freshCopyArgs(["--feature", "x", "--resume-from", "r9"], { feature: "b", round: 0 })).toEqual(["--feature", "b", "--round", "0"]);
++    expect(driverCodeFingerprint(entry, root)).toBe(before);
++    expect(driverCodeFingerprint(entry, root)).toBe(before);
++    expect(driverCodeFingerprint(entry, root)).not.toBe(before);
++    expect(driverCodeFingerprint(entry, root)).not.toBe(before);
++import { afterEach, beforeEach, describe, expect, it } from "bun:test";
++    expect(r.finished).toBe(true);
++    expect(logLines.filter((l) => l.startsWith("queue holders in"))).toEqual([`queue holders in ${jobsDir}: none`]);
++    expect(logLines.filter((l) => l.startsWith("queue holders in"))).toEqual([`queue holders in ${jobsDir}: alpha (job j1, interrupted), beta (job j2, stopped)`]);
++    expect(logLines).toContain("moved aside leftover queue holder: alpha (job j1, interrupted)");
++    expect(logLines.filter((l) => l.startsWith("queue holders in"))).toEqual([]);
++    expect(r.finished).toBe(false);
++    expect(r.reason).toBe(`the driver's test jobs folder ${jobsDir} is not the test server's jobs folder ${testServerPaths(home).jobs}`);
++    expect(r.codeCommit).toMatch(/^[0-9a-f]{40}$/);
++    expect(() => calls()).toThrow();
++    expect(r.finished).toBe(true);
++    expect(r.finished).toBe(true);
++    expect(r.result).toBe("pass");
++    expect(calls()).toEqual(RETRY);
++    expect(moveArgs()).toEqual(["move-aside --project other"]);
++    expect(logLines).toContain("queue still held by other (job j9) after clean-up; moving it aside and running once more");
++    expect(dirs.length).toBe(2);
++    expect(dirs[0]).not.toBe(dirs[1]);
++    expect(r.runId).toBe(dirs[1].split("/").pop()!);
++    expect(r.finished).toBe(true);
++    expect(calls()).toEqual(RETRY);
++    expect(r.finished).toBe(true);
++    expect(r.result).toBe("fail");
++    expect(calls().filter((c) => c === "runner").length).toBe(2);
++    expect(r.finished).toBe(true);
++    expect(r.result).toBe("fail");
++    expect(calls()).toEqual(["status", "start", "runner"]);
++    expect(r.finished).toBe(true);
++    expect(r.result).toBe("fail");
++    expect(calls()).toEqual(["runner"]);
+(grep exit 0; 1 means no matching changed lines)
+=== DIFF 4: prompt/schema matches in name-only list
+(grep exit 1; 1 means no matches)

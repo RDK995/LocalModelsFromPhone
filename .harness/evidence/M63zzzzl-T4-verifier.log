@@ -1,0 +1,10 @@
+Commit: d35136893c2a3a1ca7612c724fe5a7b4e6f04ffd
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsCheckOnlyTask.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 21 expect() calls
+Ran 3 tests across 1 file. [13.41s]
+--- EXIT: 0

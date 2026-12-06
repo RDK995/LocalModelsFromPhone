@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/featureCallLimit.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'FEATURE_NUM_PREDICT' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/jobs.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [132.00ms]

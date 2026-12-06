@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzq",
+  "phone_update": "While the model writes its first test, which is meant to fail, the quick check after each change will stop asking it to fix the missing new file that the next step writes, or test words the server adds by itself. Instead it will say what the server will take care of. This should stop the model from deleting the useful parts of a good test, which is what stopped the word-count run this time.",
+  "resume_ok": false,
+  "resume_reason": "no checkpoint for this run",
+  "fault_stage": "task"
+}

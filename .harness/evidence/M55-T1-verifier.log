@@ -1,0 +1,13 @@
+COMMIT: c234424f5eb86d4794bc4a7764ec2d11b8d406c4
+COMMAND: cd server && bun test src/jobs/featurePlan.test.ts src/http/featurePlan.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts
+bun test v1.4.0 (1381054db)
+
+ 51 pass
+ 0 fail
+ 437 expect() calls
+Ran 51 tests across 8 files. [5.19s]
+EXIT STATUS: 0
+
+=== tsc --noEmit -p . (cd server) ===
+EXIT STATUS: 0 (from separate run)
+(empty output = clean)

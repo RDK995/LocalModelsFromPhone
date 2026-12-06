@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t1-091050",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-11T08-48-27-072Z-zuagv3",
+  "job_id": "49a94db8-8bbe-497b-94d6-9a72c076b526",
+  "task": 1,
+  "attempt": 2,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-11T09:10:50.154Z",
+    "detail": "task 2: src/App.test.tsx fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/App.test.tsx",
+    "sha256": "2c850b5f2b01645b3c987da0f40f3118944a7f99d16eaf98d0e458a7f77b5013",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/App.test.tsx",
+      "sha256": "2c850b5f2b01645b3c987da0f40f3118944a7f99d16eaf98d0e458a7f77b5013"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T08-48-27-072Z-zuagv3/diagnosis.md",
+    "quote": "it accepted this (`red_passed` 09:10:50) and the file became protected."
+  }
+}

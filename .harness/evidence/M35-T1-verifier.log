@@ -1,0 +1,102 @@
+=== M35-T1 Verification ===
+Verification Date: 2026-10-08
+Commit at verification: 50e33b7
+
+=== TEST 1: bash -n syntax check ===
+Command: bash -n .harness/evidence/M35-timing-study/run-study.sh
+Exit Status: 0
+Result: PASS
+
+=== TEST 2: Driver PID is alive ===
+Command: ps -p $(cat .harness/evidence/M35-timing-study/driver.pid)
+PID: 46758
+Output:
+PID TTY           TIME CMD
+46758 ??         0:00.01 bash .harness/evidence/M35-timing-study/run-study.sh
+Exit Status: 0
+Result: PASS
+
+=== TEST 3: driver.log shows preflight and first pull start ===
+Command: tail -4 .harness/evidence/M35-timing-study/driver.log
+Output:
+2026-10-08T05:56:21Z START driver
+2026-10-08T05:56:21Z preflight written to preflight.txt
+2026-10-08T05:56:21Z resident at preflight: qwen3.5:35b-a3b ctx 262144
+2026-10-08T05:56:21Z pull start qwen3.6:35b-a3b
+Result: PASS
+
+=== Files Changed (outside .harness/) ===
+Result: NONE (only .harness/evidence/M35-timing-study/* changed)
+
+=== Driver process count ===
+Command: pgrep -fl run-study
+Output: 46758 bash .harness/evidence/M35-timing-study/run-study.sh
+Result: Only one driver process running (PASS)
+
+=== Script Implementation Verification ===
+The run-study.sh script at /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M35-timing-study/run-study.sh was verified to implement the following required steps:
+
+Step 1 (Preflight, lines 20-31):
+- ollama --version ✓ (line 22)
+- ollama list ✓ (line 23)
+- /api/ps ✓ (line 24)
+- /v1/state with token ✓ (line 25, via state() function at line 13)
+- Output to preflight.txt ✓ (lines 20-26)
+- Extracts resident model name and context ✓ (lines 28-31)
+- Logged with UTC timestamp ✓ (line 11 defines ts() function)
+
+Step 2 (Pull new tags, lines 33-50):
+- NEW1="qwen3.6:35b-a3b" (line 15)
+- NEW2="qwen3-coder-next:latest" (line 16)
+- Pulls exactly these two tags only ✓ (line 35: for TAG in $NEW1 $NEW2)
+- Output to pull-<safe-tag>.log ✓ (line 38)
+- Appends exit status ✓ (line 40)
+- Retries failed pulls once ✓ (lines 41-46)
+- Logs every step with UTC timestamp ✓ (lines 37, 42, 47, 50)
+
+Step 3 (Candidates loop, lines 52-91):
+- Candidate order correct ✓ (line 17: CANDS="qwen3-coder:30b qwen3.6:27b qwen3.8:27b qwen3.5:35b-a3b $NEW1 $NEW2")
+  Order: qwen3-coder:30b, qwen3.6:27b, qwen3.8:27b, qwen3.5:35b-a3b, qwen3.6:35b-a3b, qwen3-coder-next:latest
+- Uses plain for loop, no while/until ✓ (line 53)
+
+Step 3a (Idle gate, lines 62-76):
+- Checks /v1/state for "operation":{"kind":"idle"} ✓ (line 66)
+- Checks "generation":null ✓ (line 66)
+- Re-checks every 60 seconds ✓ (line 70)
+- For loop with up to 30 checks ✓ (line 64: for I in $(seq 1 30))
+- Records "skipped: owner busy" if busy ✓ (lines 72-75)
+
+Step 3b (Run M34 command, lines 77-84):
+- With --out-dir .harness/evidence/M35-timing-study/<safe-tag>/ ✓ (line 79)
+- With --measure 1,2,3,4,5 ✓ (line 79)
+- Bounded to 90 minutes (5400 seconds) ✓ (line 79: perl -e 'alarm shift; exec @ARGV' 5400)
+- Uses bash -c to wrap command ✓ (line 79)
+- Outputs to <safe-tag>/run.log ✓ (line 79 redirects to > "$EV/$S/run.log" 2>&1)
+- Records exit status and cut_short flag ✓ (lines 80-84)
+
+Step 3c (If cut short, ollama stop, lines 85-90):
+- Checks if cut short (exit 142 or 14) ✓ (line 82)
+- Runs ollama stop if cut short ✓ (line 87)
+- Records it ✓ (line 89)
+
+Step 4 (Postflight, lines 93-107):
+- /api/ps ✓ (line 95)
+- /v1/state ✓ (line 96)
+- Output to postflight.txt ✓ (line 97)
+- Reloads resident model if not loaded ✓ (lines 99-107)
+- With same context length ✓ (line 102: num_ctx:${RES_CTX:-262144})
+- Records /api/ps after reload ✓ (line 103)
+- Logs all steps ✓ (lines 98, 101, 105)
+
+Step 5 (DONE line, line 110):
+- Writes "DONE $(ts)" with timestamp ✓ (line 110)
+
+=== Tags Verification ===
+tags.txt confirms:
+- qwen3.6:35b-a3b (default, 23GB-24GB, digest 8a43277aac50)
+- qwen3-coder-next:latest (default, 52GB, digest ca06e9e4087c)
+- Both are default tags (not MLX or larger quants)
+- URLs checked: https://ollama.com/library/qwen3.6/tags and https://ollama.com/library/qwen3-coder-next/tags
+- Reasoning documented in tags.txt
+
+=== All Tests Pass ===

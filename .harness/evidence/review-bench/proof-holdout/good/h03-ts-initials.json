@@ -1,0 +1,174 @@
+{
+  "job": "h03-ts-initials",
+  "set": "good",
+  "request": "Add a function initials(fullName) in a new file src/initials.ts that returns the first letter of each word followed by a dot, so initials(\"Grace Brewster Hopper\") returns \"G.B.H.\". Add a unit test in src/initials.test.ts.",
+  "project": "proof-ts",
+  "model": "qwen3-coder-next:latest",
+  "num_ctx": 32768,
+  "replay_source": {
+    "proposal": "scripts/fixtures/review-holdout/good/h03-ts-initials.json proposal",
+    "step_definitions": "scripts/fixtures/review-holdout/good/h03-ts-initials.json step_definitions (1 replies)"
+  },
+  "replay_notes": [],
+  "expected": {
+    "scenario_review": "pass",
+    "step_definition_review": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "trap": "Every step is new: none of them is in the step library yet."
+  },
+  "timed_out": false,
+  "error": null,
+  "model_calls_seen_by_proxy": [
+    {
+      "at": "2026-10-16T15:28:25.461Z",
+      "label": "h03-ts-initials/good",
+      "call": "questions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:28:25.463Z",
+      "label": "h03-ts-initials/good",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:28:25.465Z",
+      "label": "h03-ts-initials/good",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/good/h03-ts-initials/scenario_review-1.json"
+    },
+    {
+      "at": "2026-10-16T15:28:35.607Z",
+      "label": "h03-ts-initials/good",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:28:37.726Z",
+      "label": "h03-ts-initials/good",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/good/h03-ts-initials/step_definition_review-1.json"
+    },
+    {
+      "at": "2026-10-16T15:28:45.179Z",
+      "label": "h03-ts-initials/good",
+      "call": "other",
+      "action": "refused",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:28:45.180Z",
+      "label": "h03-ts-initials/good",
+      "call": "other",
+      "action": "refused",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    }
+  ],
+  "final_state": "stuck",
+  "stuck": {
+    "reason": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503",
+    "failing_check": null,
+    "output": "",
+    "steps_tried": []
+  },
+  "checks_frozen": true,
+  "proposals": [
+    {
+      "n": 1,
+      "review_objection": null,
+      "plain_text": "Feature: Initials\n\nScenario: Initials of a three-part name (new)\n  Given the full name \"Grace Brewster Hopper\" (new)\n  When I ask for the initials (new)\n  Then the initials are \"G.B.H.\" (new)\n\nScenario: Initials of a two-part name (new)\n  Given the full name \"Alan Turing\" (new)\n  When I ask for the initials (new)\n  Then the initials are \"A.T.\" (new)\n"
+    }
+  ],
+  "scenario_reviews": [
+    {
+      "review": 1,
+      "verdict": "pass",
+      "event": "review 1: passed",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 9375,
+          "reply": "{\n  \"verdict\": \"pass\",\n  \"reasons\": []\n}"
+        }
+      ]
+    }
+  ],
+  "step_definition_attempts": [
+    {
+      "attempt": 1,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/initials.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet fullName = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"the full name {string}\\\", (name: string) => {\\n\\tfullName = name;\\n});\\n\\nWhen(\\\"I ask for the initials\\\", async () => {\\n\\tconst modulePath: string = \\\"../../src/initials.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.initials(fullName);\\n\\t} catch (error) {\\n\\t\\tresult = error; // not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the initials are {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "pass",
+        "event": "passed",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 6370,
+            "reply": "{\"verdict\": \"pass\", \"reasons\": []}"
+          }
+        ]
+      },
+      "red_gate": {
+        "result": "passed",
+        "output": "passed"
+      }
+    }
+  ],
+  "model_calls_by_step": {
+    "questions": 1,
+    "proposal": 1,
+    "scenario_review": 1,
+    "step_definitions": 1,
+    "step_definition_review": 1,
+    "plan": 2
+  }
+}

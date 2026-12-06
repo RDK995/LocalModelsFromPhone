@@ -1,0 +1,27 @@
+M51n-T1 verifier log
+date: Tue 13 Oct 2026 22:16:03 BST
+commit: 3a48e8767833d0d4a6f7d04d90b43137126d2690 (HEAD; work is uncommitted)
+
+== 1. focused: cd server && bun test src/http/jobsScenarioLabels.test.ts src/jobs/scenarios.test.ts src/http/jobsProposals.test.ts src/http/jobsProposalRules.test.ts && bun run typecheck
+ 67 pass
+ 0 fail
+ 235 expect() calls
+Ran 67 tests across 4 files. [4.52s]
+$ tsc --noEmit
+exit status: 0
+
+== 2. full: cd server && bun test && bun run typecheck
+ 1103 pass
+ 0 fail
+ 9439 expect() calls
+Ran 1103 tests across 97 files. [578.90s]
+$ tsc --noEmit
+exit status: 0
+
+== 3. named M51n-AC1 tests incl. setup: bun test --test-name-pattern 'M51n-AC1|setup: a ready' src/http/jobsScenarioLabels.test.ts src/jobs/scenarios.test.ts
+ 11 pass
+ 0 fail
+Ran 11 tests across 2 files. [1.97s]
+exit status: 0
+
+== note: the same named run WITHOUT the setup test gave 6 pass, 4 fail, 2 errors (setup never created project 'demo'); not a code failure.

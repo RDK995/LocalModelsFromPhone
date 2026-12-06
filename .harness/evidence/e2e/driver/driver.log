@@ -1,0 +1,301 @@
+2026-11-07T12:15:51.878Z caffeinate pid 20182
+2026-11-07T12:15:52.693Z step build attempt 1: not finished: build session exited with status 1
+2026-11-07T12:15:52.693Z build attempt 1 did not finish: build session exited with status 1
+2026-11-07T12:15:53.589Z step build attempt 2: not finished: build session exited with status 1
+2026-11-07T12:15:53.589Z build attempt 2 did not finish: build session exited with status 1
+2026-11-07T12:15:53.883Z alert sent via ntfy: HTTP 200, id jNKfTuAOJqJm
+2026-11-07T12:15:53.889Z loop ended: failed-twice: build did not finish twice in a row: build session exited with status 1
+2026-11-07T13:47:05.223Z caffeinate pid 40474
+2026-11-07T13:49:45.599Z step build attempt 1: finished
+2026-11-07T14:02:06.371Z step build attempt 1: finished
+2026-11-07T14:14:04.656Z step review attempt 1: finished
+2026-11-07T14:14:05.241Z step restart attempt 1: finished
+2026-11-07T14:36:48.475Z step run attempt 1: finished
+2026-11-07T14:37:53.469Z update sent via ntfy: HTTP 200, id Z6PICml6jz2U
+2026-11-07T14:40:54.247Z update sent via ntfy: HTTP 200, id VDMNdK71OsDf
+2026-11-07T15:27:36.049Z step run attempt 1: finished
+2026-11-07T15:28:20.926Z update sent via ntfy: HTTP 200, id bq3A6gHvwVlN
+2026-11-07T15:29:14.591Z alert sent via ntfy: HTTP 200, id dC69Zj33gYyy
+2026-11-07T15:29:14.592Z loop ended: fix-needs-test-change: The fix would let the test runner say yes when a job asks to install a package. But two existing runner tests check that the runner never uses the 'allow package' step: it is on their list of steps the runner must never take, and missing from their list of steps it may take. Making this fix means changing what those tests check, which the loop's rules say must go back to the owner instead of being done automatically.
+2026-11-07T17:18:46.704Z caffeinate pid 58514
+2026-11-07T17:20:31.959Z stop requested; ending the current step
+2026-11-07T17:20:32.346Z step build attempt 1: not finished: build session exited with status 143
+2026-11-07T17:20:32.621Z alert sent via ntfy: HTTP 200, id 1ocZw1mCqlR5
+2026-11-07T17:20:32.624Z loop ended: stop-requested: stop requested
+2026-11-07T17:54:19.352Z caffeinate pid 65387
+2026-11-07T18:00:52.163Z step build attempt 1: finished
+2026-11-07T18:03:47.329Z step review attempt 1: finished
+2026-11-07T18:03:47.917Z step restart attempt 1: finished
+2026-11-07T18:42:49.483Z step run attempt 1: finished
+2026-11-07T18:44:23.872Z update sent via ntfy: HTTP 200, id O6ScK4tqBIX8
+2026-11-07T18:44:24.001Z alert sent via ntfy: HTTP 200, id 6a3cbZ8H1KrB
+2026-11-07T18:44:24.002Z loop ended: round-limit: round limit 5 reached
+2026-11-07T19:36:53.774Z caffeinate pid 75646
+2026-11-07T20:07:08.059Z step run attempt 1: finished
+2026-11-07T20:09:31.332Z update sent via ntfy: HTTP 200, id ZFCArr2T2CKq
+2026-11-07T20:09:55.675Z alert sent via ntfy: HTTP 200, id eKa1n9OfidvA
+2026-11-07T20:09:55.678Z loop ended: fix-needs-test-change: The fix changes what an existing check already tests. Today, when the model writes a step with a slash in it, the code treats that step as matching anything, and one existing test checks exactly that (a step written as 'a/b' must count as matching an unrelated line). The agreed fix is to stop treating those steps as matching anything, so that test's expected result would have to change, which needs the owner's OK first. Nothing else was changed.
+2026-11-07T20:26:59.865Z caffeinate pid 83066
+2026-11-07T20:41:05.618Z step build attempt 1: finished
+2026-11-07T20:44:10.813Z step review attempt 1: finished
+2026-11-07T20:44:11.406Z step restart attempt 1: finished
+2026-11-07T20:44:34.020Z stop requested; ending the current step
+2026-11-07T20:44:34.023Z step run attempt 1: not finished: the runner exited with status SIGTERM
+2026-11-07T20:44:34.547Z alert sent via ntfy: HTTP 200, id vcKDZlycN7oC
+2026-11-07T20:44:34.547Z loop ended: stop-requested: stop requested
+2026-11-07T20:44:46.896Z caffeinate pid 89272
+2026-11-07T21:02:47.735Z step run attempt 1: finished
+2026-11-07T21:03:57.681Z update sent via ntfy: HTTP 200, id jIYMvCt3B0Ja
+2026-11-07T21:06:25.471Z update sent via ntfy: HTTP 200, id mvW95HmIN24D
+2026-11-07T21:37:21.510Z step run attempt 1: finished
+2026-11-07T21:38:23.990Z update sent via ntfy: HTTP 200, id 9Gh1Y9YCOLmy
+2026-11-07T21:39:54.257Z update sent via ntfy: HTTP 200, id ch8CljUwoBKb
+2026-11-07T22:10:32.891Z step run attempt 1: finished
+2026-11-07T22:11:49.227Z update sent via ntfy: HTTP 200, id AlGiey88Y6sX
+2026-11-07T22:13:55.569Z update sent via ntfy: HTTP 200, id 0TOzy1xasqwl
+2026-11-07T22:31:32.194Z stop requested; ending the current step
+2026-11-07T22:31:32.199Z step run attempt 1: not finished: the runner exited with status SIGTERM
+2026-11-07T22:31:32.448Z alert sent via ntfy: HTTP 200, id ByiGRcJaat6H
+2026-11-07T22:31:32.449Z loop ended: stop-requested: stop requested
+2026-11-08T00:02:22.721Z caffeinate pid 61794
+2026-11-08T00:26:18.285Z step run attempt 1: finished
+2026-11-08T00:27:42.863Z update sent via ntfy: HTTP 200, id GKIF0KG3IkEh
+2026-11-08T00:30:09.313Z update sent via ntfy: HTTP 200, id j4FTZkByJK2X
+2026-11-08T01:25:32.205Z step run attempt 1: finished
+2026-11-08T01:27:27.072Z update sent via ntfy: HTTP 200, id aq35vXf4PPZc
+2026-11-08T01:30:31.131Z update sent via ntfy: HTTP 200, id G0SfH6ucu2dL
+2026-11-08T02:35:27.652Z step run attempt 1: finished
+2026-11-08T02:36:46.376Z update sent via ntfy: HTTP 200, id 5oSyIIzloUGg
+2026-11-08T02:39:08.906Z update sent via ntfy: HTTP 200, id 8FBbvKJ9ItyS
+2026-11-08T04:12:01.549Z step run attempt 1: finished
+2026-11-08T04:13:38.606Z update sent via ntfy: HTTP 200, id mDrtI4wrVRLv
+2026-11-08T04:15:58.840Z update sent via ntfy: HTTP 200, id BDDVU7rwiWTj
+2026-11-08T05:12:17.694Z step run attempt 1: finished
+2026-11-08T05:13:44.538Z update sent via ntfy: HTTP 200, id liTajVSXrpY4
+2026-11-08T05:16:16.691Z update sent via ntfy: HTTP 200, id 6fDTQ6UhBbIv
+2026-11-08T06:16:32.066Z step run attempt 1: finished
+2026-11-08T06:18:22.087Z update sent via ntfy: HTTP 200, id vCocjhKO6Bdk
+2026-11-08T06:18:22.200Z alert sent via ntfy: HTTP 200, id FItSEUX5E3Ga
+2026-11-08T06:18:22.203Z loop ended: round-limit: round limit 5 reached
+2026-11-08T07:38:26.321Z caffeinate pid 19026
+2026-11-08T07:50:08.055Z step run attempt 1: finished
+2026-11-08T07:51:22.288Z update sent via ntfy: HTTP 200, id GBJzD0GZd9P2
+2026-11-08T07:53:06.601Z update sent via ntfy: HTTP 200, id HDcmdFiCw7q3
+2026-11-08T08:19:55.231Z step run attempt 1: finished
+2026-11-08T08:21:17.877Z update sent via ntfy: HTTP 200, id TzdeDzQZgpJS
+2026-11-08T08:24:19.371Z update sent via ntfy: HTTP 200, id qcfP7AGHnzTh
+2026-11-08T09:30:37.567Z step run attempt 1: finished
+2026-11-08T09:31:43.844Z update sent via ntfy: HTTP 200, id HNfLUGr3BtXr
+2026-11-08T09:31:43.930Z alert sent via ntfy: HTTP 200, id mfQi0mL7GKG2
+2026-11-08T09:31:43.932Z loop ended: round-limit: round limit 5 reached
+2026-11-08T19:58:39.958Z caffeinate pid 4367
+2026-11-08T19:58:40.435Z step run attempt 1: finished
+2026-11-08T19:59:30.469Z update sent via ntfy: HTTP 200, id GgOvGwG8cBHT
+2026-11-08T20:01:46.957Z update sent via ntfy: HTTP 200, id kklCDsorLP3k
+2026-11-08T20:18:30.345Z alert sent via ntfy: HTTP 200, id f5aSJyqXi8Zv
+2026-11-08T20:18:30.347Z loop ended: milestone-blocked: milestone M63zzw is blocked
+2026-11-08T22:23:29.296Z caffeinate pid 21590
+2026-11-08T22:43:58.966Z step run attempt 1: finished
+2026-11-08T22:45:01.208Z update sent via ntfy: HTTP 200, id 5JSDDN59U0md
+2026-11-08T22:46:51.703Z update sent via ntfy: HTTP 200, id uj7YhcW2dGOY
+2026-11-08T23:14:32.678Z step run attempt 1: finished
+2026-11-08T23:15:39.754Z update sent via ntfy: HTTP 200, id goVs8I1hqLi9
+2026-11-08T23:17:59.940Z update sent via ntfy: HTTP 200, id 78tcgy0bZecf
+2026-11-09T00:02:16.376Z step run attempt 1: finished
+2026-11-09T00:02:58.651Z update sent via ntfy: HTTP 200, id MA78CKZ8dr6A
+2026-11-09T00:04:24.794Z update sent via ntfy: HTTP 200, id MygGClkKeFpz
+2026-11-09T00:30:32.230Z step run attempt 1: finished
+2026-11-09T00:32:00.829Z update sent via ntfy: HTTP 200, id zbj94YbYI8CZ
+2026-11-09T00:36:08.933Z update sent via ntfy: HTTP 200, id 4XSiDyOjenvY
+2026-11-09T01:25:36.212Z step run attempt 1: finished
+2026-11-09T01:27:04.232Z update sent via ntfy: HTTP 200, id 0Ra5ife5GL0V
+2026-11-09T01:27:04.331Z alert sent via ntfy: HTTP 200, id qosQLmv8tzbO
+2026-11-09T01:27:04.333Z loop ended: round-limit: round limit 5 reached
+2026-11-09T01:27:31.637Z caffeinate pid 41922
+2026-11-09T01:48:40.553Z step run attempt 1: finished
+2026-11-09T01:50:28.291Z update sent via ntfy: HTTP 200, id QbGlfnjsA6fh
+2026-11-09T01:53:23.802Z update sent via ntfy: HTTP 200, id cRodRGZU14rE
+2026-11-09T02:33:53.232Z step run attempt 1: finished
+2026-11-09T02:35:10.019Z update sent via ntfy: HTTP 200, id fbHXuG2W8IAD
+2026-11-09T02:38:16.071Z update sent via ntfy: HTTP 200, id S6eEwHywmhm8
+2026-11-09T03:28:02.303Z step run attempt 1: finished
+2026-11-09T03:29:20.875Z update sent via ntfy: HTTP 200, id m7hp5s354aai
+2026-11-09T03:29:48.814Z alert sent via ntfy: HTTP 200, id yYsbHMW5oBkw
+2026-11-09T03:29:48.816Z loop ended: fix-needs-test-change: The fix would change what an existing test checks. Part one of the fix lets the model read a whole file without saying which lines, but a current test (server/src/http/jobsWorkerActions.test.ts line 168, 'a read without line numbers') checks that exactly such a read is turned down with a 'missing a field' reason. Making the fix means rewriting that test's expectation, which needs the owner's say-so, so no milestone was planned.
+2026-11-09T08:18:06.919Z caffeinate pid 70355
+2026-11-09T08:25:22.023Z step build attempt 1: finished
+2026-11-09T08:25:22.416Z alert sent via ntfy: HTTP 200, id DBS8MZeGNrMg
+2026-11-09T08:25:22.424Z loop ended: milestone-blocked: milestone M63zzze is blocked
+2026-11-09T08:40:00.705Z caffeinate pid 73329
+2026-11-09T08:50:19.601Z step build attempt 1: finished
+2026-11-09T09:18:37.683Z step review attempt 1: finished
+2026-11-09T09:27:36.903Z step review attempt 1: finished
+2026-11-09T09:27:37.522Z step restart attempt 1: finished
+2026-11-09T09:48:51.464Z step run attempt 1: finished
+2026-11-09T09:50:12.624Z update sent via ntfy: HTTP 200, id aWreGx8A90xK
+2026-11-09T09:52:47.530Z update sent via ntfy: HTTP 200, id 06cxtxQ4uu6J
+2026-11-09T10:48:51.702Z step run attempt 1: finished
+2026-11-09T10:50:02.804Z update sent via ntfy: HTTP 200, id 2Lbk2v80bLmf
+2026-11-09T10:50:02.905Z alert sent via ntfy: HTTP 200, id mpHy5kufqv8D
+2026-11-09T10:50:02.908Z loop ended: round-limit: round limit 5 reached
+2026-11-09T10:53:15.983Z caffeinate pid 7939
+2026-11-09T11:17:31.532Z step run attempt 1: finished
+2026-11-09T11:18:52.489Z update sent via ntfy: HTTP 200, id LqcZ36MRSuoi
+2026-11-09T11:21:24.796Z update sent via ntfy: HTTP 200, id 42qKdqg6kFvG
+2026-11-09T11:55:03.857Z step run attempt 1: finished
+2026-11-09T11:56:09.798Z update sent via ntfy: HTTP 200, id 6XrCWJfPFF9G
+2026-11-09T11:56:47.752Z alert sent via ntfy: HTTP 200, id kPdCQGfHRkv8
+2026-11-09T11:56:47.762Z loop ended: fix-needs-test-change: The proposed fix has the server fill in a missing test name and test command itself instead of sending the plan back. An existing test checks the opposite: it sends a plan whose step has no test name and checks that the server turns it down and asks again (server/src/http/jobsPlanRedGreen.test.ts, 'a source task without test_file is re-planned with the reason', which expects the first plan call to be 'invalid' and a second plan request). With the fix, that plan would be accepted on the first try, so what that test checks would have to change. That needs the owner's OK, so the fix is not planned.
+2026-11-09T13:00:14.133Z caffeinate pid 18628
+2026-11-09T13:19:29.943Z step build attempt 1: finished
+2026-11-09T13:25:15.049Z step review attempt 1: finished
+2026-11-09T13:25:15.436Z alert sent via ntfy: HTTP 200, id llRvonozE5gp
+2026-11-09T13:25:15.437Z loop ended: stop-requested: stop requested
+2026-11-09T15:07:36.747Z caffeinate pid 31161
+2026-11-09T15:50:45.237Z step build attempt 1: finished
+2026-11-09T15:57:49.338Z step review attempt 1: finished
+2026-11-09T15:57:49.733Z alert sent via ntfy: HTTP 200, id c4ZcraBBDtAW
+2026-11-09T15:57:49.737Z loop ended: stop-requested: stop requested
+2026-11-09T16:34:46.018Z caffeinate pid 47429
+2026-11-09T17:20:31.831Z step build attempt 1: finished
+2026-11-09T17:28:47.049Z step review attempt 1: finished
+2026-11-09T17:28:47.329Z alert sent via ntfy: HTTP 200, id 3EEikKCSMKMJ
+2026-11-09T17:28:47.331Z loop ended: stop-requested: stop requested
+2026-11-09T17:29:37.719Z caffeinate pid 68651
+2026-11-09T17:50:11.802Z step run attempt 1: finished
+2026-11-09T17:51:52.108Z update sent via ntfy: HTTP 200, id aHRrBzLJmMX1
+2026-11-09T17:55:42.955Z update sent via ntfy: HTTP 200, id waD75SVBECyh
+2026-11-09T18:56:08.844Z step run attempt 1: finished
+2026-11-09T18:57:35.761Z update sent via ntfy: HTTP 200, id f6DDRpM0bmQC
+2026-11-09T19:00:27.873Z update sent via ntfy: HTTP 200, id HQCJImAdMyf9
+2026-11-09T20:00:11.563Z step run attempt 1: finished
+2026-11-09T20:01:29.883Z update sent via ntfy: HTTP 200, id eY1nSbUKXi7w
+2026-11-09T20:04:41.933Z update sent via ntfy: HTTP 200, id 93w5gw4yhJKo
+2026-11-09T21:06:06.917Z step run attempt 1: finished
+2026-11-09T21:07:33.123Z update sent via ntfy: HTTP 200, id kejYWVbScZCc
+2026-11-09T21:10:56.501Z update sent via ntfy: HTTP 200, id C8Z0bofhWrvW
+2026-11-09T22:10:40.048Z step run attempt 1: finished
+2026-11-09T22:12:22.197Z update sent via ntfy: HTTP 200, id dk5wiJIt6u5m
+2026-11-09T22:15:25.843Z update sent via ntfy: HTTP 200, id sThH34SaEpnZ
+2026-11-09T23:39:01.673Z step run attempt 1: finished
+2026-11-09T23:40:56.154Z update sent via ntfy: HTTP 200, id NTnebsoSKmpE
+2026-11-09T23:40:56.259Z alert sent via ntfy: HTTP 200, id Maafq5TUhMVF
+2026-11-09T23:40:56.262Z loop ended: round-limit: round limit 5 reached
+2026-11-09T23:47:20.255Z caffeinate pid 67140
+2026-11-10T00:25:13.580Z step build attempt 1: finished
+2026-11-10T00:35:30.304Z step review attempt 1: finished
+2026-11-10T00:35:30.904Z step restart attempt 1: finished
+2026-11-10T00:58:43.535Z step run attempt 1: finished
+2026-11-10T01:00:22.374Z update sent via ntfy: HTTP 200, id FDm1aeuzpEog
+2026-11-10T01:03:54.784Z update sent via ntfy: HTTP 200, id oM9tCoxDNyFN
+2026-11-10T01:49:23.054Z step run attempt 1: finished
+2026-11-10T01:50:42.960Z update sent via ntfy: HTTP 200, id WrrdHiS2XOdx
+2026-11-10T01:52:58.146Z update sent via ntfy: HTTP 200, id FzP4IeGu06qq
+2026-11-10T02:38:30.411Z step run attempt 1: finished
+2026-11-10T02:39:39.300Z update sent via ntfy: HTTP 200, id qNK2ByZfzrYg
+2026-11-10T02:42:12.779Z update sent via ntfy: HTTP 200, id FBS1AFp8HHN9
+2026-11-10T03:24:56.643Z step run attempt 1: finished
+2026-11-10T03:26:17.449Z update sent via ntfy: HTTP 200, id Qrj1mxilX68r
+2026-11-10T03:29:12.786Z update sent via ntfy: HTTP 200, id JKkCVVtgAZNN
+2026-11-10T04:04:02.810Z step run attempt 1: finished
+2026-11-10T04:05:20.761Z update sent via ntfy: HTTP 200, id BsroGlpDyeKC
+2026-11-10T04:05:20.850Z alert sent via ntfy: HTTP 200, id eRuAyyjmoBTg
+2026-11-10T04:05:20.853Z loop ended: round-limit: round limit 5 reached
+2026-11-10T06:29:46.720Z caffeinate pid 28160
+2026-11-10T06:31:53.241Z stop requested; ending the current step
+2026-11-10T06:31:53.310Z step run attempt 1: not finished: the runner exited with status SIGTERM
+2026-11-10T06:31:53.567Z alert sent via ntfy: HTTP 200, id jxSmR3sVFeAD
+2026-11-10T06:31:53.568Z loop ended: stop-requested: stop requested
+2026-11-10T06:35:53.515Z caffeinate pid 28782
+2026-11-10T06:48:38.892Z step build attempt 1: finished
+2026-11-10T06:57:14.243Z step build attempt 1: finished
+2026-11-10T07:02:53.049Z step review attempt 1: finished
+2026-11-10T07:02:53.649Z step restart attempt 1: finished
+2026-11-10T07:23:43.986Z step run attempt 1: finished
+2026-11-10T07:25:20.135Z update sent via ntfy: HTTP 200, id EG3CzSgPA6pJ
+2026-11-10T07:28:01.671Z update sent via ntfy: HTTP 200, id qZOVvhK5XoEn
+2026-11-10T08:04:57.312Z step run attempt 1: finished
+2026-11-10T08:07:14.396Z update sent via ntfy: HTTP 200, id BzOkN5DTP3Nh
+2026-11-10T08:10:27.181Z update sent via ntfy: HTTP 200, id fLQArVp0tX1Q
+2026-11-10T09:36:44.547Z step run attempt 1: finished
+2026-11-10T09:38:13.118Z update sent via ntfy: HTTP 200, id 9YEwATGw7jRQ
+2026-11-10T09:41:46.594Z update sent via ntfy: HTTP 200, id OZu8hXBUYAwJ
+2026-11-10T10:18:16.173Z step run attempt 1: finished
+2026-11-10T10:19:28.704Z update sent via ntfy: HTTP 200, id LNdXwnppiHEg
+2026-11-10T10:22:01.757Z update sent via ntfy: HTTP 200, id Me7eAqT8k8oK
+2026-11-10T10:42:54.755Z step run attempt 1: finished
+2026-11-10T10:44:17.864Z update sent via ntfy: HTTP 200, id DxHZ9FRl1R2I
+2026-11-10T10:44:17.955Z alert sent via ntfy: HTTP 200, id RR4MySauxYop
+2026-11-10T10:44:17.962Z loop ended: round-limit: round limit 5 reached
+2026-11-10T21:57:37.770Z caffeinate pid 38473
+2026-11-10T22:24:07.833Z step run attempt 1: finished
+2026-11-10T22:25:21.166Z update sent via ntfy: HTTP 200, id OOTilHtAcC3V
+2026-11-10T22:28:41.730Z update sent via ntfy: HTTP 200, id mAayuLd5duUY
+2026-11-10T23:06:46.030Z step run attempt 1: finished
+2026-11-10T23:08:14.428Z update sent via ntfy: HTTP 200, id GpvhBwJuN0zy
+2026-11-10T23:12:30.091Z update sent via ntfy: HTTP 200, id BGT7pnpy2Xqj
+2026-11-11T01:04:14.466Z step run attempt 1: finished
+2026-11-11T01:06:30.366Z update sent via ntfy: HTTP 200, id aMvT9F8IOq93
+2026-11-11T01:10:04.943Z update sent via ntfy: HTTP 200, id 0lixxMkE9la0
+2026-11-11T03:37:54.226Z step run attempt 1: finished
+2026-11-11T03:39:26.897Z update sent via ntfy: HTTP 200, id aUInG7FUf7qr
+2026-11-11T03:40:03.821Z alert sent via ntfy: HTTP 200, id e38xJsNSVaqt
+2026-11-11T03:40:03.822Z loop ended: fix-needs-test-change: The fix needs an existing test changed in what it checks. One part of the fix adds one more name to the fixed list of test words the server knows about, and a test today checks that this list is exactly the ten names it has now. Adding the eleventh name means changing that check, which needs the owner's OK first, so nothing was planned.
+2026-11-11T07:16:54.348Z caffeinate pid 55409
+2026-11-11T07:42:17.030Z step build attempt 1: finished
+2026-11-11T07:47:24.392Z step review attempt 1: finished
+2026-11-11T07:47:24.981Z step restart attempt 1: finished
+2026-11-11T08:03:33.529Z step run attempt 1: finished
+2026-11-11T08:04:56.194Z update sent via ntfy: HTTP 200, id zhkV2SXUVx6q
+2026-11-11T08:04:56.278Z alert sent via ntfy: HTTP 200, id 5R2a2NFsJ6B3
+2026-11-11T08:04:56.280Z loop ended: round-limit: round limit 5 reached
+2026-11-11T08:06:03.566Z caffeinate pid 67852
+2026-11-11T08:25:00.528Z step run attempt 1: finished
+2026-11-11T08:27:09.242Z update sent via ntfy: HTTP 200, id 5lqXOStziyeI
+2026-11-11T08:30:47.714Z update sent via ntfy: HTTP 200, id errzWOfXDdcG
+2026-11-11T09:11:59.422Z step run attempt 1: finished
+2026-11-11T09:14:29.485Z update sent via ntfy: HTTP 200, id JyeWuPHbcdY8
+2026-11-11T09:18:24.525Z update sent via ntfy: HTTP 200, id lXHtwlIzUXEn
+2026-11-11T11:06:28.866Z step run attempt 1: finished
+2026-11-11T11:08:13.842Z update sent via ntfy: HTTP 200, id 9l0nHv8lR07e
+2026-11-11T11:11:33.371Z update sent via ntfy: HTTP 200, id h56WBDgySocj
+2026-11-11T12:24:46.066Z step run attempt 1: finished
+2026-11-11T12:26:35.184Z update sent via ntfy: HTTP 200, id SHEc1nHJEluc
+2026-11-11T12:26:35.303Z alert sent via ntfy: HTTP 200, id FMwOdesIk7w0
+2026-11-11T12:26:35.305Z loop ended: round-limit: round limit 5 reached
+2026-11-11T15:57:57.052Z caffeinate pid 47860
+2026-11-11T16:37:32.912Z step build attempt 1: finished
+2026-11-11T16:45:51.314Z step review attempt 1: finished
+2026-11-11T16:45:51.904Z step restart attempt 1: finished
+2026-11-11T17:12:45.315Z step run attempt 1: finished
+2026-11-11T17:14:28.457Z update sent via ntfy: HTTP 200, id 4JK6bH87Qi7c
+2026-11-11T17:17:45.578Z update sent via ntfy: HTTP 200, id iPPQJmx5vOzO
+2026-11-11T17:59:35.002Z alert sent via ntfy: HTTP 200, id EvaIjNY663R6
+2026-11-11T17:59:35.004Z loop ended: milestone-blocked: milestone M63zzzzl is blocked
+2026-11-11T18:47:54.714Z caffeinate pid 98267
+2026-11-11T19:07:04.260Z step build attempt 1: finished
+2026-11-11T19:07:04.845Z step restart attempt 1: finished
+2026-11-14T13:11:07.200Z caffeinate pid 75542
+2026-11-14T14:19:24.864Z step run attempt 1: finished
+2026-11-14T14:22:03.333Z update sent via ntfy: HTTP 200, id y8zL2EBCiXur
+2026-11-14T14:25:31.807Z update sent via ntfy: HTTP 200, id V977V1WrVXHN
+2026-11-14T14:42:14.400Z alert sent via ntfy: HTTP 200, id S1LZ3wj3EeEK
+2026-11-14T14:42:14.401Z loop ended: milestone-blocked: milestone M63zzzzzl is blocked
+2026-11-20T20:31:08.789Z caffeinate pid 97689
+2026-11-20T20:31:19.988Z queue holders in /Users/ryankenny/.phone-models-test/jobs: none
+2026-11-20T21:23:20.425Z step run attempt 1: finished
+2026-11-20T21:23:29.014Z queue holders in /Users/ryankenny/.phone-models-test/jobs: none
+2026-11-20T22:49:52.297Z step run attempt 1: finished
+2026-11-20T22:50:04.315Z queue holders in /Users/ryankenny/.phone-models-test/jobs: none
+2026-11-20T23:38:13.643Z step run attempt 1: finished
+2026-11-20T23:39:39.029Z update sent via ntfy: HTTP 200, id G92mlmHGJ1V6
+2026-11-20T23:42:16.740Z update sent via ntfy: HTTP 200, id n5HnHka2qAB2
+2026-11-20T23:55:14.974Z queue holders in /Users/ryankenny/.phone-models-test/jobs: none
+2026-11-21T00:45:08.269Z step run attempt 1: finished
+2026-11-21T00:47:56.546Z update sent via ntfy: HTTP 200, id 8KEz0KhTCD7M
+2026-11-21T00:50:38.214Z update sent via ntfy: HTTP 200, id 09RuqfbLkHnA
+2026-11-21T01:13:46.060Z queue holders in /Users/ryankenny/.phone-models-test/jobs: none
+2026-11-21T01:50:44.038Z step run attempt 1: finished
+2026-11-21T01:52:36.759Z update sent via ntfy: HTTP 200, id 1ivPAFggZupa
+2026-11-21T01:52:36.848Z alert sent via ntfy: HTTP 200, id hyFf7dzsCjDS
+2026-11-21T01:52:36.854Z loop ended: round-limit: round limit 5 reached

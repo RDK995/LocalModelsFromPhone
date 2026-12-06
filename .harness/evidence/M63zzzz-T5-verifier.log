@@ -1,0 +1,13 @@
+VERIFIER M63zzzz-T5 (read-only check of a live run; the runner was NOT re-run)
+HEAD: ae2e43fa (branch m63zzzz-resume-from-saved-run)
+Live command (as recorded by worker, not run by verifier):
+  cd server && bun scripts/e2e-runner.ts --resume-from 2026-11-10T10-31-13-818Z-9hursh --features <repo>/.harness/e2e/test-features.json --name e2e-front-end-screen
+Worker-reported exit status: 1 (expected stop). Not observed by verifier.
+Checks run (read-only):
+- report.md: "- Resumed from: 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2"; "- Result: FAIL"; "- The server's reason: job f88d18c6-... is waiting for task_question, which the runner does not answer"
+- runner.log: "resumed from run 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2"; no "fresh run" line in run folder
+- snapshot run.json: run_id 2026-11-10T10-31-13-818Z-9hursh, moved_at 2026-11-10T16:54:39.492Z
+- live job record f88d18c6: state waiting_for_you, waiting_for task_question, current_task 1, stage working; events rewound_for_resume (16:54:39.492Z) then resumed (16:54:41.261Z), then check_failed/retry/red_passed/package_allowed x2/task_question (16:56:56.049Z)
+- worktree HEAD 32bdf6e772c970fa57329593b0bf90cb6b405673; log: 32bdf6e "ken-code: task 1: ...", 42a6331 "checks frozen", 695c8a5 initial
+- GET http://127.0.0.1:7799/v1/jobs -> 401 (server up)
+- git diff --stat ae2e43fa -- server/ : empty (no tracked change); untracked server/ files are pre-existing others' files

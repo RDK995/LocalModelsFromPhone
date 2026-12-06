@@ -1,0 +1,8 @@
+./src/http/jobsWorkerActions.test.ts
+./src/http/jobsWorkerEdits.test.ts
+./src/http/jobsWorktree.test.ts
+./src/http/projects.test.ts
+./src/http/projectsCreate.test.ts
+./src/http/projectsCreatePython.test.ts
+./src/http/replyTokenCount.test.ts
+./src/http/routeTable.test.ts

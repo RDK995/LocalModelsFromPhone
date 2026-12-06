@@ -1,0 +1,19 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureTurnedDown.test.ts:
+339 |     const id = await pausedOnJob2(72);
+340 |     const extra = checksOf([["New check two", 2], ["New check three", 3], ["Wrong job", 1]]);
+341 |     replies = [newList(2), extra];
+342 |     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
+343 |     const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+344 |     expect(f.turned_down.map((e: any) => [e.step, e.attempt])).toEqual([["re_plan_checks", 1]]);
+                   ^
+TypeError: undefined is not an object (evaluating 'f.turned_down.map')
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/507e290c-b7f2-4b06-9dfb-12cd1a178011/scratchpad/c1-red/server/src/http/featureTurnedDown.test.ts:344:14)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-C1: a re-plan checks answer turned down as a whole that still leaves every new job with saved checks is kept [14063.52ms]
+
+ 1 pass
+ 8 filtered out
+ 1 fail
+ 8 expect() calls
+Ran 2 tests across 1 file. [14.62s]

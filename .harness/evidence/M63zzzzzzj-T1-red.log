@@ -1,0 +1,33 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/redContainerText.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'widenContainerText' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redRules.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [18.00ms]
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedContainerText.test.ts:
+148 |     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+149 |     await createProject(configFile, { name: "demo", language: "typescript" });
+150 |   }, 240000);
+151 | 
+152 |   it("AC246: the file is locked widened, one event names task, file and line, and the model is told", async () => {
+153 |     const plan = planOf({ goal: "shout the greeting", files: ["src/greet.ts"], test_file: ROOT_TEST, unit_test_command: `bun test ${ROOT_TEST}`, scenarios: ["Shout at Ann"] });
+                       ^
+ReferenceError: planOf is not defined
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedContainerText.test.ts:153:18)
+(fail) red test with an exact text check on a container element (FR247 (1)) > AC246: the file is locked widened, one event names task, file and line, and the model is told [0.33ms]
+
+ 1 pass
+ 1 fail
+Ran 2 tests across 1 file. [852.00ms]
+bun test v1.4.0 (1381054db)
+--- jobsRedContainerText.test.ts red run: killed by hand after >120s; the job never reached the widened lock (no container-text-widened event; the implementation did not exist yet)

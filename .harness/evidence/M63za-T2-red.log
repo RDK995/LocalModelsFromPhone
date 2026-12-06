@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/app-routing/featurePopupLiveOnly.structure.test.ts:
+12 | const read = (p: string) => readFileSync(join(mobileDir, p), "utf8");
+13 | const popup = read("src/ui/FeatureProgressPopupView.tsx");
+14 | 
+15 | describe("M63za-AC2: feature pop-up shows only its live part", () => {
+16 |   it("has no commentary list and no divider", () => {
+17 |     expect(popup.includes('testID="feature-progress-commentary"')).toBe(false);
+                                                                        ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featurePopupLiveOnly.structure.test.ts:17:68)
+(fail) M63za-AC2: feature pop-up shows only its live part > has no commentary list and no divider [0.14ms]
+
+ 10 pass
+ 1 fail
+ 60 expect() calls
+Ran 11 tests across 3 files. [36.00ms]

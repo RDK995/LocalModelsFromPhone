@@ -1,0 +1,39 @@
+=== VERIFIER M63zzzzj-T0 ===
+HEAD: 1c29d14eee2bee35d5d1a26258764ad37ac646ff
+=== CHECK A: archive byte-compare against git show HEAD slice ===
+slice_bytes 11564 lines 69 last_byte b'\n'
+archive_bytes 11564 lines 69 last_byte b'\n'
+BYTE_EQUAL True
+=== CHECK B: line reconciliation ===
+HEAD lines: 4161
+WT lines: 4106
+archive lines: 69
+=== CHECK C: all milestones.md hunks vs HEAD ===
+@@ -3578,64 +3578,7 @@ FR204 (AC203). Fix loop round 3's fix (FR137 steps 3 and 4). Run 2026-11-11T08-0
+-### Architecture
+-C16
+-### As-Built
+-.harness/as-built/M63zzzzh.md — RECORDED; components C16; 5 of 20 files attributed, 0 edges; claim mismatches NONE
+-### Acceptance Criteria
+-### Baseline
+-8c46cc8837dfc9bc542b22ed85cb23d02961918c on m63zzzzh-climbing-alias-new-scenario-files
+-### Evidence
+-Tasks (diff `git diff 8c46cc88 HEAD`; server files changed: redPaths.ts, planAccept.ts, plus 3 new test files):
+-Per criterion:
+-### Validation
+-From server/, each in the foreground:
+-### Review
+-PASS (cycle 1, whole milestone, diff 8c46cc88..76f47c57; reviewer tier Mid/sonnet, MID_ROUTED_TASK_IN_DIFF). AC1-AC4 PA
+-### Review Cycles
+-0
+-### Follow-ups
++Detail: `.harness/archive/M63zzzzh.md`
+@@ -3704,7 +3647,7 @@ PASS (cycle 1, whole milestone, diff 014c2339..f158312c; reviewer tier Mid/sonne
+-Status: TODO
++Status: IN_PROGRESS
+@@ -3727,6 +3670,8 @@ C16
++1c29d14eee2bee35d5d1a26258764ad37ac646ff on m63zzzzj-turn-cap-finish-packages-restore
+=== CHECK D: test command ===
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 301 milestone(s), state schema v1
+EXIT: 0

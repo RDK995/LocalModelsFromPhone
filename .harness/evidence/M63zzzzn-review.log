@@ -1,0 +1,18 @@
+bun test v1.4.0 (1381054db)
+
+ 51 pass
+ 0 fail
+ 141 expect() calls
+Ran 51 tests across 8 files. [151.00ms]
+bun test v1.4.0 (1381054db)
+
+ 51 pass
+ 0 fail
+ 65 expect() calls
+Ran 51 tests across 3 files. [4.33s]
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 19 pass
+ 0 fail
+ 93 expect() calls
+Ran 19 tests across 6 files. [61.74s]

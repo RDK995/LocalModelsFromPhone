@@ -1,0 +1,80 @@
+{
+  "id": "2026-11-15T10-36-12-123Z-j390un__6a5a2b45__plan-1",
+  "run_id": "2026-11-15T10-36-12-123Z-j390un",
+  "job_id": "6a5a2b45-1d62-43f2-84a0-e2b9e437186c",
+  "step": "plan",
+  "at": "2026-11-15T11:04:13.792Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Update App.tsx to include a text input field and use useState to track the input value.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"job 2: check text input tracking\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "job 2: check text input tracking",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I run the project command {string}",
+            "args": [
+              "bun run typecheck"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the command succeeded",
+            "args": []
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "useState"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "<input"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "job 2: check text input tracking"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-6a5a2b45-1d62-43f2-84a0-e2b9e437186c.feature",
+      "features/job-aa692f68-7314-4347-b950-d6d6320e17e5.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

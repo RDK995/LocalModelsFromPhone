@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-18T04-37-26-380Z-1j656t__58478b50__t0-a1",
+  "run_id": "2026-11-18T04-37-26-380Z-1j656t",
+  "job_id": "58478b50-8e68-45f7-b128-ed05b33ab40d",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-18T04:56:24.270Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test } from \"bun:test\";\nimport { render } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App displays a static header element\", () => {\n  const { getByRole } = render(<App />);\n  const header = getByRole(\"heading\", { level: 1 });\n  expect(header).toBeTruthy();\n  expect(header.tagName).toBe(\"H1\");\n});\n\ntest(\"App header contains the title text 'My App'\", () => {\n  const { getByText } = render(<App />);\n  const title = getByText(\"My App\");\n  expect(title).toBeTruthy();\n  expect(title.tagName).toBe(\"H1\");\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-58478b50-8e68-45f7-b128-ed05b33ab40d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

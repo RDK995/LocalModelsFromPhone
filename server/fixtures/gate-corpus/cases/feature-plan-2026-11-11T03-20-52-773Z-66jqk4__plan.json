@@ -1,0 +1,53 @@
+{
+  "id": "feature-plan-2026-11-11T03-20-52-773Z-66jqk4__plan",
+  "gate": "feature-plan",
+  "kind": "acceptance",
+  "run_id": "2026-11-11T03-20-52-773Z-66jqk4",
+  "job_id": "c9f2b81e-2338-4968-85de-70c644a2f422",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "accepted",
+    "at": "2026-11-11T03:25:38.672Z"
+  },
+  "replay": "feature_plan",
+  "input": {
+    "plan": {
+      "too_big": false,
+      "title": "Front-end screen with header, text input, and submit button",
+      "jobs": [
+        {
+          "title": "Create the App component",
+          "request": "Make a React component in src/App.tsx that shows a header with the word \"Welcome\", a text input field, and a submit button below it. Keep the input value in local state. When the button is clicked, log the current input value to the browser console.",
+          "builds_on": []
+        },
+        {
+          "title": "Add the entry point that mounts the app",
+          "request": "Create src/main.tsx that imports the App component and renders it into the page using createRoot. This should be the file that React uses to boot up.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Add a plain CSS file for basic layout",
+          "request": "Create src/styles.css with a simple layout: center the content, give the header some size and spacing, make the input field full-width with a small padding, and give the submit button a basic clickable look. Import this CSS file in src/main.tsx so the styles apply globally.",
+          "builds_on": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    "language": "typescript",
+    "note": "the saved job_list (the plan call's answer after the server accepted and trimmed it); the raw reply is not saved"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T03-20-52-773Z-66jqk4/diagnosis.md",
+    "quote": "The feature questions, scenarios, feature plan and frozen checks all went through."
+  }
+}

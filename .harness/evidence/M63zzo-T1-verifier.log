@@ -1,0 +1,35 @@
+commit: 6a057a03f8df292fec0271d32e869ba5472d641d
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-package-answers.test.ts scripts/e2e-runner-package.test.ts scripts/e2e-runner-failures.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 36 pass
+ 0 fail
+ 1812 expect() calls
+Ran 36 tests across 5 files. [12.76s]
+$ tsc --noEmit
+exit status: 0
+
+--- independent red check (scratch copy /tmp/m63zzo-red-server, baseline runner from 6a057a03, since removed) ---
+command: bun test scripts/e2e-runner-job-questions.test.ts
+output: " 0 pass" / " 2 fail" / " 4 expect() calls" / "Ran 2 tests across 1 file."
+AC1 case stop reason (captured with a temporary console.log in the scratch copy only): "job j1 is waiting for answers, which the runner does not answer"
+AC1 case first failing expect: scratch line 93 expect(result.pass).toBe(true) received false
+AC2 none case first failing expect: report.md lacks "## Job questions" (expected on baseline)

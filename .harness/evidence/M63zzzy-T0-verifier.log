@@ -1,0 +1,10 @@
+commit: baef7139df5ec7c08c2f25f08888f8c79b4391d6
+date: 2026-11-10T10:25:52Z
+=== TEST 1 ===
+cmd: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 289 milestone(s), state schema v1
+exit: 0
+=== TEST 2 ===
+cmd: cd /Users/ryankenny/Projects/CodingHarnessv2 && n1=... n2=... git show HEAD:.harness/milestones.md | sed -n "${n1},$((n2-1))p" | diff - .harness/archive/M63zzzw.md
+n1=3417 n2=3491
+exit: 0

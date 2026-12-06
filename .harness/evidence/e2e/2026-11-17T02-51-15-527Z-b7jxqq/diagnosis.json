@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The run got stuck on the third job, which adds a Delete button to each list item. The second job had written a check that each list item's text is exactly the item name, so adding the button inside the item always broke that check, and the check was locked. The review model misread the failure as a coding mistake, and the stand-in picked an answer that could not help. The fix is for the server to catch this kind of over-strict text check when it is written, and to loosen it automatically when a later planned feature runs into it."
+}

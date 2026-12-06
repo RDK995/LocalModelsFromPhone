@@ -1,0 +1,9 @@
+# verifier log for M51zzz-T1
+date_utc: 2026-10-24T18:10:22Z
+commit: b99eeaf3ca5e66cf9c50900284806db576d72fff 2026-10-24T19:08:41+01:00
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzz/try1 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+2026-10-24T18:09:15.061Z 01-ts-farewell: job 26e75636-1513-4f99-b601-2ebb91da35ee asked for
+2026-10-24T18:09:35.119Z 02-ts-greet-title: job ab613369-8b8b-4e39-b856-2dd92413567e asked for
+36018 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzz/try1 > ../.harness/evidence/M51zzz/try1/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzz/try1/live-run.exit
+36020 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzz/try1
+exit_status: 0

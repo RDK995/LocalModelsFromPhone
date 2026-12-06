@@ -1,0 +1,116 @@
+commit fd27e5ca5c0546e0d55962e6636a15d598b6ec51 (uncommitted changes in server/src/jobs/jobs.ts + new test)
+== G1
+bun test v1.4.0 (1381054db)
+
+ 62 pass
+ 0 fail
+ 848 expect() calls
+Ran 62 tests across 7 files. [264.70s]
+G1 exit 0
+== R
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 186, 141 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 39 of 43, fake turned down 5 of 5, unlabelled accepted 48 of 75, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [261.00ms]
+R exit 0
+== TC
+$ tsc --noEmit
+TC exit 0
+
+== RED (before the jobs.ts change, after test fixes to the script)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedScenariosClashWorkerRuns.test.ts:
+211 |       finish,
+212 |       LOUD_CODE,
+213 |       finish,
+214 |     ]);
+215 |     const job = await waitUntil(id, done, "finished");
+216 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:216:23)
+(fail) the scenarios-clash guard learns from the worker's own check runs (FR232 A1, A2) > AC1 replay of run 1kpuy1 job 2 task 1: scenario passes + unit fails, then unit passes + scenario fails, in the worker's own runs: back to red before the next turn [7105.13ms]
+249 |       finish,
+250 |       LOUD_CODE,
+251 |       finish,
+252 |     ]);
+253 |     const job = await waitUntil(id, done, "finished");
+254 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:254:23)
+(fail) the scenarios-clash guard learns from the worker's own check runs (FR232 A1, A2) > named check actions count too: check scenarios passing + check unit failing, then the reverse [7390.09ms]
+273 |       finish,
+274 |       LOUD_CODE,
+275 |       finish,
+276 |     ]);
+277 |     const job = await waitUntil(id, done, "finished");
+278 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:278:23)
+(fail) the scenarios-clash guard learns from the worker's own check runs (FR232 A1, A2) > a green-check half then a worker-run half fires [6755.91ms]
+299 |       finish,
+300 |       LOUD_CODE,
+301 |       finish,
+302 |     ]);
+303 |     const job = await waitUntil(id, done, "finished");
+304 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:304:23)
+(fail) the scenarios-clash guard learns from the worker's own check runs (FR232 A1, A2) > a worker-run half then a green-check half fires [7859.15ms]
+352 |       command(SCENARIO_COMMAND), // both halves again: today's path, the worker goes on
+353 |       HEY_BOTH,
+354 |       finish,
+355 |     ]);
+356 |     const job = await waitUntil(id, done, "finished");
+357 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedScenariosClashWorkerRuns.test.ts:357:23)
+(fail) the scenarios-clash guard learns from the worker's own check runs (FR232 A1, A2) > a second clash in the same task takes today's path: no second send-back [8568.42ms]
+
+ 2 pass
+ 5 fail
+ 15 expect() calls
+Ran 7 tests across 1 file. [46.48s]

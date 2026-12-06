@@ -1,0 +1,194 @@
+<title>Coding Mode Looks</title>
+<style>
+/* Layout: one section per terminal variation, two phone frames each (conversations list, coding chat). Each variation sets its own tokens on its section. Deliberate single dark gallery ground. */
+:root {
+  --ground: #16171b; --ink: #e9e9ec; --muted: #9a9ba3;
+  --sys: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mono: ui-monospace, Menlo, "SF Mono", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--sys); margin: 0; padding: 32px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header h1 { font-size: 28px; margin: 0 0 8px; text-wrap: balance; }
+header p { color: var(--muted); margin: 0; max-width: 62ch; line-height: 1.5; }
+section h2 { font-size: 20px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+section h2 span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+section > p { color: var(--muted); margin: 0 0 20px; max-width: 62ch; line-height: 1.5; }
+.phones { display: flex; flex-wrap: wrap; gap: 28px; }
+.phone { width: 280px; max-width: 100%; height: 540px; border-radius: 40px; padding: 10px; background: #000; box-shadow: 0 0 0 2px #3a3b40, 0 20px 50px rgba(0,0,0,.5); flex: none; }
+.cap { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+
+/* Terminal screen, driven by per-variation tokens */
+.screen { width: 100%; height: 100%; border-radius: 31px; overflow: hidden; display: flex; flex-direction: column; position: relative;
+  background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 13px; }
+.status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 600; flex: none; color: var(--fg); }
+.nav { padding: 6px 14px 10px; display: flex; align-items: center; justify-content: space-between; flex: none; color: var(--fg); font-size: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--fg); }
+.seg b { padding: 3px 8px; font-weight: 600; font-size: 11px; }
+.seg b.on { background: var(--fg); color: var(--bg); }
+.banner { margin: 0 14px 8px; border: 1px solid var(--fg); padding: 4px 8px; font-size: 10px; letter-spacing: .12em; }
+.title { font-size: 17px; font-weight: 700; padding: 0 14px 8px; color: var(--hi); }
+.title.cursor::after { content: "▌"; animation: blink 1.1s steps(1) infinite; color: var(--fg); }
+.row { padding: 11px 14px; border-bottom: 1px dashed var(--line); }
+.row .t { color: var(--hi); } .row .t::before { content: var(--prompt, "> "); color: var(--dim); }
+.row .s { color: var(--dim); font-size: 11px; margin-top: 3px; }
+.tag { font-size: 9px; border: 1px solid var(--fg); color: var(--fg); padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+.msgs { flex: 1; padding: 10px 14px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.me { color: var(--hi); line-height: 1.4; } .me::before { content: "you$ "; color: var(--dim); }
+.bot { color: var(--fg); line-height: 1.4; padding-left: 10px; border-left: 2px solid var(--fg); }
+.composer { margin: 8px 10px 16px; padding: 9px 12px; border: 1px solid var(--fg); color: var(--dim); flex: none; }
+.glow .screen { text-shadow: 0 0 6px var(--glowc); }
+.scan .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 2px 3px); }
+
+/* 1. Green phosphor (the original) */
+.v-green { --bg: #050805; --fg: #3cff72; --hi: #c6ffd4; --dim: #1fa046; --line: #1d5a2c; --glowc: rgba(60,255,114,.35); }
+/* 2. Amber phosphor */
+.v-amber { --bg: #0c0700; --fg: #ffb000; --hi: #ffd98a; --dim: #a86f00; --line: #4d3300; --glowc: rgba(255,176,0,.35); }
+/* 3. Modern terminal: no scan lines, crisp, multi-colour like a modern code editor */
+.v-modern { --bg: #0d1117; --fg: #7ee787; --hi: #e6edf3; --dim: #7d8590; --line: #21262d; --prompt: "❯ ";
+  --cyan: #79c0ff; --pink: #ff7b72; --yel: #e3b341; }
+.v-modern .title { color: var(--cyan); }
+.v-modern .tag { border-color: var(--pink); color: var(--pink); }
+.v-modern .me::before { color: var(--cyan); }
+.v-modern .bot { border-left-color: var(--yel); color: var(--hi); }
+.v-modern .seg, .v-modern .banner, .v-modern .composer { border-color: #30363d; }
+.v-modern .seg b.on { background: #238636; color: #fff; }
+.v-modern .banner { color: var(--fg); }
+/* 4. Boxed text app: whole screen drawn in box frames, white-on-blue status bar, like old full-screen DOS/Unix tools */
+.v-box { --bg: #000; --fg: #e8e8e8; --hi: #ffffff; --dim: #8a8a8a; --line: transparent; --prompt: "";
+  --bar: #0037da; }
+.v-box .nav { background: var(--bar); color: #fff; margin: 0; padding: 6px 12px; }
+.v-box .seg { border-color: #fff; } .v-box .seg b.on { background: #fff; color: var(--bar); }
+.v-box .frame { margin: 10px 10px 0; border: 3px double var(--fg); position: relative; padding-top: 8px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.v-box .frame > .lbl { position: absolute; top: -10px; left: 10px; background: var(--bg); padding: 0 6px; font-size: 11px; color: var(--hi); }
+.v-box .row { padding: 7px 10px; }
+.v-box .row.sel { background: #00a8a8; } .v-box .row.sel .t, .v-box .row.sel .s { color: #000; }
+.v-box .tag { border-color: #ffff55; color: #ffff55; }
+.v-box .bot { border-left-color: #00a8a8; }
+.v-box .fkeys { flex: none; display: flex; gap: 8px; padding: 6px 10px 14px; font-size: 10px; color: var(--dim); }
+.v-box .fkeys b { background: #00a8a8; color: #000; padding: 0 3px; font-weight: 600; }
+.v-box .composer { margin: 8px 0 0; border: 0; border-top: 1px solid var(--fg); }
+
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .title.cursor::after { animation: none; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Terminal looks for coding mode</h1>
+  <p>Four takes on the terminal style. Each shows the conversations list you land on after flipping to Coding, and an open coding chat. Chat mode keeps today's white look whichever you pick. Everything here uses the phone's built-in typewriter-style font, so it works in Expo Go as is.</p>
+</header>
+
+<section class="v-green glow scan">
+  <h2>Green screen <span>variation 1</span></h2>
+  <p>The one you liked. Green text with a soft glow, faint scan lines and a blinking cursor, like an 80s computer monitor.</p>
+  <div class="phones">
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>[models]</span><span class="seg"><b>Chat</b><b class="on">Coding</b></span><span>[+new]</span></div>
+      <div class="banner">CODING MODE · qwen3-coder:30b</div>
+      <div class="title cursor">conversations</div>
+      <div class="row"><div class="t">fix login redirect<span class="tag">CODE</span></div><div class="s">today 14:02</div></div>
+      <div class="row"><div class="t">explain this regex<span class="tag">CODE</span></div><div class="s">yesterday</div></div>
+      <div class="row"><div class="t">python csv dedupe<span class="tag">CODE</span></div><div class="s">2 oct</div></div>
+    </div></div><div class="cap">Conversations</div></div>
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>[back]</span><span>qwen3-coder:30b ●</span></div>
+      <div class="msgs">
+        <div class="me">My favourite number is 17. Just say OK.</div>
+        <div class="bot">OK.</div>
+        <div class="me">What is my favourite number plus 3?</div>
+        <div class="bot">17 + 3 = 20.</div>
+      </div>
+      <div class="composer">type a message_</div>
+    </div></div><div class="cap">Coding chat</div></div>
+  </div>
+</section>
+
+<section class="v-amber glow scan">
+  <h2>Amber screen <span>variation 2</span></h2>
+  <p>The same retro monitor in warm orange instead of green. Easier on the eyes at night, still unmistakably "not chat".</p>
+  <div class="phones">
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>[models]</span><span class="seg"><b>Chat</b><b class="on">Coding</b></span><span>[+new]</span></div>
+      <div class="banner">CODING MODE · qwen3-coder:30b</div>
+      <div class="title cursor">conversations</div>
+      <div class="row"><div class="t">fix login redirect<span class="tag">CODE</span></div><div class="s">today 14:02</div></div>
+      <div class="row"><div class="t">explain this regex<span class="tag">CODE</span></div><div class="s">yesterday</div></div>
+      <div class="row"><div class="t">python csv dedupe<span class="tag">CODE</span></div><div class="s">2 oct</div></div>
+    </div></div><div class="cap">Conversations</div></div>
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>[back]</span><span>qwen3-coder:30b ●</span></div>
+      <div class="msgs">
+        <div class="me">My favourite number is 17. Just say OK.</div>
+        <div class="bot">OK.</div>
+        <div class="me">What is my favourite number plus 3?</div>
+        <div class="bot">17 + 3 = 20.</div>
+      </div>
+      <div class="composer">type a message_</div>
+    </div></div><div class="cap">Coding chat</div></div>
+  </div>
+</section>
+
+<section class="v-modern">
+  <h2>Modern terminal <span>variation 3</span></h2>
+  <p>A sharp, present-day developer terminal. No glow or scan lines, near-black background, with a few colours picking out the title, tags and replies.</p>
+  <div class="phones">
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>models</span><span class="seg"><b>Chat</b><b class="on">Coding</b></span><span>+ new</span></div>
+      <div class="banner">● CODING MODE · qwen3-coder:30b</div>
+      <div class="title cursor">~/conversations</div>
+      <div class="row"><div class="t">fix login redirect<span class="tag">code</span></div><div class="s">today 14:02</div></div>
+      <div class="row"><div class="t">explain this regex<span class="tag">code</span></div><div class="s">yesterday</div></div>
+      <div class="row"><div class="t">python csv dedupe<span class="tag">code</span></div><div class="s">2 oct</div></div>
+    </div></div><div class="cap">Conversations</div></div>
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>‹ back</span><span>● qwen3-coder:30b</span></div>
+      <div class="msgs">
+        <div class="me">My favourite number is 17. Just say OK.</div>
+        <div class="bot">OK.</div>
+        <div class="me">What is my favourite number plus 3?</div>
+        <div class="bot">17 + 3 = 20.</div>
+      </div>
+      <div class="composer">❯ message</div>
+    </div></div><div class="cap">Coding chat</div></div>
+  </div>
+</section>
+
+<section class="v-box">
+  <h2>Boxed text app <span>variation 4</span></h2>
+  <p>Like old full-screen computer programs: a blue bar across the top, double-line frames, a highlighted selected row and a key hint strip along the bottom.</p>
+  <div class="phones">
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>Models</span><span class="seg"><b>Chat</b><b class="on">Coding</b></span><span>CODING</span></div>
+      <div class="frame"><span class="lbl">[ Conversations ]</span>
+        <div class="row sel"><div class="t">fix login redirect<span class="tag" style="border-color:#000;color:#000">CODE</span></div><div class="s">today 14:02 · qwen3-coder:30b</div></div>
+        <div class="row"><div class="t">explain this regex<span class="tag">CODE</span></div><div class="s">yesterday</div></div>
+        <div class="row"><div class="t">python csv dedupe<span class="tag">CODE</span></div><div class="s">2 oct</div></div>
+      </div>
+      <div class="fkeys"><span><b>+</b> New</span><span><b>⌫</b> Delete</span><span><b>⇄</b> Chat mode</span></div>
+    </div></div><div class="cap">Conversations</div></div>
+    <div><div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="nav"><span>‹ Back</span><span>qwen3-coder:30b</span></div>
+      <div class="frame"><span class="lbl">[ fix login redirect ]</span>
+        <div class="msgs">
+          <div class="me">My favourite number is 17. Just say OK.</div>
+          <div class="bot">OK.</div>
+          <div class="me">What is my favourite number plus 3?</div>
+          <div class="bot">17 + 3 = 20.</div>
+        </div>
+        <div class="composer">&gt; message_</div>
+      </div>
+      <div class="fkeys"><span><b>⏎</b> Send</span><span><b>■</b> Stop</span></div>
+    </div></div><div class="cap">Coding chat</div></div>
+  </div>
+</section>
+</div>

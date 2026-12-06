@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/rtlCleanupFixture.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'setRtlCleanupPreload' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/domTestPreload.ts'.
+-------------------------------
+
+
+src/jobs/rtlCleanupPreload.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'RTL_CLEANUP_PRELOAD_FILE' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/domTestPreload.ts'.
+-------------------------------
+
+
+ 0 pass
+ 2 fail
+ 2 errors
+Ran 2 tests across 2 files. [13.00ms]

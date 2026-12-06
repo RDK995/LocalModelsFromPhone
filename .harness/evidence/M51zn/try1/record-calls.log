@@ -1,0 +1,17 @@
+TOP-LEVEL KEYS: answers, approved_scenarios, checks, created_at, current_task, decisions, earlier_plans, events, frozen_checks, id, library_step_requests, model_calls, package_requests, plan, project, proposals, protected_tests, questions, queued_at, request, sign_off, stage, state, stuck, task_question, task_splits, updated_at, waiting_for, worktree
+CALLS FIELD: model_calls
+01 kind=- model=qwen3-coder-next:latest request=YES (1159 chars) reply=YES (1364 chars)
+02 kind=- model=qwen3-coder-next:latest request=YES (4529 chars) reply=YES (695 chars)
+03 kind=- model=qwen3-coder-next:latest request=YES (5813 chars) reply=YES (783 chars)
+04 kind=- model=qwen3-coder-next:latest request=YES (5935 chars) reply=YES (800 chars)
+05 kind=- model=qwen3.8:27b request=YES (4464 chars) reply=YES (40 chars)
+06 kind=- model=qwen3-coder-next:latest request=YES (5498 chars) reply=YES (815 chars)
+07 kind=- model=qwen3-coder-next:latest request=YES (6785 chars) reply=YES (820 chars)
+08 kind=- model=qwen3-coder-next:latest request=YES (6829 chars) reply=YES (816 chars)
+09 kind=- model=qwen3.8:27b request=YES (5315 chars) reply=YES (34 chars)
+10 kind=- model=qwen3-coder-next:latest request=YES (2333 chars) reply=YES (348 chars)
+11 kind=- model=qwen3-coder-next:latest request=YES (3190 chars) reply=YES (208 chars)
+12 kind=- model=qwen3-coder-next:latest request=YES (3614 chars) reply=YES (368 chars)
+13 kind=- model=qwen3-coder-next:latest request=YES (4253 chars) reply=YES (57 chars)
+14 kind=- model=qwen3-coder-next:latest request=YES (4467 chars) reply=YES (223 chars)
+TOTAL 14 calls; request+reply complete: 14/14

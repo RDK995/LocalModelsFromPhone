@@ -1,0 +1,18 @@
+2026-11-14T16:52:15.505Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-H04Jqq/repo/.harness/evidence/e2e/run-table.md'
+
+ 45 pass
+ 0 fail
+ 157 expect() calls
+Ran 45 tests across 6 files. [76.06s]
+bun test v1.4.0 (1381054db)
+
+ 112 pass
+ 0 fail
+ 532 expect() calls
+Ran 112 tests across 7 files. [6.66s]
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [194.00ms]
+$ tsc --noEmit

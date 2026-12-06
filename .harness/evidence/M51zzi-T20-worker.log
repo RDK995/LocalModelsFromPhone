@@ -1,0 +1,3 @@
+CLASS-02: MODEL_VARIANCE - the server and driver behaved as FR67/FR79 require (4 attempts, every failing check's reason and TS2578 line shown, stuck at the cap); job 02 got stuck because qwen3-coder-next never changed its `{string}` step expression to match the unquoted feature line `When I greet them with title Dr`, despite an explicit step-match message, and kept an unneeded `@ts-expect-error` (one byte-identical resend), choices that passing runs (try 3 with the same unquoted pattern, run 9 with the same TS2578 and the same safe-fix conversion) did not make.
+exit 0
+commit b4a9de2d6c1ceade61a322235c2e571a00194ce2

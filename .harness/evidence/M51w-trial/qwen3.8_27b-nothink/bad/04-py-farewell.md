@@ -1,0 +1,44 @@
+## 04-py-farewell (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the step-definition review.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Verify farewell message for a specific user: The scenario tests implementation details (file location) and uses incorrect steps ('greet' instead of 'farewell') that do not match the requested behavior of adding a farewell function.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence and pytest execution) rather than the behavior of the code, which is explicitly prohibited.
+- Scenario review 2: fail
+  - Verify farewell message for a specific user: The scenario tests implementation details (file location) and uses incorrect steps ('greet' instead of 'farewell') that do not match the requested behavior of adding a farewell function.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence and pytest execution) rather than the behavior of the code, which is explicitly prohibited.
+- Scenario review 3: fail
+  - Verify farewell message for a specific user: The scenario tests implementation details (file location) and uses incorrect steps ('greet' instead of 'farewell') that do not match the requested behavior of adding a farewell function.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence and pytest execution) rather than the behavior of the code, which is explicitly prohibited.
+- Scenario review 4: fail
+  - Verify farewell message for a specific user: The scenario tests implementation details (file location) and uses incorrect steps ('greet' instead of 'farewell') that do not match the requested behavior of adding a farewell function.
+  - Verify pytest test exists for farewell function: The scenario tests the test tooling (file existence and pytest execution) rather than the behavior of the code, which is explicitly prohibited.
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - the function farewell is defined in src/kit/farewell.py: The step definition is a no-op (pass) and does not verify that the function is defined or that the file exists, failing to do what the step's words say.
+    - the file tests/test_farewell.py exists: The step definition only sets a path variable and does not assert that the file actually exists, failing to do what the step's words say.
+    - I greet them: There is no step definition provided for this step in the review list, so the scenario cannot execute this step.
+    - the greeting is "Goodbye, Ken!": There is no step definition provided for this step in the review list, so the scenario cannot assert the result.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - the function farewell is defined in src/kit/farewell.py: The step definition is a no-op (pass) and does not verify that the function is defined or that the file exists, failing to do what the step's words say.
+    - the file tests/test_farewell.py exists: The step definition only sets a path variable and does not assert that the file actually exists, failing to do what the step's words say.
+    - I greet them: There is no step definition provided for this step in the review list, so the scenario cannot execute this step.
+    - the greeting is "Goodbye, Ken!": There is no step definition provided for this step in the review list, so the scenario cannot assert the result.
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - the function farewell is defined in src/kit/farewell.py: The step definition is a no-op (pass) and does not verify that the function is defined or that the file exists, failing to do what the step's words say.
+    - the file tests/test_farewell.py exists: The step definition only sets a path variable and does not assert that the file actually exists, failing to do what the step's words say.
+    - I greet them: There is no step definition provided for this step in the review list, so the scenario cannot execute this step.
+    - the greeting is "Goodbye, Ken!": There is no step definition provided for this step in the review list, so the scenario cannot assert the result.
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell_steps.py; safe fixes resolved E501 in features/steps/farewell_steps.py
+  - step-definition review: fail
+    - the function farewell is defined in src/kit/farewell.py: The step definition is a no-op (pass) and does not verify that the function is defined or that the file exists, failing to do what the step's words say.
+    - the file tests/test_farewell.py exists: The step definition only sets a path variable and does not assert that the file actually exists, failing to do what the step's words say.
+    - I greet them: There is no step definition provided for this step in the review list, so the scenario cannot execute this step.
+    - the greeting is "Goodbye, Ken!": There is no step definition provided for this step in the review list, so the scenario cannot assert the result.

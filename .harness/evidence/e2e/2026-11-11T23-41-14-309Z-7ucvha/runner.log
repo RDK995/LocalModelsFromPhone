@@ -1,0 +1,3 @@
+2026-11-11T23:41:14.483Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-12T00:55:32.677Z job eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4 asked question 0 "Should the Cucumber feature file reuse the existing `countWords` step definitions from Job 1, or define new steps for this feature?"; the runner picked option 0 "Reuse existing `countWords` step definitions"
+2026-11-12T01:18:01.954Z the run failed: job eefe21e4-f67c-49cb-9ffd-3b39fe7ee0d4 is waiting for task_question, which the runner does not answer

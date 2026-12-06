@@ -1,0 +1,11 @@
+COMMIT: 61fd91e0697b0a402c60519011b6e02727a6c41c
+BRANCH: m51zzzb-project-tap-opens-jobs
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/projectsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 189 pass
+ 0 fail
+ 1202 expect() calls
+Ran 189 tests across 9 files. [39.00ms]
+$ tsc --noEmit
+EXIT_STATUS: 0

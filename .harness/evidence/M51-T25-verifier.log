@@ -1,0 +1,141 @@
+commit: 4f2810d
+date: Tue 13 Oct 2026 19:10:37 BST
+== cmd1: git show HEAD:.harness/milestones.md | sed -n 1068,1119p | cmp - .harness/archive/M51l.md
+exit=0
+== cmd2: git diff --stat
+ .harness/milestones.md | 42 +-----------------------------------------
+ 1 file changed, 1 insertion(+), 41 deletions(-)
+exit=0
+== wc -l milestones.md (working) 
+    1419 .harness/milestones.md
+== wc -l HEAD
+    1459
+== M51k stub (HEAD and working around 1056-1067)
+cat: illegal option -- A
+usage: cat [-belnstuv] [file ...]
+== M51l stub in working tree
+cat: illegal option -- A
+usage: cat [-belnstuv] [file ...]
+== archive M51k head and M51l head/tail
+## M51k — A Python job's step definitions are not failed at the red gate for an import they do not use
+
+Status: DONE
+
+### Outcome
+...
+## M51l — A plan whose unit test command the job may not run is sent back with the reason
+
+Status: DONE
+...
+- Planning note: Implementation-phase size/shape check 2026-10-13: 2 criteria; AC1/AC2 through the server API with the scripted fake Ollama; no named operational-complexity signal; one task, T1 (Mid).
+- Test change for the reviewer: server/src/http/jobsAllowList.test.ts M44a-AC1 test rewritten (authorised in the T1 packet) because an off-list planner unit_test_command is now refused at planning and
+
+== wc -l archive
+      52 .harness/archive/M51l.md
+== M51k stub HEAD 1056-1067 (cat -v)
+cut: stdin: Illegal byte sequence
+## M51k == M51l stub working 1066-1082 (cat -v)
+cut: stdin: Illegal byte sequence
+Detail: `.harness/archive/M51k.md`
+
+## M51l == M51l HEAD 1068-1072 outcome
+cut: stdin: Illegal byte sequence
+## M51l == full diff of milestones.md
+cut: stdin: Illegal byte sequence
+diff --git a/.harness/milestones.md b/.harness/milestones.md
+index feceb49..ddbec02 100644
+--- a/.harness/milestones.md
++++ b/.harness/milestones.md
+@@ -1078,41 +1078 @@ Owns: none owned. Traces to: AC46, AC47, AC49.
+-### Architecture
+-
+-C16 (jobs and projects, D-M36-1)
+-
+-### As-Built
+-
+-.harness/as-built/M51l.md == tail of working milestones
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner'
+== M51k stub HEAD 1056-1067
+## M51k M-bM-^@M-^T A Python job's step definitions are not failed at the red gate for an import they do not use
+
+Status: DONE
+
+### Outcome
+
+Fault from .harness/evidence/M51i/diagnosis.md Section 4 item 5 (both models; trial recs 04, 05, 06; run 4 recs 04, 06): Python step-definition replies copy `im
+
+Owns: none owned. Traces to: AC46, AC47, AC49.
+
+Detail: `.harness/archive/M51k.md`
+
+== M51l HEAD 1066-1080
+Detail: `.harness/archive/M51k.md`
+
+## M51l M-bM-^@M-^T A plan whose unit test command the job may not run is sent back with the reason
+
+Status: DONE
+
+### Outcome
+
+Fault from .harness/evidence/M51i/diagnosis.md Section 4 "Allow-list vs accepted plan" (run 4 job 06): the accepted plan's unit_test_command "python -m pytest t
+
+Owns: none owned. Traces to: AC46, AC47, AC49.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+== M51l working 1066-1082
+Detail: `.harness/archive/M51k.md`
+
+## M51l M-bM-^@M-^T A plan whose unit test command the job may not run is sent back with the reason
+
+Status: DONE
+
+### Outcome
+
+Fault from .harness/evidence/M51i/diagnosis.md Section 4 "Allow-list vs accepted plan" (run 4 job 06): the accepted plan's unit_test_command "python -m pytest t
+
+Owns: none owned. Traces to: AC46, AC47, AC49.
+
+Detail: `.harness/archive/M51l.md`
+
+## M51m M-bM-^@M-^T Every job that ends stuck says why in its record
+
+Status: DONE
+== M51l outcome line sha HEAD vs work
+9570ca8402f75f414c6805643637d85383224069  -
+9570ca8402f75f414c6805643637d85383224069  -
+== M51k archive path check
+M1.md
+M10.md
+M10b.md
+M10c1.md
+M10c2.md
+M10c3.md
+M10c4.md
+M10d.md
+M10e.md
+M11.md
+M12.md
+M13.md
+M14.md
+M15.md
+M16.md
+M17.md
+M18.md
+M19.md
+M19b.md
+M19c.md
+M19d.md
+M19e.md
+M19f.md
+M19g.md
+M19h.md
+M19i.md
+M19j.md
+M20.md
+M21.md
+M22.md
+== verdict: cmp exit 0; diff --stat 1 file (milestones.md); wc 1459->1419 (40 = 52 moved - 12 stub); stub matches M51k layout; Outcome lines 1068-1077 sha-identical to HEAD

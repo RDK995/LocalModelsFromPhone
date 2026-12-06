@@ -5,6 +5,8 @@ import type { WebEvent, WebToolCall } from "../web/tools";
 import { OllamaClient } from "../ollama/client";
 import type { ResearchWebTools } from "./research";
 
+const isTerminalType = (type: string) => type === "done" || type === "error";
+
 describe("GenerationManager", () => {
   it("should create an instance", () => {
     const client = new OllamaClient();
@@ -205,6 +207,76 @@ describe("GenerationManager", () => {
     expect(JSON.parse(events[events.length - 1].data).status).toBe("cancelled");
     expect(manager.getActiveGeneration()).toBeNull();
     expect(manager.cancelActive()).toBe(false);
+  });
+
+  describe("context lookup after the reply (FR61)", () => {
+    const stalledPs = () => new Promise<never>(() => {});
+
+    it("a stalled /api/ps lookup is given up after its limit, so the reply ends and frees the slot", async () => {
+      const client: OllamaChatClient = {
+        async *chat() {
+          yield doneChunk("a", true);
+        },
+        ps: stalledPs,
+      };
+      const manager = new GenerationManager(client);
+      manager.contextLookupTimeoutMs = 20;
+
+      manager.startGeneration("gen-1", { model: "test", messages: [{ role: "user", content: "hi" }] });
+      const events = [];
+      for await (const e of manager.subscribe("gen-1")) events.push(e);
+
+      const done = JSON.parse(events[events.length - 1].data);
+      expect(done.status).toBe("complete");
+      expect(done.context).toBeUndefined();
+      expect(manager.getActiveGenId()).toBeNull();
+    });
+
+    it("Stop while the lookup is pending frees the slot at once", async () => {
+      let lookupStarted!: () => void;
+      const started = new Promise<void>((resolve) => (lookupStarted = resolve));
+      const client: OllamaChatClient = {
+        async *chat() {
+          yield doneChunk("a", true);
+        },
+        ps: () => {
+          lookupStarted();
+          return stalledPs();
+        },
+      };
+      const manager = new GenerationManager(client);
+      manager.contextLookupTimeoutMs = 60_000;
+
+      manager.startGeneration("gen-1", { model: "test", messages: [{ role: "user", content: "hi" }] });
+      const ended = (async () => {
+        const events = [];
+        for await (const e of manager.subscribe("gen-1")) events.push(e);
+        return events;
+      })();
+      await started;
+      expect(manager.cancelActive()).toBe(true);
+      const events = await Promise.race([
+        ended,
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error("slot not released")), 1000)),
+      ]);
+
+      expect(isTerminalType(events[events.length - 1].type)).toBe(true);
+      expect(manager.getActiveGenId()).toBeNull();
+    });
+
+    it("a lookup that answers in time still gives the figure", async () => {
+      const client: OllamaChatClient = {
+        async *chat() {
+          yield { ...doneChunk("a", true), prompt_eval_count: 100 };
+        },
+        ps: async () => ({ models: [{ name: "test", model: "test", context_length: 8192 }] }) as any,
+      };
+      const manager = new GenerationManager(client);
+      manager.startGeneration("gen-1", { model: "test", messages: [{ role: "user", content: "hi" }] });
+      const events = [];
+      for await (const e of manager.subscribe("gen-1")) events.push(e);
+      expect(JSON.parse(events[events.length - 1].data).context).toEqual({ used: 107, size: 8192 });
+    });
   });
 
   describe("web tool loop (M9)", () => {

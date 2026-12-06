@@ -1,0 +1,17 @@
+Commit: 3418ab13a2929136ec601436e0c126b56c725b04
+Command: cd server && bun test scripts/e2e-checkpoint-other-project.test.ts scripts/e2e-checkpoint.test.ts scripts/e2e-runner-resume.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/test-server-move-aside.test.ts scripts/test-server-run-id.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 88 pass
+ 0 fail
+ 417 expect() calls
+Ran 88 tests across 7 files. [35.66s]
+$ tsc --noEmit
+Exit Status: 0
+
+--- VERIFIER ADDENDUM (appended after the packet command above) ---
+Extra command: cd server && bun test src/jobs/planReplay.test.ts  -> "5 pass / 0 fail / 12 expect() calls / Ran 5 tests across 1 file". Exit status not captured (zsh PIPESTATUS unavailable through pipe); no fail lines printed.
+Extra command: cd server && bun test src/jobs/redReplay.test.ts   -> "11 pass / 0 fail / 25 expect() calls / Ran 11 tests across 1 file". Exit status not captured; no fail lines printed.
+Red check (new test file run against `git archive HEAD server` copy in /tmp/m63zzzzf-red-pRlBM1, repo untouched): exit 1; "(fail) ... > a: the live run previews as resumable ..." and "(fail) ... > d: two features ... naming the project"; "2 pass, 2 fail". So b and c PASS on HEAD code.
+Diff checks: git diff HEAD --stat -- server/ lists only server/scripts/e2e-checkpoint.ts (45+/10-); no existing test file changed. Exported names identical to HEAD. resolveCheckpoint, liveRunId, planRewind, RESUME_JOB_FIELDS not touched by the diff. Only the two count reason lines changed among fresh-run reasons.
+Untracked server/ files not in this task's range (not attributed to this task): server/fixtures/plan-replies/replies/2026-11-11T03-20-52-773Z-66jqk4__f85b01c3__plan-1.json and __split-1.json, server/fixtures/red-tests/tests/...66jqk4__f85b01c3__t0-a1.json and __t0-a4.json (mtime 2026-11-11 03:37), server/scripts/e2e-runner-package.test.ts (2026-11-07), server/src/jobs/orkerTurn.ts (2026-11-10). Not changed by this task as far as observed.

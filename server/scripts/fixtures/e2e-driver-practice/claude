@@ -1,0 +1,102 @@
+#!/usr/bin/env bun
+/**
+ * Fake `claude` for the driver's practice run (M63zs-T5). Reads the prompt from -p, works out the step, logs its own pid and step to
+ * ./practice-claude.log, and writes what the real session would write. It never calls a model or the network.
+ * Runs in the driver's repo root (the scenario's own folder): ./scenario.json says what to do, ./practice/ holds its counters, and
+ * ./.harness/state.json is the PRACTICE state file the driver's build/review step reads.
+ *
+ * scenario.json (all optional): {"delayMs": 400, "milestone": "P1", "diagnose": {"fixProposed": true, "crashTimes": 0, "sleepMs": 0}}
+ */
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+const argv = process.argv.slice(2);
+const prompt = argv[argv.indexOf("-p") + 1] ?? "";
+const cwd = process.cwd();
+const scenario = existsSync(join(cwd, "scenario.json")) ? JSON.parse(readFileSync(join(cwd, "scenario.json"), "utf8")) : {};
+const delayMs: number = scenario.delayMs ?? 400;
+const milestone: string = scenario.milestone ?? "P1";
+
+function stepOf(text: string): string {
+  if (text.includes("Step: diagnose one failed")) return "diagnose";
+  if (text.includes("Step: write and plan the fix")) return "plan-fix";
+  if (text.includes("Step: build milestone")) return "build";
+  if (text.includes("Step: review milestone")) return "review";
+  return "unknown";
+}
+
+// The sign-in check (sessionPrompt("check") in e2e-driver-sessions.ts) answers as signed in and writes no practice record.
+if (prompt.includes("Reply with the single word ok")) {
+  console.log(JSON.stringify({ type: "result", is_error: false, result: "ok" }));
+  process.exit(0);
+}
+
+const step = stepOf(prompt);
+mkdirSync(join(cwd, "practice"), { recursive: true });
+appendFileSync(join(cwd, "practice-claude.log"), `${new Date().toISOString()}\tpid ${process.pid}\tstep ${step}\n`);
+
+function count(name: string): number {
+  const file = join(cwd, "practice", `${name}.count`);
+  const n = (existsSync(file) ? Number(readFileSync(file, "utf8")) : 0) + 1;
+  writeFileSync(file, String(n));
+  return n;
+}
+function write(path: string, text: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+function readState(): { milestones: Array<{ id: string; status: string }> } {
+  const file = join(cwd, ".harness", "state.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { milestones: [] };
+}
+function setStatus(id: string, status: string): void {
+  const s = readState();
+  const m = s.milestones.find((x) => x.id === id);
+  if (m) m.status = status;
+  else s.milestones.push({ id, status });
+  write(join(cwd, ".harness", "state.json"), JSON.stringify(s, null, 2) + "\n");
+}
+
+await Bun.sleep(delayMs);
+
+if (step === "diagnose") {
+  const rf = /The run folder (\S+) :/.exec(prompt)?.[1] ?? "";
+  const d = scenario.diagnose ?? {};
+  const n = count("diagnose");
+  if (d.sleepMs) await Bun.sleep(d.sleepMs);
+  if (n <= (d.crashTimes ?? 0)) {
+    console.error("practice: the diagnose session crashes (planted)");
+    process.exit(1);
+  }
+  const fix = d.fixProposed !== false;
+  write(
+    join(cwd, rf, "diagnosis.md"),
+    `## Where it went wrong\nPractice failure.\n\n## Why\nPlanted by the practice scenario.\n\n## Proposed fix\n${fix ? "Practice fix." : "No fix is proposed."}\n`,
+  );
+  write(
+    join(cwd, rf, "diagnosis.json"),
+    JSON.stringify({
+      fix_proposed: fix,
+      real_server_busy: false,
+      phone_update: "Practice: the test stopped at a step that did not finish. The likely cause is a planted practice failure.",
+    }) + "\n",
+  );
+} else if (step === "plan-fix") {
+  const rf = /the diagnosis (\S+)diagnosis\.md/.exec(prompt)?.[1] ?? "";
+  setStatus(milestone, "TODO");
+  write(
+    join(cwd, rf, "fix-plan.json"),
+    JSON.stringify({
+      milestone,
+      phone_update: "Practice: a small change will be made so that step finishes. It should make the test pass when it runs again.",
+    }) + "\n",
+  );
+} else if (step === "build") {
+  setStatus(milestone, "REVIEW");
+} else if (step === "review") {
+  setStatus(milestone, "DONE");
+} else {
+  console.error("practice: unknown step");
+  process.exit(2);
+}
+console.log(JSON.stringify({ result: `practice ${step} done` }));

@@ -1,0 +1,12 @@
+# commit: 0a1c0da3cfb9535a3ce1be9efac1c3bf53758943
+## bun test
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 621 expect() calls
+Ran 26 tests across 1 file. [22.00ms]
+BUN_EXIT=0
+## typecheck
+$ tsc --noEmit
+TYPECHECK_EXIT=0

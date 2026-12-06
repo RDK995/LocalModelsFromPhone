@@ -1,0 +1,126 @@
+VERIFICATION RUN FOR M27e-T1
+============================
+
+Commit: dbc631ba317f5c536a1c295cad8b09cafeb8f142
+Branch: m27e-native-back-after-flip
+Date: 2026-10-06
+
+STEP 1: FULL TEST SUITE
+=======================
+
+Command: cd mobile && bun test && bun run typecheck
+Exit Status: 0
+Output:
+ 675 pass
+ 0 fail
+ 13128 expect() calls
+Ran 675 tests across 51 files. [298.00ms]
+$ tsc --noEmit
+(typecheck: 0 errors)
+
+Command: cd server && bun test && bun run typecheck
+Exit Status: 0
+Output:
+ 490 pass
+ 0 fail
+ 3654 expect() calls
+Ran 490 tests across 35 files. [19.91s]
+$ tsc --noEmit
+(typecheck: 0 errors)
+
+STEP 2: VERIFICATION OF RED EVIDENCE (M27e-AC2)
+================================================
+
+The structural test file mobile/src/ui/modelsScreenBack.test.ts was created.
+When run against the OLD models.tsx (commit dbc631b), the test fails:
+
+RED evidence found at .harness/evidence/M27e-AC2-red.log:
+$ cd mobile && bun test src/ui/modelsScreenBack.test.ts   (run against unchanged M27d models.tsx)
+Expected to not contain: "beforeRemove"
+(fail) models screen back handling > M27e-AC2: does not use beforeRemove
+Expected to not contain: "preventDefault"
+(fail) models screen back handling > M27e-AC2: does not use preventDefault
+Expected to contain: "stackAfterFlip"
+(fail) models screen back handling > M27e-AC2: rewrites the stack at flip time through stackAfterFlip
+ 3 pass
+ 3 fail
+exit: 1 (non-zero; 3 fail)
+
+Verified: The old code DOES contain "beforeRemove" and "preventDefault" at:
+  navigation.addListener("beforeRemove", (event) => {
+    event.preventDefault();
+(from git show dbc631b:mobile/src/app/models.tsx)
+
+STEP 3: CURRENT CODE VERIFICATION (M27e-AC2 & model constraints)
+==================================================================
+
+models.tsx inspection:
+✓ Does NOT contain "beforeRemove"
+✓ Does NOT contain "preventDefault"
+✓ Does NOT contain "usePreventRemove"
+✓ Does NOT contain "gestureEnabled: false"
+✓ Does NOT contain "headerBackButtonMenuEnabled"
+✓ DOES import "stackAfterFlip" (line 49)
+✓ RESET dispatch only called when flipCompleted(outcome) (lines 75-87)
+
+models.tsx uses: navigation.dispatch({
+  type: "RESET",
+  payload: { ...state, routes, index: routes.length - 1 },
+});
+(Action dispatched conditionally after flipCompleted check; direct action object vs CommonActions.reset - both acceptable per task)
+
+STEP 4: UNCHANGED TEST VERIFICATION
+====================================
+
+modeSwitchTap.test.ts: UNCHANGED (verified via git diff --no-pager dbc631b modeSwitchTap.test.ts - no output)
+modeSwitchTap M27d-AC1 tests remain and pass (included in 675 pass count)
+
+STEP 5: CHANGED TEST VERIFICATION (modelsBack.test.ts)
+=======================================================
+
+Old tests (M27d-AC2) were replaced in place with new tests (M27e-AC1):
+- Old approach: createModelsVisit + resolveModelsBack (stateful)
+- New approach: stackAfterFlip + nativeBack (pure functions)
+
+Tests changed, NOT deleted. All new tests cover FR55 requirements:
+✓ Flip into coding with other-mode chat beneath: chat dropped, conversations shown
+✓ Flip back to chat with coding chat beneath: chat dropped, conversations shown
+✓ [conversations, models] → back shows conversations
+✓ No conversations beneath: fresh conversations inserted, chat dropped
+✓ No flip: back shows screen beneath as today
+✓ Cancelled flip-back: stack untouched, back shows chat beneath as today
+✓ Header back button: same as edge swipe (same native pop)
+✓ All outcomes tested (entered_coding, restored, already_resident, left_as_is, swap_failed)
+
+No test skipped, no test weakened, no assertions loosened.
+
+STEP 6: NEW FILES VERIFICATION
+===============================
+
+New files created:
+✓ mobile/src/ui/modelsScreenBack.test.ts (allowed - M27e-AC2 structural test)
+✓ .harness/evidence/M27e-AC2-red.log (allowed - RED evidence for M27e-AC2)
+
+Files modified:
+✓ mobile/src/app/models.tsx (allowed)
+✓ mobile/src/ui/modelsBack.ts (allowed)
+✓ mobile/src/ui/modelsBack.test.ts (allowed)
+
+Untracked files OUTSIDE allowed list:
+✗ reports/Fast local deep research redesign.md (NOT IN ALLOWED LIST)
+✗ research_notes/Fast local deep research redesign/ (NOT IN ALLOWED LIST)
+  Note: These are different from the existing "Local LLM deep research techniques" docs.
+  They were NOT in dbc631b and should NOT have been created by this task.
+
+SUMMARY
+=======
+Tests: PASS (675 pass, 0 fail, typecheck clean)
+Structural test RED: CONFIRMED (M27e-AC2 test fails on old code, passes on new)
+Code constraints: PASS (no beforeRemove, preventDefault, etc.; uses stackAfterFlip correctly)
+Test weakening: NONE DETECTED (M27d-AC1 unchanged, M27d-AC2 changed in place)
+Acceptance criteria: All three covered by tests
+
+FILES CHANGED VIOLATION DETECTED:
+Two research files were created outside the allowed file list.
+These should not be in the working tree for this task.
+

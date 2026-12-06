@@ -1,0 +1,37 @@
+== verifier run 2026-10-11 22:35:24 BST
+== HEAD: 6cdaa8098dac11a0e40944d75631a0528da62cc4
+== command: bash server/scripts/m51-readiness.sh
+OK launchd: state=running pid=52886
+OK process-start: Sun 11 Oct 22:34:56 2026 (epoch 1791754496)
+OK commit: HEAD 6cdaa8098dac11a0e40944d75631a0528da62cc4 descends from 5f73b8d
+OK started-after-head: process start 1791754496 > HEAD commit time 1791754473
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+EXIT_STATUS=0
+== command: git -C /Users/ryankenny/Projects/CodingHarnessv2 merge-base --is-ancestor 87f350b HEAD
+EXIT_STATUS=0
+== command: launchctl print gui/$(id -u)/com.harness.server (pid lines)
+	state = running
+	pid = 52886
+		state = active
+		state = active
+== pid=
+== command: ps -o lstart= -p $PID
+ps: Invalid process id: Èçül\001
+EXIT_STATUS=1
+== command: git status --porcelain
+?? .harness/evidence/M51-T7-verifier.log
+?? .harness/evidence/M51/rerun/readiness.exit
+?? .harness/evidence/M51/rerun/readiness.log
+== command: git diff --name-only 6cdaa80 (tracked changes)
+EXIT_STATUS=0
+== command: ps -o lstart= -p 52886
+Sun 11 Oct 22:34:56 2026    
+EXIT_STATUS=0
+== command: curl --max-time 30 -s -o body -w '%{http_code}' -H 'Authorization: Bearer <token redacted>' http://127.0.0.1:7789/v1/jobs/328ca322-cb9f-480b-ad88-ae19750bd3bc
+curl_exit=0
+"state":"interrupted"
+HTTP_CODE=200

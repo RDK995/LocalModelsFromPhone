@@ -1,0 +1,108 @@
+M63zzzzzy-T3 validation log
+Date: 2026-11-15T21:47:41Z
+HEAD: e2ad43a2c119c785cec4de5eb3d48c92387482c1
+Baseline: 4280aeb70f9d0d9865f45faf108f5c00e6142288
+
+== A. changed files baseline..HEAD (excluding .harness) ==
+$ git diff --name-status 4280aeb70f9d0d9865f45faf108f5c00e6142288 HEAD -- . ':!.harness'
+A	server/src/http/jobsRedAlreadyDoneServerFiles.test.ts
+A	server/src/http/jobsRedInstallCarryOver.test.ts
+M	server/src/jobs/jobs.ts
+exit=0
+
+== B. existing test files (status M, *.test.ts/*.test.tsx) in A ==
+(list above is empty when no line printed)
+$ git diff 4280aeb7 HEAD -- <file> | grep -nE '^[-+].*expect'  (no existing test file in list, so none run)
+existing expect lines changed: NONE
+New test files (status A) with expect lines, for information only:
+server/src/http/jobsRedInstallCarryOver.test.ts:14
+server/src/http/jobsRedAlreadyDoneServerFiles.test.ts:14
+
+== C. prompt/schema check ==
+$ git diff 4280aeb7 HEAD --stat -- server/src ':!*.test.ts' ':!*.test.tsx'
+ server/src/jobs/jobs.ts | 22 ++++++++++++++++------
+ 1 file changed, 16 insertions(+), 6 deletions(-)
+exit=0
+$ git diff 4280aeb7 HEAD -- server/src/jobs/jobs.ts | grep -nE '^[-+]' | grep -iE 'prompt|schema|validatePlan'
+grep exit=1 (1 = no matching lines)
+$ git diff 4280aeb7 HEAD -- server/src/jobs/jobs.ts | grep -nE '^[-+]' (full, for review)
+3:--- a/server/src/jobs/jobs.ts
+4:+++ b/server/src/jobs/jobs.ts
+9:+  /** FR241 (2): per task, the manifest and set-up files of installs the owner allowed in earlier attempts of it; an attempt that follows with no reset starts with them (a reset's restore supplies them instead). */
+10:+  allowedInstallFiles: Map<PlannedTask, Set<string>>;
+18:-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined };
+19:+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
+27:-    const restored = afterReset || ctx.restoreOnResume ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
+28:+    const resetBeforeAttempt = afterReset || ctx.restoreOnResume;
+29:+    const restored = resetBeforeAttempt ? await this.restoreAllowedPackages(job, index, worktree) : { specs: [], files: [] };
+37:-    const manifestFiles: string[] = [...new Set([...restored.files, ...testSetup.files])];
+38:+    // FR241 (2): with no reset the files of an install the owner allowed in an earlier attempt of this task are still changed; after a reset the restore above supplied them.
+39:+    if (resetBeforeAttempt) ctx.allowedInstallFiles.delete(task);
+40:+    const carriedInstallFiles = ctx.allowedInstallFiles.get(task) ?? new Set<string>();
+41:+    ctx.allowedInstallFiles.set(task, carriedInstallFiles);
+42:+    const manifestFiles: string[] = [...new Set([...restored.files, ...testSetup.files, ...carriedInstallFiles])];
+50:-              if (installed.ok) manifestFiles.push(...MANIFEST_FILES[answered.registry]);
+51:-              else isError = true;
+52:+              if (installed.ok) {
+53:+                manifestFiles.push(...MANIFEST_FILES[answered.registry]);
+54:+                for (const f of MANIFEST_FILES[answered.registry]) carriedInstallFiles.add(f);
+55:+              } else isError = true;
+59:+                for (const f of setUp.files) carriedInstallFiles.add(f);
+67:-        const guarded = await this.guardAndCommit(job, taskIndex, [], testFile);
+68:+        const guarded = await this.guardAndCommit(job, taskIndex, [...(serverFiles ?? [])], testFile);
+Prompt/schema/validatePlan changed: NO (see grep above; only comment/logic lines in jobs.ts)
+
+
+== D. focused tests ==
+$ cd server && bun test src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsRedInstallCarryOver.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 23 expect() calls
+Ran 5 tests across 2 files. [18.28s]
+D exit=0 (bun test exit status recorded when run)
+
+== E. V3 ==
+$ cd server && bun test src/http/jobsRedGreen.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsDependencyEditSync.test.ts
+bun test v1.4.0 (1381054db)
+
+ 29 pass
+ 0 fail
+ 176 expect() calls
+Ran 29 tests across 4 files. [147.49s]
+E exit=0
+
+== F. GR ==
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 222, 177 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 59 of 86, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [204.00ms]
+F exit=0
+
+== G. TC ==
+$ cd server && bun run typecheck
+$ tsc --noEmit
+G exit=0
+
+== Result ==
+A-G recorded. D, E, F, G exit 0. No source, test, prompt or schema edits made by this task.

@@ -3,3 +3,9 @@ dist/
 .expo/
 search/helper/.venv/
 __pycache__/
+
+# Raw e2e run logs and job snapshots: large, kept on the local machine only (owner 2026-12-06)
+.harness/evidence/e2e/**/requests.jsonl
+.harness/evidence/e2e/**/model-messages.jsonl
+.harness/evidence/e2e/**/real-server.jsonl
+.harness/evidence/e2e/**/jobs/

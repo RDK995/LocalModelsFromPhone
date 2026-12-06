@@ -1,0 +1,33 @@
+M63zzzzp-T0 worker check log
+commit: b30595188beb70672cabd1fd6e1388342ffd3cdd
+date: 2026-11-12T02:47:06Z
+
+== python3 -I archive equality vs git show HEAD:.harness/milestones.md
+M63zzzzl archive == HEAD section: True bytes 14535 newlines 75
+M63zzzzm archive == HEAD section: True bytes 10544 newlines 63
+M63zzzzn archive == HEAD section: True bytes 14081 newlines 72
+ALL ARCHIVES EQUAL: True
+
+== wc -l
+    4365 /tmp/m63zzzzp-t0/milestones.before.md
+    4191 .harness/milestones.md
+      75 .harness/archive/M63zzzzl.md
+      63 .harness/archive/M63zzzzm.md
+      72 .harness/archive/M63zzzzn.md
+    8766 total
+
+== reconciliation
+before 4365; sections removed: l 75-12=63, m 63-12=51, n 72-12=60, total 174; 4365-174=4191
+archives total 75+63+72=210; stubs 3x12=36; 210-36=174
+
+== diff hunks, working tree before vs after (only the three sections)
+replace before lines 3629 - 3692 after lines 3629 - 3629
+replace before lines 3704 - 3755 after lines 3641 - 3641
+replace before lines 3767 - 3827 after lines 3653 - 3653
+
+== git diff --stat HEAD (includes pre-existing uncommitted M63zzzzp status edit, not made by this task)
+ .harness/milestones.md | 185 ++-----------------------------------------------
+ 1 file changed, 7 insertions(+), 178 deletions(-)
+?? .harness/archive/M63zzzzl.md
+?? .harness/archive/M63zzzzm.md
+?? .harness/archive/M63zzzzn.md

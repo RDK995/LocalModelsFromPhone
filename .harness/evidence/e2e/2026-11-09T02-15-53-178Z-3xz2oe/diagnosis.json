@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test screen job stopped because the model wrote a test file with a small mistake that made it crash before any test could run. The app wrongly counted that crash as the test failing for the right reason, then locked the file so the model could not fix it. The model kept failing on the same crash and finally asked for help, which the test run does not answer. The fix is for the app to spot a test file that crashes on its own and send it back, and to add the missing test words itself."
+}

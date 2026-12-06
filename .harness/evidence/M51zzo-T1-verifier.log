@@ -1,0 +1,10 @@
+commit: 4562ab67c21a97e56c59a1459d54961112a4b6d8
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/trimOutput.test.ts src/jobs/stepFileChecks.test.ts src/jobs/workerActions.test.ts src/jobs/taskChecks.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 75 pass
+ 0 fail
+ 279 expect() calls
+Ran 75 tests across 4 files. [11.65s]
+$ tsc --noEmit
+exit status: 0

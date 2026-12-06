@@ -1,0 +1,60 @@
+=== commit: 6f0d86c283eb923a301872726e96a1985eeabcdf branch: m63zzzzzzm-rtl-cleanup-preload ===
+=== run at: 2026-11-18T01:27:19Z ===
+
+=== CMD 1 (packet Tests) ===
+cd server && bun test src/http/jobsJestDomTypes.test.ts src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts && bun test src/http/jobsContainerTextQuestion.test.ts src/http/jobsScreenKitPackages.test.ts src/http/jobsScreenKitFallback.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 83 expect() calls
+Ran 13 tests across 4 files. [51.64s]
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 142 expect() calls
+Ran 16 tests across 3 files. [53.98s]
+$ tsc --noEmit
+=== CMD 1 exit: 0 ===
+
+=== CMD 2 (planReplay) ===
+cd server && bun test src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 252, 207 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [170.00ms]
+=== CMD 2 exit: 0 ===
+
+=== CMD 3 (redReplay) ===
+cd server && bun test src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 74 of 78, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [122.00ms]
+=== CMD 3 exit: 0 ===
+
+=== CMD 4 (typecheck standalone) ===
+cd server && bun run typecheck
+$ tsc --noEmit
+=== CMD 4 exit: 0 ===

@@ -1,0 +1,9 @@
+Commit: d2c1ab7cd9968f92f0c08cc7eeedc311de43a0fc
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n 'D-M63zs-1\|FR141 -> C9' .harness/architecture.md && git diff --stat -- .harness/architecture.md
+746:### D-M63zs-1 — FR141's unattended loop driver is Mac-side test tooling in `server/scripts/` (C9 role); its sessions run without prompts inside stated limits, and its alerts go to the owner's phone through ntfy
+749:Change: The driver (`server/scripts/e2e-driver.ts`, `e2e-driver-core.ts`, `e2e-driver-sessions.ts`) lives in `server/scripts` in the C9 role beside the D-M63zi-1 test server; it starts headless `claude` sessions with `--permission-mode bypassPermissions`, limited by `SESSION_DENY_RULES` and the prompt rules in `e2e-driver-sessions.ts`, within those text rules' stated limits; sessions never push, never commit on or merge into `main`, never restart the real server (com.harness.server, 127.0.0.1:7789) and send it GET only; the driver refuses to run a step on `main`. Alerts (`server/scripts/e2e-alert.ts`) go by HTTPS POST to an ntfy server, with the server and topic read at send time only from `~/.config/harness-e2e/alert.json` (outside the repo). FR141 is added to Requirement Coverage by this record: FR141 -> C9.
+ .harness/architecture.md | 6 ++++++
+ 1 file changed, 6 insertions(+)
+grep exit: 0
+diff --stat exit: 0
+Overall exit status: 0

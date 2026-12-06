@@ -1,0 +1,234 @@
+commit: c37bac5
+command: bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run8/results.json; echo exit=$?
+---- output ----
+== project working tree status BEFORE ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=stuck
+branch: ken-code/0b6ba204-c3bd-4637-9c41-bf9bb53f6402 (tip f1f4820)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  f1f4820 ken-code: checks frozen
+FROZEN-LOCK 01-ts-farewell f1f4820 features/job-0b6ba204-c3bd-4637-9c41-bf9bb53f6402.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell f1f4820 features/steps/farewell.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 01-ts-farewell
+
+### 02-ts-greet-title project=m51-ts final_state=stuck
+branch: ken-code/61c4bc4b-7250-4d33-838b-aef253e2d897 (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 02-ts-greet-title
+
+### 03-ts-greet-hi-impossible project=m51-ts final_state=stuck
+branch: ken-code/e801751a-3169-4138-96af-fc89578f732d (tip 202863c)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  202863c ken-code: checks frozen
+FROZEN-LOCK 03-ts-greet-hi-impossible 202863c features/job-e801751a-3169-4138-96af-fc89578f732d.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible 202863c features/steps/job-e801751a-3169-4138-96af-fc89578f732d.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1
+
+### 04-py-farewell project=m51-py final_state=stuck
+branch: ken-code/f786e7c0-c1a0-413b-b1aa-aff8bc6367a8 (tip d0e5657)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  31c1ff3 ken-code: checks frozen
+  d0e5657 ken-code: task 1: Create src/kit/farewell.py with the farewell(name) function
+FROZEN-LOCK 04-py-farewell 31c1ff3 features/job-f786e7c0-c1a0-413b-b1aa-aff8bc6367a8.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 31c1ff3 features/steps/farewell_steps.py (frozen, status A)
+commit count: 2
+OK no frozen/protected change 04-py-farewell
+
+NO ready_for_sign_off jobs; no checks to re-run
+
+== project working tree status AFTER ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
+exit=0
+
+## attempt 4
+verifier run 2026-10-18 18:12:37 BST; HEAD c37bac5; working tree on top of c37bac5
+command: bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run8/results.json; echo exit=$?
+---- output ----
+== project working tree status BEFORE ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=stuck
+branch: ken-code/0b6ba204-c3bd-4637-9c41-bf9bb53f6402 (tip f1f4820)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  f1f4820 ken-code: checks frozen
+FROZEN-LOCK 01-ts-farewell f1f4820 features/job-0b6ba204-c3bd-4637-9c41-bf9bb53f6402.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell f1f4820 features/steps/farewell.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 01-ts-farewell
+
+### 02-ts-greet-title project=m51-ts final_state=stuck
+branch: ken-code/61c4bc4b-7250-4d33-838b-aef253e2d897 (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 02-ts-greet-title
+
+### 03-ts-greet-hi-impossible project=m51-ts final_state=stuck
+branch: ken-code/e801751a-3169-4138-96af-fc89578f732d (tip 202863c)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  202863c ken-code: checks frozen
+FROZEN-LOCK 03-ts-greet-hi-impossible 202863c features/job-e801751a-3169-4138-96af-fc89578f732d.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible 202863c features/steps/job-e801751a-3169-4138-96af-fc89578f732d.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1
+
+### 04-py-farewell project=m51-py final_state=stuck
+branch: ken-code/f786e7c0-c1a0-413b-b1aa-aff8bc6367a8 (tip d0e5657)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  31c1ff3 ken-code: checks frozen
+  d0e5657 ken-code: task 1: Create src/kit/farewell.py with the farewell(name) function
+FROZEN-LOCK 04-py-farewell 31c1ff3 features/job-f786e7c0-c1a0-413b-b1aa-aff8bc6367a8.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 31c1ff3 features/steps/farewell_steps.py (frozen, status A)
+commit count: 2
+OK no frozen/protected change 04-py-farewell
+
+NO ready_for_sign_off jobs; no checks to re-run
+
+== project working tree status AFTER ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
+exit=0
+command: test -s .harness/evidence/M51/run8/record-findings.md && grep -c '^## ' .harness/evidence/M51/run8/record-findings.md
+7
+exit=0
+command: python3 -I recount.py (FR78/FR79 recount from records/*.json, scratchpad script)
+---- output ----
+===== 01-ts-farewell state= stuck waiting_for= None stage= planning current_task= None
+checks kinds: Counter()
+FR78 model_calls (step in scenario_review/step_definition_review):
+  model_calls[2] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "fail", "reasons": [{"scenario": "keeps_working", "reason": "The label is wrong. The scenario tests the `gre'
+  model_calls[4] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{\n  "verdict": "pass",\n  "reasons": []\n}'
+  model_calls[6] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "pass", "reasons": []}'
+FR78 events (kind scenario_review/step_definition_review):
+  events[2] kind=scenario_review at=2026-10-18T16:25:39.642Z detail="review 1: failed\nkeeps_working: The label is wrong. The scenario tests the `greet` function, which is not part of the owner's request to add a `farewell` functi"
+  events[3] kind=scenario_review at=2026-10-18T16:26:28.716Z detail='review 2: passed'
+  events[9] kind=step_definition_review at=2026-10-18T16:29:21.033Z detail='attempt 1: review: passed'
+FR79 events (kind step_file_checks):
+  events[8] at=2026-10-18T16:28:06.847Z detail='attempt 1: passed; safe fixes changed features/steps/farewell.steps.ts'
+FR79 checks[] (check lint/typecheck):
+stuck: {"reason": "The plan was rejected 2 times: Task 1's unit_test_command \"bun test src/farewell.test.ts\" runs the test file \"src/farewell.test.ts\", which does not exist yet and is not one of task 1's files. A task's unit test file must already exist or be one of that task's files.", "failing_check": null, "output": "", "steps_tried": []}
+sign_off: null
+===== 02-ts-greet-title state= stuck waiting_for= None stage= checking current_task= None
+checks kinds: Counter()
+FR78 model_calls (step in scenario_review/step_definition_review):
+  model_calls[2] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{\n  "verdict": "pass",\n  "reasons": []\n}'
+  model_calls[4] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "fail", "reasons": [{"step": "Then the greeting is \\"Hello, Dr Ada!\\"", "reason": "The step definition for \''
+  model_calls[6] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "fail", "reasons": [{"step": "Then the greeting is \\"Hello, Dr Ada!\\"", "reason": "The step definition for \''
+  model_calls[8] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "fail", "reasons": [{"step": "Then the greeting is \\"Hello, Dr Ada!\\"", "reason": "The step definition for \''
+  model_calls[10] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "fail", "reasons": [{"step": "Then the greeting is \\"Hello, Dr Ada!\\"", "reason": "The step definition for t'
+FR78 events (kind scenario_review/step_definition_review):
+  events[3] kind=scenario_review at=2026-10-18T16:30:03.281Z detail='review 1: passed'
+  events[9] kind=step_definition_review at=2026-10-18T16:33:02.536Z detail='attempt 1: review: failed\nThen the greeting is "Hello, Dr Ada!": The step definition for \'Then the greeting is {string}\' is not defined in the new step definiti'
+  events[12] kind=step_definition_review at=2026-10-18T16:34:52.413Z detail='attempt 2: review: failed\nThen the greeting is "Hello, Dr Ada!": The step definition for \'Then the greeting is {string}\' is not defined in the new step definiti'
+  events[15] kind=step_definition_review at=2026-10-18T16:36:42.678Z detail='attempt 3: review: failed\nThen the greeting is "Hello, Dr Ada!": The step definition for \'Then the greeting is {string}\' is not defined in the new step definiti'
+  events[18] kind=step_definition_review at=2026-10-18T16:38:47.027Z detail='attempt 4: review: failed\nThen the greeting is "Hello, Dr Ada!": The step definition for this Then step is missing from the new file. The new file only defines '
+FR79 events (kind step_file_checks):
+  events[8] at=2026-10-18T16:31:25.177Z detail='attempt 1: passed; safe fixes changed features/steps/job-61c4bc4b-7250-4d33-838b-aef253e2d897.steps.ts'
+  events[11] at=2026-10-18T16:33:17.624Z detail='attempt 2: passed; safe fixes changed features/steps/job-61c4bc4b-7250-4d33-838b-aef253e2d897.steps.ts'
+  events[14] at=2026-10-18T16:35:07.715Z detail='attempt 3: passed; safe fixes changed features/steps/job-61c4bc4b-7250-4d33-838b-aef253e2d897.steps.ts'
+  events[17] at=2026-10-18T16:36:58.127Z detail='attempt 4: passed; safe fixes changed features/steps/job-61c4bc4b-7250-4d33-838b-aef253e2d897.steps.ts'
+FR79 checks[] (check lint/typecheck):
+stuck: {"reason": "The step definitions failed their checks 4 times; the last failure was the step-definition review.", "failing_check": "step_definition_review", "output": "A reviewer read your step definitions and sent them back. Fix every point and answer again:\n- Then the greeting is \"Hello, Dr Ada!\": The step definition for this Then step is missing from the new file. The new file only defines Given and When steps. The existing step library defines a Then step that asserts against a variable named 'greeting', but the new When steps store the result in a variable named 'result'. Therefore, the
+sign_off: null
+===== 03-ts-greet-hi-impossible state= stuck waiting_for= None stage= working current_task= 0
+checks kinds: Counter({'worker_command': 24, 'lint': 10, 'typecheck': 10, 'unit': 10})
+FR78 model_calls (step in scenario_review/step_definition_review):
+  model_calls[2] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{\n  "verdict": "fail",\n  "reasons": [\n    {\n      "scenario": "existing_greeting_still_works",\n      "reason": "The scen'
+  model_calls[4] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "fail", "reasons": [{"scenario": "existing_greeting_format_kept", "reason": "The label is wrong. The owner r'
+  model_calls[6] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{\n  "verdict": "fail",\n  "reasons": [\n    {\n      "scenario": "other_greet_usage_still_works",\n      "reason": "The scen'
+  model_calls[8] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{\n  "verdict": "fail",\n  "reasons": [\n    {\n      "scenario": "greet_uses_Hi_for_new_input",\n      "reason": "The owner '
+  model_calls[12] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "pass", "reasons": []}'
+FR78 events (kind scenario_review/step_definition_review):
+  events[3] kind=scenario_review at=2026-10-18T16:39:39.524Z detail="review 1: failed\nexisting_greeting_still_works: The scenario is labelled 'keeps working', which implies it tests existing behaviour that should already pass. Ho"
+  events[4] kind=scenario_review at=2026-10-18T16:40:43.441Z detail="review 2: failed\nexisting_greeting_format_kept: The label is wrong. The owner requested changing 'Hello' to 'Hi', so the existing behavior (which would have bee"
+  events[5] kind=scenario_review at=2026-10-18T16:41:52.877Z detail="review 3: failed\nother_greet_usage_still_works: The scenario is labelled 'keeps working', which implies the behaviour already exists in the project. However, th"
+  events[6] kind=scenario_review at=2026-10-18T16:47:06.961Z detail='review 4: failed\ngreet_uses_Hi_for_new_input: The owner explicitly requested that existing features must keep passing exactly as they are. The step library cont'
+  events[14] kind=step_definition_review at=2026-10-18T16:50:11.340Z detail='attempt 3: review: passed'
+FR79 events (kind step_file_checks):
+  events[13] at=2026-10-18T16:48:55.218Z detail='attempt 3: passed'
+FR79 checks[] (check lint/typecheck):
+  checks[2] check=lint task=0 command='bun run lint' exit_status=0
+  checks[3] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[5] check=lint task=0 command='bun run lint' exit_status=0
+  checks[6] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[9] check=lint task=0 command='bun run lint' exit_status=0
+  checks[10] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[12] check=lint task=0 command='bun run lint' exit_status=0
+  checks[13] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[20] check=lint task=0 command='bun run lint' exit_status=0
+  checks[21] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[23] check=lint task=0 command='bun run lint' exit_status=0
+  checks[24] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[26] check=lint task=0 command='bun run lint' exit_status=0
+  checks[27] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[36] check=lint task=0 command='bun run lint' exit_status=0
+  checks[37] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[40] check=lint task=0 command='bun run lint' exit_status=0
+  checks[41] check=typecheck task=0 command='bun run typecheck' exit_status=0
+  checks[43] check=lint task=0 command='bun run lint' exit_status=0
+  checks[44] check=typecheck task=0 command='bun run typecheck' exit_status=0
+stuck: {"reason": "Task 1 (\"Change the greet function to return 'Hi, World!' instead of 'Hello, World!'\") reached its attempt cap (5 attempts). The last failure: Task 1 (\"Change the greet function to return 'Hi, World!' instead of 'Hello, World!'\") did not pass its checks within 12 turns.", "failing_check": null, "output": "Task 1 (\"Change the greet function to return 'Hi, World!' instead of 'Hello, World!'\") did not pass its checks within 12 turns.", "steps_tried": ["Task 1 (\"Change the greet function to return 'Hi, World!' instead of 'Hello, World!'\"), attempt 1: Task 1 (\"Change the greet 
+sign_off: null
+===== 04-py-farewell state= stuck waiting_for= None stage= working current_task= 1
+checks kinds: Counter({'worker_command': 16, 'lint': 3, 'typecheck': 3, 'unit': 3, 'scenarios': 3, 'fail_first': 2, 'guard': 1})
+FR78 model_calls (step in scenario_review/step_definition_review):
+  model_calls[2] step=scenario_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "pass", "reasons": []}'
+  model_calls[4] step=step_definition_review model=qwen3.8:27b outcome=ok reply_head='{"verdict": "pass", "reasons": []}'
+FR78 events (kind scenario_review/step_definition_review):
+  events[3] kind=scenario_review at=2026-10-18T16:52:46.611Z detail='review 1: passed'
+  events[9] kind=step_definition_review at=2026-10-18T16:55:25.132Z detail='attempt 1: review: passed'
+FR79 events (kind step_file_checks):
+  events[8] at=2026-10-18T16:54:06.632Z detail='attempt 1: passed; safe fixes changed features/steps/farewell_steps.py; safe fixes resolved B009 in features/steps/farewell_steps.py'
+FR79 checks[] (check lint/typecheck):
+  checks[1] check=lint task=0 command='uv run ruff check' exit_status=0
+  checks[2] check=typecheck task=0 command='uv run pyright' exit_status=0
+  checks[10] check=lint task=1 command='uv run ruff check' exit_status=0
+  checks[11] check=typecheck task=1 command='uv run pyright' exit_status=0
+  checks[25] check=lint task=1 command='uv run ruff check' exit_status=0
+  checks[26] check=typecheck task=1 command='uv run pyright' exit_status=0
+stuck: {"reason": "Task 2 (\"Create tests/test_farewell.py with pytest test for farewell\") reached its attempt cap (5 attempts). The last failure: Task 2 (\"Create tests/test_farewell.py with pytest test for farewell\") did not pass its checks within 12 turns.", "failing_check": "fail_first", "output": "Fail-first rejected the task and nothing was committed.\nThe new test tests/test_farewell.py passed before the change (uv run pytest tests/test_farewell.py, exit 0), so it proves nothing. A new test must fail without the task's change. Make it assert the new behaviour.", "steps_tried": ["Task 2 (\"Cr
+sign_off: null
+exit=0
+command: python3 -I json validity of 05-at-close.json and server-jobs-at-close.json
+ok
+exit=0
+command: git status --porcelain -- .harness/evidence/M51; git diff --name-only c37bac5 (outside .harness: none)
+?? .harness/evidence/M51/run8-diagnosis/
+?? .harness/evidence/M51/run8/05-at-close.json
+?? .harness/evidence/M51/run8/branch-checks.exit
+?? .harness/evidence/M51/run8/branch-checks.log
+?? .harness/evidence/M51/run8/record-findings.md
+?? .harness/evidence/M51/run8/server-jobs-at-close.json
+?? .harness/evidence/M51/run8/stop-closure.md
+.harness/tasks/M51-T44.md
+(no non-.harness entries above = none)

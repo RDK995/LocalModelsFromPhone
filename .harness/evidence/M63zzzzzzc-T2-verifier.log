@@ -1,0 +1,12 @@
+commit: eda6e06ef1be51af938682c1f654f825aac8ee6e
+command: cd server && bun test src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsRedGreen.test.ts
+bun test v1.4.0 (1381054db)
+
+ 54 pass
+ 0 fail
+ 240 expect() calls
+Ran 54 tests across 5 files. [128.84s]
+exit status: 0
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0

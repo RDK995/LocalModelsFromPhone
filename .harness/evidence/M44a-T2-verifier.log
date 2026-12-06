@@ -1,0 +1,194 @@
+================================================================================
+TASK M44a-T2 VERIFICATION REPORT
+================================================================================
+
+Started: 2026-10-09
+Commit Range: 2a98f9e..HEAD (working tree)
+Diff Range Commit: 2a98f9ecb27189f448a7d1fffe5741e19cbc9d1f
+  M44a T1: worker-requested and planner-written commands run only from a fixed allow-list
+
+================================================================================
+SECTION 1: RUN PACKET'S VALIDATION COMMAND
+================================================================================
+
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/workerActions.test.ts src/http/jobsContainment.test.ts && bun test src/http/jobs src/jobs && bun run typecheck
+
+Exit Status: 0
+
+Output Summary:
+  - bun test src/jobs/workerActions.test.ts src/http/jobsContainment.test.ts
+    16 pass, 0 fail, 90 expect() calls [11.62s]
+  - bun test src/http/jobs src/jobs
+    286 pass, 0 fail, 2652 expect() calls [303.27s]
+  - bun run typecheck
+    [exited with code 0]
+
+Full test output available from background process.
+
+================================================================================
+SECTION 2: FILES CHANGED CHECK (Against Allowed List)
+================================================================================
+
+Committed changes (git diff 2a98f9e):
+  - server/src/jobs/workerActions.ts        (ALLOWED)
+  - server/src/jobs/workerActions.test.ts   (ALLOWED)
+
+Untracked files (outside .harness/):
+  - server/src/http/jobsContainment.test.ts (ALLOWED - new test file)
+
+.harness/ artifacts (ignored per instructions):
+  - .harness/evidence/M44a-T2-worker.log (already existed)
+
+Files Allowed To Change (from task packet):
+  ✓ server/src/jobs/workerActions.ts
+  ✓ server/src/jobs/workerActions.test.ts
+  ✓ server/src/jobs/workerTurn.ts (optional)
+  ✓ server/src/http/jobsContainment.test.ts (new)
+
+RESULT: All changed files are within the allowed list.
+
+================================================================================
+SECTION 3: TEST WEAKENING CHECK
+================================================================================
+
+No test files were deleted. Existing tests remain in place.
+Review of workerActions.test.ts shows:
+  - Lines 18-34: Existing "parseWorkerAction" tests unchanged
+  - Lines 36-46: Existing "path rules" tests unchanged
+  - Lines 48-87: NEW "resolveInside containment (M44a-AC2)" tests added
+  - Lines 89-111: Existing "read and search" tests unchanged
+
+No assertions were deleted or weakened. No skip/xfail/ignore markers added to existing tests.
+
+RESULT: No tests weakened.
+
+================================================================================
+SECTION 4: ACCEPTANCE CRITERIA EXERCISED
+================================================================================
+
+Task covers M44a-AC2: "API tests: no job action writes outside its worktree
+(a read or edit of a path outside it, including through `..` or a symlink,
+is refused)."
+
+AC2 UNIT TESTS (workerActions.test.ts, lines 48-87):
+  "resolveInside containment (M44a-AC2)" describe block tests:
+    - Lexical escapes: ../x, a/../../x, src/../../secret.txt
+    - Absolute paths
+    - Symlinked file pointing outside: link.txt
+    - Existing and new files under symlinked directory: linkdir/sentinel.txt, linkdir/new.ts
+    - Dangling symlinks: dangling.txt, danglingdir/new.ts
+    - Inside symlinks allowed: insidelink/a.ts, insidelink/new.ts
+  
+  Assertions verify:
+    - All outside paths return error with "outside the project folder" reason
+    - Inside paths resolve correctly to full path
+    - Covers existing symlinks, new files under symlinks, dangling links
+
+AC2 API TESTS (jobsContainment.test.ts, lines 142-215):
+  "job containment (M44a-AC2)" describe block tests:
+  
+  1. Lines 163-187: "reads and searches of a path outside the worktree, by .., 
+     a symlinked file or a symlinked directory, are refused and leak nothing"
+    - Tests read(DOTDOT_SENTINEL, ...) - reads ../../../outside/sentinel.txt
+      Assertion (line 177): lastUser request contains "outside the project folder"
+      Assertion (line 182): outcome is "invalid"
+    - Tests read("escape.txt", ...) - symlinked file pointing outside
+      Assertion (line 178): reason sent to model
+      Assertion (line 182): outcome is "invalid"
+    - Tests read("escdir/sentinel.txt", ...) - file through symlinked directory
+      Assertion (line 179): reason sent to model
+      Assertion (line 182): outcome is "invalid"
+    - Tests search("SENTINEL", "escdir") - search in symlinked directory
+      Assertion (line 180): "escdir" is outside
+      Assertion (line 182): outcome is "invalid"
+    - Tests search("SENTINEL") - whole-worktree search (no leak through symlinks)
+      Assertion (line 181): no matches for SENTINEL
+    - Assertion (line 184): sentinel content NEVER appears in any model request
+    - Assertion (line 185): symlinks actually exist in worktree (verifies read refusal)
+    - Assertion (line 186): outside directory untouched (sentinel unchanged)
+  
+  2. Lines 189-202: "whole-file edits of ../outside.txt, a .. path into the 
+     outside folder and a symlinked file are refused and write nothing outside"
+    - Tests edit("../outside.txt", "PWNED")
+      Assertion (line 195): reason sent to model
+      Assertion (line 199): outcome is "invalid"
+    - Tests edit("../../outside/new.txt", "PWNED")
+      Assertion (line 196): reason sent to model
+      Assertion (line 199): outcome is "invalid"
+    - Tests edit("escape.txt", "PWNED") - symlinked file
+      Assertion (line 197): reason sent to model
+      Assertion (line 199): outcome is "invalid"
+    - Assertion (line 200): no new file created outside worktree
+    - Assertion (line 201): outside directory untouched
+  
+  3. Lines 204-214: "a whole-file edit creating a new file under a symlinked 
+     directory that points outside is refused and creates nothing"
+    - Tests edit("escdir/new.ts", ...) - new file under symlinked directory
+      Assertion (line 210): "escdir/new.ts" is outside
+      Assertion (line 212): outcome is "invalid"
+    - Assertion (line 213): outside directory untouched (proves nothing created)
+
+Key assertions verify:
+  ✓ Refusals sent to model with correct reason
+  ✓ Sentinel file content never leaked to model
+  ✓ No files written outside worktree
+  ✓ Outside directory never modified
+  ✓ All refused actions have "invalid" outcome
+
+RESULT: All AC2 criteria exercised by tests with multiple assertions confirming:
+  - Reads are refused (4 read tests + searches)
+  - Edits are refused (3 edit tests)
+  - Reasons sent to model
+  - Nothing leaked or written outside
+  - All paths tested: .., symlinked file, symlinked directory, new file under symlink
+
+================================================================================
+SECTION 5: MILESTONE-WIDE CRITERION M44a-AC3
+================================================================================
+
+Per task instructions, also verify M44a-AC3 since this is the milestone's last task.
+
+Command 1: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output Summary:
+  - bun test: 849 pass, 0 fail, 7701 expect() calls [330.43s]
+  - bun run typecheck: [exited with code 0]
+
+Command 2: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output Summary:
+  - bun test: 850 pass, 0 fail, 14377 expect() calls [2.84s]
+  - bun run typecheck: [exited with code 0]
+
+M44a-AC3 RESULT: Both server and mobile suites pass completely with typecheck clean.
+
+================================================================================
+SUMMARY
+================================================================================
+
+Worker's Claim: PASS
+
+Verification Results:
+  ✓ Tests: 16 pass (unit), 286 pass (integration), 849 pass (server suite), 
+    850 pass (mobile suite), 0 failures
+  ✓ Typecheck: Clean in all suites
+  ✓ Files Changed: All within allowed list
+  ✓ Tests Weakened: None
+  ✓ AC2 Exercised: Fully covered by unit tests and API tests
+    - Lexical escapes refused
+    - Symlinked files refused
+    - Symlinked directories refused
+    - New files under symlinks refused
+    - Dangling symlinks refused
+    - All reasons sent to model
+    - All sentinel content isolated
+    - All outside directories unchanged
+  ✓ M44a-AC3: Both server and mobile test suites pass
+
+VERIFICATION RESULT: PASS
+
+================================================================================

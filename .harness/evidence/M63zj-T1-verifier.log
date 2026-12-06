@@ -1,0 +1,12 @@
+COMMIT: a918d0743a4a9545296c13f3d4efba64bc56a48e
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts && bun run typecheck
+STARTED: Fri  6 Nov 2026 10:33:06 GMT
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 821 expect() calls
+Ran 8 tests across 2 files. [8.03s]
+BUN_TEST_EXIT=0
+$ tsc --noEmit
+TYPECHECK_EXIT=0

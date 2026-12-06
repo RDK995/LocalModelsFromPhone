@@ -1,0 +1,87 @@
+commit: 62e3d530311ace3c0c66dd3208452af0b19e4db7
+date: 2026-11-10T07:32:43Z
+command: cd server && bun test src/jobs/taskPlanCheckedFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts
+(eval):1: command not found: timeout
+exit status: 127
+--- attempt 2 (attempt 1 used 'timeout', which is not installed; the tests did not run) ---
+commit: 62e3d530311ace3c0c66dd3208452af0b19e4db7
+command: cd server && bun test src/jobs/taskPlanCheckedFiles.test.ts src/jobs/settledCommandScenarios.test.ts src/jobs/settledCommandScenariosPackages.test.ts src/jobs/taskPlanScenarioFiles.test.ts src/jobs/taskPlanSharedScenario.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts
+bun test v1.4.0 (1381054db)
+
+ 67 pass
+ 0 fail
+ 147 expect() calls
+Ran 67 tests across 7 files. [114.00ms]
+exit status: 0
+--- command 2 ---
+commit: 62e3d530311ace3c0c66dd3208452af0b19e4db7
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 89, 44 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 17 of 28, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [139.00ms]
+exit status: 0
+--- command 3 ---
+commit: 62e3d530311ace3c0c66dd3208452af0b19e4db7
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+--- command 4: git checks (read-only) ---
+commit: 62e3d530311ace3c0c66dd3208452af0b19e4db7
+command: git diff HEAD -U0 -- server/src/jobs/settledCommandScenarios.ts server/src/jobs/planAccept.ts | grep '^[-+]' ; grep -n 'package.json\|pyproject' server/src/jobs/checkMenu.ts
+31:    phrase: "the project folder has a package.json",
+32:    meaning: "The project has a package.json file at its top level.",
+33:    example: "the project folder has a package.json",
+38:    phrase: "I read the project's package.json",
+39:    meaning: "Reads package.json so later steps can check its packages and scripts.",
+40:    example: "I read the project's package.json",
+87:    phrase: "package.json lists the package {string}",
+88:    meaning: "The package is listed under dependencies or devDependencies in package.json.",
+89:    example: 'package.json lists the package "react"',
+95:    meaning: "The package's folder is in node_modules (node_modules/<name>/package.json exists).",
+101:    phrase: "package.json has the script {string}",
+102:    meaning: "package.json has a script with this name.",
+103:    example: 'package.json has the script "build"',
+180:    example: 'the JSON file "package.json" has the key "scripts.build"',
+294:    phrase: "the project folder has a pyproject.toml",
+295:    meaning: "The project has a pyproject.toml file at its top level.",
+296:    example: "the project folder has a pyproject.toml",
+301:    phrase: "I read the project's pyproject.toml",
+302:    meaning: "Reads pyproject.toml so later steps can check its packages.",
+303:    example: "I read the project's pyproject.toml",
+364:    phrase: "pyproject.toml lists the package \"{name}\"",
+365:    meaning: "The package is listed under project dependencies or in a dependency group in pyproject.toml (names compared the way pip does, ignoring version).",
+366:    example: "pyproject.toml lists the package \"requests\"",
+415:    example: "the TOML file \"pyproject.toml\" has the key \"tool.ruff.line-length\"",
+422:    example: "the TOML file \"pyproject.toml\" has \"tool.ruff.line-length\" set to \"100\"",
+--- command 5: scratch probe via bun -e, inline, no files written ---
+gate moved for B: []
+A (j39xin shape): ok=true events=[["plan_test_file_added","task 1: command (the project's own unit tests); task 2: command (the project's own unit tests)"],["plan_normalised","Scenario \"Vite and React dependencies are declared with a dev script\" moved from task 1 to task 2"],["plan_files_added","package.json added to task 2"]]
+   task files: [["package.json"],["tsconfig.json","package.json"]]
+B (already lists, not moved): ok=true events=[["plan_test_file_added","task 1: command (the project's own unit tests); task 2: command (the project's own unit tests)"]]
+   task files: [["package.json"],["tsconfig.json","./package.json"]]
+C (moved onto a task that already lists package.json): ok=true events=[["plan_test_file_added","task 1: command (the project's own unit tests); task 2: command (the project's own unit tests); task 3: command (the project's own unit tests)"],["plan_normalised","Scenario \"Vite and React dependencies are declared with a dev script\" moved from task 1 to task 3; Scenario \"Vite and React dependencies are declared with a dev script\" moved from task 2 to task 3"]]
+   task files: [["package.json"],["tsconfig.json"],["package.json"]]
+exit status: 0
+--- verifier notes ---
+Scenario moved list: rule loops only over gateSharedScenariosLate's moved entries (planAccept.ts carryCheckedFilesWithMovedScenarios).
+Test 'adds nothing when the carrying task already lists the file' (taskPlanCheckedFiles.test.ts): gateSharedScenariosLate moved=[] for that plan (probe B above), so the moved+already-listed branch is not exercised by any test; probe C shows the branch gives no plan_files_added.
+Command 1 exit 0; command 2 exit 0; command 3 exit 0.

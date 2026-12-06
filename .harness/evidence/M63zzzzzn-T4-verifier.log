@@ -1,0 +1,267 @@
+# M63zzzzzn-T4 verifier log
+# written by verifier, 2026-11-14T16:18:47Z
+# server tracked changes vs HEAD: (none)
+
+########## RUN A: HEAD d11b10b3, practice ##########
+=== VERIFIER M63zzzzzn-T4 ===
+date: 2026-11-14T16:16:40Z
+HEAD: d11b10b3d8f7d0de3df80f37126f9c94124e6ea4
+--- git status --porcelain server/ (tracked changes only) ---
+--- run 1: practice ---
+command: bun test scripts/e2e-driver-practice.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-practice.test.ts:
+FAIL full: outcome failed-twice, expected end-condition; step order run:pass > run:fail > diagnose > diagnose > end, expected run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 2 judgement steps, expected 4; alert does not contain "all three tests passed"; alert order alert, expected problem > fix > alert; the first update does not contain the diagnosis's phone_update text; the second update does not contain the plan's phone_update text; round log has 0 update notes (), expected one "sent" note each for problem and fix
+FAIL update-not-sent: outcome failed-twice, expected end-condition; step order run:pass > run:fail > diagnose > diagnose > end, expected run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 2 judgement steps, expected 4; alert does not contain "all three tests passed"; round log has 0 update notes (), expected one "not sent" note each for problem and fix
+FAIL no-fix: outcome failed-twice, expected no-fix; step order run:fail > diagnose > diagnose > end, expected run:fail > diagnose > end; 2 judgement steps, expected 1; alert does not contain "could not find a fix"
+PASS failed-twice
+PASS stop-command
+summary: /tmp/e2e-driver-practice-test-gWopTg/summary.md
+
+43 |     });
+44 |     output = (await new Response(p.stdout).text()) + (await new Response(p.stderr).text());
+45 |     exit = await p.exited;
+46 |     if (exit !== 0) console.log(output);
+47 |     if (existsSync(join(OUT, "results.json"))) results = JSON.parse(readFileSync(join(OUT, "results.json"), "utf8")).scenarios;
+48 |     expect(exit).toBe(0);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:48:18)
+(fail) driver practice script > runs the five scenarios to their expected outcomes and files the evidence [10844.48ms]
+49 |     expect(results.map((r) => r.name)).toEqual(["full", "update-not-sent", "no-fix", "failed-twice", "stop-command"]);
+50 |   }, 180_000);
+51 | 
+52 |   it("ends each scenario the planned way with the planned order of steps", () => {
+53 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+54 |     expect(by["full"].outcomeKind).toBe("end-condition");
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: "end-condition"
+Received: "failed-twice"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:54:36)
+(fail) driver practice script > ends each scenario the planned way with the planned order of steps [0.42ms]
+66 |   });
+67 | 
+68 |   it("sends exactly one alert in each scenario, to the alerts file", () => {
+69 |     for (const r of results) expect(r.alerts.length).toBe(1);
+70 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+71 |     expect(by["full"].alerts[0]).toContain("all three tests passed");
+                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "all three tests passed"
+Received: "2026-11-14T16:16:43.041Z\tOne step failed to finish twice in a row (working out what went wrong). I stopped rather than try a third time. Last note: no result: diagnosis.json is not valid. Do you want me to try again?"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:71:34)
+(fail) driver practice script > sends exactly one alert in each scenario, to the alerts file [0.24ms]
+74 |     expect(by["stop-command"].alerts[0]).toContain("stopped the loop as you asked");
+75 |   });
+76 | 
+77 |   it("sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log", () => {
+78 |     const full = results.find((r) => r.name === "full")!;
+79 |     expect(full.alertOrder).toEqual(["problem", "fix", "alert"]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -1,4 +1,2 @@
+  [
+-   "problem",
+-   "fix",
+    "alert",
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:79:29)
+(fail) driver practice script > sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log [0.33ms]
+89 | 
+90 |   it("notes both updates as not sent when the sender fails, and the loop still carries on to its end", () => {
+91 |     const r = results.find((x) => x.name === "update-not-sent")!;
+92 |     expect(r.updates).toEqual([]);
+93 |     expect(r.alertOrder).toEqual(["alert"]);
+94 |     expect(r.updateNotes.filter((l) => l.startsWith("- Phone update (problem): not sent: ")).length).toBe(1);
+                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:94:102)
+(fail) driver practice script > notes both updates as not sent when the sender fails, and the loop still carries on to its end [0.14ms]
+ 98 |     expect(r.alerts[0]).toContain("all three tests passed");
+ 99 |   });
+100 | 
+101 |   it("started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789", () => {
+102 |     for (const r of results) {
+103 |       expect(r.ok).toBe(true);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver-practice.test.ts:103:20)
+(fail) driver practice script > started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789 [0.12ms]
+
+ 1 pass
+ 6 fail
+ 48 expect() calls
+Ran 7 tests across 1 file. [10.88s]
+exit status: 1
+
+########## RUN B: baseline c4869e2c (/tmp/m63n-verify, removed after), practice ##########
+=== BASELINE worktree /tmp/m63n-verify at c4869e2c ===
+HEAD: c4869e2c8003f0b7f5c655b57cace9f4f1523a29
+command: bun test scripts/e2e-driver-practice.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-practice.test.ts:
+FAIL full: outcome failed-twice, expected end-condition; step order run:pass > run:fail > diagnose > diagnose > end, expected run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 2 judgement steps, expected 4; alert does not contain "all three tests passed"; alert order alert, expected problem > fix > alert; the first update does not contain the diagnosis's phone_update text; the second update does not contain the plan's phone_update text; round log has 0 update notes (), expected one "sent" note each for problem and fix
+FAIL update-not-sent: outcome failed-twice, expected end-condition; step order run:pass > run:fail > diagnose > diagnose > end, expected run:pass > run:fail > diagnose > plan-fix > build > review > restart > run:pass > run:pass > run:pass > end; 2 judgement steps, expected 4; alert does not contain "all three tests passed"; round log has 0 update notes (), expected one "not sent" note each for problem and fix
+FAIL no-fix: outcome failed-twice, expected no-fix; step order run:fail > diagnose > diagnose > end, expected run:fail > diagnose > end; 2 judgement steps, expected 1; alert does not contain "could not find a fix"
+PASS failed-twice
+PASS stop-command
+summary: /tmp/e2e-driver-practice-test-yUprjs/summary.md
+
+43 |     });
+44 |     output = (await new Response(p.stdout).text()) + (await new Response(p.stderr).text());
+45 |     exit = await p.exited;
+46 |     if (exit !== 0) console.log(output);
+47 |     if (existsSync(join(OUT, "results.json"))) results = JSON.parse(readFileSync(join(OUT, "results.json"), "utf8")).scenarios;
+48 |     expect(exit).toBe(0);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/private/tmp/m63n-verify/server/scripts/e2e-driver-practice.test.ts:48:18)
+(fail) driver practice script > runs the five scenarios to their expected outcomes and files the evidence [11234.84ms]
+49 |     expect(results.map((r) => r.name)).toEqual(["full", "update-not-sent", "no-fix", "failed-twice", "stop-command"]);
+50 |   }, 180_000);
+51 | 
+52 |   it("ends each scenario the planned way with the planned order of steps", () => {
+53 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+54 |     expect(by["full"].outcomeKind).toBe("end-condition");
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: "end-condition"
+Received: "failed-twice"
+
+      at <anonymous> (/private/tmp/m63n-verify/server/scripts/e2e-driver-practice.test.ts:54:36)
+(fail) driver practice script > ends each scenario the planned way with the planned order of steps [0.49ms]
+66 |   });
+67 | 
+68 |   it("sends exactly one alert in each scenario, to the alerts file", () => {
+69 |     for (const r of results) expect(r.alerts.length).toBe(1);
+70 |     const by = Object.fromEntries(results.map((r) => [r.name, r]));
+71 |     expect(by["full"].alerts[0]).toContain("all three tests passed");
+                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "all three tests passed"
+Received: "2026-11-14T16:17:45.162Z\tOne step failed to finish twice in a row (working out what went wrong). I stopped rather than try a third time. Last note: no result: diagnosis.json is not valid. Do you want me to try again?"
+
+      at <anonymous> (/private/tmp/m63n-verify/server/scripts/e2e-driver-practice.test.ts:71:34)
+(fail) driver practice script > sends exactly one alert in each scenario, to the alerts file [0.18ms]
+74 |     expect(by["stop-command"].alerts[0]).toContain("stopped the loop as you asked");
+75 |   });
+76 | 
+77 |   it("sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log", () => {
+78 |     const full = results.find((r) => r.name === "full")!;
+79 |     expect(full.alertOrder).toEqual(["problem", "fix", "alert"]);
+                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -1,4 +1,2 @@
+  [
+-   "problem",
+-   "fix",
+    "alert",
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (/private/tmp/m63n-verify/server/scripts/e2e-driver-practice.test.ts:79:29)
+(fail) driver practice script > sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log [0.32ms]
+89 | 
+90 |   it("notes both updates as not sent when the sender fails, and the loop still carries on to its end", () => {
+91 |     const r = results.find((x) => x.name === "update-not-sent")!;
+92 |     expect(r.updates).toEqual([]);
+93 |     expect(r.alertOrder).toEqual(["alert"]);
+94 |     expect(r.updateNotes.filter((l) => l.startsWith("- Phone update (problem): not sent: ")).length).toBe(1);
+                                                                                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/private/tmp/m63n-verify/server/scripts/e2e-driver-practice.test.ts:94:102)
+(fail) driver practice script > notes both updates as not sent when the sender fails, and the loop still carries on to its end [0.18ms]
+ 98 |     expect(r.alerts[0]).toContain("all three tests passed");
+ 99 |   });
+100 | 
+101 |   it("started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789", () => {
+102 |     for (const r of results) {
+103 |       expect(r.ok).toBe(true);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/private/tmp/m63n-verify/server/scripts/e2e-driver-practice.test.ts:103:20)
+(fail) driver practice script > started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789 [0.20ms]
+
+ 1 pass
+ 6 fail
+ 48 expect() calls
+Ran 7 tests across 1 file. [11.27s]
+exit status: 1
+
+########## RUN C: HEAD d11b10b3, e2e-driver + sessions (1st) ##########
+--- run 2: e2e-driver + sessions at HEAD ---
+command: bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver.test.ts:
+251 |     runFolder("run-a");
+252 |     const { steps } = createSteps(config({ claudeBin: fakeClaude(`echo $$ >> ${T}/sleep-pids\nexec sleep 30`), sessionLimitMs: 300 }));
+253 |     const r = await steps.diagnose("run-a");
+254 |     expect(r.finished).toBe(false);
+255 |     expect(r.reason).toContain("time limit");
+256 |     const pid = Number(readFileSync(join(T, "sleep-pids"), "utf8").trim().split("\n")[0]);
+                             ^
+ENOENT: no such file or directory, open '/tmp/e2e-driver-test-TMPszp/sleep-pids'
+    path: "/tmp/e2e-driver-test-TMPszp/sleep-pids",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-driver.test.ts:256:24)
+(fail) judgement steps > a session past its (short) time limit is killed and not finished [383.95ms]
+
+ 173 pass
+ 1 fail
+ 755 expect() calls
+Ran 174 tests across 2 files. [38.58s]
+exit status: 1
+
+########## RUN D: HEAD d11b10b3, e2e-driver + sessions (2nd) ##########
+--- run 3: e2e-driver + sessions at HEAD (repeat) ---
+command: bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts
+bun test v1.4.0 (1381054db)
+
+ 174 pass
+ 0 fail
+ 756 expect() calls
+Ran 174 tests across 2 files. [38.45s]
+exit status: 0

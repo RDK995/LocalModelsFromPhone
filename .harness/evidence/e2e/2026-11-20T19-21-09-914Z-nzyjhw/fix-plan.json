@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzx",
+  "phone_update": "The test runner will now count a job that the app skipped because earlier work had already done it as a good ending. Before accepting it, the runner checks that the app really made no changes for that job and that every final check on the finished screen passed. This should stop finished, fully working test runs like this one from being marked as failed.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-20T19-21-09-914Z-nzyjhw cannot be resumed (every job of the feature is finished)",
+  "fault_stage": "other"
+}

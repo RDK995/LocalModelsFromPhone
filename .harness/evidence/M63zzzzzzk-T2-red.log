@@ -1,0 +1,71 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureCallLimit.test.ts:
+110 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+111 |   const deadline = Date.now() + 20000;
+112 |   for (;;) {
+113 |     const v = (await (await get(path)).json()) as any;
+114 |     if (ok(v)) return v;
+115 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature plan could not be asked for: The feature model's reply did not finish within 1 second(s)., wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:115:42)
+(fail) feature-model calls that hit a limit are turned down and retried (M63zzzzzzk, FR248) > (a) a checks call that times out once is turned down with the time reason, retried, and the valid reply is used [20017.74ms]
+154 |   }, 30000);
+155 | 
+156 |   it("(b) a checks call that times out on every attempt is turned down each time, then the feature pauses with that reason", async () => {
+157 |     const id = await startFeature([ENOUGH, PLAN3, ...Array.from({ length: MAX_FEATURE_PLAN_ATTEMPTS }, () => HANG)]);
+158 |     const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "paused", "paused");
+159 |     expect(f.turned_down.filter((e: any) => e.step === "checks").length).toBe(MAX_FEATURE_PLAN_ATTEMPTS);
+                   ^
+TypeError: undefined is not an object (evaluating 'f.turned_down.filter')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:159:14)
+(fail) feature-model calls that hit a limit are turned down and retried (M63zzzzzzk, FR248) > (b) a checks call that times out on every attempt is turned down each time, then the feature pauses with that reason [181.74ms]
+110 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+111 |   const deadline = Date.now() + 20000;
+112 |   for (;;) {
+113 |     const v = (await (await get(path)).json()) as any;
+114 |     if (ok(v)) return v;
+115 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature plan could not be asked for: The feature model's reply was cut off at the length limit (16384 tokens)., wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:115:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:167:21)
+(fail) feature-model calls that hit a limit are turned down and retried (M63zzzzzzk, FR248) > (c) a checks reply cut off by the length cap is turned down with the length reason and retried [20026.21ms]
+110 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+111 |   const deadline = Date.now() + 20000;
+112 |   for (;;) {
+113 |     const v = (await (await get(path)).json()) as any;
+114 |     if (ok(v)) return v;
+115 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature questions could not be asked: The feature model's reply did not finish within 1 second(s)., wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:115:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:177:21)
+(fail) feature-model calls that hit a limit are turned down and retried (M63zzzzzzk, FR248) > (d) a question call that times out once is retried and the next valid reply is used [20018.86ms]
+110 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+111 |   const deadline = Date.now() + 20000;
+112 |   for (;;) {
+113 |     const v = (await (await get(path)).json()) as any;
+114 |     if (ok(v)) return v;
+115 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature plan could not be asked for: The feature model's reply did not finish within 1 second(s)., wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:115:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:195:21)
+(fail) feature-model calls that hit a limit are turned down and retried (M63zzzzzzk, FR248) > (e) a plan call that times out once is retried and the next valid reply is used [20007.98ms]
+110 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+111 |   const deadline = Date.now() + 20000;
+112 |   for (;;) {
+113 |     const v = (await (await get(path)).json()) as any;
+114 |     if (ok(v)) return v;
+115 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The checks fix-up (feature checks for job 3) could not be made: The feature model's reply did not finish within 1 second(s)., wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureCallLimit.test.ts:115:42)
+(fail) feature-model calls that hit a limit are turned down and retried (M63zzzzzzk, FR248) > (f) a checks fix-up call that times out is retried and the next valid reply is used [20010.24ms]
+
+ 3 pass
+ 6 fail
+ 5 expect() calls
+Ran 9 tests across 1 file. [100.92s]

@@ -1,0 +1,75 @@
+bun test v1.4.0 (1381054db)
+src/index.test.ts:
+34 | });
+35 | 
+36 | describe("CLI argument handling", () => {
+37 |   test("parseArgs returns the input string for --count", () => {
+38 |     const { parseArgs } = require("./index");
+39 |     expect(parseArgs(["--count", "hello world"]).input).toBe("hello world");
+                ^
+TypeError: parseArgs is not a function. (In 'parseArgs(["--count", "hello world"])', 'parseArgs' is undefined)
+(fail) CLI argument handling > parseArgs returns the input string for --count [0.28ms]
+39 |     expect(parseArgs(["--count", "hello world"]).input).toBe("hello world");
+40 |   });
+41 | 
+42 |   test("parseArgs returns the input string for -c", () => {
+43 |     const { parseArgs } = require("./index");
+44 |     expect(parseArgs(["-c", "hi there"]).input).toBe("hi there");
+                ^
+TypeError: parseArgs is not a function. (In 'parseArgs(["-c", "hi there"])', 'parseArgs' is undefined)
+(fail) CLI argument handling > parseArgs returns the input string for -c [0.06ms]
+44 |     expect(parseArgs(["-c", "hi there"]).input).toBe("hi there");
+45 |   });
+46 | 
+47 |   test("parseArgs defaults input to empty string when no args given", () => {
+48 |     const { parseArgs } = require("./index");
+49 |     expect(parseArgs([]).input).toBe("");
+                ^
+TypeError: parseArgs is not a function. (In 'parseArgs([])', 'parseArgs' is undefined)
+(fail) CLI argument handling > parseArgs defaults input to empty string when no args given [0.06ms]
+49 |     expect(parseArgs([]).input).toBe("");
+50 |   });
+51 | 
+52 |   test("parseArgs returns showHelp flag for --help", () => {
+53 |     const { parseArgs } = require("./index");
+54 |     expect(parseArgs(["--help"]).showHelp).toBe(true);
+                ^
+TypeError: parseArgs is not a function. (In 'parseArgs(["--help"])', 'parseArgs' is undefined)
+(fail) CLI argument handling > parseArgs returns showHelp flag for --help [0.06ms]
+54 |     expect(parseArgs(["--help"]).showHelp).toBe(true);
+55 |   });
+56 | 
+57 |   test("parseArgs returns showHelp flag for -h", () => {
+58 |     const { parseArgs } = require("./index");
+59 |     expect(parseArgs(["-h"]).showHelp).toBe(true);
+                ^
+TypeError: parseArgs is not a function. (In 'parseArgs(["-h"])', 'parseArgs' is undefined)
+(fail) CLI argument handling > parseArgs returns showHelp flag for -h [0.05ms]
+59 |     expect(parseArgs(["-h"]).showHelp).toBe(true);
+60 |   });
+61 | 
+62 |   test("main is exported and callable", () => {
+63 |     const { main } = require("./index");
+64 |     expect(typeof main).toBe("function");
+                             ^
+error: expect(received).toBe(expected)
+Expected: "function"
+Received: "undefined"
+(fail) CLI argument handling > main is exported and callable [0.14ms]
+65 |   });
+66 | });
+67 | 
+68 | describe("package.json start script", () => {
+69 |   test("package.json contains a start script", async () => {
+70 |     const pkg = await Bun.file("../package.json").json();
+                                                       ^
+ENOENT: no such file or directory, open '../package.json'
+    path: "../package.json",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+(fail) package.json start script > package.json contains a start script [0.79ms]
+ 5 pass
+ 7 fail
+ 6 expect() calls
+Ran 12 tests across 1 file. [17.00ms]

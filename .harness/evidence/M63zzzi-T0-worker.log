@@ -1,0 +1,19 @@
+== M63zzzi-T0 archive M63zzzg (worker log) ==
+commit: 17356efc0ec5e8e9ef9146b5c3aed6d8ed536b21
+old milestones.md:     3837 lines
+new milestones.md:     3792 lines
+archive .harness/archive/M63zzzg.md:       56 lines
+reconcile: old 3837 - new 3792 = 45 ; moved 56 lines (3202-3257) ; kept in place 10 (3202-3211) ; added 2 (Detail line + blank) ; old blank 3258 replaced. Check: 46 content lines removed + 1 blank removed - 2 added = 45
+--- archive vs old 3202..3257:
+IDENTICAL
+--- rest of file vs old (lines 1..3201 and 3259..end):
+REST_IDENTICAL
+--- git diff stat:
+ .harness/milestones.md | 51 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 47 deletions(-)
+--- check-state:
+OK: 274 milestone(s), state schema v1
+check-state exit 0
+    3792 .harness/milestones.md
+      56 .harness/archive/M63zzzg.md
+    3848 total

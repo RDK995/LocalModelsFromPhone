@@ -1,0 +1,9 @@
+commit: 36d0e7a6456b93f161a4bfdd75494167313dd3ff
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/failingScenarios.test.ts
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 11 expect() calls
+Ran 10 tests across 1 file. [8.00ms]
+exit status: 0

@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The run stopped while building the second job, where the screen sends the typed message and then clears the box. The locked test written for that step contradicts itself: one test counts requests in a list that an earlier test already added to, so no version of the app could pass it. The app retried several times and then stopped to ask what to do. The fix is to have the app spot a test that passes on its own but fails alongside the others, and send that test back to be rewritten instead of stopping."
+}

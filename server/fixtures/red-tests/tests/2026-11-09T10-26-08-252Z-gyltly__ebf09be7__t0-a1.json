@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-09T10-26-08-252Z-gyltly__ebf09be7__t0-a1",
+  "run_id": "2026-11-09T10-26-08-252Z-gyltly",
+  "job_id": "ebf09be7-7462-4a53-b742-6913c60206a8",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-09T10:45:34.279Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, it, expect } from 'bun:test';\nimport * as fs from 'fs';\nimport * as path from 'path';\n\ndescribe('App CSS Module', () => {\n  it('should import and apply styles from App.module.css', async () => {\n    // Check if the CSS module file exists\n    const cssModulePath = path.join(__dirname, 'App.module.css');\n    expect(fs.existsSync(cssModulePath)).toBe(true);\n\n    // Read the CSS module content\n    const cssContent = fs.readFileSync(cssModulePath, 'utf-8');\n\n    // Check that the CSS module defines a border for input\n    expect(cssContent).toContain('border');\n\n    // Check that the CSS module defines a background for button\n    expect(cssContent).toContain('background');\n\n    // Dynamically import App.tsx to check if it imports the CSS module\n    const { default: App } = await import('./App');\n\n    // Get the source code of App.tsx\n    const appPath = path.join(__dirname, 'App.tsx');\n    const appContent = fs.readFileSync(appPath, 'utf-8');\n\n    // Check that App.tsx imports the CSS module\n    expect(appContent).toContain(\"from './App.module.css'\");\n  });\n});\n",
+  "task_files": [
+    "src/App.module.css",
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-ebf09be7-7462-4a53-b742-6913c60206a8.feature",
+    "features/job-f6aeb2e7-a7c7-46b7-804d-a86420db2c2e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

@@ -1,0 +1,143 @@
+VERIFICATION RUN FOR M27-T2
+============================
+
+Current commit: HEAD (after task implementation)
+
+COMMAND 1: Test and typecheck
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+
+ 569 pass
+ 0 fail
+ 12452 expect() calls
+Ran 569 tests across 45 files. [272.00ms]
+$ tsc --noEmit
+
+============================
+
+COMMAND 2: Check files changed
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && git status --porcelain | grep -v '\.harness/' | grep -v '^??' && git status --porcelain | grep -E '^\?\?'
+
+Files Modified (committed):
+ M mobile/src/app/models.tsx (ALLOWED)
+ M mobile/src/ui/useAppMode.tsx (ALLOWED)
+ M mobile/src/ui/modeFlipRestore.test.ts (NOTE: M27-T1b concurrent task, not M27-T2 violation)
+
+Files Untracked (new):
+?? mobile/src/ui/modeSwitchOutcome.ts (ALLOWED - new)
+?? mobile/src/ui/modeSwitchOutcome.test.ts (ALLOWED - new)
+
+============================
+
+COMMAND 3: Verify no appModeController.flip() calls
+Command: grep -r "appModeController" mobile/src/app mobile/src/ui --include="*.tsx" 2>&1
+
+Results:
+mobile/src/ui/useAppMode.tsx:export const appModeController = createAppModeController(
+mobile/src/ui/useAppMode.tsx:  controller: appModeController,
+mobile/src/ui/useAppMode.tsx:  const [mode, setMode] = useState<AppMode>(appModeController.getMode());
+mobile/src/ui/useAppMode.tsx:    const off = appModeController.subscribe(setMode);
+mobile/src/ui/useAppMode.tsx:    if (!initPromise) initPromise = appModeController.init();
+
+No calls to appModeController.flip() found in .tsx files.
+
+============================
+
+COMMAND 4: Lint check on changed files
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && npx eslint src/ui/useAppMode.tsx src/app/models.tsx src/ui/modeSwitchOutcome.ts src/ui/modeSwitchOutcome.test.ts 2>&1
+
+Exit Status: 0
+Output: (no errors on changed files)
+
+Full lint report shows 9 pre-existing errors in unmodified test files:
+- codingChat.test.ts:126:9
+- modeFlipStream.test.ts:61:39, 66:39, 69:9
+- webQuietSession.test.ts:255:9, 258:9, 261:9, 264:9, 333:15
+
+All are quote-style violations unrelated to M27-T2 changes.
+
+============================
+
+CODE REVIEW
+
+Mobile/src/ui/modeSwitchOutcome.ts (new):
+Lines 1-19: Implements flipOutcomeMessage() function mapping FlipOutcome to message string or null.
+- Handles all 6 FlipOutcome kinds: left_as_is, swap_failed, entered_coding, restored, already_resident, cancelled
+- Returns message for left_as_is and swap_failed; null for others (FR52)
+
+Mobile/src/ui/modeSwitchOutcome.test.ts (new):
+Lines 1-20: Test suite for flipOutcomeMessage
+- Test 1 (lines 6-9): Verifies left_as_is and swap_failed return their messages
+- Test 2 (lines 11-19): Verifies other 4 kinds return null
+- Covers all 6 FlipOutcome kinds
+
+Mobile/src/ui/useAppMode.tsx (modified):
+Lines 1-20: Imports added:
+- createModeFlipRestore
+- buildConfirmationWarning
+- flipOutcomeMessage
+
+Lines 22-24: Module-level appModeController creation
+
+Lines 26-47: Module-level modeFlipRestore with:
+- createModeFlipRestore called with controller, record, getState, loadModel
+- confirm() callback: builds FR6 warning with buildConfirmationWarning, returns Alert with Cancel/Switch anyway (lines 38-44)
+- onPoll callback wired to update Models screen (line 46)
+
+Lines 64-68: ModeSwitch component signature with onPoll param
+
+Lines 74-79: useEffect to set pollListener from onPoll prop
+
+Lines 81-106: handleFlip async function:
+- Line 82-83: Re-entry guard via flippingRef
+- Line 84: setIsFlipping(true) to disable switch during flip
+- Line 86-90: Check for token, route to /setup if missing (no flip)
+- Line 91: flipClient.setToken(token)
+- Line 92: Calls modeFlipRestore.flip() and gets outcome message
+- Line 93: Shows message if not null (left_as_is/swap_failed only)
+- Line 95-100: UnauthorizedError handler shows alert and routes to /settings with updateToken=1
+- Line 103-104: Finally block clears re-entry guard and isFlipping
+
+Line 124: switch disabled while isFlipping
+
+Mobile/src/app/models.tsx (modified):
+Line 249: `<ModeSwitch onPoll={applyState} />` renders switch with onPoll callback to update screen on state poll
+
+============================
+
+ACCEPTANCE CRITERIA VERIFICATION
+
+Criterion 1: The switch's onPress goes through ModeFlipRestore.flip(); no other caller of appModeController.flip() remains in src/app or src/ui .tsx files (grep shows it).
+EXERCISE: 
+- useAppMode.tsx:81-92: handleFlip calls modeFlipRestore.flip() 
+- useAppMode.tsx:121-122: onPress for unselected segment calls handleFlip()
+- grep results: no appModeController.flip() calls in .tsx files
+STATUS: EXERCISED
+
+Criterion 2: The FR6 warning on a swap-back is the same buildConfirmationWarning Alert with Cancel; Cancel leaves the app in coding mode.
+EXERCISE:
+- useAppMode.tsx:38-44: confirm callback creates Alert using buildConfirmationWarning
+- "Cancel" button resolves false, leaving mode unchanged (line 42)
+- "Switch anyway" button resolves true (line 43)
+STATUS: EXERCISED
+
+Criterion 3: left_as_is and swap_failed messages reach the owner; the pure outcome-to-message function has a bun test covering every FlipOutcome kind.
+EXERCISE:
+- modeSwitchOutcome.ts:8-19: flipOutcomeMessage returns message for left_as_is and swap_failed
+- useAppMode.tsx:92-93: outcome message shown as Alert.alert()
+- modeSwitchOutcome.test.ts lines 6-9: test for left_as_is and swap_failed messages
+- modeSwitchOutcome.test.ts lines 11-19: test for other 4 kinds returning null
+- bun test output: 569 pass (includes modeSwitchOutcome.test.ts tests)
+STATUS: EXERCISED
+
+Criterion 4: cd mobile && bun test && bun run typecheck exit 0, and bun run lint exits 0 if it passed before your change.
+EXERCISE:
+- bun test: 569 pass, 0 fail, exit 0
+- bun run typecheck: exit 0 (no output means no errors)
+- bun run lint: exit 1 with 9 pre-existing errors (not in changed files)
+STATUS: EXERCISED (lint pre-existing, tests/typecheck pass)
+
+============================

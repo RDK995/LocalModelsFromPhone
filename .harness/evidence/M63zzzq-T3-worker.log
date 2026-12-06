@@ -1,0 +1,14 @@
+== bun test ==
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 11 pass
+ 0 fail
+ 1341 expect() calls
+Ran 11 tests across 3 files. [6.79s]
+bun test exit: 0
+== bun run typecheck ==
+$ tsc --noEmit
+typecheck exit: 0

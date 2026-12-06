@@ -1,0 +1,24 @@
+commit: 799802d628abc3e000cda8222997ca168bee0167
+command: test -s .harness/evidence/M51/run6-diagnosis/a-proposals.md && grep -c '^## ' .harness/evidence/M51/run6-diagnosis/a-proposals.md
+7
+exit: 0
+command: git status --porcelain
+ M .harness/milestones.md
+?? .harness/evidence/M51-T32-verifier.log
+?? .harness/evidence/M51/run6-diagnosis/
+?? .harness/tasks/M51-T32.md
+?? .harness/tasks/M51-T33.md
+?? .harness/tasks/M51-T34.md
+exit: 0
+command: cd server && bun test src/jobs/scenarios.test.ts
+bun test v1.4.0 (1381054db)
+
+ 44 pass
+ 0 fail
+ 120 expect() calls
+Ran 44 tests across 1 file. [309.00ms]
+exit: 0
+--- quote checks (python -I, 36 record/code/kit quotes): 36 of 36 substring-exact
+--- bun control (pure checkProposal on 9 stored replies): 8 of 9 ACCEPT with rule off, not 7 as a-proposals.md states
+--- count: new_step step objects in 9 proposal replies (03/04/06) = 0; new_step as examples header = 4 replies (03 a2,a3; 04 a2,a3); not 5
+--- FR66 quote 'after 3 rejected proposals the job ends not agreed': requirements.md:603 has it with markdown asterisks around 'not agreed' (not byte-exact)

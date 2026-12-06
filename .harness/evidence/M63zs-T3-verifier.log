@@ -1,0 +1,17 @@
+=== commit: f6579a5b0b83873f92c1871adf6d1b701342a57a
+=== command: cd server && bun test scripts/e2e-driver-sessions.test.ts
+bun test v1.4.0 (1381054db)
+
+ 55 pass
+ 0 fail
+ 286 expect() calls
+Ran 55 tests across 1 file. [12.00ms]
+=== exit: 0
+
+=== supplementary: commit 7e4dbed0fc3b1b277143c14eb2b806e63330ce46
+=== command: cd server && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-driver-sessions.ts scripts/e2e-driver-sessions.test.ts
+=== tsc output:
+=== tsc exit: 0 (recorded from run above)
+=== command: ~/.local/bin/claude --help (diffed against server/scripts/fixtures/claude-help-2.1.319.txt)
+=== diff output (empty = identical):
+=== diff exit: 0

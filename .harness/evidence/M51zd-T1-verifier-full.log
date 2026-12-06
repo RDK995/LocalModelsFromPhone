@@ -1,0 +1,55 @@
+== M51zd-T1 verifier full-suite log
+commit: fa24905  diff sha: a7086af6
+date: 2026-10-18T07:35:20Z
+
+== focused (re-run): cd server && bun test src/jobs/scenarios.test.ts src/http/jobsProposalRules.test.ts src/http/jobsProposals.test.ts -> 72 pass 0 fail, Ran 72 tests across 3 files
+
+typecheck EXIT=0
+$ tsc --noEmit
+== GROUP J1 (      16 files): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/gj_aa
+./src/http/jobs.test.ts ./src/http/jobsAllowList.test.ts ./src/http/jobsChatWaits.test.ts ./src/http/jobsChecks.test.ts ./src/http/jobsCoderModel.test.ts ./src/http/jobsContainment.test.ts ./src/http/jobsCutOff.test.ts ./src/http/jobsFailFirst.test.ts ./src/http/jobsGuards.test.ts ./src/http/jobsJobModel.test.ts ./src/http/jobsLadder.test.ts ./src/http/jobsLoopGuards.test.ts ./src/http/jobsModelConfig.test.ts ./src/http/jobsModelReplies.test.ts ./src/http/jobsOllamaVersion.test.ts ./src/http/jobsPackages.test.ts 
+EXIT=0
+ 119 pass
+ 0 fail
+Ran 119 tests across 16 files. [297.18s]
+== GROUP J2 (      16 files): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/gj_ab
+./src/http/jobsPlan.test.ts ./src/http/jobsPlanAllowList.test.ts ./src/http/jobsProposalRules.test.ts ./src/http/jobsProposals.test.ts ./src/http/jobsQueue.test.ts ./src/http/jobsQueueMode.test.ts ./src/http/jobsRecord.test.ts ./src/http/jobsRedGate.test.ts ./src/http/jobsRedGateLabels.test.ts ./src/http/jobsRedGatePython.test.ts ./src/http/jobsRestart.test.ts ./src/http/jobsReviewModel.test.ts ./src/http/jobsScenarioLabels.test.ts ./src/http/jobsScenarioReview.test.ts ./src/http/jobsSendBack.test.ts ./src/http/jobsSignOff.test.ts 
+EXIT=0
+ 132 pass
+ 0 fail
+Ran 132 tests across 16 files. [307.54s]
+== GROUP J3 (      15 files): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/gj_ac
+./src/http/jobsSignOffApprove.test.ts ./src/http/jobsSignOffLabels.test.ts ./src/http/jobsSignOffView.test.ts ./src/http/jobsStepDefinitionReview.test.ts ./src/http/jobsStepDefinitionReviewPython.test.ts ./src/http/jobsStepFileChecks.test.ts ./src/http/jobsStop.test.ts ./src/http/jobsStuckExits.test.ts ./src/http/jobsStuckReason.test.ts ./src/http/jobsThinkingOff.test.ts ./src/http/jobsThrowAway.test.ts ./src/http/jobsUnitCommandUvRun.test.ts ./src/http/jobsWorkerActions.test.ts ./src/http/jobsWorkerEdits.test.ts ./src/http/jobsWorktree.test.ts 
+EXIT=0
+ 85 pass
+ 0 fail
+Ran 85 tests across 15 files. [290.68s]
+== GROUP H (src/http non-jobs non-[a-d],       12 files): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/g_http_other.txt
+./src/http/projects.test.ts ./src/http/projectsCreate.test.ts ./src/http/projectsCreatePython.test.ts ./src/http/replyTokenCount.test.ts ./src/http/routeTable.test.ts ./src/http/server.test.ts ./src/http/streamKeepAlive.test.ts ./src/http/webFailure.test.ts ./src/http/webQuiet.test.ts ./src/http/webReplyInProgress.test.ts ./src/http/webStop.test.ts ./src/http/webUnreadable.test.ts 
+EXIT=0
+ 99 pass
+ 0 fail
+Ran 99 tests across 12 files. [12.73s]
+== GROUP R1 (      18 files): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/gr_aa
+./scripts/ac29-live-run.test.ts ./scripts/m51-branch-checks.test.ts ./scripts/m51-live-jobs.test.ts ./scripts/m51s-check-proof.test.ts ./scripts/review-bench.test.ts ./scripts/timing-study.test.ts ./src/codingModels.test.ts ./src/edits/forgivingApplier.test.ts ./src/generations/contextUsage.test.ts ./src/generations/manager.test.ts ./src/generations/passages.test.ts ./src/generations/quoteMatch.test.ts ./src/generations/research.test.ts ./src/index.test.ts ./src/jobs/allowList.test.ts ./src/jobs/loopGuards.test.ts ./src/jobs/packageInstall.test.ts ./src/jobs/projects.test.ts 
+EXIT=0
+ 348 pass
+ 0 fail
+Ran 348 tests across 18 files. [123.30s]
+== GROUP R2 (      18 files): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/gr_ab
+./src/jobs/redGate.test.ts ./src/jobs/redGatePython.test.ts ./src/jobs/scenarios.test.ts ./src/jobs/stepDefinitions.test.ts ./src/jobs/stepFileChecks.test.ts ./src/jobs/stepLibrary.test.ts ./src/jobs/stepReview.test.ts ./src/jobs/taskChecks.test.ts ./src/jobs/taskFailFirst.test.ts ./src/jobs/taskGuards.test.ts ./src/jobs/taskPlan.test.ts ./src/jobs/trimOutput.test.ts ./src/jobs/workerActions.test.ts ./src/models/manager.test.ts ./src/ollama/client.test.ts ./src/web/pageNumbers.test.ts ./src/web/readability.test.ts ./src/web/tools.test.ts 
+EXIT=0
+ 334 pass
+ 0 fail
+Ran 334 tests across 18 files. [33.26s]
+== GROUP G1 (      16 files, src/http/[a-d]*): xargs bun test < /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/4d42350f-104f-40cb-8409-b233f2fbecfb/scratchpad/g1.txt
+src/http/codingModels.test.ts src/http/contextWindow.test.ts src/http/deepResearch.test.ts src/http/deepResearchBreadthFirst.test.ts src/http/deepResearchDate.test.ts src/http/deepResearchGate.test.ts src/http/deepResearchModelCalls.test.ts src/http/deepResearchPartialNotes.test.ts src/http/deepResearchPassages.test.ts src/http/deepResearchPlanCount.test.ts src/http/deepResearchPrices.test.ts src/http/deepResearchQuotes.test.ts src/http/deepResearchResume.test.ts src/http/deepResearchStartedSteps.test.ts src/http/deepResearchStop.test.ts src/http/deepResearchUnreadable.test.ts 
+EXIT=0
+ 115 pass
+ 0 fail
+Ran 115 tests across 16 files. [9.97s]
+
+== UNION SUMMARY
+enumerated (find server, *.test.ts/tsx/js, excl node_modules): 111 files; groups G1(16)+J1(16)+J2(16)+J3(15)+H(12)+R1(18)+R2(18) = 111 files, 0 duplicates, set-equal to enumeration
+pass total: 115+119+132+85+99+348+334 = 1232 pass, 0 fail, all group EXIT=0
+typecheck EXIT=0; focused 72 pass 0 fail

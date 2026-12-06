@@ -1,0 +1,11 @@
+commit: d0755b08974f970b5bfee4ddde4d4650c5e3a44c
+OK: 191 milestone(s), state schema v1
+check-state exit=0
+    2399 .harness/milestones.md
+      61 .harness/archive/M63d.md
+    2460 total
+old milestones.md lines: 2450 (pre-edit copy)
+moved M63d section lines: 61 (2236-2296 of old file)
+kept in place: 10 (9 original + Detail line; 9 original = heading, blank, Status, blank, ### Outcome, blank, outcome paragraph, blank, separator blank; the Detail line is new)
+ .harness/milestones.md | 53 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 52 deletions(-)

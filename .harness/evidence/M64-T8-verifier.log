@@ -1,0 +1,42 @@
+=== verifier run 2026-10-28T09:06:19Z ===
+HEAD: 4a98674f 2026-10-28T09:04:23Z M64 T9: archive M63f detail out of milestones.md
+--- Test 1 ---
+$ launchctl print gui/$(id -u)/com.harness.server | grep -E ...; launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E ...
+	state = running
+	runs = 28
+	pid = 19459
+		state = active
+		state = active
+exit=0
+	runs = 2
+	pid = 39863
+exit=0
+--- Test 2 ---
+$ git -C ... log -1 --format='%h %cI' -- server shared
+0ccba4b9 2026-10-28T05:16:26Z
+exit=0
+--- Test 3 ---
+$ curl -s -o /dev/null -w "%{http_code}
+" --max-time 10 -H "Authorization: Bearer <token>" http://127.0.0.1:7789/v1/features
+200
+exit=0
+--- Test 4 ---
+$ grep -n 'Verdict:' .harness/evidence/M64/readiness-T8.md
+53:Verdict: READY
+exit=0
+--- independent checks (verifier, GET only) ---
+server pid 19459 start: Wed 28 Oct 06:34:51 2026      (UTC 2026-10-28T06:34:51Z); last server/shared commit 0ccba4b9 2026-10-28T05:16:26Z -> started after: YES
+bundle host pid 39863 runs 2 (unchanged)
+GET /v1/jobs 200 (60 jobs {waiting_for_you:1, approved:2, ready_for_sign_off:57}); GET /v1/projects 200 (m51-ts m51-py m52-ts test-frontend); GET /v1/features 200 ({"features":[]})
+running/queued/interrupted: none; 94f7e227 state=waiting_for_you waiting_for=approval
+token occurrences in verifier copies: /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/d5de21d4-f1cc-4982-a0df-7517e76fccbf/scratchpad/v_features.json:0 /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/d5de21d4-f1cc-4982-a0df-7517e76fccbf/scratchpad/v_jobs.json:0 
+worker token occurrences: .harness/evidence/M64/features-T8.json:0 .harness/evidence/M64/jobs-T8.json:0 
+manifest GET 200; bundle GET 200 4162917 bytes (worker logged 4162892 at 09:04:44Z; re-fetch later)
+new markers in served bundle: projectFromJobsParam=4 'Delete all dead jobs in ${project}'=1 'Jobs is only ever opened for one project'=1 'maxWidth: 220'=1 'FR111 (M63f)'=1
+removed markers in served bundle: filterRow=0 NEW_JOB_PICK_PROJECT_MESSAGE=0 'Pick a project to start a feature'=0 'Pick a project to start a job'=0 jobs-entry=0 'No features yet.'=0
+tailscale: 100.107.223.61  iphone-15-pro      ryandkenny1@  iOS    -                          
+m52-ts: status empty, branch main, branches: ken-code/763cdd49..., ken-code/d87a1ed7... (no feature-*)
+ollama loaded: aratan/qwen3.7-abliterated-35b-q4:latest (record only)
+allowed-list check: git status new files = readiness-T8.md, readiness-T8-server.log, readiness-T8-server.exit, bundle-check-T8.log, jobs-T8.json, features-T8.json (all allowed)
+--- label source checks: jobs.tsx:240-241 heading; headerMenu.ts:23-25 Projects/Models/Settings; jobsTabs.ts:20-21 Features/Jobs; jobs.tsx:446/461/477; jobsTabs.ts:40 'No features for ${filter} yet.'; featureCards.ts:128,145-146; jobs.tsx:377 'Open feature ›'; jobs.tsx:418 'Delete all dead jobs'; jobDelete.ts:79 prompt; confirmAlert.ts:12-17 Cancel/Delete; featureFinish.ts:48-50,77-78 ALL MATCH
+NOTE: 'Pick a project first.' still defined at ui/jobsScreen.ts:104 and ui/featuresList.ts:12, reached only via project===null (jobs.tsx redirects to /projects when no param, :217)

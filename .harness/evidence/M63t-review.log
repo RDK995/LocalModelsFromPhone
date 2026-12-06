@@ -1,0 +1,42 @@
+== mobile typecheck
+$ tsc --noEmit
+exit 0
+== mobile bun test
+bun test v1.4.0 (1381054db)
+
+ 1458 pass
+ 0 fail
+ 17451 expect() calls
+Ran 1458 tests across 128 files. [2.93s]
+== server typecheck
+$ tsc --noEmit
+exit 0
+== server g1 1-38
+ 448 pass
+ 0 fail
+Ran 448 tests across 38 files. [199.71s]
+== server g2 39-76
+ 232 pass
+ 0 fail
+Ran 232 tests across 38 files. [437.73s]
+== server g3a 77-95
+ 90 pass
+ 0 fail
+Ran 90 tests across 19 files. [320.93s]
+== server g3b 96-114
+ 115 pass
+ 0 fail
+Ran 115 tests across 19 files. [365.50s]
+== server g4a 115-133
+ 156 pass
+ 0 fail
+Ran 156 tests across 19 files. [353.62s]
+== server g4b 134-152
+ 94 pass
+ 0 fail
+Ran 94 tests across 19 files. [286.38s]
+== server g5 153-228
+ 882 pass
+ 0 fail
+Ran 882 tests across 76 files. [345.17s]
+server suite total 2017 pass / 0 fail / 228 files

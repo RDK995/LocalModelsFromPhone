@@ -1,0 +1,8 @@
+# M63zzzzm-T0 worker validation
+# commit: 9a9294372baf7fcad3272c4dfe002d7f3df7ea9c
++ grep -c '^## M' .harness/milestones.md && grep -n 'Detail: ...' .harness/milestones.md && test -s .harness/archive/M63zzzzk.md && echo OK
+304
+3617:Detail: `.harness/archive/M63zzzzk.md`
+OK
+exit=0
+# before/after line counts:     4210 ->     4156; archive       65

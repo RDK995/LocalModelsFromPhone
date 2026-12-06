@@ -1,0 +1,14 @@
+# M63zzzzzzf-T3 worker log
+## bun test scripts/e2e-known-good.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 6 expect() calls
+Ran 5 tests across 1 file. [20.00ms]
+EXIT 0
+
+## bun run typecheck
+$ tsc --noEmit
+EXIT 0
+## commit: 24ff7359bef23c4f71ab5506e3b285021d04eca3

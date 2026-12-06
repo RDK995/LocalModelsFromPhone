@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-15T09-18-52-186Z-se8wof__7abed797__t0-a1",
+  "run_id": "2026-11-15T09-18-52-186Z-se8wof",
+  "job_id": "7abed797-46a5-4cf4-a7af-a8bbf6be799a",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-15T09:41:45.981Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "package.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { existsSync, readFileSync } from \"node:fs\";\n\nfunction readIfExists(path: string): string | null {\n  return existsSync(path) ? readFileSync(path, \"utf-8\") : null;\n}\n\ndescribe(\"Tailwind setup\", () => {\n  test(\"tailwind config file exists\", () => {\n    expect(existsSync(\"tailwind.config.js\")).toBe(true);\n  });\n\n  test(\"src/styles.css contains tailwind directives\", () => {\n    const css = readIfExists(\"src/styles.css\");\n    expect(css).not.toBeNull();\n    expect(css).toContain(\"@tailwind base\");\n    expect(css).toContain(\"@tailwind components\");\n    expect(css).toContain(\"@tailwind utilities\");\n  });\n});\n\ndescribe(\"App component\", () => {\n  test(\"src/App.tsx exists\", () => {\n    expect(existsSync(\"src/App.tsx\")).toBe(true);\n  });\n\n  test(\"App component uses a centered layout\", () => {\n    const app = readIfExists(\"src/App.tsx\");\n    expect(app).not.toBeNull();\n    const source = app as string;\n    expect(source).toMatch(/flex/i);\n    expect(source).toMatch(/items-center|place-items-center|justify-center/i);\n    expect(source).toMatch(/export (default )?function App|const App/i);\n  });\n});\n\ndescribe(\"Entry point\", () => {\n  test(\"src/main.tsx exists and mounts App\", () => {\n    const main = readIfExists(\"src/main.tsx\");\n    expect(main).not.toBeNull();\n    expect(main as string).toContain(\"App\");\n  });\n});\n",
+  "task_files": [
+    "package.json",
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-7abed797-46a5-4cf4-a7af-a8bbf6be799a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

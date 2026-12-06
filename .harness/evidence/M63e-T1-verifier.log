@@ -1,0 +1,11 @@
+commit: 10c314246d46cd1488eeb05831d124459bed710f
+command: cd mobile && bun test src/ui/featureCardsLook.test.ts src/ui/featureCards.test.ts && bunx tsc --noEmit -p .
+---
+bun test v1.4.0 (1381054db)
+
+ 25 pass
+ 0 fail
+ 62 expect() calls
+Ran 25 tests across 2 files. [7.00ms]
+bun_exit=0
+tsc_exit=0

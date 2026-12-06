@@ -1,0 +1,56 @@
+VERIFIER M63zzzzzzza-T3 (AC4 part)
+commit: 34f4a282cfccd37bb06cc9dc456451f3d1e99bc2
+date: 2026-12-02T15:28:46Z
+=== RUN 1 ===
+cmd: cd server && bun test ./src/http/featureGettingReadyStop.test.ts ./src/http/featureGettingReady.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 131 expect() calls
+Ran 9 tests across 2 files. [11.99s]
+exit: 0
+=== RUN 2 ===
+cmd: cd server && bun test ./src/http/featureRewrite.test.ts ./src/http/featureRetrySkip.test.ts ./src/http/featureReplan.test.ts ./src/http/featurePauseSteps.test.ts ./src/http/featureTriesStoppedReason.test.ts ./src/jobs/featureStoppedWords.test.ts ./src/http/featureRecord.test.ts ./src/http/featureTryAgainNote.test.ts
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 639 expect() calls
+Ran 39 tests across 8 files. [175.01s]
+exit: 0
+=== RUN 3 ===
+cmd: cd server && bun run typecheck
+$ tsc --noEmit
+exit: 0
+=== RUN 4 ===
+cmd: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 303, 258 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 106 of 110, fake turned down 6 of 6, unlabelled accepted 73 of 100, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [439.00ms]
+exit: 0
+=== VERDICT (AC4 part) ===
+runs: 1 exit 0 (9 pass/0 fail); 2 exit 0 (39 pass/0 fail); 3 typecheck exit 0; 4 replays exit 0 (16 pass/0 fail)
+changed (vs HEAD 34f4a282): server/src/http/featureRoutes.ts, server/src/jobs/featureJobs.ts, server/src/jobs/featureRewrite.ts, server/src/jobs/jobs.ts (all allowed); server/src/http/featureGettingReadyStop.test.ts (new, allowed)
+existing test files changed: none
+RED not re-run by verifier (fix cannot be reverted under rules); worker log .harness/evidence/M63zzzzzzza-T3-worker.log line 13 shows 'expect(received).toBe(expected)' at featureGettingReadyStop.test.ts:269 expect(stuck.state).toBe("stuck") (worker's record, not observed here)
+AC3: not built, not verified

@@ -1,0 +1,91 @@
+VERIFICATION RUN: M40a-C1
+
+Commit: 8aba8b5 (M40a: review cycle 1 report recorded; pre-correction a3cef00)
+Diff Range: 8aba8b5..HEAD plus uncommitted working tree
+
+Test Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskChecks.test.ts src/jobs/trimOutput.test.ts src/jobs/taskPlan.test.ts && bun test src/http/jobsChecks.test.ts src/http/jobsPlan.test.ts && bun test && bun run typecheck && cd ../mobile && bun run typecheck
+
+Exit Status: 0
+
+Test Results:
+- Focused task check tests (taskChecks, trimOutput, taskPlan): 18 pass, 0 fail, 46 expect() calls
+- API job check tests (jobsChecks, jobsPlan): 20 pass, 0 fail, 151 expect() calls
+- Full test suite: 712 pass, 0 fail, 5624 expect() calls across 57 files. [117.37s]
+- Server typecheck: $ tsc --noEmit (clean, no output)
+- Mobile typecheck: $ tsc --noEmit (clean, no output)
+
+Files Changed (git diff 8aba8b5 --name-only):
+1. server/src/http/jobsChecks.test.ts (modified)
+2. server/src/jobs/taskChecks.ts (modified)
+3. server/src/jobs/taskChecks.test.ts (new)
+
+Verification Date: 2026-10-08
+
+=== DETAILED VERIFICATION ===
+
+1. FILES CHANGED (against allowed list):
+✓ server/src/jobs/taskChecks.ts (allowed - modified to add scenariosExecuted() and vacuous pass detection)
+✓ server/src/jobs/taskChecks.test.ts (allowed - new, unit tests for scenariosExecuted())
+✓ server/src/http/jobsChecks.test.ts (allowed - modified to add two new API tests and function reply support)
+
+All changed files are within the Files Allowed To Change list.
+
+2. TESTS WEAKENED:
+No. The diff shows:
+- jobsChecks.test.ts: Added two new test cases, all existing tests remain unchanged with identical assertions
+- taskChecks.ts: Added new logic for vacuous pass detection; existing check flow preserved
+- taskChecks.test.ts: New file with unit tests
+
+No existing test was deleted, renamed, marked skip/xfail, or had assertions loosened.
+
+3. ACCEPTANCE CRITERIA EXERCISED:
+
+Criterion (a): "New API test in server/src/http/jobsChecks.test.ts: the scripted worker edit makes loud mode return the wrong text (e.g. "HELLO ANN" without the comma) while lint, typecheck and the task's unit test still pass. Assert the task's recorded checks are exactly [lint exit 0, typecheck exit 0, unit exit 0, scenarios non-zero] in that order; no `task_checked` event for that task; the worktree's `git rev-list --count HEAD` is unchanged; and the next worker request's user message contains the cucumber assertion text (e.g. `AssertionError` or the expected/actual greeting) and no node_modules stack frame."
+
+Test: jobsChecks.test.ts lines 192-204 ("a scenario failure (lint, typecheck, unit pass)...")
+Assertions verified:
+- NO_COMMA edits greet.ts to return "HELLO ${name}" without comma
+- Line 196: checks.slice(0,4) assert order: [lint:true, typecheck:true, unit:true, scenarios:false]
+- Line 198: kinds(job) does not contain "task_checked"
+- Line 199: gitCount unchanged
+- Line 202: next message contains "AssertionError"
+- Line 203: next message does not contain "node_modules"
+
+Result: ✓ PASSES
+
+Criterion (b)(i): "Cover it with (i) a unit test of the detection on real-looking cucumber-js and behave summary text"
+
+Test: taskChecks.test.ts lines 4-23 (scenariosExecuted unit tests)
+Coverage:
+- Line 5-6: cucumber-js with 0 scenarios
+- Line 8-10: cucumber-js with mixed pass/fail
+- Line 12-13: cucumber-js with only skipped
+- Line 15-18: behave format with zero, one, and mixed counts
+- Line 20-21: unrecognised format returns null
+
+Result: ✓ PASSES
+
+Criterion (b)(ii): "and (ii) an API test where the task's plan names a scenario that does not exist in the project so the filter matches nothing"
+
+Test: jobsChecks.test.ts lines 206-218 ("a scenario name that matches nothing...")
+Scenario: Task plans scenario "Shout at Ann", but feature file is edited to rename it to "Shout at Bob", so the filter matches nothing.
+Assertions verified:
+- Line 213: checks.slice(0,4) assert: [lint:true, typecheck:true, unit:true, scenarios:false]
+- Line 214: kinds(job) does not contain "task_checked"
+- Line 216: next message contains "No scenario matched"
+- Line 217: next message contains the scenario name "Shout at Ann"
+
+Result: ✓ PASSES
+
+Criterion (c): "A task whose scenario list is empty keeps its current behaviour (do not invent a failure there)"
+
+Implementation: taskChecks.ts line 38: "if (task.scenarios.length > 0)" - only adds scenarios check when scenarios exist
+When scenarios.length === 0, no check is added (unchanged behavior)
+
+Result: ✓ PASSES
+
+Criterion (d): "All existing tests still pass; server and mobile typecheck clean"
+
+Result: ✓ PASSES (712 pass, 0 fail; typecheck clean on both)
+

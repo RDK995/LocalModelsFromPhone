@@ -1,0 +1,176 @@
+VERIFICATION LOG FOR M38-T3
+===========================
+Date: 2026-10-08
+Verifier: Claude Haiku 4.5
+
+TASK: M38-T3 — scenario proposals, reject with note, approve, not agreed; project folder untouched
+
+PACKET REQUIREMENTS READ: /Users/ryankenny/Projects/CodingHarnessv2/.harness/tasks/M38-T3.md
+DIFF RANGE: HEAD e69e616 against uncommitted working tree
+IGNORE: .harness/ changes (orchestrator-owned)
+
+================================
+1. TEST COMMAND EXECUTION
+================================
+
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobs && bun test && bun run typecheck
+
+Run 1 Results:
+  bun test src/http/jobs: 19 pass, 0 fail
+  bun test: 629 pass, 0 fail
+  bun run typecheck: no errors
+
+Run 2 (jobs tests): 19 pass, 0 fail
+Run 3 (jobs tests): 19 pass, 0 fail
+
+Exit Status: 0
+All runs stable.
+
+================================
+2. FILES CHANGED VS ALLOWED LIST
+================================
+
+Files Modified:
+  M server/src/http/jobRoutes.ts        (ALLOWED)
+  M server/src/http/jobs.test.ts        (ALLOWED)
+  M server/src/jobs/jobStore.ts         (ALLOWED)
+  M server/src/jobs/jobs.ts             (ALLOWED)
+  
+Files Added:
+  ?? server/src/http/jobsProposals.test.ts (ALLOWED - new test file)
+
+Evidence: No files outside .harness/ and the allowed list were modified.
+
+================================
+3. TEST WEAKENING CHECK
+================================
+
+Changed test in jobs.test.ts: Line 147
+Old: "stays in clarifying when the model asks nothing"
+New: "goes straight to proposing when the model asks nothing"
+
+Old assertions:
+  - Job.state = "clarifying" after questions step with no questions asked
+  - Job.waiting_for = null
+  - Job.model_calls.length = 1 (just questions)
+  - Further calls return 409
+
+New assertions:
+  - Job.state = "stuck" after 3 invalid proposal attempts
+  - Job.model_calls = ["questions:ok", "proposal:invalid", "proposal:invalid", "proposal:invalid"]
+
+Verdict: LEGITIMATE CONSEQUENCE, NOT A WEAKENING
+Reason: The packet's design explicitly states that when questions complete (including when model asks nothing), the job should proceed to the proposal step. The old test expected the job to remain in "clarifying" state, which contradicts the new design. The new test correctly exercises the design: when no questions are asked, proposals are attempted, and invalid replies are retried up to 3 times before the job becomes stuck. This is a stronger test that exercises more of the design.
+
+Bearer token test also updated to include approve/reject endpoints (line 80), which correctly enforces 401 on those routes.
+
+================================
+4. ACCEPTANCE CRITERIA EXERCISE
+================================
+
+AC2: Proposal request contains TS kit's 3 library phrases as enum; malformed rejected; feature parsed by @cucumber/gherkin; plain-text view; new steps marked
+
+Tests found in jobsProposals.test.ts:
+  - Line 104-122: "AC2: sends the library as an enum, records feature and plain text, marks new steps"
+    ✓ req.format contains enum: ["the name {string}","I greet them","the greeting is {string}"]
+    ✓ feature parsed without error: expect(() => parse(p.feature)).not.toThrow()
+    ✓ feature contains expected text: "Given the name \"Ann\""
+    ✓ plain_text.text exists and is non-empty
+    ✓ steps marked correctly: [false, false, false, true] for [existing, existing, existing, new_step]
+    ✓ disk record agrees: onDisk(job.id).proposals[0].feature === p.feature
+
+  - Line 124-147: "AC2: malformed proposals are logged invalid, not shown, and the next valid one is"
+    ✓ Tests 4-scenario proposal (too many): rejected, not shown
+    ✓ Tests phrase not in library: rejected, not shown
+    ✓ Only 1 proposal shown (the good one)
+    ✓ model_calls shows ["questions:ok", "proposal:invalid", "proposal:ok"]
+
+AC3: Rejection with note appears verbatim in next proposal; after 3rd rejection state is not_agreed; further approve/reject is 409; separate test: approve sets state queued with approved_scenarios equal to proposal, disk record agrees
+
+Tests found:
+  - Line 157-186: "AC3: rejection carries the note into the next request; the 3rd rejection is not_agreed"
+    ✓ Reject with empty note (spaces only) -> 400
+    ✓ Reject with empty body {} -> 400
+    ✓ Rejection 1 & 2: return 200, state "clarifying", then "waiting_for_you"
+    ✓ Note appears verbatim in prompt: expect(prompt).toContain(note)
+    ✓ Rejection 3: return 200, state "not_agreed", no further proposal attempt (requests.length === 0)
+    ✓ Disk state "not_agreed": final.state === "not_agreed"
+    ✓ 3 rejections recorded: proposals.map(p => p.decision.kind) === ["rejected", "rejected", "rejected"]
+    ✓ 3 events recorded: events.filter(e => e.kind === "rejected").length === 3
+    ✓ Further approve -> 409
+    ✓ Further reject -> 409
+
+  - Line 188-205: "AC3: approving queues the job with the approved scenarios, and a second decision is 409"
+    ✓ Approve returns 200
+    ✓ State becomes "queued"
+    ✓ waiting_for becomes null
+    ✓ Proposal decision is "approved" with timestamp
+    ✓ approved_scenarios === { proposal: p.proposal, feature: p.feature, plain_text: p.plain_text }
+    ✓ Both response and disk record agree: rec.approved_scenarios === expected
+    ✓ Event recorded: onDisk(job.id).events.at(-1).kind === "approved"
+    ✓ Further approve -> 409
+    ✓ Further reject -> 409
+    ✓ Approve non-existent job -> 404
+
+  - Line 207-214: "409s approve/reject while still waiting for answers"
+    ✓ While in waiting_for_you/answers state: approve -> 409
+    ✓ While in waiting_for_you/answers state: reject -> 409
+
+AC4: Project folder's git state unchanged from asking through approval (HEAD, status, branches, worktrees)
+
+Test found:
+  - Line 216-235: "AC4: the project folder is untouched from asking through approval"
+    ✓ Snapshots git state before: snapshot() = [HEAD, status, branch list, worktree list]
+    ✓ Creates job with question
+    ✓ Answers question
+    ✓ Rejects with note
+    ✓ Approves
+    ✓ Final snapshot equals initial: expect(snapshot()).toEqual(before)
+    ✓ Disk record shows state "queued"
+
+400/401 requirements:
+
+  - Line 99-101 (jobsProposals.test.ts): Bearer token required for approve/reject
+    ✓ POST /v1/jobs/x/approve without bearer -> 401
+    ✓ POST /v1/jobs/x/reject without bearer -> 401
+
+  - Line 77-80 (jobs.test.ts): Bearer token requirement test updated
+    ✓ approve and reject added to 401 check list
+
+  - Line 159-160 (jobsProposals.test.ts): Reject with empty note requirements
+    ✓ Reject with note "  " (spaces only) -> 400
+    ✓ Reject with no note field {} -> 400
+
+================================
+5. PROJECT FOLDER WRITES CHECK
+================================
+
+Grep for file write operations in production code:
+  server/src/jobs/jobs.ts:
+    - proposeScenarios(): reads project folder (via resolveProject), reads library (readStepLibrary)
+    - NO writeFile, mkdir, or git commands with state changes
+    - All writes go to job store via this.store.save(job)
+
+  server/src/jobs/jobStore.ts:
+    - Type definitions only, no new write operations
+    - writeFileSync already existed in imports, used only for job records
+
+  server/src/http/jobRoutes.ts:
+    - approve() and reject() handlers call service methods
+    - NO direct file writes
+    - All writes delegated to JobService
+
+Verdict: NO WRITES TO PROJECT FOLDER
+The code reads from project folder (read-only: readStepLibrary) and reads project via resolveProject callback. All state changes are written to the job store (jobsDir), not the project folder.
+
+================================
+SUMMARY
+================================
+
+Command Exit Status: 0
+Test Results: 19 pass (jobs), 629 pass (all), typecheck clean
+Files Changed: 5 (all allowed)
+Test Weakening: NO - changes are legitimate design consequences
+Criteria Exercised: AC2 (3 tests), AC3 (3 tests), AC4 (1 test), 400 (2 tests), 401 (2 tests)
+Project Folder Writes: NONE - read-only access only
+

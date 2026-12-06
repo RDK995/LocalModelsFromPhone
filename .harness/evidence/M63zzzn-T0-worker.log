@@ -1,0 +1,17 @@
+# M63zzzn-T0 worker evidence
+commit: 2802fc5170a04b257c6cc5a874c642fcf5e6f11b
+--- git diff --stat -- .harness/milestones.md
+ .harness/milestones.md | 53 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 52 deletions(-)
+--- wc -l
+    3815 .harness/milestones.md
+      63 .harness/archive/M63zzzl.md
+    3878 total
+--- before count:     3866 (original milestones.md)
+--- cmp archive vs removed original lines 3285-3347
+identical
+--- cmp unchanged prefix (1-3284) and suffix (3348-end)
+identical
+--- status of files this task may touch
+ M .harness/milestones.md
+?? .harness/archive/M63zzzl.md

@@ -1,0 +1,28 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/checkMenuMoveGroup.test.ts:
+84 |     expect(r.ok).toBe(true);
+85 |     if (!r.ok) return;
+86 |     const sc = r.value.scenarios[0]!;
+87 |     expect(sc.when.map((s: any) => s.phrase)).toEqual(["I read the project's package.json", "I look at the project files"]);
+88 |     expect(sc.given.map((s: any) => s.phrase)).toEqual(["the project folder has a package.json"]);
+89 |     expect(r.moved).toEqual([{ scenario: "Moves", step: "When I look at the project files", from: "When", to: "When" }]);
+                         ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    {
+-     "from": "When",
++     "from": "Given",
+      "scenario": "Moves",
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenuMoveGroup.test.ts:89:21)
+(fail) checkMenuProposal moves a misplaced menu step > a When menu step under Given moves to the end of When, order kept, and the move is reported [0.37ms]
+
+ 6 pass
+ 1 fail
+ 19 expect() calls
+Ran 7 tests across 1 file. [102.00ms]

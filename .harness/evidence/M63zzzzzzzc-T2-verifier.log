@@ -1,0 +1,11 @@
+commit: 9f66a60f73557bc2ce6884607dd56267509ad192
+command: cd mobile && bun test src/ui/jobGettingReady.test.ts src/app-routing/jobGettingReady.structure.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 707 expect() calls
+Ran 46 tests across 5 files. [21.00ms]
+$ tsc --noEmit
+EXIT=0

@@ -1,0 +1,118 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksFixUpPause.test.ts:
+154 |     const id = await newFeature(FAILED);
+155 |     const f = await inState(id, "paused");
+156 |     expect(f.pause_reason).toContain("checks fix-up");
+157 |     expect(f.pause_reason).toContain("job 3");
+158 |     expect(f.pause_reason).toContain(REASON_PART);
+159 |     expect(f.pause_step).toBe("checks_fixup");
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: "checks_fixup"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:159:26)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC3: a failed fix-up pauses naming the step and why, offering try again (suggested), carry on without it and stop [24.12ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:166:22)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC3: try again re-runs only the fix-up with 3 fresh attempts; a second failure pauses again with the same choices; a third round is served on its 3rd attempt [0.52ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:203:22)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC4: carry on without it lets job 3 go ahead with no check; the plan marks it; FR113 is not applied to it; every call and choice is on the record [0.47ms]
+256 |       checks_text: "",
+257 |       check_jobs: [1, 3],
+258 |       no_check_jobs: [3],
+259 |     };
+260 |     expect(featureChecksOfJob(plan, 1).map((s) => s.name)).toEqual(["x"]);
+261 |     expect(featureChecksOfJob(plan, 3)).toEqual([]);
+                                              ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   {
++     "name": "y",
++   },
++ ]
+
+- Expected  - 1
++ Received  + 5
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:261:41)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC4: featureChecksOfJob is empty for a job in no_check_jobs, even if the plan holds checks naming it [0.15ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:265:22)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC4: carry on is refused when the feature is not paused at the fix-up [0.34ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:275:22)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC4: stop from the fix-up pause stops the feature and records a stop decision [0.31ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpPause.test.ts:287:22)
+(fail) checks fix-up pause (M63n, FR116) > M63n-AC4: when every job was missing, carry on gives a plan with no checks and no_check_jobs [1,2,3] that can still be approved [0.37ms]
+
+ 1 pass
+ 7 fail
+ 12 expect() calls
+Ran 8 tests across 1 file. [659.00ms]

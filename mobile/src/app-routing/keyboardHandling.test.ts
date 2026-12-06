@@ -76,3 +76,60 @@ describe("keyboard handling on Setup, Settings and Chat", () => {
     expect(hasDismissMechanism(source)).toBe(true);
   });
 });
+
+describe("M51zv: Projects and Jobs create forms stay above the keyboard (FR86)", () => {
+  function stripComments(source: string): string {
+    return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  }
+
+  function count(source: string, needle: string): number {
+    return source.split(needle).length - 1;
+  }
+
+  const screens = [
+    { file: "projects.tsx", createId: "project-create", submit: "submitNewProject(" },
+    { file: "jobs.tsx", createId: "job-create", submit: "submitNewJob(" },
+  ];
+
+  for (const { file, createId, submit } of screens) {
+    it(`M51zv-AC1: ${file} wraps the list and the create form in one KeyboardAvoidingView with the header offset`, () => {
+      const source = stripComments(readScreen(file));
+
+      expect(count(source, "<KeyboardAvoidingView")).toBe(1);
+      expect(count(source, "</KeyboardAvoidingView>")).toBe(1);
+      expect(source).toContain("useHeaderHeight");
+      expect(source).toContain("keyboardVerticalOffset={headerHeight}");
+      expect(source).toContain("behavior={Platform.OS === \"ios\" ? \"padding\" : undefined}");
+
+      const open = source.indexOf("<KeyboardAvoidingView");
+      const close = source.indexOf("</KeyboardAvoidingView>");
+      expect(open).toBeGreaterThanOrEqual(0);
+      expect(open).toBeLessThan(source.indexOf("<FlatList"));
+      expect(open).toBeLessThan(source.indexOf("styles.form"));
+      expect(close).toBeGreaterThan(source.indexOf(`testID="${createId}"`));
+    });
+
+    it(`M51zv-AC2: ${file} list keeps taps working with the keyboard open, dismisses on drag and still scrolls`, () => {
+      const source = stripComments(readScreen(file));
+
+      expect(source).toContain("keyboardShouldPersistTaps=\"handled\"");
+      const start = source.indexOf("<FlatList");
+      expect(start).toBeGreaterThanOrEqual(0);
+      const renderItem = source.indexOf("renderItem=", start);
+      const tag = source.slice(start, renderItem === -1 ? undefined : renderItem);
+      expect(tag).toContain("keyboardShouldPersistTaps=\"handled\"");
+      expect(hasDismissMechanism(source)).toBe(true);
+      expect(source).not.toMatch(/scrollEnabled=\{false\}/);
+      expect(tag).toContain("style={styles.flex}");
+      expect(source).toMatch(/flex: \{ flex: 1 \}/);
+    });
+
+    it(`M51zv-AC3: ${file} Create button still wires the submit`, () => {
+      const source = stripComments(readScreen(file));
+
+      expect(count(source, "onPress={handleCreate}")).toBe(1);
+      expect(count(source, `testID="${createId}"`)).toBe(1);
+      expect(source).toContain(submit);
+    });
+  }
+});

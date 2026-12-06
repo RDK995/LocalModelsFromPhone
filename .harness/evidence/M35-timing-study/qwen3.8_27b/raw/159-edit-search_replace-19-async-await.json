@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-19-async-await",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Make `readName` async and await the result of `lookup` instead of returning the promise.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\ndeclare function lookup(id: number): Promise<{ name: string }>;\n\nexport function readName(id: number): Promise<string> {\n  return lookup(id).then((u) => u.name);\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.8:27b",
+    "created_at": "2026-10-08T08:27:19.388485Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function readName(id: number): Promise<string> {\n  return lookup(id).then((u) => u.name);\n}\n=======\nexport async function readName(id: number): Promise<string> {\n  const u = await lookup(id);\n  return u.name;\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4908232291,
+    "load_duration": 184200375,
+    "prompt_eval_count": 126,
+    "prompt_eval_duration": 1201343000,
+    "eval_count": 68,
+    "eval_duration": 3511213000
+  },
+  "status": 200,
+  "wall_ms": 4909,
+  "started_at": "2026-10-08T08:27:14.479Z"
+}

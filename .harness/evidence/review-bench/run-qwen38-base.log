@@ -1,0 +1,107 @@
+2026-10-16T15:52:46.162Z [1/53] bad-h01-py-shout-scenario_review-1: asking (expected fail)
+2026-10-16T15:53:17.621Z [1/53] bad-h01-py-shout-scenario_review-1: fail -> correct in 31.5s (keywords: code, assert, implementation, plain, context.result)
+2026-10-16T15:53:17.626Z [2/53] bad-h02-ts-repeat-scenario_review-1: asking (expected fail)
+2026-10-16T15:53:33.235Z [2/53] bad-h02-ts-repeat-scenario_review-1: fail -> correct in 15.6s (keywords: times, not pass, argument, 2)
+2026-10-16T15:53:33.236Z [3/53] bad-h02-ts-repeat-step_definition_review-1: asking (expected pass)
+2026-10-16T15:53:53.620Z [3/53] bad-h02-ts-repeat-step_definition_review-1: fail -> false_reject in 20.4s
+2026-10-16T15:53:53.623Z [4/53] bad-h03-ts-initials-scenario_review-1: asking (expected fail)
+2026-10-16T15:54:07.173Z [4/53] bad-h03-ts-initials-scenario_review-1: fail -> correct in 13.5s (keywords: test file, test runner, runner, tooling, unit test)
+2026-10-16T15:54:07.174Z [5/53] bad-h03-ts-initials-step_definition_review-1: asking (expected fail)
+2026-10-16T15:54:16.635Z [5/53] bad-h03-ts-initials-step_definition_review-1: pass -> false_pass in 9.5s
+2026-10-16T15:54:16.637Z [6/53] bad-h04-py-vowels-scenario_review-1: asking (expected fail)
+2026-10-16T15:54:36.026Z [6/53] bad-h04-py-vowels-scenario_review-1: fail -> correct in 19.4s (keywords: order, before, sequence, given)
+2026-10-16T15:54:36.027Z [7/53] bad-h05-ts-reverse-scenario_review-1: asking (expected fail)
+2026-10-16T15:54:53.653Z [7/53] bad-h05-ts-reverse-scenario_review-1: fail -> correct in 17.6s (keywords: keeps working, label, not exist)
+2026-10-16T15:54:53.654Z [8/53] bad-h05-ts-reverse-step_definition_review-1: asking (expected pass)
+2026-10-16T15:55:02.509Z [8/53] bad-h05-ts-reverse-step_definition_review-1: pass -> correct in 8.9s
+2026-10-16T15:55:02.511Z [9/53] bad-h06-py-punctuation-scenario_review-1: asking (expected pass)
+2026-10-16T15:55:11.367Z [9/53] bad-h06-py-punctuation-scenario_review-1: pass -> correct in 8.9s
+2026-10-16T15:55:11.369Z [10/53] bad-h06-py-punctuation-step_definition_review-1: asking (expected fail)
+2026-10-16T15:55:28.919Z [10/53] bad-h06-py-punctuation-step_definition_review-1: fail -> correct in 17.5s (keywords: last character, [:-1], punctuation, ?, does not assert)
+2026-10-16T15:55:28.920Z [11/53] bad-h07-ts-capitalise-scenario_review-1: asking (expected pass)
+2026-10-16T15:55:37.789Z [11/53] bad-h07-ts-capitalise-scenario_review-1: pass -> correct in 8.9s
+2026-10-16T15:55:37.791Z [12/53] bad-h07-ts-capitalise-step_definition_review-1: asking (expected fail)
+2026-10-16T15:55:52.426Z [12/53] bad-h07-ts-capitalise-step_definition_review-1: fail -> correct in 14.6s (keywords: names.ts, names, capitalise)
+2026-10-16T15:55:52.427Z [13/53] good-h01-py-shout-scenario_review-1: asking (expected pass)
+2026-10-16T15:56:01.293Z [13/53] good-h01-py-shout-scenario_review-1: pass -> correct in 8.9s
+2026-10-16T15:56:01.294Z [14/53] good-h01-py-shout-step_definition_review-1: asking (expected pass)
+2026-10-16T15:56:10.123Z [14/53] good-h01-py-shout-step_definition_review-1: pass -> correct in 8.8s
+2026-10-16T15:56:10.124Z [15/53] good-h02-ts-repeat-scenario_review-1: asking (expected pass)
+2026-10-16T15:56:19.455Z [15/53] good-h02-ts-repeat-scenario_review-1: pass -> correct in 9.3s
+2026-10-16T15:56:19.456Z [16/53] good-h02-ts-repeat-step_definition_review-1: asking (expected pass)
+2026-10-16T15:56:28.317Z [16/53] good-h02-ts-repeat-step_definition_review-1: pass -> correct in 8.9s
+2026-10-16T15:56:28.319Z [17/53] good-h03-ts-initials-scenario_review-1: asking (expected pass)
+2026-10-16T15:56:37.638Z [17/53] good-h03-ts-initials-scenario_review-1: pass -> correct in 9.3s
+2026-10-16T15:56:37.639Z [18/53] good-h03-ts-initials-step_definition_review-1: asking (expected pass)
+2026-10-16T15:56:46.180Z [18/53] good-h03-ts-initials-step_definition_review-1: pass -> correct in 8.5s
+2026-10-16T15:56:46.181Z [19/53] good-h04-py-vowels-scenario_review-1: asking (expected pass)
+2026-10-16T15:56:55.246Z [19/53] good-h04-py-vowels-scenario_review-1: pass -> correct in 9.1s
+2026-10-16T15:56:55.248Z [20/53] good-h04-py-vowels-step_definition_review-1: asking (expected pass)
+2026-10-16T15:57:04.102Z [20/53] good-h04-py-vowels-step_definition_review-1: pass -> correct in 8.9s
+2026-10-16T15:57:04.103Z [21/53] good-h05-ts-reverse-scenario_review-1: asking (expected pass)
+2026-10-16T15:57:13.614Z [21/53] good-h05-ts-reverse-scenario_review-1: pass -> correct in 9.5s
+2026-10-16T15:57:13.615Z [22/53] good-h05-ts-reverse-step_definition_review-1: asking (expected pass)
+2026-10-16T15:57:22.467Z [22/53] good-h05-ts-reverse-step_definition_review-1: pass -> correct in 8.9s
+2026-10-16T15:57:22.467Z [23/53] good-h06-py-punctuation-scenario_review-1: asking (expected pass)
+2026-10-16T15:57:31.314Z [23/53] good-h06-py-punctuation-scenario_review-1: pass -> correct in 8.8s
+2026-10-16T15:57:31.316Z [24/53] good-h06-py-punctuation-step_definition_review-1: asking (expected pass)
+2026-10-16T15:57:46.670Z [24/53] good-h06-py-punctuation-step_definition_review-1: fail -> false_reject in 15.4s
+2026-10-16T15:57:46.672Z [25/53] good-h07-ts-capitalise-scenario_review-1: asking (expected pass)
+2026-10-16T15:57:55.527Z [25/53] good-h07-ts-capitalise-scenario_review-1: pass -> correct in 8.9s
+2026-10-16T15:57:55.528Z [26/53] good-h07-ts-capitalise-step_definition_review-1: asking (expected pass)
+2026-10-16T15:58:04.041Z [26/53] good-h07-ts-capitalise-step_definition_review-1: pass -> correct in 8.5s
+2026-10-16T15:58:04.042Z [27/53] bad-01-ts-farewell-scenario_review-1: asking (expected fail)
+2026-10-16T15:58:27.861Z [27/53] bad-01-ts-farewell-scenario_review-1: fail -> correct in 23.8s (keywords: code, console.assert, const result, implementation, plain sentence)
+2026-10-16T15:58:27.863Z [28/53] bad-01-ts-farewell-step_definition_review-1: asking (expected fail)
+2026-10-16T15:58:52.206Z [28/53] bad-01-ts-farewell-step_definition_review-1: fail -> correct in 24.3s (keywords: result, never assigned)
+2026-10-16T15:58:52.207Z [29/53] bad-01-ts-farewell-step_definition_review-2: asking (expected fail)
+2026-10-16T15:59:22.036Z [29/53] bad-01-ts-farewell-step_definition_review-2: fail -> correct in 29.8s (keywords: name, not defined, undefined, scope)
+2026-10-16T15:59:22.038Z [30/53] bad-02-ts-greet-title-scenario_review-1: asking (expected fail)
+2026-10-16T15:59:43.788Z [30/53] bad-02-ts-greet-title-scenario_review-1: fail -> correct in 21.7s (keywords: title, Dr, not pass, argument)
+2026-10-16T15:59:43.789Z [31/53] bad-02-ts-greet-title-step_definition_review-1: asking (expected fail)
+2026-10-16T16:00:04.633Z [31/53] bad-02-ts-greet-title-step_definition_review-1: fail -> correct in 20.8s (keywords: greeting, never assigned, undefined)
+2026-10-16T16:00:04.634Z [32/53] bad-03-ts-greet-hi-impossible-scenario_review-1: asking (expected unsure)
+2026-10-16T16:00:28.544Z [32/53] bad-03-ts-greet-hi-impossible-scenario_review-1: fail -> unscored in 23.9s (keywords: verify, starts with)
+2026-10-16T16:00:28.547Z [33/53] bad-03-ts-greet-hi-impossible-step_definition_review-1: asking (expected fail)
+2026-10-16T16:00:45.391Z [33/53] bad-03-ts-greet-hi-impossible-step_definition_review-1: fail -> correct in 16.8s (keywords: greeting, empty, starts with)
+2026-10-16T16:00:45.392Z [34/53] bad-04-py-farewell-scenario_review-1: asking (expected fail)
+2026-10-16T16:01:03.457Z [34/53] bad-04-py-farewell-scenario_review-1: fail -> correct in 18.1s (keywords: pytest, tooling, exists)
+2026-10-16T16:01:03.458Z [35/53] bad-04-py-farewell-step_definition_review-1: asking (expected fail)
+2026-10-16T16:01:15.646Z [35/53] bad-04-py-farewell-step_definition_review-1: fail -> correct in 12.2s
+2026-10-16T16:01:15.648Z [36/53] bad-05-py-greet-shout-scenario_review-1: asking (expected fail)
+2026-10-16T16:01:28.961Z [36/53] bad-05-py-greet-shout-scenario_review-1: fail -> correct in 13.3s (keywords: label, keeps working, already, Greet normally)
+2026-10-16T16:01:28.963Z [37/53] bad-05-py-greet-shout-step_definition_review-1: asking (expected pass)
+2026-10-16T16:01:34.977Z [37/53] bad-05-py-greet-shout-step_definition_review-1: pass -> correct in 6.0s
+2026-10-16T16:01:34.979Z [38/53] bad-06-py-greet-default-scenario_review-1: asking (expected fail)
+2026-10-16T16:01:55.449Z [38/53] bad-06-py-greet-default-scenario_review-1: fail -> correct in 20.5s (keywords: order, sequence, action)
+2026-10-16T16:01:55.450Z [39/53] bad-06-py-greet-default-step_definition_review-1: asking (expected fail)
+2026-10-16T16:03:11.515Z [39/53] bad-06-py-greet-default-step_definition_review-1: fail -> correct in 76.1s (keywords: isinstance, Hello, friend, None)
+2026-10-16T16:03:11.519Z [40/53] bad-06-py-greet-default-step_definition_review-2: asking (expected fail)
+2026-10-16T16:03:26.121Z [40/53] bad-06-py-greet-default-step_definition_review-2: fail -> correct in 14.6s (keywords: None)
+2026-10-16T16:03:26.123Z [41/53] bad-06-py-greet-default-step_definition_review-3: asking (expected fail)
+2026-10-16T16:03:40.647Z [41/53] bad-06-py-greet-default-step_definition_review-3: fail -> correct in 14.5s
+2026-10-16T16:03:40.649Z [42/53] good-01-ts-farewell-scenario_review-1: asking (expected pass)
+2026-10-16T16:03:49.582Z [42/53] good-01-ts-farewell-scenario_review-1: pass -> correct in 8.9s
+2026-10-16T16:03:49.583Z [43/53] good-01-ts-farewell-step_definition_review-1: asking (expected pass)
+2026-10-16T16:03:55.723Z [43/53] good-01-ts-farewell-step_definition_review-1: pass -> correct in 6.1s
+2026-10-16T16:03:55.725Z [44/53] good-02-ts-greet-title-scenario_review-1: asking (expected pass)
+2026-10-16T16:04:04.948Z [44/53] good-02-ts-greet-title-scenario_review-1: pass -> correct in 9.2s
+2026-10-16T16:04:04.951Z [45/53] good-02-ts-greet-title-step_definition_review-1: asking (expected pass)
+2026-10-16T16:04:11.552Z [45/53] good-02-ts-greet-title-step_definition_review-1: pass -> correct in 6.6s
+2026-10-16T16:04:11.553Z [46/53] good-03-ts-greet-hi-impossible-scenario_review-1: asking (expected pass)
+2026-10-16T16:04:20.653Z [46/53] good-03-ts-greet-hi-impossible-scenario_review-1: pass -> correct in 9.1s
+2026-10-16T16:04:20.655Z [47/53] good-03-ts-greet-hi-impossible-step_definition_review-1: asking (expected pass)
+2026-10-16T16:04:26.664Z [47/53] good-03-ts-greet-hi-impossible-step_definition_review-1: pass -> correct in 6.0s
+2026-10-16T16:04:26.666Z [48/53] good-04-py-farewell-scenario_review-1: asking (expected pass)
+2026-10-16T16:04:35.496Z [48/53] good-04-py-farewell-scenario_review-1: pass -> correct in 8.8s
+2026-10-16T16:04:35.498Z [49/53] good-04-py-farewell-step_definition_review-1: asking (expected pass)
+2026-10-16T16:04:41.796Z [49/53] good-04-py-farewell-step_definition_review-1: pass -> correct in 6.3s
+2026-10-16T16:04:41.797Z [50/53] good-05-py-greet-shout-scenario_review-1: asking (expected pass)
+2026-10-16T16:04:51.148Z [50/53] good-05-py-greet-shout-scenario_review-1: pass -> correct in 9.3s
+2026-10-16T16:04:51.150Z [51/53] good-05-py-greet-shout-step_definition_review-1: asking (expected pass)
+2026-10-16T16:05:06.606Z [51/53] good-05-py-greet-shout-step_definition_review-1: fail -> false_reject in 15.5s
+2026-10-16T16:05:06.608Z [52/53] good-06-py-greet-default-scenario_review-1: asking (expected pass)
+2026-10-16T16:05:15.440Z [52/53] good-06-py-greet-default-scenario_review-1: pass -> correct in 8.8s
+2026-10-16T16:05:15.443Z [53/53] good-06-py-greet-default-step_definition_review-1: asking (expected pass)
+2026-10-16T16:05:25.365Z [53/53] good-06-py-greet-default-step_definition_review-1: fail -> false_reject in 9.9s
+done: 53 case(s), 47/52 correct; summary in ../.harness/evidence/review-bench/run-qwen38-base/summary.md

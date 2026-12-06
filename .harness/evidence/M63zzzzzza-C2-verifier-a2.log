@@ -1,0 +1,49 @@
+=== VERIFY M63zzzzzza-C2 attempt 2 ===
+commit: 69269fc599c9203b422d540326b82689d653657a
+date: 2026-11-16T10:12:29Z
+=== COMMAND 1 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitLay.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts src/http/featureScreenKitTsconfig.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/screenKit.test.ts:
+saved e2e-word-count feature plans checked: 15
+
+ 37 pass
+ 0 fail
+ 238 expect() calls
+Ran 37 tests across 5 files. [9.01s]
+EXIT_STATUS=0
+=== COMMAND 2 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+
+=== VERIFIER REPORT (M63zzzzzza-C2, attempt 2) ===
+Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/screenKitLayTsconfig.test.ts src/jobs/screenKitLay.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts src/http/featureScreenKitTsconfig.test.ts
+Exit Status: 0
+Output: " 37 pass", " 0 fail", "Ran 37 tests across 5 files."
+Also: cd server && bun run typecheck -> "$ tsc --noEmit", exit 0.
+
+Red check (scratch copy in /tmp, repo untouched): featureRoutes.ts and screenKitLay.ts replaced with `git show 69269fc5:<path>`, then bun test src/http/featureScreenKitTsconfig.test.ts -> "0 pass / 1 fail", expect(received).toEqual(expected) on screen_kit_file_kept detail: received "The project's own tsconfig.json was kept as it is and not overwritten by the screen kit." (the bug). Scratch removed afterwards.
+
+Files Changed:
+- server/src/http/featureRoutes.ts (allowed)
+- server/src/jobs/screenKitLay.ts (allowed)
+- server/src/jobs/screenKitLayTsconfig.test.ts (allowed, new)
+- server/src/http/featureScreenKitTsconfig.test.ts (allowed, new)
+- .harness/tasks/M63zzzzzza-C2.md (.harness, excluded)
+
+Tests Weakened: NO (git diff 69269fc5 shows no existing test file modified; no skip/only/todo/xit markers in any of the five test files).
+
+Criteria Exercised:
+- AC1 unit (jsx preserve + lib ES2022 -> DOM added, jsx kept, reported as partial): server/src/jobs/screenKitLayTsconfig.test.ts:53 "M63zzzzzza-AC2: own jsx preserve + lib without DOM ..." (passes in run)
+- AC1 truly kept not partial: screenKitLayTsconfig.test.ts:64 "M63zzzzzza-AC3 ..." (passes)
+- AC1 full merge not kept/partial: screenKitLayTsconfig.test.ts:74 (passes)
+- AC2 route wording: server/src/http/featureScreenKitTsconfig.test.ts:162-177, drives POST /v1/features then /plan/approve (layKitOrStop at featureRoutes.ts:251), asserts exact detail string on screen_kit_file_kept for tsconfig.json, kit commit lib ["ES2022","DOM"], jsx "preserve", and no "kept as it is" event. Red on reverted code (see above).
+- AC3 typecheck exit 0 and Tests command passes: see Command/Exit Status above.
+
+Result: PASS
+
+Discrepancies With The Worker's Claim:
+- NONE. Counts (37/0), typecheck exit 0, changed files and no existing test edits match the claim. Not checked: I did not read the bodies of the three unit tests in screenKitLayTsconfig.test.ts; I confirmed their names and that they pass.

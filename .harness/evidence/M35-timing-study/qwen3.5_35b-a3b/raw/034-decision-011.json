@@ -1,0 +1,155 @@
+{
+  "label": "decision-011",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 12: Rename the function parse to parseConfig (variant 1).\nFile src/config.ts (line 2 onward):\nexport function parse(text: string) { return JSON.parse(text); }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:32:56.824546Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"action\": \"edit\", \"path\": \"src/config.ts\", \"search\": \"export function parse(text: string) { return JSON.parse(text); }\", \"replace\": \"export function parseConfig(text: string) { return JSON.parse(text); }\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1519741833,
+    "load_duration": 216431458,
+    "prompt_eval_count": 88,
+    "prompt_eval_duration": 278273000,
+    "eval_count": 54,
+    "eval_duration": 1012242000
+  },
+  "status": 200,
+  "wall_ms": 1521,
+  "started_at": "2026-10-08T08:32:55.304Z"
+}

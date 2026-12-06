@@ -1,0 +1,20 @@
+== verifier M51-T22 2026-10-13 06:19:31 BST
+== HEAD: f7608cb307d99a9c989a4501fa8196fcc133ac60 (HEAD commit time: 2026-10-13 06:18:43 +0100)
+== launchctl pid/state:
+	state = running
+	pid = 23797
+== ps lstart for pid 23797:
+Tue 13 Oct 06:18:54 2026    
+== job state counts (GET /v1/jobs, token not printed):
+{'stuck': 15, 'thrown_away': 3}
+== readiness script run (exit status follows):
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD f7608cb307d99a9c989a4501fa8196fcc133ac60 descends from 5f73b8d
+OK started-after-head: process start 1791868734 > HEAD commit time 1791868723
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+EXIT=0

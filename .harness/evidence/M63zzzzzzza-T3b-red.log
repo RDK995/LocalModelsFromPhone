@@ -1,0 +1,53 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureGettingReadyStop.test.ts:
+319 |     await held.entered;
+320 |     const ready = await expectGettingReady(id, 1, "Do the change number 1", jobId);
+321 | 
+322 |     expect((await post(`/v1/features/${id}/stop`)).status).toBe(200);
+323 |     const right = await job(ready);
+324 |     expect(right.state).toBe("stopped");
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: "stopped"
+Received: "getting_ready"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyStop.test.ts:324:25)
+(fail) a getting_ready job is never left getting_ready (M63zzzzzzza-T3, FR263 (6)) > M63zzzzzzza-AC3 (stop): the feature stopped while its job is getting ready ends the job stopped, and nothing starts when the rewrite reply arrives [727.55ms]
+301 |   }
+302 | 
+303 |   /** The job ended stopped with `words` in its stopped event, and nothing ran for it after that: no step event, no model call. */
+304 |   async function expectStoppedAndIdle(jobId: string, words: string): Promise<void> {
+305 |     const j = await job(jobId);
+306 |     expect(j.state).toBe("stopped");
+                          ^
+error: expect(received).toBe(expected)
+
+Expected: "stopped"
+Received: "getting_ready"
+
+      at expectStoppedAndIdle (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyStop.test.ts:306:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyStop.test.ts:346:11)
+(fail) a getting_ready job is never left getting_ready (M63zzzzzzza-T3, FR263 (6)) > M63zzzzzzza-AC3 (pause): the feature paused while its job is getting ready ends the job stopped when the rewrite reply arrives, and nothing starts [1269.46ms]
+
+src/jobs/jobQueueNeverStarted.test.ts:
+19 | const worktree = { path: "/tmp/wt", branch: "job/x", base_commit: "abc" };
+20 | 
+21 | describe("a stopped job that never started does not hold the queue (M63zzzzzzza-T3b)", () => {
+22 |   it("a stopped job with no stage and no worktree (stopped while getting ready) lets a later queued job start", () => {
+23 |     const { scheduler, started } = schedulerOver([job("never", { state: "stopped", stage: null, worktree: null }), queued]);
+24 |     expect(scheduler.kick()).toBe("later");
+                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "later"
+Received: null
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/jobQueueNeverStarted.test.ts:24:30)
+(fail) a stopped job that never started does not hold the queue (M63zzzzzzza-T3b) > a stopped job with no stage and no worktree (stopped while getting ready) lets a later queued job start [0.28ms]
+
+ 4 pass
+ 3 fail
+ 55 expect() calls
+Ran 7 tests across 2 files. [3.88s]

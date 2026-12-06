@@ -1,0 +1,19 @@
+Session hard rules (no exceptions; apply to you):
+- Never push. Never commit, merge, switch branches. Do not commit at all: the orchestrator commits. Branch m63zzzzz-gate-corpus-all-gates is checked out.
+- Never restart com.harness.server (no launchctl); only GET requests to 127.0.0.1:7789. 127.0.0.1:7799 is a test server.
+- Never run git stash, git reset --hard, git checkout -- <path>, git restore, git clean. The tree has others' uncommitted changes (.harness/evidence/e2e/..., reports/, research_notes/, untracked server/fixtures/..., server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts) — leave them alone.
+- No shell polling loops (no while/until, no sleep-and-check). Run commands once in the foreground with a timeout; never background test runs.
+- Never copy tokens into any file, log or message.
+- Tests: only the focused tests named in Tests plus `cd server && bun run typecheck`. No full suite. At most ~8 test files per bun test call.
+- Keep existing tests' assertions unchanged: no changed or removed expect line in any existing test file. If the fix seems to need one changed, stop and return BLOCKED naming file:line and the received value.
+- Edits to made-up model answers in existing tests (fixtures, scripted replies) with assertions unchanged are OK (owner's class-level OK); list each in your return.
+- Do not change any prompt text, the review text shown to the reviewer, or any JSON schema.
+- Never commit on, merge into or switch to main/master.
+- Do not change server/scripts/e2e-runner.ts (the runner).
+- Always also run `cd server && bun test src/jobs/planReplay.test.ts` and `cd server && bun test src/jobs/redReplay.test.ts` before returning PASS.
+- Saved runs under .harness/evidence/e2e/ are read-only input. Never modify them.
+- Labels are never guessed: each case's right answer cites the run's diagnosis.md (path and a short quote) or, for FR186 fixtures, the existing server/fixtures/red-tests/labels.json entry. A case the evidence does not settle goes into excluded.md (run, decision, reason) instead of the corpus.
+- Also always run `cd server && bun test src/jobs/gateCorpus.test.ts` before returning PASS; existing corpus cases (red, already-done families) keep their counts and pass.
+- M63zzzzz-specific: server BEHAVIOUR must not change. New code lives in test files (server/src/jobs/gateCorpus*.test.ts) and under server/fixtures/gate-corpus/. A non-test server file may change ONLY if it is listed in the packet's Files Allowed To Change, and only by adding `export` to an existing function or by a pure extraction (moving existing logic into an exported pure function that the original call site now calls, same inputs, same outputs, same events). If a decision family cannot be replayed that way, leave it out, list it in server/fixtures/gate-corpus/excluded.md with run, decision and reason, and say so under Unresolved Issues.
+- Untracked files already in the tree under server/fixtures/plan-replies/replies/ and server/fixtures/red-tests/tests/ are FR179/FR186 fixtures written by earlier loop runs. A corpus case may reference one; list every such untracked file you reference under Files changed so the orchestrator commits it. Never edit them.
+- FR179 plan-replay cases are brought in or referenced, never relabelled differently: server/fixtures/plan-replies/accepted.json is their label list as it stands.

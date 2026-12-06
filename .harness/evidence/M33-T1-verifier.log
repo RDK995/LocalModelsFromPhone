@@ -1,0 +1,288 @@
+VERIFICATION RUN: M33-T1
+Timestamp: 2026-10-07T10:59:15+01:00
+Verifier: Claude Haiku 4.5
+Repository: /Users/ryankenny/Projects/CodingHarnessv2
+Branch: m33-live-iphone-proof
+HEAD: e15b9ffae913dd15cb9233f8b7487f2c98f87567
+
+===============================================================================
+STEP 1: VERIFY RESTART OCCURRED
+===============================================================================
+
+Task requires: Server pid changed from 44589, and start time after 2026-10-07T09:46:38+01:00
+
+launchctl list | grep com.harness:
+3177	-15	com.harness.server
+76643	-15	com.harness.search
+64430	0	com.harness.bundle-host
+
+Old pid: 44589
+New pid: 3177
+Status: CHANGED (PASS)
+
+ps -o pid,lstart,command -p 3177:
+ PID STARTED                      COMMAND
+3177 Wed  7 Oct 10:56:57 2026     /opt/homebrew/bin/bun src/index.ts
+
+Server start time: Wed 7 Oct 10:56:57 2026 (10:56:57)
+M32 last commit time: 2026-10-07T09:46:38+01:00 (09:46:38)
+Start time is AFTER M32 commit: YES (10:56:57 > 09:46:38) (PASS)
+
+===============================================================================
+STEP 2: GIT CHECKS
+===============================================================================
+
+git rev-parse HEAD:
+e15b9ffae913dd15cb9233f8b7487f2c98f87567
+Status: PASS
+
+git branch --show-current:
+m33-live-iphone-proof
+Status: PASS
+
+git status --porcelain -- server mobile shared:
+(empty output)
+Status: PASS (no uncommitted changes)
+
+git log -1 --format='%H %cI' -- server ':!server/scripts':
+104378d1ed3176319d453d3899d2c489d7236182 2026-10-07T08:41:43+01:00
+(Last server commit without scripts)
+
+git log -1 --format='%H %cI' -- mobile/:
+4787879e274079c64ccd11a7a519acc96af387a6 2026-10-07T09:43:10+01:00
+
+git log -1 --format='%H %cI' ea69a6d:
+ea69a6d3229279a7cfd4040d8a3444bd6037c26c 2026-10-07T09:46:38+01:00
+(M32 last commit)
+
+Server start time (10:56:57) is AFTER server commits (08:41:43): YES (PASS)
+Server start time (10:56:57) is AFTER M32 commit (09:46:38): YES (PASS)
+
+git merge-base --is-ancestor ea69a6d HEAD:
+Exit status: 0 (PASS)
+ea69a6d is an ancestor of HEAD: YES
+
+===============================================================================
+STEP 3: TCP 8081 LISTENER CHECK
+===============================================================================
+
+lsof -nP -iTCP:8081 -sTCP:LISTEN -t:
+64430
+
+ps -o pid,lstart,command -p 64430:
+  PID STARTED                      COMMAND
+64430 Fri  2 Oct 15:28:23 2026     node /Users/ryankenny/Projects/CodingHarnessv2/mobile/node_modules/.bin/expo start --no-dev --minify --port 8081
+
+8081 listener start time: Fri 2 Oct 15:28:23 2026
+(This is com.harness.bundle-host, running Metro bundler)
+
+lsof -a -p 64430 -d cwd -Fn:
+p64430
+fcwd
+n/Users/ryankenny/Projects/CodingHarnessv2/mobile
+
+8081 listener cwd: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+Expected cwd: within /Users/ryankenny/Projects/CodingHarnessv2
+Status: PASS (cwd is in mobile/ subdirectory)
+
+LaunchAgent plists verified:
+- com.harness.server: ProgramArguments=[bun, src/index.ts], WorkingDirectory=/Users/ryankenny/Projects/CodingHarnessv2/server
+- com.harness.bundle-host: ProgramArguments=[bun, x, expo, start, --no-dev, --minify, --port, 8081]
+
+===============================================================================
+STEP 4: BUNDLE FETCH AND VERIFICATION
+===============================================================================
+
+iOS Manifest fetch:
+curl -s --max-time 30 -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/
+Status: 200
+launchAsset.url: http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+
+Bundle fetch from 127.0.0.1:8081:
+URL: http://127.0.0.1:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+Status: 200
+Size: 3946174 bytes
+
+Bundle verification:
+grep -a -c 'KEN CODE' bundle: 4 occurrences (PASS - at least 1)
+grep -a -c -i '#5EEAD4' bundle: 9 occurrences (PASS - at least 1)
+grep -a -c 'Ken-GPT' bundle: 7 occurrences
+
+Status: PASS (Bundle contains M31/M32 markers)
+
+===============================================================================
+STEP 5: /api/ps VERIFICATION
+===============================================================================
+
+curl -s http://127.0.0.1:11434/api/ps (JSON response):
+{
+  "models": [
+    {
+      "name": "qwen3-coder:30b",
+      "model": "qwen3-coder:30b",
+      "size": 32780603882,
+      "digest": "06c1097efce0431c2045fe7b2e5108366e43bee1b4603a7aded8f21689e90bca",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3moe",
+        "families": [
+          "qwen3moe"
+        ],
+        "parameter_size": "30.5B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2319-01-17T07:21:09.476785807Z",
+      "size_vram": 32780603882,
+      "context_length": 262144
+    }
+  ]
+}
+
+Resident models:
+- qwen3-coder:30b (context_length: 262144)
+
+JSON saved to .harness/evidence/M33-apips-0-start.json: YES
+Status: PASS
+
+===============================================================================
+STEP 6: /v1/state VERIFICATION
+===============================================================================
+
+Authenticated GET /v1/state (token from header file, never printed):
+Status: 200
+
+Response (partial - showing model metadata):
+{
+  "models": [
+    {"name":"qwen3.5:35b-a3b","coding":false,"coding_suggested":false},
+    {"name":"nemotron3:33b","coding":false,"coding_suggested":false},
+    {"name":"qwen3.8:27b","coding":false,"coding_suggested":false},
+    {"name":"devstral:24b","coding":true,"coding_suggested":false},
+    {"name":"qwen3-coder:30b","coding":true,"coding_suggested":true},
+    {"name":"qwen3.6:27b","coding":false,"coding_suggested":false}
+  ],
+  "resident":{"name":"qwen3-coder:30b","loaded_by_server":false},
+  "operation":{"kind":"idle"},
+  "generation":null,
+  "deep_research_model":"qwen3.5:35b-a3b"
+}
+
+Resident model: qwen3-coder:30b
+Models with coding=true: devstral:24b, qwen3-coder:30b
+Suggested model for coding: qwen3-coder:30b
+
+Status: PASS (Returns 200 JSON with expected structure)
+
+===============================================================================
+STEP 7: BOOT-READINESS-CHECK.SH
+===============================================================================
+
+bash ops/scripts/boot-readiness-check.sh 2>&1:
+
+Boot readiness check (2026-10-07 10:59:01)
+repo commit: e15b9ffae913dd15cb9233f8b7487f2c98f87567
+
+==== Boot time and LaunchAgents started by launchd since this boot ====
+  system booted at: Tue 29 Sep 2026 20:43:59 BST (epoch 1790711039)
+2026-10-07 10:59:01 PASS  LaunchAgent com.harness.server loaded and running (state: running)
+        com.harness.server launchd-tracked pid: 3177
+2026-10-07 10:59:01 PASS  com.harness.server pid 3177 has parent pid 1 (launchd), i.e. not started from a shell (ppid: 1)
+        com.harness.server process start time: Wed Oct  7 10:56:57 2026 (epoch 1791367017)
+2026-10-07 10:59:01 PASS  com.harness.server process started after this boot (start epoch 1791367017 > boot epoch 1790711039)
+2026-10-07 10:59:01 PASS  LaunchAgent com.harness.bundle-host loaded and running (state: running)
+        com.harness.bundle-host launchd-tracked pid: 64430
+2026-10-07 10:59:01 PASS  com.harness.bundle-host pid 64430 has parent pid 1 (launchd), i.e. not started from a shell (ppid: 1)
+        com.harness.bundle-host process start time: Fri Oct  2 15:28:23 2026 (epoch 1790951303)
+2026-10-07 10:59:01 PASS  com.harness.bundle-host process started after this boot (start epoch 1790951303 > boot epoch 1790711039)
+        com.harness.bundle-host process tree (agent pid + descendants): 64430 
+        TCP 8081 listener pid: 64430
+2026-10-07 10:59:01 PASS  TCP 8081 listener (pid 64430) is com.harness.bundle-host's launchd pid (64430) or a descendant of it
+
+==== Server reachable (unauthenticated rejected, authenticated works over the tailnet) ====
+2026-10-07 10:59:01 PASS  unauthenticated GET http://127.0.0.1:7789/v1/models -> 401 (got 401)
+2026-10-07 10:59:02 PASS  authenticated GET https://ryans-mac-studio.tailc3648a.ts.net:8443/v1/state -> 200 (got 200)
+
+==== Bundle host reachable over the tailnet (status, iOS manifest, bundle fetch) ====
+2026-10-07 10:59:02 PASS  GET http://ryans-mac-studio.tailc3648a.ts.net:8081/status -> packager-status:running (got 'packager-status:running')
+        iOS manifest fetch: 200; launchAsset.url: http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+2026-10-07 10:59:02 PASS  iOS manifest fetch -> 200 JSON (got 200)
+2026-10-07 10:59:02 PASS  manifest's bundle/launch-asset URL names the tailnet host (http://ryans-mac-studio.tailc3648a.ts.net:8081/...)
+        bundle fetch: 200, 3946199 bytes
+2026-10-07 10:59:02 PASS  fetching the bundle URL -> 200 with a non-trivial body (got 200, 3946199 bytes)
+
+==== pf: LaunchDaemon loaded, anchor interface matches the current tailnet interface ====
+2026-10-07 10:59:02 PASS  pf LaunchDaemon com.harness.pf-bundle-host is loaded (last exit code = 0)
+        pf anchor recorded interface (/var/run/com.harness.pf-bundle-host.iface): utun5
+        current tailnet IP (100.82.139.85) resolves to interface: utun5
+2026-10-07 10:59:02 PASS  pf anchor interface (utun5) matches the current tailnet interface for IP 100.82.139.85
+
+==== Result ====
+  PASS: ALL CHECKS PASSED
+
+Exit status: 0
+Status: PASS
+
+===============================================================================
+SUMMARY OF TEST RESULTS
+===============================================================================
+
+Test 1: bash ops/scripts/boot-readiness-check.sh exits 0
+Result: PASS (exit status 0)
+
+Test 2: com.harness.server pid changed from 44589 and start time after 2026-10-07T09:46:38+01:00
+Result: PASS
+  Old pid: 44589
+  New pid: 3177 (CHANGED)
+  Start time: Wed 7 Oct 10:56:57 2026
+  After 2026-10-07T09:46:38+01:00: YES
+  After server commits (08:41:43+01:00): YES
+
+Test 3: git merge-base --is-ancestor ea69a6d HEAD exits 0 and git status --porcelain -- server mobile shared is empty
+Result: PASS
+  merge-base exit: 0
+  status output: (empty)
+
+Test 4: TCP 8081 listener cwd within /Users/ryankenny/Projects/CodingHarnessv2
+Result: PASS
+  8081 listener pid: 64430
+  cwd: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+
+Test 5: Bundle manifest points at bundle returning 200 with 'KEN CODE' and '#5EEAD4'
+Result: PASS
+  Manifest status: 200
+  Bundle status: 200
+  Bundle size: 3946174 bytes
+  'KEN CODE' count: 4
+  '#5EEAD4' count: 9
+
+Test 6: /api/ps returns JSON and saved to M33-apips-0-start.json
+Result: PASS
+  HTTP status: 200
+  JSON valid: YES
+  Resident model: qwen3-coder:30b (context_length 262144)
+  File saved: .harness/evidence/M33-apips-0-start.json
+
+Test 7: /v1/state returns 200 JSON with token from header file
+Result: PASS
+  HTTP status: 200
+  Response format: valid JSON
+  Resident model: qwen3-coder:30b
+  Coding models: devstral:24b, qwen3-coder:30b
+  Token method: header file (token never printed)
+
+===============================================================================
+FILES WRITTEN
+===============================================================================
+
+.harness/evidence/M33-T1-verifier.log - This verification log
+.harness/evidence/M33-apips-0-start.json - Exact JSON from /api/ps
+
+===============================================================================
+VERIFICATION RESULT: PASS
+===============================================================================
+
+All acceptance criteria met. All tests passed. Server successfully restarted to
+post-M32 code (ea69a6d ancestor). Bundle serving markers from M31/M32.
+Resident model confirmed. All read-only checks passed.
+

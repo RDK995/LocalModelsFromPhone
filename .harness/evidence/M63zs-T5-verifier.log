@@ -1,0 +1,27 @@
+COMMIT: ea2d9697fffed9627deb515286c75e8089a38e90
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-practice.test.ts
+STARTED: 2026-11-07T11:28:34Z
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 71 expect() calls
+Ran 5 tests across 1 file. [10.29s]
+EXIT_STATUS: 0
+ENDED: 2026-11-07T11:28:44Z
+
+--- VERIFIER CHECKS (after the test run above) ---
+Checked at: 2026-11-07 (UTC 11:28 onward), branch m63zs-loop-driver, HEAD ea2d9697fffed9627deb515286c75e8089a38e90
+git diff HEAD --stat -- server/scripts/e2e-driver.ts : (empty)
+git diff HEAD --name-only -- server/ : (empty; no tracked file under server/ changed)
+Untracked in allowed list: server/scripts/e2e-driver-practice.ts, server/scripts/e2e-driver-practice.test.ts, server/scripts/fixtures/e2e-driver-practice/{claude,runner,test-server}, .harness/evidence/e2e/practice/** (ignored .harness/ paths excluded)
+Nested .git under .harness/evidence/e2e/practice/ : none
+"7789" in commands.log / driver.log of any scenario : none (only field names "has7789" and text "contains 7789: no" in results.json and summary.md)
+"ntfy" in practice evidence, practice script, test, fixtures : none
+fetch / http(s) request in practice script, test, fixtures : none (only the literal 127.0.0.1:7789 mention in a header comment)
+Owner ntfy topic string present in any checked file : false (checked with grep -F, value never printed)
+Leftover e2e-driver / fixture / driver-owned caffeinate processes after test : none (pre-existing "caffeinate -i -t 300" pid 9475 left alone)
+Practice run summary.md Overall: PASS, all four scenarios matched (run at 2026-11-07T11:27:39.339Z)
+Fake claude pid logs (practice-claude.log) match commands.log judgement pids: full 9682/9684/9686/9688; no-fix 9756; failed-twice 9777/9779; stop-command 9796
+Observation: driver run lines in commands.log carry "--base-url http://127.0.0.1:7799 --token-file /Users/ryankenny/.phone-models-test/token" as arguments to the fake runner (unchanged driver defaults). The fake runner does not read or contact them.
+Observation: round-log.md "Run folder" pointers (.harness/evidence/e2e/<run id>/) do not exist; the practice runs live under <scenario>/repo/runs/<run id>/.

@@ -1,0 +1,13 @@
+commit: fb7f564050edd8bd9c781c045827ee13f9a228e9
+command: cd server && bun test src/http/jobsTsconfigDom.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 42 expect() calls
+Ran 5 tests across 1 file. [14.00s]
+exit=0
+
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0

@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The front end screen test stopped straight away because the test server still had the project from an earlier run under the same name, so it would not make a new one. Nothing was built and the model was never asked anything. The loop only clears old test projects after a fix, not before every run, so the fix is to have it clear them every time."
+}

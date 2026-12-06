@@ -1,0 +1,44 @@
+M63zzv-T0 worker log: archive settled milestones out of .harness/milestones.md
+Commit at run time: b09ae98e6496620adc7d60c2a617d57c19319d39 (branch m63zzv-python-check-menu; nothing committed by worker)
+
+Original copy kept at /tmp/m63zzv-archive/milestones.orig.md (script outside repo, not committed)
+
+== check-state BEFORE the move ==
+$ python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 260 milestone(s), state schema v1
+exit=0
+
+== Milestone census (260 sections) ==
+Already stubbed in an earlier pass (archive file present, section is a stub): 252 (all DONE/DEFERRED ones except the four below)
+Full sections still in milestones.md before this run (candidates):
+  M63zzr DONE    (67 lines)  -> archived
+  M63zzs DONE    (71 lines)  -> archived
+  M63zzm DEFERRED (46 lines) -> left in place: "Superseded ... not built; stays DEFERRED" is recorded in the milestone, but who made the supersede call is not explicit; unsure, so left in place
+  M63zzu DONE    -> protected (most recently settled)
+  M63zzv TODO    -> active, never archived
+  M63zzt TODO    -> never archived
+  M63zzn TODO    -> never archived
+  M64 BLOCKED    -> never archived
+
+== Archive written (new files, created with mode 'x', none overwritten) ==
+.harness/archive/M63zzr.md  67 lines  (byte-identical to original section)
+.harness/archive/M63zzs.md  71 lines  (byte-identical to original section)
+
+== Reconciliation ==
+lines before (milestones.md): 3790
+lines after  (milestones.md): 3676
+delta: 114
+archive lines: 67 + 71 = 138
+stub lines: 12 + 12 = 24
+sum(archive - stub) = 138 - 24 = 114  -> reconciles with delta
+
+== Verification ==
+- section order unchanged (260 sections, same sequence)
+- M63zzv, M63zzt, M64, M63zzu sections byte-identical to original
+- every section other than M63zzr and M63zzs byte-identical to original
+- no stray blank-line changes: each stub is heading, blank, Status, blank, ### Outcome, blank, outcome text (unchanged), blank, Detail line, blank
+
+== check-state AFTER the move ==
+$ python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md
+OK: 260 milestone(s), state schema v1
+exit=0

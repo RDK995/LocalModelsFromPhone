@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-10T07-48-47-032Z-7j7v7s__346442f3__t0-a2",
+  "run_id": "2026-11-10T07-48-47-032Z-7j7v7s",
+  "job_id": "346442f3-fae7-43da-b27e-e4324d3f6180",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-10T08:02:38.418Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "package.test.ts",
+  "text": "import { describe, it } from \"bun:test\";\nimport * as assert from \"node:assert\";\n\n// Import the entry point to test that it exists and is valid\nimport \"./src/main\";\n\ndescribe(\"Project Setup\", () => {\n  it(\"main.tsx should exist and be importable\", () => {\n    // If this test runs, main.tsx exists.\n    // We will verify specific React/Vite setup once code is written.\n    assert.ok(true, \"src/main.tsx is importable\");\n  });\n});\n",
+  "task_files": [
+    "package.json",
+    "src/main.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "index.html": 2,
+    "src/App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-346442f3-fae7-43da-b27e-e4324d3f6180.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

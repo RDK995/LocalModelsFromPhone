@@ -1,0 +1,99 @@
+VERIFIER LOG for M63zzzzzzn-T2
+date: 2026-11-18T03:31:50Z
+commit: 41085a0e2e5ff02c00169217b2073134f2db47e2
+branch: m63zzzzzzn-already-done-shared-lock
+
+=== Step 1a: expect lines in changed test files (8d328769..HEAD) ===
+command: git diff --diff-filter=M 8d328769 HEAD -- '*.test.ts' '*.test.tsx' | grep -nE '^[-+].*expect'
+19:+    expect(alreadyDoneGuardRefusedLine("Protected test file a.test.ts was changed; it was restored.\n  Out of task: b.ts\n")).toBe(
+exit=0
+command: git diff --name-status 8d328769 HEAD -- '*.test.ts' '*.test.tsx'
+A	server/src/http/jobsRedAlreadyDoneSharedLock.test.ts
+M	server/src/jobs/redRules.test.ts
+exit=0
+
+=== Step 2: server files changed ===
+command: git diff --name-only 8d328769 HEAD -- server
+server/src/http/jobsRedAlreadyDoneSharedLock.test.ts
+server/src/jobs/jobs.ts
+server/src/jobs/redRules.test.ts
+server/src/jobs/redRules.ts
+exit=0
+command: git diff --stat 8d328769 HEAD -- server/src/jobs/taskGuards.ts .harness/e2e/known-good server/src/prompts '*prompt*' '*Prompt*' '*schema*' '*Schema*'
+exit=0 (stat empty = no change)
+command: git diff 8d328769 HEAD -- server/src/jobs/jobs.ts server/src/jobs/redRules.ts | grep -nE '^[-+].*(CAP|Cap|cap|MAX_|check: "|menu)'
+exit=1 (1 = no hits)
+
+=== Step 3: fixtures of 0kjla4 ===
+command: git ls-files server/fixtures | grep 0kjla4
+server/fixtures/plan-replies/replies/2026-11-18T02-00-42-465Z-0kjla4__013c1463__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-18T02-00-42-465Z-0kjla4__827a5a4c__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-18T02-00-42-465Z-0kjla4__827a5a4c__split-1.json
+server/fixtures/red-tests/tests/2026-11-18T02-00-42-465Z-0kjla4__013c1463__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-18T02-00-42-465Z-0kjla4__827a5a4c__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-18T02-00-42-465Z-0kjla4__827a5a4c__t0-a4.json
+exit=0
+command: git status --porcelain server/fixtures | grep 0kjla4
+exit=1 (1 = none untracked/modified)
+command: git status --porcelain server (tracked M lines only)
+exit=1 (1 = no tracked modifications under server)
+
+=== Step 4: typecheck ===
+command: cd server && bun run typecheck
+(eval):1: command not found: timeout
+exit=127
+(retry: first attempt used 'timeout', which is not installed on this macOS shell, exit 127; rerun without it)
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== Packet Tests command ===
+command: cd server && bun test src/http/jobsRedAlreadyDoneSharedLock.test.ts src/jobs/redRules.test.ts
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 525 expect() calls
+Ran 19 tests across 2 files. [22.84s]
+exit=0
+
+=== Steps: planReplay + redReplay (closing run) ===
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 255, 210 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 77 of 81, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [225.00ms]
+exit=0
+
+=== Extra: numstat of changed test files (deletions must be 0) ===
+command: git diff --numstat 8d328769 HEAD -- server/src/jobs/redRules.test.ts server/src/http/jobsRedAlreadyDoneSharedLock.test.ts
+213	0	server/src/http/jobsRedAlreadyDoneSharedLock.test.ts
+9	1	server/src/jobs/redRules.test.ts
+exit=0
+
+=== Worker's recorded groups (read from .harness/evidence/M63zzzzzzn-T2-ac3.log, NOT re-run by verifier) ===
+5a 20 pass 0 fail exit 0; 5b 29 pass 0 fail exit 0; 5c 177 pass 0 fail exit 0; 5d 19 pass 0 fail exit 0; 5e 5 pass 0 fail exit 0; 5f 11 pass 0 fail exit 0; final planReplay+redReplay 16 pass 0 fail exit 0
+
+=== Git status of this task's output ===
+command: git status --porcelain -- .harness/evidence/M63zzzzzzn-T2-ac3.log server/src
+?? .harness/evidence/M63zzzzzzn-T2-ac3.log
+?? server/src/jobs/orkerTurn.ts
+exit=0

@@ -1,0 +1,4 @@
+kickstart exit 0 at 2026-10-20T21:27:58Z
+old pid 83219 start Tue 20 Oct 13:30:46 2026, launchd runs 11
+new pid 11977 start Tue 20 Oct 22:27:58 2026    , launchd 	runs = 12
+kickstart calls: 1

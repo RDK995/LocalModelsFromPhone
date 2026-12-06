@@ -1,0 +1,9 @@
+COMMIT: e0175c148f37edcc275df4ff0796cc1f15a63bad (working tree uncommitted on top)
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test featurePauseSteps featureReplan featurePause featureChecksFixUp featureQuestion featureRetrySkip featureStop
+bun test v1.4.0 (1381054db)
+
+ 99 pass
+ 0 fail
+ 901 expect() calls
+Ran 99 tests across 14 files. [216.22s]
+EXIT_STATUS: 0

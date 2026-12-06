@@ -1,0 +1,888 @@
+{
+  "id": "95d502f3-5bc2-4a66-a6a1-bf2741469440",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Welcome screen with input and submit",
+  "state": "running",
+  "created_at": "2026-11-07T14:58:25.359Z",
+  "updated_at": "2026-11-07T15:21:41.540Z",
+  "model_calls": [
+    {
+      "at": "2026-11-07T14:59:53.181Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 68127,
+        "load_duration": 183530833,
+        "prompt_eval_count": 720,
+        "prompt_eval_duration": 3687384000,
+        "eval_count": 362,
+        "eval_duration": 26275911000,
+        "thinking_chars": 1712,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T15:01:11.853Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 77696,
+        "load_duration": 232116917,
+        "prompt_eval_count": 1023,
+        "prompt_eval_duration": 4119676000,
+        "eval_count": 359,
+        "eval_duration": 27030203000,
+        "thinking_chars": 1940,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T15:02:56.228Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 103203,
+        "load_duration": 231522792,
+        "prompt_eval_count": 1304,
+        "prompt_eval_duration": 6692135000,
+        "eval_count": 270,
+        "eval_duration": 25485012000,
+        "thinking_chars": 2795,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T15:06:46.103Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 229856,
+        "load_duration": 205086375,
+        "prompt_eval_count": 2357,
+        "prompt_eval_duration": 12905789000,
+        "eval_count": 1160,
+        "eval_duration": 89329820000,
+        "thinking_chars": 6114,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T15:07:42.715Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 54915,
+        "load_duration": 225661083,
+        "prompt_eval_count": 832,
+        "prompt_eval_duration": 3444036000,
+        "eval_count": 133,
+        "eval_duration": 13919695000,
+        "thinking_chars": 1676,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework or approach should the screen use?",
+      "options": [
+        {
+          "label": "React (with Vite)",
+          "suggested": true
+        },
+        {
+          "label": "Vue 3 (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte (with Vite)",
+          "suggested": false
+        },
+        {
+          "label": "Plain HTML/CSS/TypeScript (no framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Vite)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Make a POST request to an API endpoint",
+          "suggested": true
+        },
+        {
+          "label": "Display the entered text in the UI (e.g., alert or echoed message)",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to another page/route",
+          "suggested": false
+        },
+        {
+          "label": "Validate the input and show success/error state inline",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Make a POST request to an API endpoint"
+    },
+    {
+      "question": "What text should appear in the header?",
+      "options": [
+        {
+          "label": "A generic title like 'Welcome' or 'Home'",
+          "suggested": true
+        },
+        {
+          "label": "A project/app-specific name (e.g., 'My App')",
+          "suggested": false
+        },
+        {
+          "label": "I'll provide exact copy",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A generic title like 'Welcome' or 'Home'"
+    },
+    {
+      "question": "Which styling approach do you prefer?",
+      "options": [
+        {
+          "label": "CSS Modules or a plain .css file",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS",
+          "suggested": false
+        },
+        {
+          "label": "Inline styles / style objects",
+          "suggested": false
+        },
+        {
+          "label": "No styling needed, defaults are fine",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "CSS Modules or a plain .css file"
+    },
+    {
+      "question": "What should the UI show after the POST request completes (success and failure)?",
+      "options": [
+        {
+          "label": "Show an inline success message (e.g., 'Sent!') or an inline error message (e.g., 'Request failed')",
+          "suggested": true
+        },
+        {
+          "label": "Success: clear the input; Failure: show an alert()",
+          "suggested": false
+        },
+        {
+          "label": "No visible feedback either way",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "How should the API endpoint URL be provided?",
+      "options": [
+        {
+          "label": "Read from an environment variable (e.g., VITE_API_URL)",
+          "suggested": true
+        },
+        {
+          "label": "Hardcoded as a constant in the code (I'll tell you the URL)",
+          "suggested": false
+        },
+        {
+          "label": "Passed as a prop from a parent component",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What should the POST request body look like?",
+      "options": [
+        {
+          "label": "JSON body like { \"text\": \"<user input>\" }",
+          "suggested": true
+        },
+        {
+          "label": "URL-encoded form data with a field name like 'text' or 'message'",
+          "suggested": false
+        },
+        {
+          "label": "The raw string as the body (Content-Type: text/plain)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should the input be required (disable submit / show a validation error if empty)?",
+      "options": [
+        {
+          "label": "Yes – block submit when the field is empty and show a small hint",
+          "suggested": true
+        },
+        {
+          "label": "No – always allow submit, let the server handle validation",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-07T14:59:53.184Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 68127,
+        "load_duration": 183530833,
+        "prompt_eval_count": 720,
+        "prompt_eval_duration": 3687384000,
+        "eval_count": 362,
+        "eval_duration": 26275911000,
+        "thinking_chars": 1712,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-07T14:59:54.141Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-07T15:01:11.854Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 77696,
+        "load_duration": 232116917,
+        "prompt_eval_count": 1023,
+        "prompt_eval_duration": 4119676000,
+        "eval_count": 359,
+        "eval_duration": 27030203000,
+        "thinking_chars": 1940,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-07T15:01:13.006Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-07T15:02:56.232Z",
+    "title": "Welcome screen with input and submit",
+    "jobs": [
+      {
+        "title": "React app shell with header",
+        "request": "Set up the React entry point (main.tsx) and an App component that renders a header with the word 'Welcome' and a basic page layout. Add a plain CSS file for minimal styling (centered content, some padding). The screen should be visible in the browser once the dev server runs.",
+        "builds_on": []
+      },
+      {
+        "title": "Add text input and submit button",
+        "request": "Inside the existing App component, add a form containing a single text input field (placeholder like 'Type something…') and a 'Submit' button below it. Style both with the existing CSS file so the input is full-width and the button is clearly tappable. No submit logic yet—just the visible elements.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "POST the input on submit",
+        "request": "Wire the submit button so that clicking it sends the text from the input field as a JSON body in a POST request to /api/submit. Show a short inline message ('Sent.' or an error string) next to the form after the response comes back. Reset the input on success.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "App component renders a Welcome header inside the entry point",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project source tree contains a \"src/\" directory with an entry file \"(main.tsx)\" and an App component file"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file and the main.tsx entry file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the App component source contains a heading element \"(h1,\" h2, or a role=\"heading\" \"element)\" whose visible text is 'Welcome'"
+            },
+            {
+              "new_step": "the main.tsx entry file imports and renders the App component as the root of the React tree"
+            }
+          ],
+          "examples": {
+            "header": [
+              "Welcome"
+            ],
+            "rows": [
+              [
+                "Welcome"
+              ]
+            ]
+          }
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Project type-checks and builds without errors",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project has a package.json with a build or typecheck script and a tsconfig.json"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I run the project's build command \"(bun\" run \"build)\" from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the command exits with code 0 \"(no\" TypeScript or bundling \"errors)\""
+            },
+            {
+              "new_step": "a \"dist/\" directory \"(or\" equivalent output \"directory)\" is produced containing at least one JavaScript bundle file"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "App component contains a form with a text input and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component from job 1 exists in the \"src/\" directory"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a <form> element that wraps the input and button"
+            },
+            {
+              "new_step": "the form contains a <input> element of type text \"(or\" default \"type)\" with a non-empty placeholder attribute"
+            },
+            {
+              "new_step": "the form contains a <button> element whose visible text is 'Submit'"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "CSS file provides full-width input and styled button",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "a CSS file \"(e.g.\" App.css or a .module.css \"file)\" exists alongside the App component"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the CSS file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the CSS contains a selector targeting the input element with a width property set to 100% \"(or\" an equivalent full-width \"value)\""
+            },
+            {
+              "new_step": "the CSS contains a selector targeting the button element with at least one presentational property \"(padding,\" background, font-size, or \"similar)\""
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submit handler sends a POST JSON request to /api/submit",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component from job 2 exists with a form, input, and Submit button"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a call to fetch \"(or\" equivalent HTTP \"client)\" with the URL \"'/api/submit'\""
+            },
+            {
+              "new_step": "the fetch options object includes method set to 'POST'"
+            },
+            {
+              "new_step": "the fetch options object includes a body set to JSON.stringify of the input value"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "Inline success or error message is shown and input resets on success",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component from job 3 exists with the submit handler"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a state variable \"(e.g.\" \"useState)\" whose rendered text is displayed inline near the form to show a success or error message"
+            },
+            {
+              "new_step": "on a successful \"(ok)\" response the handler resets the input value to an empty string"
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front-end screen with header, text input, and submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Welcome screen with input and submit",
+    "jobs": [
+      {
+        "title": "React app shell with header",
+        "request": "Set up the React entry point (main.tsx) and an App component that renders a header with the word 'Welcome' and a basic page layout. Add a plain CSS file for minimal styling (centered content, some padding). The screen should be visible in the browser once the dev server runs.",
+        "builds_on": []
+      },
+      {
+        "title": "Add text input and submit button",
+        "request": "Inside the existing App component, add a form containing a single text input field (placeholder like 'Type something…') and a 'Submit' button below it. Style both with the existing CSS file so the input is full-width and the button is clearly tappable. No submit logic yet—just the visible elements.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "POST the input on submit",
+        "request": "Wire the submit button so that clicking it sends the text from the input field as a JSON body in a POST request to /api/submit. Show a short inline message ('Sent.' or an error string) next to the form after the response comes back. Reset the input on success.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front-end screen with header, text input, and submit button",
+      "scenarios": [
+        {
+          "name": "App component renders a Welcome header inside the entry point",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the src directory contains main.tsx and App.tsx"
+            },
+            {
+              "new_step": "main.tsx imports and renders App as the root React component"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read App.tsx and main.tsx"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "App.tsx contains an h1 element with visible text 'Welcome'"
+            },
+            {
+              "new_step": "main.tsx imports App from \"'./App'\" and renders it into the #root element"
+            }
+          ]
+        },
+        {
+          "name": "Project type-checks and builds without errors",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project has a tsconfig.json file"
+            },
+            {
+              "new_step": "package.json defines a build script using vite build"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I run bun run build from the project root"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the build command exits with code 0"
+            },
+            {
+              "new_step": "a \"dist/\" directory is created containing at least one .js file"
+            }
+          ]
+        },
+        {
+          "name": "App component contains a form with a text input and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component from job 1 exists in the \"src/\" directory"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a <form> element that wraps the input and button"
+            },
+            {
+              "new_step": "the form contains a <input> element of type text \"(or\" default \"type)\" with a non-empty placeholder attribute"
+            },
+            {
+              "new_step": "the form contains a <button> element whose visible text is 'Submit'"
+            }
+          ]
+        },
+        {
+          "name": "CSS file provides full-width input and styled button",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "a CSS file \"(e.g.\" App.css or a .module.css \"file)\" exists alongside the App component"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the CSS file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the CSS contains a selector targeting the input element with a width property set to 100% \"(or\" an equivalent full-width \"value)\""
+            },
+            {
+              "new_step": "the CSS contains a selector targeting the button element with at least one presentational property \"(padding,\" background, font-size, or \"similar)\""
+            }
+          ]
+        },
+        {
+          "name": "Submit handler sends a POST JSON request to /api/submit",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component from job 2 exists with a form, input, and Submit button"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a call to fetch \"(or\" equivalent HTTP \"client)\" with the URL \"'/api/submit'\""
+            },
+            {
+              "new_step": "the fetch options object includes method set to 'POST'"
+            },
+            {
+              "new_step": "the fetch options object includes a body set to JSON.stringify of the input value"
+            }
+          ]
+        },
+        {
+          "name": "Inline success or error message is shown and input resets on success",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the App component from job 3 exists with the submit handler"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I read the App component source file"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the source contains a state variable \"(e.g.\" \"useState)\" whose rendered text is displayed inline near the form to show a success or error message"
+            },
+            {
+              "new_step": "on a successful \"(ok)\" response the handler resets the input value to an empty string"
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front-end screen with header, text input, and submit button\n\n  Scenario: App component renders a Welcome header inside the entry point\n    Given the src directory contains main.tsx and App.tsx\n    And main.tsx imports and renders App as the root React component\n    When I read App.tsx and main.tsx\n    Then App.tsx contains an h1 element with visible text 'Welcome'\n    And main.tsx imports App from \"'./App'\" and renders it into the #root element\n\n  Scenario: Project type-checks and builds without errors\n    Given the project has a tsconfig.json file\n    And package.json defines a build script using vite build\n    When I run bun run build from the project root\n    Then the build command exits with code 0\n    And a \"dist/\" directory is created containing at least one .js file\n\n  Scenario: App component contains a form with a text input and a Submit button\n    Given the App component from job 1 exists in the \"src/\" directory\n    When I read the App component source file\n    Then the source contains a <form> element that wraps the input and button\n    And the form contains a <input> element of type text \"(or\" default \"type)\" with a non-empty placeholder attribute\n    And the form contains a <button> element whose visible text is 'Submit'\n\n  Scenario: CSS file provides full-width input and styled button\n    Given a CSS file \"(e.g.\" App.css or a .module.css \"file)\" exists alongside the App component\n    When I read the CSS file\n    Then the CSS contains a selector targeting the input element with a width property set to 100% \"(or\" an equivalent full-width \"value)\"\n    And the CSS contains a selector targeting the button element with at least one presentational property \"(padding,\" background, font-size, or \"similar)\"\n\n  Scenario: Submit handler sends a POST JSON request to /api/submit\n    Given the App component from job 2 exists with a form, input, and Submit button\n    When I read the App component source file\n    Then the source contains a call to fetch \"(or\" equivalent HTTP \"client)\" with the URL \"'/api/submit'\"\n    And the fetch options object includes method set to 'POST'\n    And the fetch options object includes a body set to JSON.stringify of the input value\n\n  Scenario: Inline success or error message is shown and input resets on success\n    Given the App component from job 3 exists with the submit handler\n    When I read the App component source file\n    Then the source contains a state variable \"(e.g.\" \"useState)\" whose rendered text is displayed inline near the form to show a success or error message\n    And on a successful \"(ok)\" response the handler resets the input value to an empty string\n",
+    "checks_text": "Feature: Front-end screen with header, text input, and submit button\n\nScenario: App component renders a Welcome header inside the entry point (new)\n  Given the src directory contains main.tsx and App.tsx (new)\n  And main.tsx imports and renders App as the root React component (new)\n  When I read App.tsx and main.tsx (new)\n  Then App.tsx contains an h1 element with visible text 'Welcome' (new)\n  And main.tsx imports App from \"'./App'\" and renders it into the #root element (new)\n\nScenario: Project type-checks and builds without errors (new)\n  Given the project has a tsconfig.json file (new)\n  And package.json defines a build script using vite build (new)\n  When I run bun run build from the project root (new)\n  Then the build command exits with code 0 (new)\n  And a \"dist/\" directory is created containing at least one .js file (new)\n\nScenario: App component contains a form with a text input and a Submit button (new)\n  Given the App component from job 1 exists in the \"src/\" directory (new)\n  When I read the App component source file (new)\n  Then the source contains a <form> element that wraps the input and button (new)\n  And the form contains a <input> element of type text \"(or\" default \"type)\" with a non-empty placeholder attribute (new)\n  And the form contains a <button> element whose visible text is 'Submit' (new)\n\nScenario: CSS file provides full-width input and styled button (new)\n  Given a CSS file \"(e.g.\" App.css or a .module.css \"file)\" exists alongside the App component (new)\n  When I read the CSS file (new)\n  Then the CSS contains a selector targeting the input element with a width property set to 100% \"(or\" an equivalent full-width \"value)\" (new)\n  And the CSS contains a selector targeting the button element with at least one presentational property \"(padding,\" background, font-size, or \"similar)\" (new)\n\nScenario: Submit handler sends a POST JSON request to /api/submit (new)\n  Given the App component from job 2 exists with a form, input, and Submit button (new)\n  When I read the App component source file (new)\n  Then the source contains a call to fetch \"(or\" equivalent HTTP \"client)\" with the URL \"'/api/submit'\" (new)\n  And the fetch options object includes method set to 'POST' (new)\n  And the fetch options object includes a body set to JSON.stringify of the input value (new)\n\nScenario: Inline success or error message is shown and input resets on success (new)\n  Given the App component from job 3 exists with the submit handler (new)\n  When I read the App component source file (new)\n  Then the source contains a state variable \"(e.g.\" \"useState)\" whose rendered text is displayed inline near the form to show a success or error message (new)\n  And on a successful \"(ok)\" response the handler resets the input value to an empty string (new)\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-07T15:06:46.113Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "React app shell with header",
+          "request": "Set up the React entry point (main.tsx) and an App component that renders a header with the word 'Welcome' and a basic page layout. Add a plain CSS file for minimal styling (centered content, some padding). The screen should be visible in the browser once the dev server runs.",
+          "builds_on": []
+        },
+        {
+          "title": "Add text input and submit button",
+          "request": "Inside the existing App component, add a form containing a single text input field (placeholder like 'Type something…') and a 'Submit' button below it. Style both with the existing CSS file so the input is full-width and the button is clearly tappable. No submit logic yet—just the visible elements.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "POST the input on submit",
+          "request": "Wire the submit button so that clicking it sends the text from the input field as a JSON body in a POST request to /api/submit. Show a short inline message ('Sent.' or an error string) next to the form after the response comes back. Reset the input on success.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front-end screen with header, text input, and submit button",
+        "scenarios": [
+          {
+            "name": "App component renders a Welcome header inside the entry point",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project source tree contains a src/ directory with an entry file (main.tsx) and an App component file"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the App component source file and the main.tsx entry file"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the App component source contains a heading element (h1, h2, or a role=\"heading\" element) whose visible text is 'Welcome'"
+              },
+              {
+                "new_step": "the main.tsx entry file imports and renders the App component as the root of the React tree"
+              }
+            ],
+            "job": 1,
+            "examples": {
+              "header": [
+                "Welcome"
+              ],
+              "rows": [
+                [
+                  "Welcome"
+                ]
+              ]
+            }
+          },
+          {
+            "name": "Project type-checks and builds without errors",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project has a package.json with a build or typecheck script and a tsconfig.json"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I run the project's build command (bun run build) from the project root"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the command exits with code 0 (no TypeScript or bundling errors)"
+              },
+              {
+                "new_step": "a dist/ directory (or equivalent output directory) is produced containing at least one JavaScript bundle file"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "App component contains a form with a text input and a Submit button",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the App component from job 1 exists in the src/ directory"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the App component source file"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the source contains a <form> element that wraps the input and button"
+              },
+              {
+                "new_step": "the form contains a <input> element of type text (or default type) with a non-empty placeholder attribute"
+              },
+              {
+                "new_step": "the form contains a <button> element whose visible text is 'Submit'"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "CSS file provides full-width input and styled button",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "a CSS file (e.g. App.css or a .module.css file) exists alongside the App component"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the CSS file"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the CSS contains a selector targeting the input element with a width property set to 100% (or an equivalent full-width value)"
+              },
+              {
+                "new_step": "the CSS contains a selector targeting the button element with at least one presentational property (padding, background, font-size, or similar)"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submit handler sends a POST JSON request to /api/submit",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the App component from job 2 exists with a form, input, and Submit button"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the App component source file"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the source contains a call to fetch (or equivalent HTTP client) with the URL '/api/submit'"
+              },
+              {
+                "new_step": "the fetch options object includes method set to 'POST'"
+              },
+              {
+                "new_step": "the fetch options object includes a body set to JSON.stringify of the input value"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Inline success or error message is shown and input resets on success",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the App component from job 3 exists with the submit handler"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I read the App component source file"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the source contains a state variable (e.g. useState) whose rendered text is displayed inline near the form to show a success or error message"
+              },
+              {
+                "new_step": "on a successful (ok) response the handler resets the input value to an empty string"
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-95d502f3-5bc2-4a66-a6a1-bf2741469440",
+  "base_commit": "749cb165ad0dc411e9ab7d395381cbd047b1094f",
+  "plan_approved_at": "2026-11-07T15:06:47.738Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "e2738316-fbeb-47f7-838b-d616f3ede1ae",
+      "title": "React app shell with header"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "e2738316-fbeb-47f7-838b-d616f3ede1ae",
+      "planned_request": "Set up the React entry point (main.tsx) and an App component that renders a header with the word 'Welcome' and a basic page layout. Add a plain CSS file for minimal styling (centered content, some padding). The screen should be visible in the browser once the dev server runs.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework or approach should the screen use?\nA: React (with Vite)\nQ: What should happen when the user clicks the submit button?\nA: Make a POST request to an API endpoint\nQ: What text should appear in the header?\nA: A generic title like 'Welcome' or 'Home'\nQ: Which styling approach do you prefer?\nA: CSS Modules or a plain .css file\n\nApproved job list:\n1. React app shell with header - next\n2. Add text input and submit button - not made yet\n3. POST the input on submit - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "The src folder is empty right now (just a .gitkeep), so I need the basic React shell put in place. Create the Vite entry files (index.html at the project root, src/main.tsx that mounts into #root, and src/App.tsx). App should render a simple page with a <header> containing the word 'Welcome' and a short generic body paragraph below it. Add a plain src/App.css with minimal styling — centered content, some padding, a readable font — so the screen looks presentable. When I run the dev server, I should see the 'Welcome' header on the page.",
+      "at": "2026-11-07T15:07:42.723Z"
+    }
+  ]
+}

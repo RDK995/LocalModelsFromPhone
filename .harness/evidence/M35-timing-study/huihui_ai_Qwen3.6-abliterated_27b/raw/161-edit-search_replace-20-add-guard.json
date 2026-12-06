@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-20-add-guard",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Add a guard to `divide` that throws an Error with the message \"division by zero\" when `b` is 0.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function divide(a: number, b: number): number {\n  return a / b;\n}\n\nexport function modulo(a: number, b: number): number {\n  return a % b;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "created_at": "2026-10-08T09:51:47.821308Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function divide(a: number, b: number): number {\n  return a / b;\n}\n=======\nexport function divide(a: number, b: number): number {\n  if (b === 0) {\n    throw new Error(\"division by zero\");\n  }\n  return a / b;\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 7604937042,
+    "load_duration": 217707375,
+    "prompt_eval_count": 135,
+    "prompt_eval_duration": 1372547000,
+    "eval_count": 77,
+    "eval_duration": 5989466000
+  },
+  "status": 200,
+  "wall_ms": 7606,
+  "started_at": "2026-10-08T09:51:40.215Z"
+}

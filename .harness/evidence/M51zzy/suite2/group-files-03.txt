@@ -1,0 +1,8 @@
+src/http/deepResearchQuotes.test.ts
+src/http/deepResearchResume.test.ts
+src/http/deepResearchStartedSteps.test.ts
+src/http/deepResearchStop.test.ts
+src/http/deepResearchUnreadable.test.ts
+src/http/jobs.test.ts
+src/http/jobsAllowList.test.ts
+src/http/jobsChatWaits.test.ts

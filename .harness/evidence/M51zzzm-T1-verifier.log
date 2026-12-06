@@ -1,0 +1,11 @@
+commit: 562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing src/ui/jobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/app/jobs.tsx src/app-routing/jobsDeleteDeadLink.structure.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 110 pass
+ 0 fail
+ 818 expect() calls
+Ran 110 tests across 17 files. [27.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

@@ -1,0 +1,234 @@
+VERIFIER LOG M64-T29 (verifier run 2026-11-05T22:22:22Z)
+HEAD: 9845ae1e092bdb41c44fe961cac6129283cf10d1
+Packet: .harness/tasks/M64-T29.md
+Scope: Tests block of the packet, changed-file check, Label sources sed re-check. Only this log was written.
+
+### Test 1
+$ cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n -E 'Re-plan the rest|4327e359|earlier tr|T29' .harness/evidence/M64/step-list-T19.md
+1:# Owner phone step list (M64-T19, replaces the "REWRITTEN 2026-10-30 after M63u-M63w" list; updated 2026-11-03 (M64-T23) for the FR129 check layout; updated 2026-11-05 (M64-T29) for the 2026-11-04 redo by "Re-plan the rest" on a32f6a77 after M63ze-M63zh)
+3:Follows amended AC105 (2026-11-04) and M64-AC2 (preparation). The redo is: open test-frontend-4, tap "Re-plan the rest" on the paused feature a32f6a77, approve the new plan and its checks (every job has its own checks and each check is about what its job builds, else stop), and take the feature to done. Every quoted label was re-read from mobile/ source at HEAD 9845ae1e on 2026-11-05 (see "Label sources" at the end; each row's line number is the line that holds the quoted literal at that commit). Screen states below are derived from the 2026-11-04 capture of the paused feature (.harness/evidence/M64/owner-session-2026-11-04/feature-a32f6a77-T27.json, job-0bbe98be-T27.json, snapshot-a32f6a77-T27.md) and from the source built in M63ze (FR131), M63zf (FR130), M63zg (FR132) and M63zh (FR133). They assume the server has been restarted once (owner OK 2026-11-05) so it runs those changes before the session; a32f6a77 stays paused across that restart. Nothing was run on a device.
+5:Expo Go, app from ryans-mac-studio.tailc3648a.ts.net:8081. Screenshot each numbered step into .harness/evidence/M64/owner-session-NEXT/ (replace NEXT with the session date). Mockup: https://claude.ai/artifact/VNVWA31yN9PrKU6yFnncSU artboard D-Tabs. Features 45b340bf (test-frontend) and afee12a6 (test-frontend-2) are not used and not touched. Feature 4327e359 (test-frontend-3) is already stopped and is not touched.
+14:- The feature screen (and the plan) shows each planned job ONCE, as its newest try (FR133). Earlier tries of that job are tucked away under a small grey line such as "2 earlier tries" (or "1 earlier try"); tap that line to list them, one grey line each, and tap a listed try to open that old job. An old try's job screen says so at the top (see step 3).
+17:0. NOT REPEATED: feature 4327e359 (test-frontend-3) was already stopped by the owner on 2026-11-04 (screenshot .harness/evidence/M64/owner-session-2026-11-04/03-1534-tf3-feature-stopped-job1-thrown-away.png shows the state line "Stopped"). Do not open it and do not look for "Stop the feature" there. Go straight to step 1.
+24:   - below it a text box with the grey hint "What should change?" and, under the box, the buttons "Try again (suggested)" and "Re-plan the rest", then "Stop the feature". NOT shown for this pause: "Carry on without it" and "Skip this job" (job 2 builds on job 1, so skip is not offered; carry on is only for the checks fix-up). If either appears, stop and tell the harness.
+25:   - the "What should change?" box here belongs to "Try again (suggested)" only. "Re-plan the rest" does NOT take a typed reason or note: the phone sends no text with it (the call has an empty body), so do not type anything for it. The reason sent to the planning model is the pause reason above plus the handoff note the Mac writes itself.
+26:   - a "Jobs" section with the progress line "job 1 of 4" and ONE row for job 1: "Job 1: Scaffold the Vite + Tailwind entry point — Stuck" (its newest try, 0bbe98be), and under that row the grey line "2 earlier tries" (the stuck tries 86c0f29e and 7803dada). Tap "2 earlier tries": two grey lines open, oldest first, each reading "<state> · Ran <date time> · <why>" (for example "Stuck · Ran 2026-10-30 07:12 · Stuck." for 86c0f29e; the date and time are the Mac's UTC stamp cut to "YYYY-MM-DD HH:MM", and the last part is the reason the Mac recorded for that try, or "Stuck."). Tap "2 earlier tries" again to hide them. Do not tap a listed try unless you want to look at it. Under the row the job's check may show as "CHECKS · 1" with its box, or "no check". Screenshot with the earlier tries open, then closed. (The card's arrow: "▸"; tapping only the arrow opens "1. Scaffold the Vite + Tailwind entry point Stuck ›", "2. Add the Welcome form page Not started ›", "3. Add the Message Received page Not started ›", "4. Wire React Router between the two pages Not started ›". Screenshot the card with the arrow open once, then close it with the arrow.)
+27:   Now tap "Re-plan the rest".
+32:3. JOB CHECK (do this for EACH job in turn; the new job 1 first). Reach a job by tapping its "Job <n>: <title> — <state>" row on the feature screen, or by opening the card's arrow and tapping its row ("<n>. <title> <state> ›"). On the feature screen job 1 now shows as ONE row, its newest try (the new job), with the grey line "3 earlier tries" under it (the three stuck tries of before the re-plan); the earlier tries stay on the Mac's record and are not reused. Answer any questions. When the job reaches "Waiting for you" with "Check these scenarios":
+36:   - FR132 (a retried job does not ask again): if the feature pauses and you tap "Try again (suggested)" on a job whose checks you already approved on an earlier try (in this plan round), the new try goes straight on with those same checks: it does NOT show "Check these scenarios" again and there is no approval to give. (This does not apply right after this re-plan: a re-plan writes fresh checks, so the new job 1 does ask once.)
+39:   - EARLIER TRY OF A JOB (FR133): if you open an old try of a job (from a "N earlier tries" line, or a stale job screen), its job screen starts with a block at the top: the line "An earlier try of job <n>", under it "Latest try: <state>" (for example "Latest try: Running") and a button "Open the latest try". Tap the button to go to the newest try. Note which try you are on before judging anything: the checks and attempts on an old try are not the live run.
+40:   - STUCK FEATURE JOB: if a NEW job shows "Stuck", with the line "This job belongs to its feature and got stuck before its work started. Open the feature to try again.", the button "Open feature" and the red "Delete job" button, STOP and tell the harness. Do NOT tap "Delete job". (The old stuck tries listed under "N earlier tries" can show this same line, the "Open feature" button and "Delete job" when opened; screenshot once, do not delete, and do not stop the session for an OLD try.)
+44:   Back on the feature screen each row "Job <n>: <title> — <state>" (the row text is bold and larger) has under it, after any "N earlier tries" line, either "no check" or a small grey capital label "CHECKS · <n>" (n = how many checks that job has) followed by one rounded box per check: the check name in bold, then a row per step with the step word (Given, When, Then, purple And) in its coloured left-hand column. CHECK the "CHECKS · <n>" label, the boxes, the bold names and the step-word column. Once checks run, the bold name reads "<check name>: Passes", "<check name>: Fails" or "<check name>: Not yet runnable" (with " — <detail>" added if the Mac gave one). While the feature is running a separate "Feature checks" section (a summary line, then one box per check) can also show; the counts there ("<n> of <m> checks pass" on the card, "job <i> of <n>" under "Jobs") count each planned job once, by its newest try, so a retried job is not counted twice; when the feature is done the final lines under "Feature done" stay plain text. Screenshot after each job. Use the feature pop-up (tap the feature screen's state line) once while a job runs: it shows that job's live words, or a plain line such as "Job 1 is running" - no commentary list.
+48:5. CARD CHECK against the D-Tabs mockup (kept: the card check is NOT recorded as done anywhere in the "## M64" section of .harness/milestones.md; see the T29 finding in the report). On "Features" the closed card shows: title, the boxed arrow "▸" in the top-right corner, the request in grey up to two lines, a job bar, the state words on the left (plain text) and "<n> of <m> checks pass" on the right once a check has run; if a job is waiting for you, the red line "Job <n> of 4: waiting for you". Tap ONLY the arrow: the box shows "▾" and the job rows "<n>. <title> <state> ›" appear in a box, and the feature screen does NOT open. Tap the arrow again to hide them. Then tap the card body once: the feature screen opens. Screenshot closed and open. There must be no "Open feature ›" line and no "Tap to show its <n> jobs"/"Tap to hide its jobs" line. If the card, the arrow or the one-tap open does not match the mockup, stop here and tell the harness.
+50:6. If the feature pauses again: the grey "Paused: ..." line and the red line (for example "A job did not finish: ...", "Making a job failed: ...", "Bringing the branch up to date failed: ...", "Re-planning failed: ...") name the step that failed; the buttons shown are only those the Mac offers, from "Try again (suggested)", "Carry on without it", "Skip this job", "Re-plan the rest", with the optional "What should change?" box above them when "Try again (suggested)" is offered. Screenshot the choice. Type a note only if you want the retried step to change; it goes to the retried "Try again (suggested)" step only (not to "Re-plan the rest"). Do not tap "Stop the feature" unless you mean to end the run. A job that fails again after its one send-back (step 3) is a stop-and-tell-the-harness case, not something to keep retrying.
+66:- The stuck job 1 tries: NOT reused, NOT deleted and NOT remade by the re-plan; they stay in the feature's jobs list as outcome "stuck". On approval the feature goes to state "running" with current_job 1 and progress "job 1 of 4" (server/src/http/featureRoutes.ts:430), the pause and paused_job are cleared (server/src/http/featureRoutes.ts:427), the re-plan is recorded with jobs_before = the number of jobs entries so far (3) (server/src/http/featureRoutes.ts:420) and a NEW job is made for plan job 1 (server/src/http/featureRoutes.ts:432); it is added after the old entries and the phone shows it as job 1's newest try (mobile/src/ui/featurePlan.ts:104), the three older ones under "3 earlier tries".
+78:- (T29, 2026-11-05) Step 0: "STOP FEATURE 4327e359 (test-frontend-3) FIRST ... 'Stop this feature?' ..." -> a one-line "NOT REPEATED" note: 4327e359 was stopped on 2026-11-04 (owner-session-2026-11-04/03-1534-tf3-feature-stopped-job1-thrown-away.png).
+79:- (T29, 2026-11-05) Step 1: "TRY AGAIN ON THE PAUSED FEATURE a32f6a77" -> "RE-PLAN THE REST on the paused feature a32f6a77" (AC105 amended 2026-11-04): tap "Re-plan the rest" (mobile/src/ui/featureFinish.ts:51), which sends no note.
+80:- (T29, 2026-11-05) a32f6a77 paused line: "...The model gave no usable scenario proposal in 3 attempts." -> "...The step definitions failed their checks 4 times; the last failure was the typecheck." (capture 2026-11-04; server/src/jobs/jobs.ts:2067).
+81:- (T29, 2026-11-05) a32f6a77 Jobs section: two rows for job 1 ("... — Stuck" and "... — In progress", one row per try) -> ONE row "Job 1: Scaffold the Vite + Tailwind entry point — Stuck" with the grey line "2 earlier tries" (before the re-plan; "3 earlier tries" after it) that expands to lines "<state> · Ran <date time> · <why>" (FR133; mobile/src/ui/featurePlan.ts:104, mobile/src/ui/featurePlan.ts:108, mobile/src/ui/featurePlan.ts:108, mobile/src/app/feature/[id].tsx:649).
+82:- (T29, 2026-11-05) New: "Planning" -> "Waiting for plan approval" with the plan screen (heading "The plan", per job "<n>. <title>", request, "Builds on: job <n>", "no check" or "CHECKS · <n>", "Approve", hint "What should change?", button "Send back with this note"; "Too big: <reason>" variant) (mobile/src/app/feature/[id].tsx:388, mobile/src/app/feature/[id].tsx:392, mobile/src/ui/featurePlan.ts:40, mobile/src/app/feature/[id].tsx:442, mobile/src/app/feature/[id].tsx:462, mobile/src/app/feature/[id].tsx:480, mobile/src/app/feature/[id].tsx:447).
+83:- (T29, 2026-11-05) After "Re-plan the rest" + "Approve": "Running, job 1 of 4" with a NEW job made for job 1 after the plan is approved; no plan-approval step existed for try again, one exists for the re-plan (server/src/http/featureRoutes.ts:430).
+84:- (T29, 2026-11-05) New red words "Re-planning failed" for a failed or three-times-rejected re-plan (mobile/src/ui/featureFinish.ts:64).
+85:- (T29, 2026-11-05, FR131 / M63ze) New job check approval note: red heading "These checks were sent back and rewritten because tests could not be written for them." with the reasons beneath, directly under "Check these scenarios" (server/src/jobs/jobs.ts:291, mobile/src/app/job/[id].tsx:596).
+86:- (T29, 2026-11-05, FR132 / M63zg) A try again on a job whose checks were approved on an earlier try (same plan round) no longer shows "Check these scenarios"; it goes straight on (server/src/jobs/featureJobs.ts:358).
+87:- (T29, 2026-11-05, FR133 / M63zh) Old try's job screen: new block at the top, "An earlier try of job <n>", "Latest try: <state>", button "Open the latest try" (mobile/src/ui/featurePlan.ts:124, mobile/src/app/job/[id].tsx:415, mobile/src/app/job/[id].tsx:423).
+88:- (T29, 2026-11-05, FR130 / M63zf) The scenario review turns down checks needing a server, browser, network or person; no new on-screen label (the step 3 text says so; behaviour described in .harness/requirements.md FR130).
+89:- (T29, 2026-11-05) Step order: old step 2 JOB CHECK -> step 3, with the new step 2 PLAN CHECK (stop rule) before it; old steps 3-8 -> 4-9. Sign-off command line "✓ <command>: passed" -> "<command>: passed" with the tick drawn in its own column (mobile/src/ui/jobsScreen.ts:596, mobile/src/ui/jobsScreen.ts:576).
+139:| "Re-plan the rest" | mobile/src/ui/featureFinish.ts:51 ; button handler mobile/src/app/feature/[id].tsx:552; helper mobile/src/ui/featureFinish.ts:132; call mobile/src/api/client.ts:716 |
+145:| "2 earlier tries" / "3 earlier tries" / "1 earlier try" | mobile/src/ui/featurePlan.ts:108; mobile/src/ui/featurePlan.ts:108 ; rendered mobile/src/app/feature/[id].tsx:638; tap toggles mobile/src/app/feature/[id].tsx:632 |
+146:| "<state> · Ran <date time> · <why>" (a listed earlier try) | mobile/src/app/feature/[id].tsx:649; mobile/src/ui/featurePlan.ts:92; mobile/src/ui/featurePlan.ts:93 ; date text mobile/src/ui/conversationList.ts:29; tapping a line opens that job mobile/src/app/feature/[id].tsx:645 |
+147:| "An earlier try of job <n>" | mobile/src/ui/featurePlan.ts:124 ; rendered mobile/src/app/job/[id].tsx:412 |
+204:| Record values quoted as data, not on-screen labels (project names "test-frontend-3", "test-frontend-4"; feature id 4327e359; job ids 86c0f29e, 7803dada, 0bbe98be; "paused", "stuck", pause_choices, check_jobs) |  .harness/evidence/M64/owner-session-2026-11-04/feature-a32f6a77-T27.json, job-0bbe98be-T27.json, snapshot-a32f6a77-T27.md; screenshot 03-1534-tf3-feature-stopped-job1-thrown-away.png |
+exit=0
+
+### Test 2
+$ cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n -E '^## ' .harness/evidence/M64/step-list-T19.md
+60:## Re-plan code facts (a32f6a77)
+71:## Labels that changed from the old list (old -> new)
+100:## Label sources
+exit=0
+
+### Test 3
+$ cd /Users/ryankenny/Projects/CodingHarnessv2 && git diff --stat -- .harness/evidence/M64/step-list-T19.md
+ .harness/evidence/M64/step-list-T19.md | 291 ++++++++++++++++-----------------
+ 1 file changed, 145 insertions(+), 146 deletions(-)
+exit=0
+
+### Changed files (git diff --name-only 9845ae1e; git status --porcelain)
+.harness/evidence/M64/step-list-T19.md
+ M .harness/evidence/M64/step-list-T19.md
+?? .harness/evidence/M64-T28-verifier.log
+?? .harness/evidence/M64-T29-verifier.log
+?? .harness/evidence/M64/bundle-check-T28.log
+?? .harness/evidence/M64/feature-a32f6a77-T28.json
+?? .harness/evidence/M64/features-T28-after.json
+?? .harness/evidence/M64/features-T28-before.json
+?? .harness/evidence/M64/job-0bbe98be-T28.json
+?? .harness/evidence/M64/jobs-T28-after.json
+?? .harness/evidence/M64/jobs-T28-before.json
+?? .harness/evidence/M64/readiness-T28-server.exit
+?? .harness/evidence/M64/readiness-T28-server.log
+?? .harness/evidence/M64/readiness-T28.md
+?? .harness/tasks/M64-T28.md
+?? .harness/tasks/M64-T29.md
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+
+### Label sources strict check
+$ python3 -I /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/a03a5071-5508-4688-8a2b-2f314087e203/scratchpad/check_labels.py
+Label sources rows (table body): 102; rows citing file:line: 100; rows without citation: 2
+Rows where at least one cited file:line holds ALL literal fragments: 64
+
+ROWS NOT MATCHED (no citation holds all fragments):
+- table line 107: Card one-tap opens feature
+    mobile/src/app/jobs.tsx:291 -> onPress={() => router.push(`/feature/${card.id}`)}
+- table line 111: Arrow box (rounded border, teal/accent colour, tap area)
+    mobile/src/ui/featureCards.ts:214 -> export function arrowBoxStyle(look: CardLook) {
+    mobile/src/ui/featureCards.ts:220 -> borderColor: look.accent,
+    mobile/src/app/jobs.tsx:301 -> style={arrowBoxStyle(look)}
+- table line 112: Arrow tap toggles job rows only
+    mobile/src/app/jobs.tsx:303 -> onPress={() => setOpenCards((o) => toggleOpenCard(o, card.id))}
+- table line 114: "Not started" / "Builds on: nothing"
+    mobile/src/ui/featureCards.ts:84 -> stateWords: "Not started",   [MISSING: ['Builds on: nothing']]
+    mobile/src/ui/featureCards.ts:75 -> return buildsOn.length === 0 ? "Builds on: nothing" : `Builds on: ${buildsOn.map((n) => `Job ${n}`).join(", ")}`;   [MISSING: ['Not started']]
+- table line 118: Card title "Two-page form screen with React, Tailwind, and React Router" (and the other ti
+    mobile/src/app/jobs.tsx:298 -> {card.title}   [MISSING: ['Two-page form screen with React, Tailwind, and React Router']]
+- table line 122: "Running, job 1 of 4" (`Running, ${progress}`)
+    mobile/src/ui/featureScreen.ts:23 -> return f.progress !== undefined && f.progress !== "" ? `Running, ${f.progress}` : "Running";   [MISSING: ['Running, job 1 of 4']]
+    server/src/http/featureRoutes.ts:430 -> progress: `job ${replan.from_index} of ${plan.jobs.length}`,   [MISSING: ['Running, job 1 of 4']]
+- table line 133: "Re-planning failed: The re-planned list of jobs was rejected 3 times."
+    mobile/src/ui/featureFinish.ts:64 -> re_plan: "Re-planning failed",   [MISSING: ['Re-planning failed: The re-planned list of jobs was rejected 3 times.']]
+    server/src/http/featureRoutes.ts:461 -> return json(store.update(feature.id, { state: "paused", pause_reason: "The re-planned list of jobs was rejected 3 times.", pause_step: "re_plan", pause_choices: ["try_again", "stop"], pause_suggested: "try_again", replan   [MISSING: ['Re-planning failed: The re-planned list of jobs was rejected 3 times.']]
+- table line 134: "A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck: The step
+    mobile/src/ui/featureFinish.ts:67 -> job: "A job did not finish",   [MISSING: ['A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.', 'Paused: ...']]
+    mobile/src/ui/featureScreen.ts:84 -> return f.pause_reason !== undefined && f.pause_reason !== "" ? `Paused: ${f.pause_reason}` : "Paused.";   [MISSING: ['A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.', 'Paused: ...']]
+    server/src/jobs/featureJobs.ts:261 -> if (outcome === "stuck") return `${head} is stuck: ${job.stuck?.reason ?? "it could not finish"}`;   [MISSING: ['A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.', 'Paused: ...']]
+    server/src/jobs/jobs.ts:2067 -> const reason = `The step definitions failed their checks ${MAX_STEP_DEFINITION_ATTEMPTS} times; the last failure was the ${lastFailure.name}.`;   [MISSING: ['A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.', 'Paused: ...']]
+- table line 142: "job 1 of 4" (progress line under "Jobs")
+    mobile/src/app/feature/[id].tsx:615 -> {feature.progress}   [MISSING: ['job 1 of 4', 'Jobs']]
+- table line 145: "2 earlier tries" / "3 earlier tries" / "1 earlier try"
+    mobile/src/ui/featurePlan.ts:108 -> row.earlierLine = earlier.length === 1 ? "1 earlier try" : `${earlier.length} earlier tries`;   [MISSING: ['2 earlier tries', '3 earlier tries']]
+    mobile/src/ui/featurePlan.ts:108 -> row.earlierLine = earlier.length === 1 ? "1 earlier try" : `${earlier.length} earlier tries`;   [MISSING: ['2 earlier tries', '3 earlier tries']]
+    mobile/src/app/feature/[id].tsx:638 -> <Text style={[styles.line, font, { color: look.textSecondary }]}>{r.earlierLine}</Text>   [MISSING: ['2 earlier tries', '3 earlier tries', '1 earlier try']]
+    mobile/src/app/feature/[id].tsx:632 -> if (!next.delete(r.number)) next.add(r.number);   [MISSING: ['2 earlier tries', '3 earlier tries', '1 earlier try']]
+- table line 146: "<state> · Ran <date time> · <why>" (a listed earlier try)
+    mobile/src/app/feature/[id].tsx:649 -> {[t.state, t.when, t.why].filter((x) => x !== "").join(" · ")}   [MISSING: ['· Ran']]
+    mobile/src/ui/featurePlan.ts:92 -> const when = at !== undefined ? `Ran ${formatUpdatedAt(at)}` : j.ended_at !== undefined ? `Ended ${formatUpdatedAt(j.ended_at)}` : "";   [MISSING: ['· Ran']]
+    mobile/src/ui/featurePlan.ts:93 -> const why = j.stopped_reason ?? (j.outcome !== undefined ? `${OUTCOME_WORDS[j.outcome]}.` : "");   [MISSING: ['· Ran']]
+    mobile/src/ui/conversationList.ts:29 -> return `${isoTimestamp.slice(0, 10)} ${isoTimestamp.slice(11, 16)}`;   [MISSING: ['· Ran']]
+    mobile/src/app/feature/[id].tsx:645 -> onPress={() => router.push(`/job/${t.id}`)}   [MISSING: ['· Ran']]
+- table line 152: "Builds on: job <n>" (plan screen)
+    mobile/src/ui/featurePlan.ts:40 -> buildsOn: j.builds_on.length > 0 ? `Builds on: ${j.builds_on.map((n) => `job ${n}`).join(", ")}` : null,   [MISSING: ['Builds on: job']]
+- table line 158: "Too big: <reason>" / "Suggested split:"
+    mobile/src/app/feature/[id].tsx:447 -> <Text style={[styles.heading, font, { color: look.text }]}>{`Too big: ${plan.reason}`}</Text>   [MISSING: ['Suggested split:']]
+    mobile/src/app/feature/[id].tsx:448 -> <Text style={[styles.line, font, { color: look.text }]}>Suggested split:</Text>   [MISSING: ['Too big:']]
+- table line 160: "<check name>: Passes" (also "Fails", "Not yet runnable")
+    mobile/src/ui/featureFinish.ts:34 -> text: `${r.name}: ${RESULT_WORDS[r.result]}${r.detail !== undefined && r.detail !== "" ? ` — ${r.detail}` : ""}`,   [MISSING: [': Passes', 'Fails', 'Not yet runnable']]
+    mobile/src/ui/featureFinish.ts:19 -> pass: "Passes",   [MISSING: [': Passes', 'Fails', 'Not yet runnable']]
+    mobile/src/ui/featureFinish.ts:20 -> fail: "Fails",   [MISSING: [': Passes', 'Not yet runnable']]
+    mobile/src/ui/featureFinish.ts:21 -> not_yet_runnable: "Not yet runnable",   [MISSING: [': Passes', 'Fails']]
+- table line 162: "Feature branch: <branch>" / "Feature branch: unknown" / "Feature branch: ken-code/feature
+    mobile/src/ui/featureFinish.ts:96 -> branchText: `Feature branch: ${f.branch !== undefined && f.branch !== "" ? f.branch : "unknown"}`,   [MISSING: ['Feature branch: unknown', 'Feature branch: ken-code/feature-a32f6a77-652d-43e8-be72-eec27b24617f']]
+    server/src/jobs/worktree.ts:52 -> const branch = `ken-code/feature-${featureId}`;   [MISSING: ['Feature branch:', 'Feature branch: unknown', 'Feature branch: ken-code/feature-a32f6a77-652d-43e8-be72-eec27b24617f']]
+- table line 166: Feature pop-up "Thinking: ..." / "Answer: ..."
+    mobile/src/ui/featureProgressPopup.ts:49 -> return [`Thinking: ${state.thinking}`, `Answer: ${state.words}`];   [MISSING: ['Thinking: ...', 'Answer: ...']]
+    mobile/src/ui/featureProgressPopup.ts:49 -> return [`Thinking: ${state.thinking}`, `Answer: ${state.words}`];   [MISSING: ['Thinking: ...', 'Answer: ...']]
+- table line 167: Feature pop-up plain lines "Getting the next step ready", "Job <n> is starting", "Job <n> 
+    server/src/http/featureRoutes.ts:61 -> return "Getting the next step ready";   [MISSING: ['Job', 'is starting', 'Job', 'is running', 'Waiting for the Mac']]
+    server/src/http/featureRoutes.ts:68 -> return n ? `Job ${n} is starting` : "The job is starting";   [MISSING: ['Getting the next step ready', 'is running', 'Waiting for the Mac']]
+    server/src/http/featureRoutes.ts:67 -> if (n && (jobState === "running" || jobState === "clarifying")) return `Job ${n} is running`;   [MISSING: ['Getting the next step ready', 'is starting', 'Waiting for the Mac']]
+    server/src/http/featureRoutes.ts:53 -> if (feature.waiting_for_mac) return "Waiting for the Mac";   [MISSING: ['Getting the next step ready', 'Job', 'is starting', 'Job', 'is running']]
+- table line 169: "Scenario: <name> — new" (bold heading in the check box; "— keeps working" for a kept chec
+    mobile/src/ui/jobsScreen.ts:236 -> text: `Scenario: ${sc.name} \u2014 ${scenarioLabelText(sc.label)}`,   [MISSING: ['— new', '— keeps working']]
+    mobile/src/ui/jobsScreen.ts:216 -> return label === "keeps_working" ? "keeps working" : "new";   [MISSING: ['Scenario:', '— new', '— keeps working']]
+- table line 171: Check in its own rounded box, name in bold
+    mobile/src/ui/CheckStepsText.tsx:25 -> export function CheckText({
+- table line 172: Step word in its own fixed-width coloured left-hand column
+    mobile/src/ui/CheckStepsText.tsx:19 -> export const STEP_WORD_COLUMN_WIDTH = 52;
+- table line 179: "Allow" / "Refuse"
+    mobile/src/app/job/[id].tsx:703 -> <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Allow</Text>   [MISSING: ['Refuse']]
+    mobile/src/app/job/[id].tsx:710 -> <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>   [MISSING: ['Allow']]
+- table line 182: "SCENARIOS · <n> PASSED" / "SCENARIOS · <k> OF <n> PASSED"
+    mobile/src/ui/jobsScreen.ts:565 -> "SCENARIOS",   [MISSING: ['SCENARIOS ·', 'PASSED', 'SCENARIOS ·', 'PASSED']]
+    mobile/src/ui/jobsScreen.ts:560 -> passed === n ? `${name} \u00b7 ${n} PASSED` : `${name} \u00b7 ${passed} OF ${n} PASSED`;   [MISSING: ['SCENARIOS ·', 'SCENARIOS ·']]
+    mobile/src/app/job/[id].tsx:785 -> <SectionLabel text={signOffLabels(signOffModel).scenarios} look={look} />   [MISSING: ['SCENARIOS ·', 'PASSED', 'SCENARIOS ·', 'PASSED']]
+- table line 183: "PROJECT CHECKS · <n> PASSED" / "PROJECT CHECKS · <k> OF <n> PASSED"
+    mobile/src/ui/jobsScreen.ts:570 -> "PROJECT CHECKS",   [MISSING: ['PROJECT CHECKS ·', 'PASSED', 'PROJECT CHECKS ·', 'PASSED']]
+    mobile/src/ui/jobsScreen.ts:560 -> passed === n ? `${name} \u00b7 ${n} PASSED` : `${name} \u00b7 ${passed} OF ${n} PASSED`;   [MISSING: ['PROJECT CHECKS ·', 'PROJECT CHECKS ·']]
+    mobile/src/app/job/[id].tsx:806 -> <SectionLabel text={signOffLabels(signOffModel).checks} look={look} />   [MISSING: ['PROJECT CHECKS ·', 'PASSED', 'PROJECT CHECKS ·', 'PASSED']]
+- table line 185: Sign-off line "<check name> (new) — passed" / "— failed"
+    mobile/src/ui/jobsScreen.ts:591 -> line: `${s.name} (${scenarioLabelText(s.label)}) \u2014 ${s.result}`,   [MISSING: ['(new) — passed', '— failed']]
+- table line 186: Sign-off line "<command>: passed" / "<command>: failed (exit <n>)"
+    mobile/src/ui/jobsScreen.ts:596 -> line: `${c.command}: ${c.exit_status === 0 ? "passed" : `failed (exit ${c.exit_status})`}`,   [MISSING: [': passed', ': failed (exit']]
+- table line 188: "Branch: <branch>" / "Branch: ..."
+    mobile/src/app/job/[id].tsx:877 -> {`Branch: ${branch}`}   [MISSING: ['Branch: ...']]
+- table line 192: "Stop", "Send back", "Throw away", "Files changed" (job buttons)
+    mobile/src/app/job/[id].tsx:943 -> <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Stop</Text>   [MISSING: ['Send back', 'Throw away', 'Files changed']]
+    mobile/src/app/job/[id].tsx:923 -> <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send back</Text>   [MISSING: ['Stop', 'Throw away', 'Files changed']]
+    mobile/src/app/job/[id].tsx:961 -> <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Throw away</Text>   [MISSING: ['Stop', 'Send back', 'Files changed']]
+    mobile/src/app/job/[id].tsx:934 -> <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Files changed</Text>   [MISSING: ['Stop', 'Send back', 'Throw away']]
+- table line 194: "Running" / "Clarifying" (job state word, a button only while running or clarifying)
+    mobile/src/ui/jobsScreen.ts:26 -> running: "Running",   [MISSING: ['Clarifying']]
+    mobile/src/ui/jobsScreen.ts:23 -> clarifying: "Clarifying",   [MISSING: ['Running']]
+    mobile/src/ui/jobProgress.ts:12 -> return state === "clarifying" || state === "running";   [MISSING: ['Running', 'Clarifying']]
+- table line 195: "Waiting for you" / "Ready for sign-off" (job state words)
+    mobile/src/ui/jobsScreen.ts:24 -> waiting_for_you: "Waiting for you",   [MISSING: ['Ready for sign-off']]
+    mobile/src/ui/jobsScreen.ts:28 -> ready_for_sign_off: "Ready for sign-off",   [MISSING: ['Waiting for you']]
+- table line 197: "Task 1: red, the new test fails as expected"
+    mobile/src/ui/jobProgress.ts:62 -> case "red:passed": return `${who}: red, the new test fails as expected`;   [MISSING: ['Task 1: red, the new test fails as expected']]
+- table line 198: "Task 1: green, the checks pass and the task is committed"
+    mobile/src/ui/jobProgress.ts:64 -> case "green:passed": return `${who}: green, the checks pass and the task is committed`;   [MISSING: ['Task 1: green, the checks pass and the task is committed']]
+- table line 199: "Task 1: refactor, the tidy-up passed every check and was kept"
+    mobile/src/ui/jobProgress.ts:66 -> case "refactor:kept": return `${who}: refactor, the tidy-up passed every check and was kept`;   [MISSING: ['Task 1: refactor, the tidy-up passed every check and was kept']]
+- table line 200: "Task 1: refactor, the tidy-up failed a check and was thrown away; the green commit stands
+    mobile/src/ui/jobProgress.ts:67 -> case "refactor:thrown_away": return `${who}: refactor, the tidy-up failed a check and was thrown away; the green commit stands`;   [MISSING: ['Task 1: refactor, the tidy-up failed a check and was thrown away; the green commit stands']]
+- table line 201: "Task 1: refactor, nothing to tidy"
+    mobile/src/ui/jobProgress.ts:68 -> case "refactor:unchanged": return `${who}: refactor, nothing to tidy`;   [MISSING: ['Task 1: refactor, nothing to tidy']]
+- table line 202: "Task 1: red, sent back - <detail>" / "Task 1: green, sent back - <detail>"
+    mobile/src/ui/jobProgress.ts:60 -> const sentBack = (stage: string) => (d === "" ? `${who}: ${stage}, sent back` : `${who}: ${stage}, sent back - ${d}`);   [MISSING: ['Task 1: red, sent back -', 'Task 1: green, sent back -']]
+- table line 203: Text boxes above the keyboard (automaticallyAdjustKeyboardInsets)
+    mobile/src/app/feature/[id].tsx:237 -> automaticallyAdjustKeyboardInsets
+    mobile/src/app/job/[id].tsx:406 -> automaticallyAdjustKeyboardInsets
+
+ROWS WITH NO file:line CITATION:
+- table line 204: Record values quoted as data, not on-screen labels (project names "test-frontend-3", "test-frontend-4"; featur | cites: .harness/evidence/M64/owner-session-2026-11-04/feature-a32f6a77-T27.json, job-0bbe98be-T27.json, snapshot-a32f
+- table line 205: "Open feature ›", "Tap to show/hide its jobs", "Tap to show its <n> jobs", "Tap to hide its jobs", "Checks:",  | cites: no match at HEAD: `grep -rn "Open feature ›\
+exit=0
+
+### Label sources union check
+$ python3 -I /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/a03a5071-5508-4688-8a2b-2f314087e203/scratchpad/check_union.py
+table rows 102; rows with file:line citations 100
+cited rows that quote a literal 94: every quoted fragment found on a cited line (union over that row's citations) = 71
+cited rows with quoted literal but a fragment not found on any cited line (residual):
+  table line 118 | Card title "Two-page form screen with React, Tailwind, and React Router" (and th | missing: ['Two-page form screen with React, Tailwind, and React Router']
+  table line 122 | "Running, job 1 of 4" (`Running, ${progress}`) | missing: ['Running, job 1 of 4']
+  table line 133 | "Re-planning failed: The re-planned list of jobs was rejected 3 times." | missing: ['Re-planning failed: The re-planned list of jobs was rejected 3 times.']
+  table line 134 | "A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck | missing: ['A job did not finish: Job 1 (Scaffold the Vite + Tailwind entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.', 'Paused: ...']
+  table line 142 | "job 1 of 4" (progress line under "Jobs") | missing: ['job 1 of 4', 'Jobs']
+  table line 145 | "2 earlier tries" / "3 earlier tries" / "1 earlier try" | missing: ['2 earlier tries', '3 earlier tries']
+  table line 146 | "<state> · Ran <date time> · <why>" (a listed earlier try) | missing: ['· Ran']
+  table line 152 | "Builds on: job <n>" (plan screen) | missing: ['Builds on: job']
+  table line 160 | "<check name>: Passes" (also "Fails", "Not yet runnable") | missing: [': Passes']
+  table line 162 | "Feature branch: <branch>" / "Feature branch: unknown" / "Feature branch: ken-co | missing: ['Feature branch: unknown', 'Feature branch: ken-code/feature-a32f6a77-652d-43e8-be72-eec27b24617f']
+  table line 166 | Feature pop-up "Thinking: ..." / "Answer: ..." | missing: ['Thinking: ...', 'Answer: ...']
+  table line 169 | "Scenario: <name> — new" (bold heading in the check box; "— keeps working" for a | missing: ['— new', '— keeps working']
+  table line 182 | "SCENARIOS · <n> PASSED" / "SCENARIOS · <k> OF <n> PASSED" | missing: ['SCENARIOS ·', 'SCENARIOS ·']
+  table line 183 | "PROJECT CHECKS · <n> PASSED" / "PROJECT CHECKS · <k> OF <n> PASSED" | missing: ['PROJECT CHECKS ·', 'PROJECT CHECKS ·']
+  table line 185 | Sign-off line "<check name> (new) — passed" / "— failed" | missing: ['(new) — passed', '— failed']
+  table line 186 | Sign-off line "<command>: passed" / "<command>: failed (exit <n>)" | missing: [': passed', ': failed (exit']
+  table line 188 | "Branch: <branch>" / "Branch: ..." | missing: ['Branch: ...']
+  table line 197 | "Task 1: red, the new test fails as expected" | missing: ['Task 1: red, the new test fails as expected']
+  table line 198 | "Task 1: green, the checks pass and the task is committed" | missing: ['Task 1: green, the checks pass and the task is committed']
+  table line 199 | "Task 1: refactor, the tidy-up passed every check and was kept" | missing: ['Task 1: refactor, the tidy-up passed every check and was kept']
+  table line 200 | "Task 1: refactor, the tidy-up failed a check and was thrown away; the green com | missing: ['Task 1: refactor, the tidy-up failed a check and was thrown away; the green commit stands']
+  table line 201 | "Task 1: refactor, nothing to tidy" | missing: ['Task 1: refactor, nothing to tidy']
+  table line 202 | "Task 1: red, sent back - <detail>" / "Task 1: green, sent back - <detail>" | missing: ['Task 1: red, sent back -', 'Task 1: green, sent back -']
+cited rows with no quoted literal (descriptive; checked by hand):
+  table line 107 | Card one-tap opens feature
+  table line 111 | Arrow box (rounded border, teal/accent colour, tap area)
+  table line 112 | Arrow tap toggles job rows only
+  table line 171 | Check in its own rounded box, name in bold
+  table line 172 | Step word in its own fixed-width coloured left-hand column
+  table line 203 | Text boxes above the keyboard (automaticallyAdjustKeyboardInsets)
+exit=0

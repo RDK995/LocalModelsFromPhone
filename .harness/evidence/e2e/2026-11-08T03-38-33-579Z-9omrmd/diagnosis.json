@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the screen feature got stuck before any app code was written. The server kept turning down the model's test plans because of a step the server itself kept adding back from the saved feature checks, so nothing the model wrote could pass. Before that, the server had wrongly marked a 'project still compiles' test as already passing, even though it needed files the job had not made yet, and this caused two pointless restarts. Both are code problems, and the fix is to stop checking the steps the server adds itself, and to stop marking such tests as already passing."
+}

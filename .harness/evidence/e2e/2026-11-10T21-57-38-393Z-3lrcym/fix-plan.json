@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzc",
+  "phone_update": "When the planner makes a step that only re-checks things that already work, that step will be folded into the step before it instead of standing on its own. If it is the only step, it will just be checked once and passed, with no test demanded that fails first. This should stop the styling job from getting stuck on a step that had nothing to build.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-10T21-57-38-393Z-3lrcym cannot be resumed (the saved state holds 2 features, not one)",
+  "fault_stage": "job_plan"
+}

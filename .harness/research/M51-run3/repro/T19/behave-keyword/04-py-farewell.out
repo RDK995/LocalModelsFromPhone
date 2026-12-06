@@ -1,0 +1,20 @@
+
+You can implement step definitions for undefined steps with these snippets:
+
+from behave.api.pending_step import StepNotImplementedError
+@given(u'the greeting is "Greeting"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Given the greeting is "Greeting"')
+
+
+USING RUNNER: behave.runner:Runner
+Feature: Farewell Function Behavior
+
+  Scenario: Returns correct greeting for 'Ken'
+    Given the greeting is "Greeting" ... undefined in 0.000s
+    When I greet them ... untested in 0.000s
+
+  Scenario: Returns correct greeting for 'World'
+    Given the greeting is "Greeting" ... undefined in 0.000s
+    When I greet them ... untested in 0.000s
+

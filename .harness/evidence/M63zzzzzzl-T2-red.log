@@ -1,0 +1,28 @@
+552198086907adb5a6e4ddf10e1b7d6621191e52
+bun test v1.4.0 (1381054db)
+
+src/http/jobsContainerTextTurnCap.test.ts:
+156 |     // the worker's last unit run failed on the earlier block with the button's text in the item
+157 |     const unitRuns = job.checks.filter((c: any) => c.check === "worker_command" && c.task === 1);
+158 |     expect(unitRuns.length).toBe(1);
+159 |     expect(unitRuns[0].exit_status).not.toBe(0);
+160 |     expect(unitRuns[0].output).toContain('Received: "New itemDelete"');
+161 |     expect(repairs(job).map((e: any) => e.detail)).toEqual([`task 2: repair container-text-widened on ${APP} (green check): cleared`]);
+                                                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "task 2: repair container-text-widened on src/App.test.tsx (green check): cleared",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextTurnCap.test.ts:161:52)
+(fail) container-text-widened at the turn limit, on the task's own test file (FR249 (2)) > the last unit run fails only on the earlier job's block: that block is widened, the task's own block is unchanged, the re-run passes, no model question [3531.53ms]
+
+ 1 pass
+ 1 fail
+ 5 expect() calls
+Ran 2 tests across 1 file. [4.35s]

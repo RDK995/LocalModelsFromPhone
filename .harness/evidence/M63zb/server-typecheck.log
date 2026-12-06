@@ -1,0 +1,3 @@
+$ tsc --noEmit
+src/http/featureTryAgainNote.test.ts(161,39): error TS2550: Property 'at' does not exist on type 'any[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2022' or later.
+src/jobs/jobs.ts(939,118): error TS18047: 'job.worktree' is possibly 'null'.

@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzs",
+  "phone_update": "The planning step will now refuse a plan that puts a job's files in the folder the app keeps for its own checks, and tell the model why, so it plans ordinary test files in the normal place instead. That should stop the word-count test getting stuck before anything is built. Checks will also be allowed to try an empty piece of text, so the model can test that empty input gives zero.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-12T11-29-24-017Z-g48dmq cannot be resumed (every job of the feature is finished)",
+  "fault_stage": "feature_plan"
+}

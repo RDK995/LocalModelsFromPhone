@@ -1,0 +1,36 @@
+{
+  "id": "red-slip-c0sinu-server-install-blamed",
+  "gate": "red",
+  "kind": "rejection",
+  "run_id": "2026-11-09T21-48-31-247Z-c0sinu",
+  "job_id": "93fdfa37-4a3e-4d21-a30a-49ba98cf9439",
+  "task": 0,
+  "attempt": 1,
+  "slip": "server-installed package (bun.lock, package.json from the owner-allowed @testing-library/svelte install) blamed on the worker as other changed files",
+  "saved": {
+    "verdict": "turned down",
+    "reason": "Red stage: only the test file src/routes/+page.test.ts may change, but bun.lock, package.json also changed. Those changes were undone. Write only the test in src/routes/+page.test.ts."
+  },
+  "replay": "red_changed_files",
+  "input": {
+    "test_file": "src/routes/+page.test.ts",
+    "changed_besides_test": [
+      "bun.lock",
+      "package.json"
+    ],
+    "server_files": [
+      "bun.lock",
+      "package.json"
+    ],
+    "note": "covers: checkRedStage's changed-files check (the first check) when it is told the server's own install files (the task's manifestFiles) are the server's, on a scratch git repo; the saved call did not pass them (only the preload files). Does not cover: how jobs.ts builds the serverFiles list it passes to checkRed (jobs.ts, manifestFiles), only that the gate does not count the files it is given"
+  },
+  "right_answer": {
+    "outcomes": [
+      "server files not counted"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md",
+    "quote": "Those two files were changed by the server's own allowed install of `@testing-library/svelte`, not by the worker."
+  }
+}

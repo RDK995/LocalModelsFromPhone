@@ -1,0 +1,25 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-dry-run-clean-rerun.test.ts:
+PASS e2e-front-end-screen (feature 8a7c331c-cee0-4cfc-8e7f-6422e2eaa03a): the feature is done with all 1 planned jobs approved
+FAIL e2e-word-count (feature 0505bcfa-6330-4750-a35f-ae85ccb16b95): job e7f3c346-5366-4518-835d-3381ca6c3675 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.
+The dry run went as planned: one pass, then one planted fail. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run/round-log.md
+43 |     clearTimeout(timer);
+44 |     if (code !== 0) console.error(output);
+45 |     expect(timedOut).toBe(false);
+46 |     expect(code).toBe(0);
+47 |     expect(stdout).toContain("IMPORTED_OK");
+48 |     expect(output).not.toMatch(/went as planned|did not go as planned|stopped: |moved: |Run 1/);
+                            ^
+error: expect(received).not.toMatch(expected)
+
+Expected substring or pattern: not /went as planned|did not go as planned|stopped: |moved: |Run 1/
+Received: "PASS e2e-front-end-screen (feature ebe90e9b-27d2-4919-9365-84abe979ef66): the feature is done with all 1 planned jobs approved\nFAIL e2e-word-count (feature 47d5eae0-e181-452c-ab76-a4593cf35dfd): job 366dd392-714f-492f-882f-e7512dd4e119 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Job 1) is stuck: The model gave no usable scenario proposal in 3 attempts.\nThe dry run went as planned: one pass, then one planted fail. Round log: /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/e2e/dry-run/round-log.md\nIMPORTED_OK\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-dry-run-clean-rerun.test.ts:48:24)
+(fail) clean re-run verdict > M63zp-AC4: importing the script does not start a dry run [7721.41ms]
+
+ 2 pass
+ 1 fail
+ 31 expect() calls
+Ran 3 tests across 1 file. [30.47s]

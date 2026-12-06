@@ -1,0 +1,22 @@
+=== VERIFIER M63zzzzzd-T2 ===
+=== R ===
+commit: 47ce632c045e511b89c14b7f43e60f619c40d6b3
+command: bun test scripts/e2e-runner-warnings.test.ts scripts/e2e-runner-disputes.test.ts scripts/e2e-runner.test.ts scripts/e2e-runner-failures.test.ts
+bun test v1.4.0 (1381054db)
+
+ 23 pass
+ 0 fail
+ 2211 expect() calls
+Ran 23 tests across 4 files. [17.06s]
+exit status: 0
+=== TC ===
+commit: 47ce632c045e511b89c14b7f43e60f619c40d6b3
+command: bun run typecheck
+$ tsc --noEmit
+exit status: 0
+=== stat ===
+ server/scripts/e2e-runner.ts | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+ M server/scripts/e2e-runner.ts
+?? server/scripts/e2e-runner-disputes.test.ts
+?? server/scripts/e2e-runner-package.test.ts

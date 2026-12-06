@@ -1,0 +1,1 @@
+FAIL e2e-word-count (feature 1cbd9b74-7a17-4570-97d6-3daf5c6e5b13): job 9d19c0af-8790-48ef-b58d-3ae7783cff08 became stuck: The model gave no usable scenario proposal in 3 attempts.; the feature became paused: Job 1 (Implement core logic and tests) is stuck: The model gave no usable scenario proposal in 3 attempts.

@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t1-a2",
+  "run_id": "2026-11-11T00-26-16-109Z-ipthuz",
+  "job_id": "962ab0f9-056b-4737-898e-eaf0430a7320",
+  "task": 1,
+  "attempt": 2,
+  "at": "2026-11-11T01:00:24.672Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, it, expect, beforeAll, afterAll } from \"bun:test\";\nimport { render, screen, fireEvent, waitFor } from \"@testing-library/react\";\n\ntype FetchCall = {\n  url: string;\n  options?: RequestInit;\n};\nconst calls: FetchCall[] = [];\n\nbeforeAll(() => {\n  // @ts-ignore\n  global.fetch = ((url: string, options?: any) => {\n    calls.push({ url, ...options });\n    return Promise.resolve({\n      ok: true,\n      status: 200,\n      json: () => Promise.resolve({ message: \"received\" }),\n    });\n  }) as unknown as typeof fetch;\n});\n\nafterAll(() => {\n  // @ts-ignore\n  delete global.fetch;\n});\n\ndescribe(\"App\", () => {\n  it(\"renders the App component with an input and a button\", async () => {\n    const mod = await import(\"./App\");\n    if (!mod.default) {\n      throw new Error(\"App component is missing\");\n    }\n\n    const AppComponent = mod.default;\n    render(<AppComponent />);\n\n    expect(screen.getByRole(\"heading\", { name: /App/i })).toBeTruthy();\n    expect(screen.getByRole(\"textbox\")).toBeTruthy();\n    expect(screen.getByRole(\"button\", { name: /Message/i })).toBeTruthy();\n  });\n\n  it(\"renders the input field and wires up submit button onClick\", async () => {\n    const mod = await import(\"./App\");\n    if (!mod.default) {\n      throw new Error(\"App component is missing\");\n    }\n\n    const AppComponent = mod.default;\n    render(<AppComponent />);\n\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    const button = screen.getByRole(\"button\", { name: /Message/i });\n\n    // Initial state should be empty (or whatever the default is)\n    expect(input.value).toBe(\"\");\n\n    // Type into the input\n    fireEvent.change(input, { target: { value: \"Hello\" } });\n    expect(input.value).toBe(\"Hello\");\n\n    // Click the button and verify the input is cleared (managed with state)\n    fireEvent.click(button);\n    expect(input.value).toBe(\"\");\n  });\n\n  it(\"POSTs message to /api/message on submit\", async () => {\n    const mod = await import(\"./App\");\n    if (!mod.default) {\n      throw new Error(\"App component is missing\");\n    }\n\n    const AppComponent = mod.default;\n    render(<AppComponent />);\n\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    const button = screen.getByRole(\"button\", { name: /Message/i });\n\n    fireEvent.change(input, { target: { value: \"Hello World\" } });\n    fireEvent.click(button);\n\n    // Wait for the fetch to complete\n    await waitFor(() => {\n      expect(calls.length).toBe(1);\n    });\n\n    const url = calls[0]?.url;\n    expect(url).toBe(\"/api/message\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "api/message"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-962ab0f9-056b-4737-898e-eaf0430a7320.feature",
+    "features/job-9cac240a-b2cd-49f0-8a87-e16f3407f9b5.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/main.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

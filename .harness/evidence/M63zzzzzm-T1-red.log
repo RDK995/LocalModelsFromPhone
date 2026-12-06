@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-queue-holders.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'holdsQueue' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [21.00ms]

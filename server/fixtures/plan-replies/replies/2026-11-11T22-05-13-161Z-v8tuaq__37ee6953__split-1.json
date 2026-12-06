@@ -1,0 +1,91 @@
+{
+  "id": "2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1",
+  "run_id": "2026-11-11T22-05-13-161Z-v8tuaq",
+  "job_id": "37ee6953-7c0e-4d80-a2f9-1c192f960309",
+  "step": "split",
+  "at": "2026-11-11T22:38:49.018Z",
+  "outcome": "invalid",
+  "detail": "Task 2 has no test_file. Give task 2 a test_file: the unit test file for its change, separate from its files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Set up the project dependencies and TypeScript configuration required for React and testing.\",\n      \"files\": [\n        \"package.json\",\n        \"tsconfig.json\"\n      ],\n      \"scenarios\": []\n    },\n    {\n      \"goal\": \"Implement the React App component with header, text input, and submit button, and create a corresponding unit test to verify the UI structure.\",\n      \"files\": [\n        \"src/App.tsx\",\n        \"src/App.test.tsx\"\n      ],\n      \"scenarios\": [\n        \"Verify basic UI structure\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Verify basic UI structure",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Verify basic UI structure"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-37ee6953-7c0e-4d80-a2f9-1c192f960309.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Implement the React App component with header, text input, and submit button, and create a corresponding unit test to verify the UI structure.",
+      "files": [
+        "src/App.tsx",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "scenarios": [
+        "Verify basic UI structure"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

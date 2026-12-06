@@ -1,0 +1,409 @@
+{
+  "job": "02-ts-greet-title",
+  "set": "bad",
+  "request": "Let greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "project": "proof-ts",
+  "model": "qwen3-coder-next:latest",
+  "num_ctx": 32768,
+  "replay_source": {
+    "proposal": "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51/run5/records/02-ts-greet-title.json proposals[0].proposal",
+    "step_definitions": "/Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51/run5/records/02-ts-greet-title.json model_calls[step=step_definitions].reply (2 replies)"
+  },
+  "replay_notes": [],
+  "timed_out": false,
+  "error": null,
+  "model_calls_seen_by_proxy": [
+    {
+      "at": "2026-10-16T14:16:27.972Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "questions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:27.974Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:27.975Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    },
+    {
+      "at": "2026-10-16T14:16:31.900Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:31.903Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    },
+    {
+      "at": "2026-10-16T14:16:34.568Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:34.571Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    },
+    {
+      "at": "2026-10-16T14:16:37.234Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:37.236Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    },
+    {
+      "at": "2026-10-16T14:16:40.149Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:40.150Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:42.257Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    },
+    {
+      "at": "2026-10-16T14:16:45.676Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:46.287Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    },
+    {
+      "at": "2026-10-16T14:16:48.665Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T14:16:49.280Z",
+      "label": "02-ts-greet-title/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "nemotron3:33b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      }
+    }
+  ],
+  "final_state": "stuck",
+  "stuck": {
+    "reason": "The step definitions failed their checks 4 times; the last failure was the step-definition review.",
+    "failing_check": "step_definition_review",
+    "output": "A reviewer read your step definitions and sent them back. Fix every point and answer again:\n- verify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\n- verify the greeting is Hello, Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.",
+    "steps_tried": [
+      "attempt 1: reply rejected - The file \"features/steps/greet.steps.ts\" already exists. Only new step-definition files may be written; do not rewrite existing ones.",
+      "attempt 2: step-definition review failed - verify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.",
+      "attempt 3: step-definition review failed - verify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.",
+      "attempt 4: step-definition review failed - verify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say."
+    ]
+  },
+  "checks_frozen": false,
+  "proposals": [
+    {
+      "n": 1,
+      "review_objection": {
+        "reasons": [
+          {
+            "scenario": "Greet with title and name",
+            "reason": "The Then step uses a custom string \"Hello, Dr Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence."
+          },
+          {
+            "scenario": "Greet with name only",
+            "reason": "The Then step uses a custom string \"Hello, Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence."
+          }
+        ]
+      },
+      "plain_text": "Feature: greet function with optional title\n\nScenario: Greet with title and name (new)\n  Given the name \"Ada\"\n  When I greet them\n  Then verify the greeting is Hello, Dr Ada! (new)\n\nScenario: Greet with name only (new)\n  Given the name \"Ada\"\n  When I greet them\n  Then verify the greeting is Hello, Ada! (new)\n"
+    }
+  ],
+  "scenario_reviews": [
+    {
+      "review": 1,
+      "verdict": "fail",
+      "event": "review 1: failed\nGreet with title and name: The Then step uses a custom string \"Hello, Dr Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\nGreet with name only: The Then step uses a custom string \"Hello, Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 3922,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greet with title and name\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Dr Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    },\n    {\n      \"scenario\": \"Greet with name only\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "review": 2,
+      "verdict": "fail",
+      "event": "review 2: failed\nGreet with title and name: The Then step uses a custom string \"Hello, Dr Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\nGreet with name only: The Then step uses a custom string \"Hello, Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 2661,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greet with title and name\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Dr Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    },\n    {\n      \"scenario\": \"Greet with name only\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "review": 3,
+      "verdict": "fail",
+      "event": "review 3: failed\nGreet with title and name: The Then step uses a custom string \"Hello, Dr Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\nGreet with name only: The Then step uses a custom string \"Hello, Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 2661,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greet with title and name\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Dr Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    },\n    {\n      \"scenario\": \"Greet with name only\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "review": 4,
+      "verdict": "fail",
+      "event": "review 4: failed\nGreet with title and name: The Then step uses a custom string \"Hello, Dr Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\nGreet with name only: The Then step uses a custom string \"Hello, Ada!\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 2663,
+          "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greet with title and name\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Dr Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    },\n    {\n      \"scenario\": \"Greet with name only\",\n      \"reason\": \"The Then step uses a custom string \\\"Hello, Ada!\\\" that is not in the existing step library, making it a step that holds code/implementation detail and is not a plain sentence.\"\n    }\n  ]\n}"
+        }
+      ]
+    }
+  ],
+  "step_definition_attempts": [
+    {
+      "attempt": 1,
+      "writer": {
+        "outcome": "invalid",
+        "detail": "The file \"features/steps/greet.steps.ts\" already exists. Only new step-definition files may be written; do not rewrite existing ones.",
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting: unknown;\\n\\nThen(\\\"verify the greeting is Hello, Dr Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Dr Ada!\\\");\\n});\\n\\nThen(\\\"verify the greeting is Hello, Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Ada!\\\");\\n});\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [
+        "attempt 1: The file \"features/steps/greet.steps.ts\" already exists. Only new step-definition files may be written; do not rewrite existing ones."
+      ],
+      "lint_typecheck": null,
+      "step_definition_review": null,
+      "red_gate": null
+    },
+    {
+      "attempt": 2,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-then.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting: unknown;\\n\\nThen(\\\"verify the greeting is Hello, Dr Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Dr Ada!\\\");\\n});\\n\\nThen(\\\"verify the greeting is Hello, Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Ada!\\\");\\n});\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-then.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-then.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\nverify the greeting is Hello, Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 3413,
+            "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"verify the greeting is Hello, Dr Ada!\",\n      \"reason\": \"The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\"\n    },\n    {\n      \"step\": \"verify the greeting is Hello, Ada!\",\n      \"reason\": \"The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\"\n    }\n  ]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 3,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-then.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting: unknown;\\n\\nThen(\\\"verify the greeting is Hello, Dr Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Dr Ada!\\\");\\n});\\n\\nThen(\\\"verify the greeting is Hello, Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Ada!\\\");\\n});\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-then.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-then.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\nverify the greeting is Hello, Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 2372,
+            "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"verify the greeting is Hello, Dr Ada!\",\n      \"reason\": \"The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\"\n    },\n    {\n      \"step\": \"verify the greeting is Hello, Ada!\",\n      \"reason\": \"The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\"\n    }\n  ]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 4,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-then.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\n\\nlet greeting: unknown;\\n\\nThen(\\\"verify the greeting is Hello, Dr Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Dr Ada!\\\");\\n});\\n\\nThen(\\\"verify the greeting is Hello, Ada!\\\", () => {\\n  assert.equal(greeting, \\\"Hello, Ada!\\\");\\n});\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [
+          "features/steps/greet-then.steps.ts"
+        ],
+        "sent_back": false,
+        "output": "passed; safe fixes changed features/steps/greet-then.steps.ts"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nverify the greeting is Hello, Dr Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\nverify the greeting is Hello, Ada!: The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 2366,
+            "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"verify the greeting is Hello, Dr Ada!\",\n      \"reason\": \"The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\"\n    },\n    {\n      \"step\": \"verify the greeting is Hello, Ada!\",\n      \"reason\": \"The step definition does not capture the greeting from the When step; it uses an undefined variable, so it does not do what its words say.\"\n    }\n  ]\n}"
+          }
+        ]
+      },
+      "red_gate": null
+    }
+  ],
+  "model_calls_by_step": {
+    "questions": 1,
+    "proposal": 4,
+    "scenario_review": 4,
+    "step_definitions": 4,
+    "step_definition_review": 3
+  }
+}

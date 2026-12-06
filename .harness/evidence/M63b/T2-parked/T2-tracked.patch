@@ -1,0 +1,403 @@
+diff --git a/mobile/src/app-routing/jobsDeleteDead.structure.test.ts b/mobile/src/app-routing/jobsDeleteDead.structure.test.ts
+index b55a2619..a26f308f 100644
+--- a/mobile/src/app-routing/jobsDeleteDead.structure.test.ts
++++ b/mobile/src/app-routing/jobsDeleteDead.structure.test.ts
+@@ -26,7 +26,7 @@ describe("jobs.tsx Delete all dead jobs (FR96)", () => {
+ 
+   it("M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render", () => {
+     expect(s).toMatch(/setJobs\(\(j\) => withoutJobs\(j, o\.ids\)\)/);
+-    expect(s.includes("toJobRows(filterJobsByProject(jobs, filter, projects))")).toBe(true);
++    expect(s.includes("toJobRows(singleJobsOnly(filterJobsByProject(jobs, filter, projects)))")).toBe(true);
+   });
+ 
+   it("M51zzzj-AC2: confirmDeleteDead asks once and sends one request carrying the filter", async () => {
+diff --git a/mobile/src/app-routing/jobsNewFeature.structure.test.ts b/mobile/src/app-routing/jobsNewFeature.structure.test.ts
+index 515b550d..00e5e098 100644
+--- a/mobile/src/app-routing/jobsNewFeature.structure.test.ts
++++ b/mobile/src/app-routing/jobsNewFeature.structure.test.ts
+@@ -10,8 +10,8 @@ import { join } from "node:path";
+ const s = readFileSync(join(import.meta.dir, "..", "app/jobs.tsx"), "utf8");
+ 
+ describe("jobs.tsx New feature and feature list (FR100, FR108)", () => {
+-  it("M61-AC1: New feature is shown only for a form target from newFeatureTarget", () => {
+-    expect(s).toMatch(/newFeatureTarget\(target\)/);
++  it("M61-AC1: New feature is shown only for a form target from newFeatureFormTarget", () => {
++    expect(s).toMatch(/newFeatureFormTarget\(filter, projects,/);
+     expect(s).toMatch(/featureTarget\.kind === "form"/);
+     const at = s.indexOf('featureTarget.kind === "form"');
+     const section = s.indexOf('testID="feature-create"');
+diff --git a/mobile/src/app-routing/jobsProjectFilter.structure.test.ts b/mobile/src/app-routing/jobsProjectFilter.structure.test.ts
+index f476eae6..86e5440e 100644
+--- a/mobile/src/app-routing/jobsProjectFilter.structure.test.ts
++++ b/mobile/src/app-routing/jobsProjectFilter.structure.test.ts
+@@ -28,13 +28,13 @@ describe("jobs.tsx project filter (FR90)", () => {
+   });
+ 
+   it("M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs", () => {
+-    expect(s.includes("toJobRows(filterJobsByProject(jobs, filter, projects))")).toBe(true);
++    expect(s.includes("toJobRows(singleJobsOnly(filterJobsByProject(jobs, filter, projects)))")).toBe(true);
+     expect(focusBody.includes("filterJobsByProject")).toBe(false);
+     expect(focusBody.includes("setJobs(r.value.jobs)")).toBe(true);
+   });
+ 
+   it("M51zzza-AC3: an empty chosen project says so in words", () => {
+-    expect(s).toMatch(/\bnoJobsForProjectMessage\(/);
++    expect(s).toMatch(/\bnoSingleJobsMessage\(/);
+     expect(s.includes('testID="jobs-filter-empty"')).toBe(true);
+   });
+ 
+diff --git a/mobile/src/app/jobs.tsx b/mobile/src/app/jobs.tsx
+index 65b703f7..b32def3a 100644
+--- a/mobile/src/app/jobs.tsx
++++ b/mobile/src/app/jobs.tsx
+@@ -9,6 +9,8 @@
+  * dead job under the current filter, and drops them from the list at once.
+  * FR99 (M51zzzn): New job has no project row; it uses the Jobs filter's project, and on
+  * All or a not-ready project the form gives way to a short message.
++ * FR109 (M63b): Features | Jobs tabs under the filter row; opens on Features, never
++ * stored; Jobs lists single jobs only; each tab has its own new-item form.
+  */
+ 
+ import React, { useCallback, useEffect, useRef, useState } from "react";
+@@ -44,7 +46,6 @@ import {
+   ALL_PROJECTS,
+   filterJobsByProject,
+   newJobTarget,
+-  noJobsForProjectMessage,
+   projectFilterChoices,
+   type ProjectFilter,
+ } from "@/ui/jobsProjectFilter";
+@@ -53,10 +54,18 @@ import { askWithAlert } from "@/ui/confirmAlert";
+ import { filterFromJobsParam } from "@/ui/projectJobsRoute";
+ import {
+   filterFeaturesByProject,
+-  newFeatureTarget,
+   submitNewFeature,
+   toFeatureRows,
+ } from "@/ui/featuresList";
++import {
++  INITIAL_JOBS_TAB,
++  JOBS_TABS,
++  newFeatureFormTarget,
++  noFeaturesMessage,
++  noSingleJobsMessage,
++  singleJobsOnly,
++  type JobsTab,
++} from "@/ui/jobsTabs";
+ 
+ export default function JobsScreen() {
+   const mode = useAppMode();
+@@ -71,6 +80,7 @@ export default function JobsScreen() {
+   const [loadError, setLoadError] = useState<string | null>(null);
+   const [projects, setProjects] = useState<Project[]>([]);
+   const [filter, setFilter] = useState<ProjectFilter>(ALL_PROJECTS);
++  const [tab, setTab] = useState<JobsTab>(INITIAL_JOBS_TAB);
+   const [request, setRequest] = useState("");
+   const [createError, setCreateError] = useState<string | null>(null);
+   const [isCreating, setIsCreating] = useState(false);
+@@ -83,6 +93,7 @@ export default function JobsScreen() {
+ 
+   useFocusEffect(
+     useCallback(() => {
++      setTab(INITIAL_JOBS_TAB);
+       if (!showProjectsEntry(mode)) return undefined;
+       let active = true;
+       const client = clientRef.current;
+@@ -131,6 +142,7 @@ export default function JobsScreen() {
+   // FR89: a project tap opens Jobs filtered to that project; the menu passes nothing (All).
+   useEffect(() => {
+     setFilter(filterFromJobsParam(projectParam));
++    setTab(INITIAL_JOBS_TAB);
+   }, [projectParam]);
+ 
+   const target = newJobTarget(filter, projects, readyProjectChoices(projects));
+@@ -148,7 +160,7 @@ export default function JobsScreen() {
+     }
+   }, [target, request, router]);
+ 
+-  const featureTarget = newFeatureTarget(target);
++  const featureTarget = newFeatureFormTarget(filter, projects, readyProjectChoices(projects));
+ 
+   const handleCreateFeature = useCallback(async () => {
+     setIsCreatingFeature(true);
+@@ -188,9 +200,10 @@ export default function JobsScreen() {
+     );
+   }
+ 
+-  const rows = toJobRows(filterJobsByProject(jobs, filter, projects));
++  const rows = toJobRows(singleJobsOnly(filterJobsByProject(jobs, filter, projects)));
+   const featureRows = toFeatureRows(filterFeaturesByProject(features, filter, projects));
+-  const emptyMessage = noJobsForProjectMessage(filter, rows.length);
++  const emptyMessage = noSingleJobsMessage(filter, rows.length);
++  const featuresEmptyMessage = noFeaturesMessage(filter, featureRows.length);
+ 
+   return (
+     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+@@ -203,10 +216,10 @@ export default function JobsScreen() {
+           style={styles.flex}
+           keyboardShouldPersistTaps="handled"
+           keyboardDismissMode="on-drag"
+-          data={rows}
++          data={tab === "jobs" ? rows : []}
+           keyExtractor={(row) => row.id}
+           ListEmptyComponent={
+-            emptyMessage !== null ? (
++            tab === "jobs" && emptyMessage !== null ? (
+               <Text style={[styles.note, font, { color: look.textSecondary }]} testID="jobs-filter-empty">
+                 {emptyMessage}
+               </Text>
+@@ -239,7 +252,33 @@ export default function JobsScreen() {
+                   );
+                 })}
+               </View>
+-              {featureRows.map((f) => (
++              <View style={styles.filterRow}>
++                {JOBS_TABS.map((t) => {
++                  const selected = t.tab === tab;
++                  return (
++                    <TouchableOpacity
++                      key={t.testID}
++                      style={[
++                        styles.choice,
++                        {
++                          borderColor: look.segmentBorder,
++                          backgroundColor: selected ? look.segmentSelected : look.background,
++                        },
++                      ]}
++                      onPress={() => setTab(t.tab)}
++                      accessibilityRole="tab"
++                      testID={t.testID}
++                    >
++                      <Text
++                        style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
++                      >
++                        {t.label}
++                      </Text>
++                    </TouchableOpacity>
++                  );
++                })}
++              </View>
++              {tab === "features" && featureRows.map((f) => (
+                 <TouchableOpacity
+                   key={f.id}
+                   style={[styles.row, { borderBottomColor: look.divider }]}
+@@ -253,6 +292,11 @@ export default function JobsScreen() {
+                   <Text style={[styles.rowMeta, font, { color: look.accent }]}>{f.stateLabel}</Text>
+                 </TouchableOpacity>
+               ))}
++              {tab === "features" && featuresEmptyMessage !== null && (
++                <Text style={[styles.note, font, { color: look.textSecondary }]} testID="features-empty">
++                  {featuresEmptyMessage}
++                </Text>
++              )}
+               {loadError !== null && (
+                 <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
+                   {loadError}
+@@ -274,18 +318,22 @@ export default function JobsScreen() {
+           }
+           ListFooterComponent={
+             <View>
+-              <TouchableOpacity
+-                style={styles.link}
+-                onPress={handleDeleteDead}
+-                accessibilityRole="link"
+-                testID="jobs-delete-dead"
+-              >
+-                <Text style={[styles.linkText, font, { color: look.accent }]}>Delete all dead jobs</Text>
+-              </TouchableOpacity>
+-              {deleteDeadMessage !== null && (
+-                <Text style={[styles.error, font, { color: look.textSecondary }]} testID="jobs-delete-dead-message">
+-                  {deleteDeadMessage}
+-                </Text>
++              {tab === "jobs" && (
++                <>
++                  <TouchableOpacity
++                    style={styles.link}
++                    onPress={handleDeleteDead}
++                    accessibilityRole="link"
++                    testID="jobs-delete-dead"
++                  >
++                    <Text style={[styles.linkText, font, { color: look.accent }]}>Delete all dead jobs</Text>
++                  </TouchableOpacity>
++                  {deleteDeadMessage !== null && (
++                    <Text style={[styles.error, font, { color: look.textSecondary }]} testID="jobs-delete-dead-message">
++                      {deleteDeadMessage}
++                    </Text>
++                  )}
++                </>
+               )}
+             </View>
+           }
+@@ -304,84 +352,96 @@ export default function JobsScreen() {
+           )}
+         />
+ 
+-        <View style={[styles.form, { borderTopColor: look.divider }]}>
+-          <Text style={[styles.heading, font, { color: look.text }]}>New job</Text>
+-          {target.kind === "form" ? (
+-            <>
+-              <TextInput
+-                style={[
+-                  styles.input,
+-                  font,
+-                  {
+-                    color: look.text,
+-                    backgroundColor: look.inputBackground,
+-                    borderColor: look.inputBorder,
+-                  },
+-                ]}
+-                value={request}
+-                onChangeText={setRequest}
+-                placeholder="What do you want changed?"
+-                placeholderTextColor={look.placeholder}
+-                multiline
+-                testID="job-request-input"
+-              />
+-              {createError !== null && (
+-                <Text style={[styles.error, font, { color: look.danger }]} testID="job-create-error">
+-                  {createError}
++        {tab === "features" && (
++          <View style={[styles.form, { borderTopColor: look.divider }]}>
++            <Text style={[styles.heading, font, { color: look.text }]}>New feature</Text>
++            {featureTarget.kind === "form" ? (
++              <>
++                <TextInput
++                  style={[
++                    styles.input,
++                    font,
++                    {
++                      color: look.text,
++                      backgroundColor: look.inputBackground,
++                      borderColor: look.inputBorder,
++                    },
++                  ]}
++                  value={featureDescription}
++                  onChangeText={setFeatureDescription}
++                  placeholder="What feature do you want?"
++                  placeholderTextColor={look.placeholder}
++                  multiline
++                  testID="feature-description-input"
++                />
++                {featureError !== null && (
++                  <Text style={[styles.error, font, { color: look.danger }]} testID="feature-create-error">
++                    {featureError}
++                  </Text>
++                )}
++                <TouchableOpacity
++                  style={[styles.button, { backgroundColor: look.buttonPrimary }]}
++                  onPress={handleCreateFeature}
++                  disabled={isCreatingFeature}
++                  testID="feature-create"
++                >
++                  <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Ask for feature</Text>
++                </TouchableOpacity>
++              </>
++            ) : (
++              featureTarget.message !== null && (
++                <Text style={[styles.note, font, { color: look.textSecondary }]} testID="feature-new-message">
++                  {featureTarget.message}
+                 </Text>
+-              )}
+-              <TouchableOpacity
+-                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+-                onPress={handleCreate}
+-                disabled={isCreating}
+-                testID="job-create"
+-              >
+-                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Create</Text>
+-              </TouchableOpacity>
+-            </>
+-          ) : (
+-            target.message !== null && (
+-              <Text style={[styles.note, font, { color: look.textSecondary }]} testID="job-new-message">
+-                {target.message}
+-              </Text>
+-            )
+-          )}
+-          {featureTarget.kind === "form" && (
+-            <>
+-              <Text style={[styles.heading, font, { color: look.text }]}>New feature</Text>
+-              <TextInput
+-                style={[
+-                  styles.input,
+-                  font,
+-                  {
+-                    color: look.text,
+-                    backgroundColor: look.inputBackground,
+-                    borderColor: look.inputBorder,
+-                  },
+-                ]}
+-                value={featureDescription}
+-                onChangeText={setFeatureDescription}
+-                placeholder="What feature do you want?"
+-                placeholderTextColor={look.placeholder}
+-                multiline
+-                testID="feature-description-input"
+-              />
+-              {featureError !== null && (
+-                <Text style={[styles.error, font, { color: look.danger }]} testID="feature-create-error">
+-                  {featureError}
++              )
++            )}
++          </View>
++        )}
++        {tab === "jobs" && (
++          <View style={[styles.form, { borderTopColor: look.divider }]}>
++            <Text style={[styles.heading, font, { color: look.text }]}>New job</Text>
++            {target.kind === "form" ? (
++              <>
++                <TextInput
++                  style={[
++                    styles.input,
++                    font,
++                    {
++                      color: look.text,
++                      backgroundColor: look.inputBackground,
++                      borderColor: look.inputBorder,
++                    },
++                  ]}
++                  value={request}
++                  onChangeText={setRequest}
++                  placeholder="What do you want changed?"
++                  placeholderTextColor={look.placeholder}
++                  multiline
++                  testID="job-request-input"
++                />
++                {createError !== null && (
++                  <Text style={[styles.error, font, { color: look.danger }]} testID="job-create-error">
++                    {createError}
++                  </Text>
++                )}
++                <TouchableOpacity
++                  style={[styles.button, { backgroundColor: look.buttonPrimary }]}
++                  onPress={handleCreate}
++                  disabled={isCreating}
++                  testID="job-create"
++                >
++                  <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Create</Text>
++                </TouchableOpacity>
++              </>
++            ) : (
++              target.message !== null && (
++                <Text style={[styles.note, font, { color: look.textSecondary }]} testID="job-new-message">
++                  {target.message}
+                 </Text>
+-              )}
+-              <TouchableOpacity
+-                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+-                onPress={handleCreateFeature}
+-                disabled={isCreatingFeature}
+-                testID="feature-create"
+-              >
+-                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Ask for feature</Text>
+-              </TouchableOpacity>
+-            </>
+-          )}
+-        </View>
++              )
++            )}
++          </View>
++        )}
+       </KeyboardAvoidingView>
+     </SafeAreaView>
+   );

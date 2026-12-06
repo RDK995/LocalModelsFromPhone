@@ -1,0 +1,10 @@
+Commit: 860daa5c01cad4ecd95fc1df5222c4cf46846abf (branch m62-feature-plan-approval-phone)
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 99 expect() calls
+Ran 34 tests across 4 files. [12.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

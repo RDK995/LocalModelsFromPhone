@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzl",
+  "phone_update": "The server's automatic fix for an older check that wants each list item to show only its name will now recognise the way this test wrote that check, and it will also run when a try ends by running out of turns. Questions shown to a stand-in will no longer offer choices the server cannot carry out, such as more turns. A test that names a button differently from the agreed steps will be sent back early. Together this should let the delete button step pass instead of getting stuck.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

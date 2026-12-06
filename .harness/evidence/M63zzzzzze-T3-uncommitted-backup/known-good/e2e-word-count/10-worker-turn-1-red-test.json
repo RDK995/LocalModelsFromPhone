@@ -1,0 +1,5 @@
+{
+  "action": "edit",
+  "path": "src/wordCount.test.ts",
+  "content": "import { expect, test } from \"bun:test\";\nimport { countWords } from \"./wordCount.ts\";\n\ntest(\"counts the words in a short sentence\", () => {\n  expect(countWords(\"the quick brown fox\")).toBe(4);\n});\n\ntest(\"words split by several spaces, tabs and new lines\", () => {\n  expect(countWords(\"one  two\\nthree\\tfour\")).toBe(4);\n});\n\ntest(\"leading and trailing spaces do not add words\", () => {\n  expect(countWords(\"  hello world  \")).toBe(2);\n});\n\ntest(\"an empty or blank text has no words\", () => {\n  expect(countWords(\"\")).toBe(0);\n  expect(countWords(\"   \\n\\t \")).toBe(0);\n});\n"
+}

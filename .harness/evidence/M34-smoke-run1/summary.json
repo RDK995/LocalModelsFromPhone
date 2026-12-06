@@ -1,0 +1,1023 @@
+{
+  "model": "qwen3-coder:30b",
+  "ollama_url": "http://127.0.0.1:11434",
+  "started_at": "2026-10-07T20:49:54.257Z",
+  "num_ctx": 40960,
+  "show": {
+    "format": "gguf",
+    "quantization_level": "Q4_K_M"
+  },
+  "speed": [
+    {
+      "size_label": "4k",
+      "target_tokens": 4096,
+      "cold": {
+        "label": "speed-4k-cold",
+        "wall_ms": 39350,
+        "prompt_eval_count": 7938,
+        "prompt_eval_duration": 19080858000,
+        "eval_count": 128,
+        "eval_duration": 4502422000,
+        "load_duration": 15753843667,
+        "total_duration": 39348011042,
+        "prefill_tok_s": 416.0190280751526,
+        "decode_tok_s": 28.429143247789746
+      },
+      "warm": {
+        "label": "speed-4k-warm",
+        "wall_ms": 23750,
+        "prompt_eval_count": 7938,
+        "prompt_eval_duration": 19066555000,
+        "eval_count": 128,
+        "eval_duration": 4519594000,
+        "load_duration": 121742708,
+        "total_duration": 23748874542,
+        "prefill_tok_s": 416.3311096314987,
+        "decode_tok_s": 28.321127959723817
+      }
+    },
+    {
+      "size_label": "16k",
+      "target_tokens": 16384,
+      "cold": {
+        "label": "speed-16k-cold",
+        "wall_ms": 238051,
+        "prompt_eval_count": 32928,
+        "prompt_eval_duration": 225219782000,
+        "eval_count": 128,
+        "eval_duration": 10780447000,
+        "load_duration": 1998370792,
+        "total_duration": 238048860292,
+        "prefill_tok_s": 146.2038534430337,
+        "decode_tok_s": 11.873348108849289
+      },
+      "warm": {
+        "label": "speed-16k-warm",
+        "wall_ms": 237395,
+        "prompt_eval_count": 32928,
+        "prompt_eval_duration": 226325939000,
+        "eval_count": 128,
+        "eval_duration": 10776988000,
+        "load_duration": 115936750,
+        "total_duration": 237393135042,
+        "prefill_tok_s": 145.48928923255235,
+        "decode_tok_s": 11.877158998414028
+      }
+    },
+    {
+      "size_label": "32k",
+      "target_tokens": 32768,
+      "cold": {
+        "label": "speed-32k-cold",
+        "wall_ms": 104393,
+        "prompt_eval_count": 20482,
+        "prompt_eval_duration": 94555356000,
+        "eval_count": 128,
+        "eval_duration": 7773732000,
+        "load_duration": 1987009500,
+        "total_duration": 104391679459,
+        "prefill_tok_s": 216.61385315920126,
+        "decode_tok_s": 16.465707847916548
+      },
+      "warm": {
+        "label": "speed-32k-warm",
+        "wall_ms": 102822,
+        "prompt_eval_count": 20482,
+        "prompt_eval_duration": 94754825000,
+        "eval_count": 128,
+        "eval_duration": 7772946000,
+        "load_duration": 142377208,
+        "total_duration": 102819331833,
+        "prefill_tok_s": 216.15785792438538,
+        "decode_tok_s": 16.467372859659644
+      }
+    }
+  ],
+  "errors": [],
+  "restore": {
+    "before": [
+      {
+        "name": "qwen3.5:35b-a3b",
+        "context_length": 262144
+      }
+    ],
+    "after": [
+      {
+        "name": "qwen3.5:35b-a3b",
+        "context_length": 262144
+      }
+    ],
+    "restored": true,
+    "detail": "unloaded qwen3-coder:30b; reloaded qwen3.5:35b-a3b at 262144"
+  },
+  "cache": {
+    "prefix_target_tokens": 16384,
+    "first": {
+      "label": "cache-first",
+      "wall_ms": 165870,
+      "prompt_eval_count": 27022,
+      "prompt_eval_duration": 157259053000,
+      "eval_count": 117,
+      "eval_duration": 8342305000,
+      "load_duration": 140840709,
+      "total_duration": 165868147750,
+      "prefill_tok_s": 171.83112504181238,
+      "decode_tok_s": 14.024900791807541
+    },
+    "second": {
+      "label": "cache-second",
+      "wall_ms": 10057,
+      "prompt_eval_count": 27021,
+      "prompt_eval_duration": 770420000,
+      "eval_count": 128,
+      "eval_duration": 9127875000,
+      "load_duration": 114819458,
+      "total_duration": 10055680208,
+      "prefill_tok_s": 35073.07702292256,
+      "decode_tok_s": 14.022979061391617
+    },
+    "ratio_prompt_eval_count": 0.9999629931167197,
+    "ratio_prompt_eval_duration": 0.0048990502314674375,
+    "ratio_wall_ms": 0.06063182010007837
+  },
+  "load": {
+    "load_duration_ms": 1983.693083,
+    "call": {
+      "label": "load-cold",
+      "wall_ms": 4751,
+      "prompt_eval_count": 429,
+      "prompt_eval_duration": 584091000,
+      "eval_count": 128,
+      "eval_duration": 2179941000,
+      "load_duration": 1983693083,
+      "total_duration": 4750119500,
+      "prefill_tok_s": 734.4745938560943,
+      "decode_tok_s": 58.717185465111214
+    },
+    "ps": {
+      "name": "qwen3-coder:30b",
+      "size": 21038146518,
+      "size_vram": 21038146518,
+      "context_length": 40960
+    }
+  },
+  "decisions": {
+    "requested": 100,
+    "valid": 20,
+    "invalid": 80,
+    "empty": 0,
+    "thinking_leaked": 0,
+    "per_call": [
+      {
+        "index": 0,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1440
+      },
+      {
+        "index": 1,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1043
+      },
+      {
+        "index": 2,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 703
+      },
+      {
+        "index": 3,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1387
+      },
+      {
+        "index": 4,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 714
+      },
+      {
+        "index": 5,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 985
+      },
+      {
+        "index": 6,
+        "class": "valid",
+        "wall_ms": 892
+      },
+      {
+        "index": 7,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 503
+      },
+      {
+        "index": 8,
+        "class": "valid",
+        "wall_ms": 1004
+      },
+      {
+        "index": 9,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 916
+      },
+      {
+        "index": 10,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1428
+      },
+      {
+        "index": 11,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1038
+      },
+      {
+        "index": 12,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 703
+      },
+      {
+        "index": 13,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1366
+      },
+      {
+        "index": 14,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 709
+      },
+      {
+        "index": 15,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 993
+      },
+      {
+        "index": 16,
+        "class": "valid",
+        "wall_ms": 956
+      },
+      {
+        "index": 17,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 507
+      },
+      {
+        "index": 18,
+        "class": "valid",
+        "wall_ms": 998
+      },
+      {
+        "index": 19,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1206
+      },
+      {
+        "index": 20,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1437
+      },
+      {
+        "index": 21,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1344
+      },
+      {
+        "index": 22,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 706
+      },
+      {
+        "index": 23,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1403
+      },
+      {
+        "index": 24,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 717
+      },
+      {
+        "index": 25,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 985
+      },
+      {
+        "index": 26,
+        "class": "valid",
+        "wall_ms": 900
+      },
+      {
+        "index": 27,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 510
+      },
+      {
+        "index": 28,
+        "class": "valid",
+        "wall_ms": 999
+      },
+      {
+        "index": 29,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1254
+      },
+      {
+        "index": 30,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1423
+      },
+      {
+        "index": 31,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1375
+      },
+      {
+        "index": 32,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 709
+      },
+      {
+        "index": 33,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1382
+      },
+      {
+        "index": 34,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 718
+      },
+      {
+        "index": 35,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 988
+      },
+      {
+        "index": 36,
+        "class": "valid",
+        "wall_ms": 949
+      },
+      {
+        "index": 37,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 508
+      },
+      {
+        "index": 38,
+        "class": "valid",
+        "wall_ms": 999
+      },
+      {
+        "index": 39,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1236
+      },
+      {
+        "index": 40,
+        "class": "invalid",
+        "reason": "edit: field path missing or not a string",
+        "wall_ms": 1369
+      },
+      {
+        "index": 41,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1324
+      },
+      {
+        "index": 42,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 701
+      },
+      {
+        "index": 43,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1419
+      },
+      {
+        "index": 44,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 720
+      },
+      {
+        "index": 45,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1270
+      },
+      {
+        "index": 46,
+        "class": "valid",
+        "wall_ms": 944
+      },
+      {
+        "index": 47,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 509
+      },
+      {
+        "index": 48,
+        "class": "valid",
+        "wall_ms": 1007
+      },
+      {
+        "index": 49,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1224
+      },
+      {
+        "index": 50,
+        "class": "invalid",
+        "reason": "edit: field path missing or not a string",
+        "wall_ms": 1274
+      },
+      {
+        "index": 51,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1325
+      },
+      {
+        "index": 52,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 707
+      },
+      {
+        "index": 53,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1373
+      },
+      {
+        "index": 54,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 716
+      },
+      {
+        "index": 55,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1263
+      },
+      {
+        "index": 56,
+        "class": "valid",
+        "wall_ms": 866
+      },
+      {
+        "index": 57,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 504
+      },
+      {
+        "index": 58,
+        "class": "valid",
+        "wall_ms": 1003
+      },
+      {
+        "index": 59,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1218
+      },
+      {
+        "index": 60,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1482
+      },
+      {
+        "index": 61,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1344
+      },
+      {
+        "index": 62,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 707
+      },
+      {
+        "index": 63,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1401
+      },
+      {
+        "index": 64,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 717
+      },
+      {
+        "index": 65,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1270
+      },
+      {
+        "index": 66,
+        "class": "valid",
+        "wall_ms": 792
+      },
+      {
+        "index": 67,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 503
+      },
+      {
+        "index": 68,
+        "class": "valid",
+        "wall_ms": 991
+      },
+      {
+        "index": 69,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1192
+      },
+      {
+        "index": 70,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1450
+      },
+      {
+        "index": 71,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1333
+      },
+      {
+        "index": 72,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 708
+      },
+      {
+        "index": 73,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1389
+      },
+      {
+        "index": 74,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 714
+      },
+      {
+        "index": 75,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1267
+      },
+      {
+        "index": 76,
+        "class": "valid",
+        "wall_ms": 794
+      },
+      {
+        "index": 77,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 505
+      },
+      {
+        "index": 78,
+        "class": "valid",
+        "wall_ms": 992
+      },
+      {
+        "index": 79,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1208
+      },
+      {
+        "index": 80,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1433
+      },
+      {
+        "index": 81,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1332
+      },
+      {
+        "index": 82,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 707
+      },
+      {
+        "index": 83,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1396
+      },
+      {
+        "index": 84,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 720
+      },
+      {
+        "index": 85,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1274
+      },
+      {
+        "index": 86,
+        "class": "valid",
+        "wall_ms": 865
+      },
+      {
+        "index": 87,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 509
+      },
+      {
+        "index": 88,
+        "class": "valid",
+        "wall_ms": 984
+      },
+      {
+        "index": 89,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1187
+      },
+      {
+        "index": 90,
+        "class": "invalid",
+        "reason": "edit: field path missing or not a string",
+        "wall_ms": 1310
+      },
+      {
+        "index": 91,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1378
+      },
+      {
+        "index": 92,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 707
+      },
+      {
+        "index": 93,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1431
+      },
+      {
+        "index": 94,
+        "class": "invalid",
+        "reason": "read_file: field start_line missing or not a integer",
+        "wall_ms": 718
+      },
+      {
+        "index": 95,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1302
+      },
+      {
+        "index": 96,
+        "class": "valid",
+        "wall_ms": 878
+      },
+      {
+        "index": 97,
+        "class": "invalid",
+        "reason": "finish: field summary missing or not a string",
+        "wall_ms": 520
+      },
+      {
+        "index": 98,
+        "class": "valid",
+        "wall_ms": 1016
+      },
+      {
+        "index": 99,
+        "class": "invalid",
+        "reason": "edit: field search missing or not a string",
+        "wall_ms": 1242
+      }
+    ]
+  },
+  "edits": {
+    "search_replace": {
+      "applied_and_correct": 11,
+      "applied_but_wrong": 9,
+      "failed_to_apply": 0
+    },
+    "whole_file": {
+      "applied_and_correct": 13,
+      "applied_but_wrong": 7,
+      "failed_to_apply": 0
+    },
+    "per_edit": [
+      {
+        "id": "01-rename-param",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1891
+      },
+      {
+        "id": "01-rename-param",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1026
+      },
+      {
+        "id": "02-default-timeout",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 983
+      },
+      {
+        "id": "02-default-timeout",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 2300
+      },
+      {
+        "id": "03-null-check",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1320
+      },
+      {
+        "id": "03-null-check",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1526
+      },
+      {
+        "id": "04-off-by-one",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 2040
+      },
+      {
+        "id": "04-off-by-one",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1621
+      },
+      {
+        "id": "05-add-import",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 2344
+      },
+      {
+        "id": "05-add-import",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1379
+      },
+      {
+        "id": "06-delete-debug-line",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 1900
+      },
+      {
+        "id": "06-delete-debug-line",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1016
+      },
+      {
+        "id": "07-add-else-branch",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 2360
+      },
+      {
+        "id": "07-add-else-branch",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1470
+      },
+      {
+        "id": "08-rename-function",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 3507
+      },
+      {
+        "id": "08-rename-function",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1926
+      },
+      {
+        "id": "09-change-literal",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 2155
+      },
+      {
+        "id": "09-change-literal",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1241
+      },
+      {
+        "id": "10-add-parameter",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1108
+      },
+      {
+        "id": "10-add-parameter",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 996
+      },
+      {
+        "id": "11-early-return",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1673
+      },
+      {
+        "id": "11-early-return",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1584
+      },
+      {
+        "id": "12-swap-operator",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 1107
+      },
+      {
+        "id": "12-swap-operator",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 994
+      },
+      {
+        "id": "13-add-method",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 2103
+      },
+      {
+        "id": "13-add-method",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1302
+      },
+      {
+        "id": "14-const-to-let",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 1351
+      },
+      {
+        "id": "14-const-to-let",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1155
+      },
+      {
+        "id": "15-fix-typo-string",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 2301
+      },
+      {
+        "id": "15-fix-typo-string",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1286
+      },
+      {
+        "id": "16-export-constant",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1464
+      },
+      {
+        "id": "16-export-constant",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1705
+      },
+      {
+        "id": "17-replace-loop",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1501
+      },
+      {
+        "id": "17-replace-loop",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 957
+      },
+      {
+        "id": "18-add-default-case",
+        "mode": "search_replace",
+        "score": "applied_and_correct",
+        "wall_ms": 2275
+      },
+      {
+        "id": "18-add-default-case",
+        "mode": "whole_file",
+        "score": "applied_and_correct",
+        "wall_ms": 1338
+      },
+      {
+        "id": "19-async-await",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1783
+      },
+      {
+        "id": "19-async-await",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1039
+      },
+      {
+        "id": "20-add-guard",
+        "mode": "search_replace",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1471
+      },
+      {
+        "id": "20-add-guard",
+        "mode": "whole_file",
+        "score": "applied_but_wrong",
+        "reason": "result differs from the expected file",
+        "wall_ms": 1351
+      }
+    ]
+  }
+}

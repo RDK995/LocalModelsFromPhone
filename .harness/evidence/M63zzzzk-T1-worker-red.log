@@ -1,0 +1,36 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsFreshRetryTestSetup.test.ts:
+222 |     ]);
+223 |     const job = await stopAfterCheck(api, id);
+224 |     expect(kinds(job)).toContain("task_retry_fresh");
+225 |     expect(mark).not.toBeNull();
+226 |     const seen = mark as unknown as Mark;
+227 |     expect(seen.jestDomFile).toBe(true);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsFreshRetryTestSetup.test.ts:227:30)
+(fail) the test set-up is back at the start of an attempt after a reset (FR207 (1)) > (a) a fresh retry of a green-stage task has the matcher preload and the screen preload before its first request, and its unit check has the matchers [5447.06ms]
+246 |     ]);
+247 |     const job = await stopAfterCheck(api, id);
+248 |     expect(kinds(job)).toContain("task_split");
+249 |     expect(mark).not.toBeNull();
+250 |     const seen = mark as unknown as Mark;
+251 |     expect(seen.jestDomFile).toBe(true);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsFreshRetryTestSetup.test.ts:251:30)
+(fail) the test set-up is back at the start of an attempt after a reset (FR207 (1)) > (b) after a split the sub-task's first request finds the preloads for its committed matcher test in place [4220.16ms]
+
+ 2 pass
+ 2 fail
+ 14 expect() calls
+Ran 4 tests across 1 file. [15.52s]

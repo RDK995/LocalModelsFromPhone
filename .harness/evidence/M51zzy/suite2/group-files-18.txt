@@ -1,0 +1,8 @@
+src/jobs/taskChecks.test.ts
+src/jobs/taskFailFirst.test.ts
+src/jobs/taskGuards.test.ts
+src/jobs/taskPlan.test.ts
+src/jobs/trimOutput.test.ts
+src/jobs/trimOutputFit.test.ts
+src/jobs/workerActions.test.ts
+src/models/manager.test.ts

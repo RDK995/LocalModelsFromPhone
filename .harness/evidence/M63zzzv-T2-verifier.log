@@ -1,0 +1,117 @@
+VERIFIER M63zzzv-T2 2026-11-10T07:36:33Z
+HEAD: c1632f1c793b4bbf8f633b3a245beafc888930df M63zzzv T1: checkedFilePaths names package.json for package.json checks; a scenario moved later takes the file it checks (FR192 (1), (2))
+--- git status --porcelain (server/ scope and full) ---
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsPlanCheckedFiles.test.ts
+?? server/src/jobs/planAcceptCheckedFilesReplay.test.ts
+.harness/evidence/e2e/driver/commands.log
+.harness/evidence/e2e/driver/current-step.json
+.harness/evidence/e2e/driver/driver.log
+.harness/evidence/e2e/driver/outcome.json
+.harness/evidence/e2e/driver/steps/0001-git.log
+.harness/evidence/e2e/driver/steps/0002-build.log
+.harness/evidence/e2e/driver/steps/0003-git.log
+.harness/evidence/e2e/driver/steps/0004-build.log
+.harness/evidence/e2e/dry-run/round-log.md
+.harness/evidence/e2e/round-log.md
+--- COMMAND 1 ---
+cd server && bun test src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptProjectCommand.test.ts
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 87 expect() calls
+Ran 37 tests across 4 files. [117.00ms]
+exit=0
+--- COMMAND 2 ---
+cd server && bun test src/http/jobsPlanCheckedFiles.test.ts src/http/jobsPlanProjectCommand.test.ts
+bun test v1.4.0 (1381054db)
+
+ 4 pass
+ 0 fail
+ 15 expect() calls
+Ran 4 tests across 2 files. [3.87s]
+exit=0
+--- COMMAND 3 ---
+cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 89, 44 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 17 of 28, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [139.00ms]
+exit=0
+--- COMMAND 4 ---
+cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+--- COMMAND 5 (baseline, temporary worktree at 62e3d530) ---
+git worktree add --detach /tmp/m63zzzv-base 62e3d530; symlink server/node_modules; copy the two new test files; cd /tmp/m63zzzv-base/server && bun test src/jobs/planAcceptCheckedFilesReplay.test.ts; cd /tmp/m63zzzv-base/server && bun test src/http/jobsPlanCheckedFiles.test.ts; git worktree remove --force /tmp/m63zzzv-base
+j39xin fixture tracked at baseline?:
+3
+Preparing worktree (detached HEAD 62e3d530)
+Updating files:  58% (5976/10153)Updating files:  59% (5991/10153)Updating files:  60% (6092/10153)Updating files:  61% (6194/10153)Updating files:  62% (6295/10153)Updating files:  63% (6397/10153)Updating files:  64% (6498/10153)Updating files:  65% (6600/10153)Updating files:  66% (6701/10153)Updating files:  67% (6803/10153)Updating files:  68% (6905/10153)Updating files:  69% (7006/10153)Updating files:  70% (7108/10153)Updating files:  71% (7209/10153)Updating files:  72% (7311/10153)Updating files:  73% (7412/10153)Updating files:  74% (7514/10153)Updating files:  75% (7615/10153)Updating files:  76% (7717/10153)Updating files:  77% (7818/10153)Updating files:  78% (7920/10153)Updating files:  79% (8021/10153)Updating files:  80% (8123/10153)Updating files:  81% (8224/10153)Updating files:  82% (8326/10153)Updating files:  83% (8427/10153)Updating files:  84% (8529/10153)Updating files:  85% (8631/10153)Updating files:  86% (8732/10153)Updating files:  87% (8834/10153)Updating files:  88% (8935/10153)Updating files:  89% (9037/10153)Updating files:  90% (9138/10153)Updating files:  91% (9240/10153)Updating files:  92% (9341/10153)Updating files:  93% (9443/10153)Updating files:  94% (9544/10153)Updating files:  95% (9646/10153)Updating files:  96% (9747/10153)Updating files:  97% (9849/10153)Updating files:  98% (9950/10153)Updating files:  99% (10052/10153)Updating files: 100% (10153/10153)Updating files: 100% (10153/10153), done.
+HEAD is now at 62e3d530 M63zzzv planned: a scenario that checks a file is carried by a task that may edit it (FR192/AC191, fix loop round 2)
+worktree exit=0
+worktree remove exit=0
+/Users/ryankenny/Projects/CodingHarnessv2 c1632f1c [m63zzzv-checked-file-carried]
+--- COMMAND 5 RERUN (first attempt never executed: relative log path after cd) ---
+worktree add exit=0
+== cd /tmp/m63zzzv-base/server && bun test src/jobs/planAcceptCheckedFilesReplay.test.ts ==
+bun test v1.4.0 (1381054db)
+
+src/jobs/planAcceptCheckedFilesReplay.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'carryCheckedFilesWithMovedScenarios' not found in module '/private/tmp/m63zzzv-base/server/src/jobs/planAccept.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [104.00ms]
+exit=1
+== cd /tmp/m63zzzv-base/server && bun test src/http/jobsPlanCheckedFiles.test.ts ==
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanCheckedFiles.test.ts:
+92 |     if (stop.status === 200) await waitUntil(api, created.id, (j) => j.state === "stopped" || j.state === "stuck" || j.state === "ready_for_sign_off", "an ended job");
+93 | 
+94 |     expect(job.plan).not.toBeNull();
+95 |     const holders = job.plan.tasks.filter((t: any) => t.scenarios.includes(DEV));
+96 |     expect(holders.length).toBe(1);
+97 |     expect(holders[0].files).toContain("package.json");
+                                  ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "package.json"
+Received: [ "tsconfig.json" ]
+
+      at <anonymous> (/private/tmp/m63zzzv-base/server/src/http/jobsPlanCheckedFiles.test.ts:97:30)
+(fail) a checked file travels with a moved scenario (M63zzzv) > M63zzzv-AC3: run j39xin's plan reply is saved with the dev-script scenario on a task listing package.json [1563.62ms]
+
+ 1 pass
+ 1 fail
+ 4 expect() calls
+Ran 2 tests across 1 file. [2.02s]
+exit=1
+worktree remove exit=0
+/Users/ryankenny/Projects/CodingHarnessv2 c1632f1c [m63zzzv-checked-file-carried]

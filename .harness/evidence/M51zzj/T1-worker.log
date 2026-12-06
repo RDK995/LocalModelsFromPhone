@@ -1,0 +1,6 @@
+$ bun test (5 files) && bun run typecheck
+ 52 pass
+ 0 fail
+Ran 52 tests across 5 files. [112.34s]
+$ tsc --noEmit
+typecheck-exit

@@ -1,0 +1,46 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureAlreadyPaused.test.ts:
+{"event":"job_model_call","step":"feature_checks","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":881,"prompt_eval_duration":881000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+
+src/http/featurePlanChecks.test.ts:
+(fail) feature checks call (M63h, FR112) > M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored [5000.26ms]
+  ^ this test timed out after 5000ms.
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:253:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC4: rejecting a plan with a note runs both calls again and the checks call gets the new job list [6.00ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:271:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [2.44ms]
+
+src/http/featurePauseWayOn.test.ts:
+{"event":"job_model_call","step":"proposal","model":"job-model:test","think":false,"attempt":1,"wall_ms":418,"load_duration":0,"prompt_eval_count":1242,"prompt_eval_duration":1242000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+
+ 131 pass
+ 3 fail
+ 1238 expect() calls
+Ran 134 tests across 23 files. [288.93s]

@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the front-end screen feature got stuck on its third step and stopped to ask a question the test runner cannot answer. The test written for that step could never pass: it always threw an error, even once the right file existed. The check that is meant to turn down tests like that only looks at tests that make at least one check, and this one made none, so it slipped through. The fix is to make that check also turn down tests with no checks, or with an error that always fires."
+}

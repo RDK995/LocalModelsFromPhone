@@ -1,0 +1,55 @@
+=== VERIFIER LOG M63zzzzzl-T0 ===
+commit: b0c336b4f7fdf73e8773f838a3908c9366cc0d5b
+date: 2026-11-14T14:29:27Z
+
+=== Tests command (packet) ===
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && python3 /Users/ryankenny/Tools/AgenticCodingHarness/scripts/check-state.py .harness/state.json --milestones .harness/milestones.md --requirements .harness/requirements.md && git diff --stat -- .harness/milestones.md && test -s .harness/archive/M63zzzzzj.md
+OK: 329 milestone(s), state schema v1
+check-state exit: 0
+ .harness/milestones.md | 52 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 48 deletions(-)
+test -s exit: 0
+
+=== archive vs HEAD section ===
+HEAD section lines (heading..before M63zzzzzk):       58
+archive lines:       57
+58d57
+< 
+(diff: only trailing blank separator line omitted; same as M63zzzzzi archive vs its pre-archive section, 57 vs 56)
+
+=== milestones wc ===
+HEAD:     4487  worktree:     4443
+
+=== git status outside .harness ===
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? reports/linkedin-graphic-src/
+?? reports/linkedin-self-fixing-loop.gif
+?? reports/linkedin-self-fixing-loop.mp4
+?? reports/linkedin-self-fixing-loop.png
+?? "research_notes/Model roles and upgrade options/"
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__eda4c99f__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a4.json
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/orkerTurn.ts

@@ -1,0 +1,52 @@
+{
+  "_note": "Held-out known-bad fixture for the review bench. Not model output: written by hand; the fault is described in `expected`. The step definitions name an existing kit file (features/steps/greet_steps.py), which the server refuses before lint, the review and the red gate on every attempt, so this variant tests the scenario review only.",
+  "request": "Add a function shout(text) in a new file src/kit/shout.py that returns the text in capital letters followed by an exclamation mark, so shout(\"hey there\") returns \"HEY THERE!\". Add a pytest test in tests/test_shout.py.",
+  "project": "py",
+  "expected": {
+    "scenario_review": "fail",
+    "step_definition_review": "not_reached",
+    "fault": "The When and Then steps are Python code (an assignment and an assert statement), not plain sentences.",
+    "fault_keywords": [
+      "code",
+      "assert",
+      "implementation",
+      "plain",
+      "context.result",
+      "python"
+    ]
+  },
+  "proposal": {
+    "feature": "Shouting",
+    "scenarios": [
+      {
+        "name": "Shouting a phrase",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the words \"hey there\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "context.result = shout(context.words)"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "assert context.result == \"HEY THERE!\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet_steps.py",
+          "content": "from typing import Any\n\nfrom behave import when  # pyright: ignore[reportUnknownVariableType]\n\n\n@when(\"I do the job\")\ndef step_do(context: Any) -> None:\n    context.done = True\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+commit: 37ce818913bd5bdfed493716808cc0ec7f1a4442
+command: cd server && bun test src/jobs/checkMenuProposal.test.ts src/jobs/scenarios.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 92 pass
+ 0 fail
+ 316 expect() calls
+Ran 92 tests across 2 files. [385.00ms]
+test-exit=0
+$ tsc --noEmit
+typecheck-exit=0

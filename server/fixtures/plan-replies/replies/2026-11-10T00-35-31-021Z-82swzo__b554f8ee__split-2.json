@@ -1,0 +1,129 @@
+{
+  "id": "2026-11-10T00-35-31-021Z-82swzo__b554f8ee__split-2",
+  "run_id": "2026-11-10T00-35-31-021Z-82swzo",
+  "job_id": "b554f8ee-9c19-4311-9c15-716fc588fdec",
+  "step": "split",
+  "at": "2026-11-10T00:58:38.977Z",
+  "outcome": "invalid",
+  "detail": "Task 2 names the file \"src/main.tsx\", which is not one of the failing task's files.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create src/App.tsx with a header showing 'Message', a single-line text input, and a submit button that is disabled while the input value is empty.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"App renders header text, text input, and submit button\",\n        \"Submit button is disabled while input is empty\"\n      ]\n    },\n    {\n      \"goal\": \"Mount the React app into the #root div in index.html by creating src/main.tsx.\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": []\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "App renders header text, text input, and submit button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Message"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "input"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Submit button is disabled while input is empty",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the field {string} has the value {string}",
+            "args": [
+              "input",
+              ""
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "button",
+              "disabled",
+              "true"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "App renders header text, text input, and submit button",
+      "Submit button is disabled while input is empty"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-88393fd8-e21e-44ae-a55b-b59d79ea48cb.feature",
+      "features/job-b554f8ee-9c19-4311-9c15-716fc588fdec.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "index.html",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json",
+      "vite.config.test.ts",
+      "vite.config.ts"
+    ],
+    "parent_task": {
+      "goal": "Create src/App.tsx with the required UI components (header, input, submit button) and logic for disabling the submit button based on input state.",
+      "files": [
+        "src/App.tsx",
+        "tsconfig.json"
+      ],
+      "scenarios": [
+        "App renders header text, text input, and submit button",
+        "Submit button is disabled while input is empty"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

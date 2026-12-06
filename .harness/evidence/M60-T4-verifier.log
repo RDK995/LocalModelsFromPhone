@@ -1,0 +1,9 @@
+commit: f241ee34e391b77f601b8b077ad799d819379e23
+command: cd server && bun test src/http/featureReplan.test.ts src/jobs/featureReplan.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/jobs/featurePlan.test.ts src/http/featurePause.test.ts src/http/featureRetrySkip.test.ts src/http/featureStop.test.ts src/http/featureRestart.test.ts
+bun test v1.4.0 (1381054db)
+
+ 57 pass
+ 0 fail
+ 512 expect() calls
+Ran 57 tests across 9 files. [117.53s]
+exit status: 0

@@ -1,0 +1,28 @@
+commit: ea2d9697
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -c 'red, green, refactor from the engineering\|run the independent review phase' .harness/e2e/routine.md; grep -n 'step line "build milestone\|step line "review milestone' .harness/e2e/routine.md
+0
+count_exit=1
+181:   - Build: `/harness:implement <milestone>`, with the step line "build milestone <milestone>" and the instruction to run
+184:   - Review: `/harness:implement <milestone>`, with the step line "review milestone <milestone> (independent review)" and
+grep2_exit=0
+exit status: 0 (count_exit=1 is grep -c returning 1 for a zero count; the packet expects count 0)
+--- additional verifier checks (commit ea2d9697 + working tree) ---
+lines 179-187 (length):
+179 (len 121): [2. Each build or review is a fresh headless Claude session that does one phase. The driver starts the next session as its]
+180 (len 43): [   Status says. Each session is given only:]
+181 (len 121): [   - Build: `/harness:implement <milestone>`, with the step line "build milestone <milestone>" and the instruction to run]
+182 (len 113): [     exactly one phase of that milestone as the implement skill directs, work on no other milestone, then return.]
+183 (len 20): [     Limit: 3 hours.]
+184 (len 121): [   - Review: `/harness:implement <milestone>`, with the step line "review milestone <milestone> (independent review)" and]
+185 (len 117): [     the same instruction: one phase as the implement skill directs, no other milestone, then return. Limit: 2 hours.]
+186 (len 107): [   - Its only input is the milestone id, as recorded in `.harness/milestones.md` and `.harness/state.json`.]
+187 (len 124): [   - Its output is nothing beyond the milestone's Status in `.harness/state.json`, which the driver reads after the session.]
+exact-phrase checks (count):
+with the step line "build milestone <milestone>" and the ins => 1
+exactly one phase of that milestone as the implement skill d => 1
+Limit: 3 hours. => 1
+with the step line "review milestone <milestone> (independen => 1
+the same instruction: one phase as the implement skill direc => 1
+T6 pre-state (from M63zs-T6-verifier.log): Build at 181, Review at 183; now Build at 181, Review at 184 (one added line inside Build).
+git status non-.harness changes: none tracked outside .harness/e2e/routine.md (git diff HEAD --name-only).
+Result: PASS (wording matches packet; Limit sits on its own continuation line 183 rather than on line 182 - wrap style only)

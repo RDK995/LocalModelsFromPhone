@@ -1,0 +1,16 @@
+commit: c4869e2c8003f0b7f5c655b57cace9f4f1523a29
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-driver-queue-retry.test.ts scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T16:05:07.562Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-EScoO6/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:05:07.994Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-YQa6mz/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T16:05:08.397Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-x8OSdq/repo/.harness/evidence/e2e/run-table.md'
+
+ 106 pass
+ 0 fail
+ 357 expect() calls
+Ran 106 tests across 4 files. [56.37s]
+exit status: 0
+
+typecheck: cd server && bun run typecheck -> "$ tsc --noEmit", exit status: 0

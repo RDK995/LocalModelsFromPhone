@@ -1,0 +1,104 @@
+{
+  "id": "2026-11-20T23-55-15-068Z-2ievnf__8c8306ea__split-1",
+  "run_id": "2026-11-20T23-55-15-068Z-2ievnf",
+  "job_id": "8c8306ea-506e-4221-8dd0-225b763bec04",
+  "step": "split",
+  "at": "2026-11-21T00:40:27.180Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Implement state management and UI in App.tsx for a text input, an 'Add' button, and a list of items, and create a unit test that verifies adding an item to the list.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"Verify adding an item to the list\"\n      ]\n    },\n    {\n      \"goal\": \"Add a 'Delete' button next to each item in the list in App.tsx.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": []\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Verify adding an item to the list",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the page {string}",
+            "args": [
+              "src/index.html"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "Buy milk",
+              "input"
+            ]
+          },
+          {
+            "phrase": "I click the button with the text {string}",
+            "args": [
+              "Add"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Buy milk"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "button",
+              "Delete"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Verify adding an item to the list"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-738d9f3d-8fde-4789-9e69-3934c17d209d.feature",
+      "features/job-8c8306ea-506e-4221-8dd0-225b763bec04.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "src/index.html",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Implement the TODO list functionality in App.tsx with state management for items, an input field, an 'Add' button to add items, and a 'Delete' button next to each item.",
+      "files": [
+        "src/App.tsx",
+        "src/index.html",
+        "package.json",
+        "App.tsx"
+      ],
+      "scenarios": [
+        "Verify adding an item to the list"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzs",
+  "phone_update": "The check that looks at a page element's style words will now accept the same words in any order, while a missing or extra word still fails. Before, it wanted them in exactly the order the check was written, even though the order makes no difference to how the page looks. This should stop a job getting stuck when the code and its tests agree but one check lists the same words in a different order.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

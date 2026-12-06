@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzh",
+  "phone_update": "The list screen test kept failing on remembering the list after a refresh, because the check's pretend refresh always started with nothing saved. The fix keeps what the app saved when the screen is opened again in the same check, so a refresh works the way a person expects. Every help question will also always offer a real stop choice, and any answer that means stop will stop the job straight away instead of wasting another try. Once this is built, the same test runs again.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

@@ -1,0 +1,18 @@
+# M63zzzi-T4 worker log
+commit: e49ce572081e5beccdcccaef3a0cc92d1ba21b9b
+--- cmd: bun test scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-leftover.test.ts scripts/plan-replay-collect.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-09T15:42:04.816Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-ks0PaZ/repo/.harness/evidence/e2e/run-table.md'
+2026-11-09T15:42:05.224Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-MiX2ut/repo/.harness/evidence/e2e/run-table.md'
+2026-11-09T15:42:05.624Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-EpJrfQ/repo/.harness/evidence/e2e/run-table.md'
+
+ 177 pass
+ 0 fail
+ 733 expect() calls
+Ran 177 tests across 4 files. [41.63s]
+exit: 0
+--- cmd: bun run typecheck
+$ tsc --noEmit
+exit: 0

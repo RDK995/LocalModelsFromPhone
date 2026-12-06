@@ -1,0 +1,4 @@
+commit 0142154f4c9340c183f055cb048e420acfd1d9f8
+bun test (G1) -> exit 0: 19 pass, 0 fail, 95 expect() calls, Ran 19 tests across 3 files.
+bun run typecheck -> exit 0 (tsc --noEmit, no output)
+New tests: (e2) listed+installed package never trips guard; (f) Python project: guard does not run

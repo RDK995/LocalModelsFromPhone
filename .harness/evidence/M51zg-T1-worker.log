@@ -1,0 +1,76 @@
+commit 274dff33f4a811e38041f1a416249406c21c57f2
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 46 expect() calls
+Ran 10 tests across 1 file. [5.41s]
+focused exit 0
+$ tsc --noEmit
+typecheck exit 0
+=== group grp_aa: ./scripts/ac29-live-run.test.ts ./scripts/m51-branch-checks.test.ts ./scripts/m51-live-jobs.test.ts ./scripts/m51s-check-proof.test.ts ./scripts/review-bench.test.ts ./scripts/timing-study.test.ts ./src/codingModels.test.ts ./src/edits/forgivingApplier.test.ts ./src/generations/contextUsage.test.ts ./src/generations/manager.test.ts ./src/generations/passages.test.ts ./src/generations/quoteMatch.test.ts ./src/generations/research.test.ts ./src/http/codingModels.test.ts ./src/http/contextWindow.test.ts ./src/http/deepResearch.test.ts ./src/http/deepResearchBreadthFirst.test.ts 
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":1,"notes_dropped":0,"pages_read":1,"status":"partial","elapsed_ms":9}
+
+ 284 pass
+ 0 fail
+ 2881 expect() calls
+Ran 284 tests across 17 files. [128.81s]
+group grp_aa exit 0
+=== group grp_ab: ./src/http/deepResearchDate.test.ts ./src/http/deepResearchGate.test.ts ./src/http/deepResearchModelCalls.test.ts ./src/http/deepResearchPartialNotes.test.ts ./src/http/deepResearchPassages.test.ts ./src/http/deepResearchPlanCount.test.ts ./src/http/deepResearchPrices.test.ts ./src/http/deepResearchQuotes.test.ts ./src/http/deepResearchResume.test.ts ./src/http/deepResearchStartedSteps.test.ts ./src/http/deepResearchStop.test.ts ./src/http/deepResearchUnreadable.test.ts ./src/http/jobs.test.ts ./src/http/jobsAllowList.test.ts ./src/http/jobsChatWaits.test.ts ./src/http/jobsChecks.test.ts ./src/http/jobsCoderModel.test.ts 
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"thinking_detected":false,"outcome":"invalid"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"thinking_detected":false,"outcome":"invalid"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":2,"status":"failed","elapsed_ms":4}
+
+ 116 pass
+ 0 fail
+ 1934 expect() calls
+Ran 116 tests across 17 files. [81.00s]
+group grp_ab exit 0
+=== group grp_ac: ./src/http/jobsContainment.test.ts ./src/http/jobsCutOff.test.ts ./src/http/jobsFailFirst.test.ts ./src/http/jobsFailureScenarioLines.test.ts ./src/http/jobsGuards.test.ts ./src/http/jobsJobModel.test.ts ./src/http/jobsLadder.test.ts ./src/http/jobsLoopGuards.test.ts ./src/http/jobsModelConfig.test.ts ./src/http/jobsModelReplies.test.ts ./src/http/jobsOllamaVersion.test.ts ./src/http/jobsPackages.test.ts ./src/http/jobsPlan.test.ts ./src/http/jobsPlanAllowList.test.ts ./src/http/jobsPlanTestFile.test.ts ./src/http/jobsProposalRules.test.ts ./src/http/jobsProposals.test.ts 
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 130 pass
+ 0 fail
+ 1271 expect() calls
+Ran 130 tests across 17 files. [267.71s]
+group grp_ac exit 0
+=== group grp_ad: ./src/http/jobsQueue.test.ts ./src/http/jobsQueueMode.test.ts ./src/http/jobsRecord.test.ts ./src/http/jobsRedGate.test.ts ./src/http/jobsRedGateLabels.test.ts ./src/http/jobsRedGatePython.test.ts ./src/http/jobsRestart.test.ts ./src/http/jobsReviewModel.test.ts ./src/http/jobsScenarioLabels.test.ts ./src/http/jobsScenarioReview.test.ts ./src/http/jobsSendBack.test.ts ./src/http/jobsSignOff.test.ts ./src/http/jobsSignOffApprove.test.ts ./src/http/jobsSignOffLabels.test.ts ./src/http/jobsSignOffView.test.ts ./src/http/jobsStepDefinitionReview.test.ts ./src/http/jobsStepDefinitionReviewPython.test.ts 
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":1,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+
+ 114 pass
+ 0 fail
+ 2441 expect() calls
+Ran 114 tests across 17 files. [300.78s]
+group grp_ad exit 0
+=== group grp_ae: ./src/http/jobsStepFileChecks.test.ts ./src/http/jobsStop.test.ts ./src/http/jobsStuckExits.test.ts ./src/http/jobsStuckReason.test.ts ./src/http/jobsThinkingOff.test.ts ./src/http/jobsThrowAway.test.ts ./src/http/jobsUnitCommandUvRun.test.ts ./src/http/jobsWorkerActions.test.ts ./src/http/jobsWorkerEdits.test.ts ./src/http/jobsWorktree.test.ts ./src/http/projects.test.ts ./src/http/projectsCreate.test.ts ./src/http/projectsCreatePython.test.ts ./src/http/replyTokenCount.test.ts ./src/http/routeTable.test.ts ./src/http/server.test.ts ./src/http/streamKeepAlive.test.ts 
+{"event":"deep_research_model_call","step":"gap","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":2,"notes_dropped":0,"pages_read":3,"status":"complete","elapsed_ms":501}
+
+ 141 pass
+ 0 fail
+ 1022 expect() calls
+Ran 141 tests across 17 files. [201.25s]
+group grp_ae exit 0
+=== group grp_af: ./src/http/webFailure.test.ts ./src/http/webQuiet.test.ts ./src/http/webReplyInProgress.test.ts ./src/http/webStop.test.ts ./src/http/webUnreadable.test.ts ./src/index.test.ts ./src/jobs/allowList.test.ts ./src/jobs/loopGuards.test.ts ./src/jobs/packageInstall.test.ts ./src/jobs/projects.test.ts ./src/jobs/redGate.test.ts ./src/jobs/redGatePython.test.ts ./src/jobs/scenarios.test.ts ./src/jobs/stepDefinitions.test.ts ./src/jobs/stepFileChecks.test.ts ./src/jobs/stepLibrary.test.ts ./src/jobs/stepReview.test.ts 
+bun test v1.4.0 (1381054db)
+
+ 241 pass
+ 0 fail
+ 793 expect() calls
+Ran 241 tests across 17 files. [30.64s]
+group grp_af exit 0
+=== group grp_ag: ./src/jobs/taskChecks.test.ts ./src/jobs/taskFailFirst.test.ts ./src/jobs/taskGuards.test.ts ./src/jobs/taskPlan.test.ts ./src/jobs/trimOutput.test.ts ./src/jobs/workerActions.test.ts ./src/models/manager.test.ts ./src/ollama/client.test.ts ./src/web/pageNumbers.test.ts ./src/web/readability.test.ts ./src/web/tools.test.ts 
+bun test v1.4.0 (1381054db)
+
+ 233 pass
+ 0 fail
+ 711 expect() calls
+Ran 233 tests across 11 files. [4.67s]
+group grp_ag exit 0

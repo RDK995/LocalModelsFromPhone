@@ -1,0 +1,64 @@
+# M63zzzzt-T4 worker log
+commit: 286659b627c7b0fb3195e9b044b781327530142a
+## red run
+bun test v1.4.0 (1381054db)
+
+src/jobs/featureCommentary.test.ts:
+148 |   it("a job that was already done by earlier work is described that way", () => {
+149 |     const f: Feature = {
+150 |       ...base(),
+151 |       jobs: [{ id: "j1", title: "Job 1", outcome: "already_done", index: 1, ended_at: at("10:11:00") }],
+152 |     } as unknown as Feature;
+153 |     expect(featureCommentary(f)).toContain("Job 1 was already done by earlier work.");
+                                       ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Job 1 was already done by earlier work."
+Received: [ "Job 1 was made.", "You asked for a feature: \"Add a shout option\"." ]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featureCommentary.test.ts:153:34)
+(fail) featureCommentary (M63r T3) > a job that was already done by earlier work is described that way [0.14ms]
+
+src/jobs/featureHandoff.test.ts:
+126 | 
+127 | describe("buildHandoffNote last job ending", () => {
+128 |   it("says an approved job with an already_done event was already done, with no commit", async () => {
+129 |     const done = job("jd", 3, "approved", base0, [], { events: [{ at: "2026-10-20T10:00:00.000Z", kind: "already_done", detail: "Already done" }] } as Partial<Job>);
+130 |     const note = await buildHandoffNote({ folder, feature, jobs: [jobs[0], done], nextIndex: 3 });
+131 |     expect(note).toContain("ended already done by earlier work (no commit was made).");
+                       ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "ended already done by earlier work (no commit was made)."
+Received: "Feature description:\nMake a loud greeter\n\nQ: Which language?\nA: TypeScript\n\nApproved job list:\n1. Title 1 - approved\n2. Title 2 - approved\n3. Title 3 - next\n4. Title 4 - not made yet\n5. Title 5 - not made yet\n\nApproved jobs' work:\nJob 1 (Title 1): approved\n  Files changed:\n    src/a.ts (+5 -0)\n  Added functions, classes and exported items: shout, Greeter, LOUD\n  Approved scenarios: Shout works; Greeter greets\nJob 2 (Title 2): approved\n  Files changed: (could not be read from git)\n  Approved scenarios: (none)\n\nHow the last job ended: Job 2 (Title 2) ended approved at sign-off."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featureHandoff.test.ts:131:18)
+(fail) buildHandoffNote last job ending > says an approved job with an already_done event was already done, with no commit [54.92ms]
+
+ 10 pass
+ 2 fail
+ 52 expect() calls
+Ran 12 tests across 2 files. [1321.00ms]
+## replay + focused green
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 171, 126 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 43 of 70, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [198.00ms]

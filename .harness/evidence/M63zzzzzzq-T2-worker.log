@@ -1,0 +1,52 @@
+bun test v1.4.0 (1381054db)
+
+ 23 pass
+ 0 fail
+ 139 expect() calls
+Ran 23 tests across 6 files. [50.50s]
+exit 0
+$ tsc --noEmit
+typecheck exit 0
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 268, 223 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 85 of 90, fake turned down 5 of 5, unlabelled accepted 66 of 93, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+2026-11-18T06-10-34-812Z-p4x11z__13ab00a1__t1-a1: Red stage: src/main.test.tsx does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+21 | describe("FR186: red test replay", () => {
+22 |   it("replays every committed red test and gets none wrong outside known-wrong.json", () => {
+23 |     const results = replayRedTests(fixtures, labels);
+24 |     for (const line of formatRedReplay(results)) console.log(line);
+25 |     expect(results.length).toBe(fixtures.length);
+26 |     expect(gateWrong(results, knownWrong)).toEqual([]);
+                                                ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "2026-11-18T06-10-34-812Z-p4x11z__13ab00a1__t1-a1",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/redReplay.test.ts:26:44)
+(fail) FR186: red test replay > replays every committed red test and gets none wrong outside known-wrong.json [88.77ms]
+
+ 15 pass
+ 1 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [302.00ms]
+replay exit 1

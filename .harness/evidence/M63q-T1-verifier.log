@@ -1,0 +1,9 @@
+COMMIT: c08ed1abd481a9f42fb70c7a49b2b44dc625d344
+COMMAND: cd server && bun test src/http/jobsRefactor.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts src/jobs/taskRefactor.test.ts && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 350 expect() calls
+Ran 46 tests across 8 files. [196.79s]
+EXIT_STATUS: 0

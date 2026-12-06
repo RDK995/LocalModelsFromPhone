@@ -1,0 +1,27 @@
+SESSION RULES for every M63zzzzzx task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzx-tsconfig-dom (already checked out). Baseline d6b6c8ec1dd6b08adc545b76b155d24b71d3023a.
+
+- Unattended run: nobody can be asked anything. If something needs the owner, return BLOCKED and say why.
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch. Never touch main/master. The orchestrator commits.
+- Leave every pre-existing modified/untracked file alone (modified .harness/evidence/e2e/driver/* files, untracked files anywhere incl. untracked fixtures under server/fixtures/plan-replies/replies/ and server/fixtures/red-tests/, untracked server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, reports/, research_notes/). Do not edit anything under .harness/ except an evidence file your packet names.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only (GET only; you should not need it). Do not start/stop the test server on 7799. Never start the fix-loop driver.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Never copy tokens into any file, commit, log or message.
+- Focused tests only, never the whole suite (`bun test` with no file list is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call.
+- Existing tests' assertions (`expect` lines existing at d6b6c8ec) must stay unchanged. Prefer not editing existing test files at all; add new test files. If a fix needs an existing expect line changed, STOP and return BLOCKED naming the test and line.
+- Prompts and schemas unchanged: no prompt text, no schema, no validatePlan change.
+- Builds may download needed packages from the normal registry (should not be needed).
+- If `bun run typecheck` fails only in a file you did not touch that was already untracked/modified before you started (e.g. src/jobs/orkerTurn.ts), report it, do not touch it.
+
+TEST GROUPS (cd /Users/ryankenny/Projects/CodingHarnessv2/server first)
+U1: bun test src/jobs/reactTsconfig.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/interactionDeps.test.ts
+R1: bun test src/http/jobsReactTsconfig.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsPlanJobWideChecks.test.ts src/http/jobsPlanPlaceholderTsconfig.test.ts src/http/jobsGuards.test.ts
+R2: bun test src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedTestShape.test.ts src/http/jobsJestDomTypes.test.ts
+GR: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+TC: bun run typecheck
+(A new test file you add goes in its own call. Always also run GR and TC.)
+
+Shell note: the shell backgrounds any call running longer than ~180 s, so keep each test call to the groups above, in the foreground, with a timeout; never background a test run.
+
+Requirement text: .harness/requirements.md lines 5000-5039 (FR240), 6942-6946 (AC239). Milestone: .harness/milestones.md section "## M63zzzzzx" (Outcome paragraph has file/line hints).

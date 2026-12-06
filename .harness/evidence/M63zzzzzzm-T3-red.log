@@ -1,0 +1,41 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRtlCleanupPreload.test.ts:
+182 |   it("(a) a test that renders with @testing-library/react, no screen kit: bunfig lists the cleanup after happy-dom, the file is the server's source, and it is in the task commit", async () => {
+183 |     onInstall = (cwd, argv) => (isHappyDomInstall(argv) ? addsHappyDom(cwd) : { exit_status: 0, output: "", timed_out: false });
+184 |     const job = await runJob("demo", [planOf(task), writeTest(DRAWING_TEST), finish, fix, finish]);
+185 |     expect(job.state).toBe("ready_for_sign_off");
+186 |     const wt = job.worktree.path;
+187 |     expect(readFileSync(join(wt, "bunfig.toml"), "utf-8")).toContain('preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]');
+                                                                 ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "preload = [\"./test/happydom.ts\", \"./test/rtl-cleanup.ts\"]"
+Received: "[test]\npreload = [\"./test/happydom.ts\"]\n"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRtlCleanupPreload.test.ts:187:60)
+(fail) the server sets Testing Library's cleanup preload wherever it sets the simulated page up (FR250 (1), (2)) > (a) a test that renders with @testing-library/react, no screen kit: bunfig lists the cleanup after happy-dom, the file is the server's source, and it is in the task commit [5985.76ms]
+210 |     onInstall = () => ({ exit_status: 0, output: "", timed_out: false });
+211 |     const job = await runJob("oldkit", [planOf(task), writeTest(DRAWING_DOM_TEST), finish, fix, finish]);
+212 |     expect(job.state).toBe("ready_for_sign_off");
+213 |     const wt = job.worktree.path;
+214 |     expect(installs.length).toBe(0);
+215 |     expect(readFileSync(join(wt, "bunfig.toml"), "utf-8")).toBe(BUNFIG_TWO);
+                                                                 ^
+error: expect(received).toBe(expected)
+
+  "[test]
+- preload = ["./test/happydom.ts", "./test/rtl-cleanup.ts"]
++ preload = ["./test/happydom.ts"]
+  "
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRtlCleanupPreload.test.ts:215:60)
+(fail) the server sets Testing Library's cleanup preload wherever it sets the simulated page up (FR250 (1), (2)) > (b2) a screen kit laid before the cleanup existed gets it set, and the task commit holds it [6150.87ms]
+
+ 3 pass
+ 2 fail
+ 23 expect() calls
+Ran 5 tests across 1 file. [27.44s]

@@ -1,0 +1,15 @@
+COMMIT: 8b5cc6b5e6351dcb2742dae7735932a7d51ffe68
+DATE: 2026-11-09T00:47:15Z
+COMMAND: cd server && bun test src/jobs/checkMenuMoveGroup.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/http/jobsMenuStepMoved.test.ts src/http/jobsMenuStepMovedFeatureChecks.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPythonProposal.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuSelectorBlank.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+src/http/jobsMenuStepMoved.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 89 pass
+ 0 fail
+ 1776 expect() calls
+Ran 89 tests across 10 files. [9.67s]
+$ tsc --noEmit
+EXIT STATUS: 0

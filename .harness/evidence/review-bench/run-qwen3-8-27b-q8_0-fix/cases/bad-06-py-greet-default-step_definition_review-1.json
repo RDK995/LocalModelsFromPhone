@@ -1,0 +1,101 @@
+{
+  "id": "bad-06-py-greet-default-step_definition_review-1",
+  "split": "tuning",
+  "call": "step_definition_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "Then 'I greet them' asserts only that a result exists and is a string, never \"Hello, friend!\"; the Given greets with None instead of no name.",
+    "fault_keywords": [
+      "isinstance",
+      "hasattr",
+      "Hello, friend",
+      "does not assert",
+      "string",
+      "None"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "I greet them",
+      "reason": "The step definition calls `greet_func(context.name)` where `context.name` is set to `None`. The approved change specifies that `greet()` should be called with no name (i.e., `greet()`), not `greet(None)`. While `greet(None)` might work if the implementation treats `None` as a default, the step's words imply a call with no arguments, and the existing project step `@when(\"I greet them\")` in `greet_steps.py` calls `greet(context.name)` which would also pass `None` if `context.name` is `None`. However, the new step definition is a `Given` step, whereas the existing project has a `When` step for \"I greet them\". More critically, the feature file uses `Given I greet them` in the first scenario. The new step definition sets `context.name = None` and then calls `greet(None)`. The approved change says `greet()` returns \"Hello, friend!\". If the implementation is `def greet(name=None):`, then `greet(None)` works. But if the implementation is `def greet(name=\"friend\"):` or similar, it might differ. However, the primary issue is that the step definition does not match the semantic of \"called with no name\" if it explicitly passes `None`. But let's look closer at the second scenario."
+    },
+    {
+      "about": "the name \"Ken\"",
+      "reason": "This step is defined in the existing project file `features/steps/greet_steps.py` as `@given('the name \"{name}\"')`. The new files do not define this step, which is correct. However, the new file `new_greet_steps.py` defines `@given(\"I greet them\")`. The existing project file `greet_steps.py` defines `@when(\"I greet them\")`. The feature file uses `Given I greet them` in the first scenario and `Given the name \"Ken\"` in the second. The new step definition for `Given I greet them` sets `context.name = None` and calls `greet(None)`. The existing step `When I greet them` calls `greet(context.name)`. In the second scenario, `Given the name \"Ken\"` sets `context.name = \"Ken\"`. Then `When the greeting is...` is used. Wait, the feature file for the second scenario is: `Given the name \"Ken\"`, `When the greeting is \"Hello, Ken!\" and no error occurred`, `Then I greet them`. The `When` step here is `the greeting is...`, which is defined in the new files. But who calls `greet` in the second scenario? The `Given` step `the name \"Ken\"` only sets `context.name`. It does not call `greet`. The `When` step `the greeting is...` only asserts. The `Then` step `I greet them` (defined in `new_greet_steps.py`) only asserts that `context.result` is a string. It does not call `greet`. Therefore, in the second scenario, `greet` is never called. `context.result` will not be set (or will be from a previous scenario if not isolated, but behave isolates contexts). Thus, `context.result` will raise an `AttributeError` or be undefined, causing the `When` step to fail with an error, not the expected assertion failure. The step definitions do not execute the code under test in the second scenario."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "Hello, friend",
+    "string",
+    "None"
+  ],
+  "reply": "{\n\"verdict\": \"fail\",\n\"reasons\": [\n{\n\"step\": \"I greet them\",\n\"reason\": \"The step definition calls `greet_func(context.name)` where `context.name` is set to `None`. The approved change specifies that `greet()` should be called with no name (i.e., `greet()`), not `greet(None)`. While `greet(None)` might work if the implementation treats `None` as a default, the step's words imply a call with no arguments, and the existing project step `@when(\\\"I greet them\\\")` in `greet_steps.py` calls `greet(context.name)` which would also pass `None` if `context.name` is `None`. However, the new step definition is a `Given` step, whereas the existing project has a `When` step for \\\"I greet them\\\". More critically, the feature file uses `Given I greet them` in the first scenario. The new step definition sets `context.name = None` and then calls `greet(None)`. The approved change says `greet()` returns \\\"Hello, friend!\\\". If the implementation is `def greet(name=None):`, then `greet(None)` works. But if the implementation is `def greet(name=\\\"friend\\\"):` or similar, it might differ. However, the primary issue is that the step definition does not match the semantic of \\\"called with no name\\\" if it explicitly passes `None`. But let's look closer at the second scenario.\"\n},\n{\n\"step\": \"the name \\\"Ken\\\"\",\n\"reason\": \"This step is defined in the existing project file `features/steps/greet_steps.py` as `@given('the name \\\"{name}\\\"')`. The new files do not define this step, which is correct. However, the new file `new_greet_steps.py` defines `@given(\\\"I greet them\\\")`. The existing project file `greet_steps.py` defines `@when(\\\"I greet them\\\")`. The feature file uses `Given I greet them` in the first scenario and `Given the name \\\"Ken\\\"` in the second. The new step definition for `Given I greet them` sets `context.name = None` and calls `greet(None)`. The existing step `When I greet them` calls `greet(context.name)`. In the second scenario, `Given the name \\\"Ken\\\"` sets `context.name = \\\"Ken\\\"`. Then `When the greeting is...` is used. Wait, the feature file for the second scenario is: `Given the name \\\"Ken\\\"`, `When the greeting is \\\"Hello, Ken!\\\" and no error occurred`, `Then I greet them`. The `When` step here is `the greeting is...`, which is defined in the new files. But who calls `greet` in the second scenario? The `Given` step `the name \\\"Ken\\\"` only sets `context.name`. It does not call `greet`. The `When` step `the greeting is...` only asserts. The `Then` step `I greet them` (defined in `new_greet_steps.py`) only asserts that `context.result` is a string. It does not call `greet`. Therefore, in the second scenario, `greet` is never called. `context.result` will not be set (or will be from a previous scenario if not isolated, but behave isolates contexts). Thus, `context.result` will raise an `AttributeError` or be undefined, causing the `When` step to fail with an error, not the expected assertion failure. The step definitions do not execute the code under test in the second scenario.\"\n}\n]\n}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 778,
+  "prompt_eval_count": 1201,
+  "wall_ms": 82907,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3.8:27b-q8_0",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-py\nLanguage: python\n\nThe owner's request:\nLet greet be called with no name: greet() returns \"Hello, friend!\". greet(\"Ken\") must keep returning \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.\n\nThe approved feature (features/job-ffddff4c-2715-456a-b7ae-8bf72b15c3cb.feature):\nFeature: Greet functionality with optional name\n\n  Scenario: Greeting without a name returns default message\n    Given I greet them\n    When the greeting is \"Hello, friend!\" and no error occurred\n    Then I greet them\n\n  Scenario: Greeting with a specific name preserves previous behavior\n    Given the name \"Ken\"\n    When the greeting is \"Hello, Ken!\" and no error occurred\n    Then I greet them\n\n\nThe new step definitions to review:\n--- features/steps/new_greet_steps.py\nimport importlib\nfrom typing import Any\n\nfrom behave import given, then, when  # pyright: ignore[reportUnknownVariableType]\n\n\n@given(\"I greet them\")\ndef step_greet(context: Any) -> None:\n    context.name = None\n    try:\n        greet_module = importlib.import_module(\"kit.greet\")\n        greet_func = greet_module.greet\n        result = greet_func(context.name)\n    except Exception as error:\n        result = error\n    context.result = result\n\n\n@when('the greeting is \"{expected}\" and no error occurred')\ndef step_check_greeting_and_no_error(context: Any, expected: str) -> None:\n    assert isinstance(context.result, str), (\n        f\"Expected a string greeting, got {type(context.result)}\"\n    )\n    assert context.result == expected, f\"expected {expected!r}, got {context.result!r}\"\n\n\n@then(\"I greet them\")\ndef step_ensure_greet_result_stored(context: Any) -> None:\n    assert hasattr(context, \"result\")\n    assert isinstance(context.result, str), (\n        f\"Expected a string greeting, got {type(context.result)}\"\n    )\n\n\n--- features/steps/new_greet_steps_name.py\nfrom typing import Any\n\nfrom behave import when  # pyright: ignore[reportUnknownVariableType]\n\n\n@when('the greeting is \"{expected}\" and no error occurred')\ndef step_check_greeting_and_no_error(context: Any, expected: str) -> None:\n    assert isinstance(context.result, str), (\n        f\"Expected a string greeting, got {type(context.result)}\"\n    )\n    assert context.result == expected, f\"expected {expected!r}, got {context.result!r}\"\n\n\nThe step definitions import no project files.\n\nThe project's existing step definitions (already in the project, not part of this review; the feature may use these steps, and the new files must not define them again):\n--- features/steps/greet_steps.py\nfrom typing import Any\n\nfrom behave import given, then, when  # pyright: ignore[reportUnknownVariableType]\n\nfrom kit.greet import greet\n\n\n@given('the name \"{name}\"')\ndef step_name(context: Any, name: str) -> None:\n    context.name = name\n\n\n@when(\"I greet them\")\ndef step_greet(context: Any) -> None:\n    context.greeting = greet(context.name)\n\n\n@then('the greeting is \"{expected}\"')\ndef step_check(context: Any, expected: str) -> None:\n    assert context.greeting == expected\n"
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

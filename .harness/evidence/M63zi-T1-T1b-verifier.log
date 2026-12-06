@@ -1,0 +1,11 @@
+commit: 7aed7bec033f390cdd8bdd836c66d6629de18d76
+command: cd server && bun test scripts/test-server.test.ts && bun run typecheck
+started: Fri  6 Nov 2026 09:36:34 GMT
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 96 expect() calls
+Ran 7 tests across 1 file. [941.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0

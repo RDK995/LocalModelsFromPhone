@@ -1,0 +1,189 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsContainerText.test.ts:
+DEBUG ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","worktree_created: ken-code/73563a94-6405-4aac-a074-a16f9af5889c at afa5b25dabd95212dca3f80d2daffba1ac7d18bc","feature_written: features/job-73563a94-6405-4aac-a074-a16f9af5889c.feature","step_file_checks: attempt 1: passed; safe fixes changed features/steps/shout.steps.ts","red_gate: attempt 1: passed","checks_frozen: 4 file(s)","plan_accepted: 2 task(s)","plan_test_file_added: task 2: command bun test src/loud.test.ts","red_test_paths_corrected: task 1: src/list.test.ts: line 10: expect(li.textContent).toBe(\"Buy milk\") -> expect(li.textContent).toContain(\"Buy milk\") (an exact whole-text check on a container element was widened to \"contains\")","red_passed: task 1: src/list.test.ts fails as expected","task_committed: task 1: 6325c3b","task_checked: task 1","red_passed: task 2: src/loud.test.ts fails as expected","check_failed: task 2: The typecheck check failed (sh /tmp/jobs-offlimitscontainertext-GrfSa1/tc.sh, exit 1).","off_limits_block: task 2: the green check is blocked: every failure is in src/list.test.ts, which the task may not change","off_limits_decision: task 2: decided by the review model on src/list.test.ts (green check): keep (unreadable answer): the reply is not a readable verdict","task_retry: task 2: retried with the failure output","loop_guard: no_action: it took no action for 3 turns in a row."]
+176 |   it("the scenarios require the Delete button: the earlier locked test is widened, committed, its hash kept in step, the check passes, the review model is never asked", async () => {
+177 |     const id = await approved("Delete", RUN());
+178 |     currentJob = id;
+179 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || hasLadderMove(j), "ready_for_sign_off");
+180 |     if (job.state !== "ready_for_sign_off") console.error("DEBUG", JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 400))));
+181 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "running"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsContainerText.test.ts:181:23)
+(fail) container-text-widened: a later job's button inside a list item (FR247 (2)) > the scenarios require the Delete button: the earlier locked test is widened, committed, its hash kept in step, the check passes, the review model is never asked [3513.68ms]
+59 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+60 |   const deadline = Date.now() + 90000;
+61 |   for (;;) {
+62 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+63 |     if (ok(job)) return job;
+64 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted a ladder step; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsContainerText.test.ts:64:42)
+(fail) container-text-widened: a later job's button inside a list item (FR247 (2)) > the scenarios do not require the Delete button: the repair does not apply and the block goes on as today [90020.02ms]
+
+src/jobs/knownRepairsContainerText.test.ts:
+43 |   ...extra,
+44 | });
+45 | 
+46 | describe("container-text-widened known repair (FR247 (2))", () => {
+47 |   it("is in the list after matcher-message-dropped", () => {
+48 |     expect(repair).toBeDefined();
+                        ^
+error: expect(received).toBeDefined()
+
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:48:20)
+(fail) container-text-widened known repair (FR247 (2)) > is in the list after matcher-message-dropped [0.12ms]
+52 | 
+53 |   it("applies when the extra text is a label the job's scenarios require, and rewrites exactly the failing lines to toContain", async () => {
+54 |     const worktree = setup();
+55 |     const decision = decisionOf(OUTPUT);
+56 |     const ctx = ctxOf(worktree, OUTPUT);
+57 |     expect(repair.applies(FILE, decision, ctx)).toBe(true);
+                ^
+TypeError: undefined is not an object (evaluating 'repair.applies')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:57:12)
+(fail) container-text-widened known repair (FR247 (2)) > applies when the extra text is a label the job's scenarios require, and rewrites exactly the failing lines to toContain [0.56ms]
+70 |     expect(now[42]).toContain('.toBe("Second")');
+71 |   });
+72 | 
+73 |   it("does not apply when the scenario texts do not include the extra text", () => {
+74 |     const worktree = setup();
+75 |     expect(repair.applies(FILE, decisionOf(OUTPUT), ctxOf(worktree, OUTPUT, { scenarioTexts: ["Remove"] }))).toBe(false);
+                ^
+TypeError: undefined is not an object (evaluating 'repair.applies')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:75:12)
+(fail) container-text-widened known repair (FR247 (2)) > does not apply when the scenario texts do not include the extra text [0.23ms]
+77 |     expect(repair.applies(FILE, decisionOf(OUTPUT), ctxOf(worktree, OUTPUT, { scenarioTexts: undefined }))).toBe(false);
+78 |   });
+79 | 
+80 |   it("does not apply when the file is not one of the job's protected tests", () => {
+81 |     const worktree = setup();
+82 |     expect(repair.applies(FILE, decisionOf(OUTPUT), ctxOf(worktree, OUTPUT, { protectedTests: ["src/other.test.ts"] }))).toBe(false);
+                ^
+TypeError: undefined is not an object (evaluating 'repair.applies')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:82:12)
+(fail) container-text-widened known repair (FR247 (2)) > does not apply when the file is not one of the job's protected tests [0.18ms]
+84 |   });
+85 | 
+86 |   it("does not apply when a failure is on a button text check (not a container text line)", () => {
+87 |     const worktree = setup();
+88 |     const output = `bun test v1.4.0\n\n${FILE}:\n` + failure('expect(input?.getAttribute("type")).toBe("text");', 11, "text", "textDelete") + "\n 1 fail\n";
+89 |     expect(repair.applies(FILE, decisionOf(output), ctxOf(worktree, output))).toBe(false);
+                ^
+TypeError: undefined is not an object (evaluating 'repair.applies')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:89:12)
+(fail) container-text-widened known repair (FR247 (2)) > does not apply when a failure is on a button text check (not a container text line) [0.20ms]
+93 |   });
+94 | 
+95 |   it("does not apply when the received text does not contain the expected text", () => {
+96 |     const worktree = setup();
+97 |     const output = `bun test v1.4.0\n\n${FILE}:\n` + failure('expect(items?.[0].textContent).toBe("Buy milk");', 26, "Buy milk", "Delete") + "\n 1 fail\n";
+98 |     expect(repair.applies(FILE, decisionOf(output), ctxOf(worktree, output))).toBe(false);
+                ^
+TypeError: undefined is not an object (evaluating 'repair.applies')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:98:12)
+(fail) container-text-widened known repair (FR247 (2)) > does not apply when the received text does not contain the expected text [0.18ms]
+
+ 1 pass
+ 8 fail
+ 4 expect() calls
+Ran 9 tests across 2 files. [94.07s]
+
+===== attempt 4 (2026-11-17T08:12:51Z, HEAD 8b946b04): RED for amendment (B) untouched half. Temporary narrowing in knownRepairs.ts run(): wanted = ALL widenContainerText changes (not only those in tests holding a failing line). Command: bun test src/jobs/knownRepairsContainerText.test.ts =====
+bun test v1.4.0 (1381054db)
+
+src/jobs/knownRepairsContainerText.test.ts:
+121 |     const was = WITH_EXTRA.split("\n");
+122 |     const now = readFileSync(join(worktree, FILE), "utf-8").split("\n");
+123 |     expect(now.length).toBe(was.length);
+124 |     for (let i = 0; i < was.length; i++) {
+125 |       if ([26, 42, 43].includes(i + 1)) expect(now[i]).toBe(was[i].replace(".toBe(", ".toContain("));
+126 |       else expect(now[i]).toBe(was[i]);
+                                ^
+error: expect(received).toBe(expected)
+
+Expected: "  expect(form?.textContent).toBe("Add");"
+Received: "  expect(form?.textContent).toContain("Add");"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:126:27)
+(fail) container-text-widened known repair (FR247 (2)) > leaves an exact container text check alone when its test holds no failing line (amendment (B)) [0.91ms]
+
+ 7 pass
+ 1 fail
+ 140 expect() calls
+Ran 8 tests across 1 file. [27.00ms]
+exit 1
+
+===== attempt 4 (2026-11-17T08:12:57Z, HEAD 8b946b04): RED for amendment (B) line 43. Temporary narrowing in knownRepairs.ts run(): wanted = only the reported failing lines (26, 42). Command: bun test src/jobs/knownRepairsContainerText.test.ts =====
+bun test v1.4.0 (1381054db)
+
+src/jobs/knownRepairsContainerText.test.ts:
+101 |     expect(ran.commit).toEqual([FILE]);
+102 |     const was = fixture.text!.split("\n");
+103 |     const now = readFileSync(join(worktree, FILE), "utf-8").split("\n");
+104 |     expect(now.length).toBe(was.length);
+105 |     for (let i = 0; i < was.length; i++) {
+106 |       if ([26, 42, 43].includes(i + 1)) expect(now[i]).toBe(was[i].replace(".toBe(", ".toContain("));
+                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "  expect(items?.[1].textContent).toContain("Second");"
+Received: "  expect(items?.[1].textContent).toBe("Second");"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:106:56)
+(fail) container-text-widened known repair (FR247 (2)) > applies when the extra text is a label the job's scenarios require, and rewrites the failing lines and the other container text checks of the same tests (line 43) to toContain, nothing else [2.39ms]
+120 |     expect(ran.outcome).toBe("changed");
+121 |     const was = WITH_EXTRA.split("\n");
+122 |     const now = readFileSync(join(worktree, FILE), "utf-8").split("\n");
+123 |     expect(now.length).toBe(was.length);
+124 |     for (let i = 0; i < was.length; i++) {
+125 |       if ([26, 42, 43].includes(i + 1)) expect(now[i]).toBe(was[i].replace(".toBe(", ".toContain("));
+                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "  expect(items?.[1].textContent).toContain("Second");"
+Received: "  expect(items?.[1].textContent).toBe("Second");"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/knownRepairsContainerText.test.ts:125:56)
+(fail) container-text-widened known repair (FR247 (2)) > leaves an exact container text check alone when its test holds no failing line (amendment (B)) [0.99ms]
+
+ 6 pass
+ 2 fail
+ 111 expect() calls
+Ran 8 tests across 1 file. [29.00ms]
+exit 1
+
+===== attempt 4 (2026-11-17T08:20:20Z, HEAD 8b946b04): RED for the route test on job 2 real src/ListScreen.test.tsx (cleared case). Temporary narrowing in knownRepairs.ts run(): wanted = only the reported failing lines 26, 42; a temporary TEMPDBG line prints the job events. Expected reason: the repair is "not cleared" (line 43 then fails), the review model is asked. Command: bun test src/http/jobsOffLimitsContainerText.test.ts -t "setup|the scenarios require" =====
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsContainerText.test.ts:
+TEMPDBG ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","worktree_created: ken-code/0eb56e92-5cc6-4544-8755-bf7b8e939ec3 at 3d7a34bf3ab6fd49561c0dd2ffc82cb4c5e4ed4e","feature_written: features/job-0eb56e92-5cc6-4544-8755-bf7b8e939ec3.feature","step_file_checks: attempt 1: passed; safe fixes changed features/steps/shout.steps.ts","red_gate: attempt 1: passed","checks_frozen: 4 file(s)","plan_accepted: 2 task(s)","red_passed: task 1: src/ListScreen.test.tsx fails as expected","task_committed: task 1: 56efb48","task_checked: task 1","red_passed: task 2: src/loud.test.ts fails as expected","check_failed: task 2: The typecheck check failed (sh /tmp/jobs-offlimitscontainertext-RUjA5F/tc.sh, exit 1).","off_limits_block: task 2: the green check is blocked: every failure is in src/ListScreen.test.tsx, which the task may not change","check_failed: task 2: The typecheck check failed (sh /tmp/jobs-offlimitscontainertext-RUjA5F/tc.sh, exit 1).","off_limits_repair: task 2: repair container-text-widened on src/ListScreen.test.tsx (green check): not cleared","off_limits_decision: task 2: decided by the review model on src/ListScreen.test.tsx (green check): keep (unreadable answer): the reply is not a readable verdict","task_retry: task 2: retried with the failure output","loop_guard: no_action: it took no action for 3 turns in a row."] [{"at":"2026-11-17T08:20:24.942Z","task":1,"check":"lint","command":"sh /tmp/jobs-offlimitscontainertext-RUjA5F/ok.sh","exit_status":0,"output":""},{"at":"2026-11-17T08:20:24.946Z","task":1,"check":"typecheck","command":"sh /tmp/jobs-offlimitscontainertext-RUjA5F/tc.sh","exit_status":1,"output":"bun test v1.4.0 (1381054db)\n\nsrc/ListScreen.test.tsx:\n21 |   fireEvent.change(input, { target: { value: \"Buy milk\" } });\n22 |   fireEvent.click(getByText(\"Add\"));\n23 |   const list = container.querySelector(\"ul\");\n24 |   const items = list?.querySelectorAll(\"li\");\n25 |   expect(items?.length).toBe(1);\n26 |   expect(items?.[0].textContent).toBe(\"Buy milk\");\n                                      ^\nerror: expect(received).toBe(expected)\n\nExpected: \"Buy milk\"\nReceived: \"Buy milkDelete\"\n\n      at <anonymous> (/private/tmp/jobs-offlimitscontainertext-RUjA5F/worktrees/0eb56e92-5cc6-4544-8755-bf7b8e939ec3/src/ListScreen.test.tsx:26:34)\n(fail) adding an item to the list [4.50ms]\n37 |   fireEvent.click(getByText(\"Add\"));\n38 | \n39 |   const list = container.querySelector(\"ul\");\n40 |   const items = list?.querySelectorAll(\"li\");\n41 |   expect(items?.length).toBe(2);\n42 |   expect(items?.[0].textContent).toBe(\"First\");\n                                      ^\nerror: expect(received).toBe(expected)\n\nExpected: \"First\"\nReceived: \"FirstDelete\"\n\n      at <anonymous> (/private/tmp/jobs-offlimitscontainertext-RUjA5F/worktrees/0eb56e92-5cc6-4544-8755-bf7b8e939ec3/src/ListScreen.test.tsx:42:34)\n(fail) adding a second item preserves the first [7.53ms]\n\n 4 pass\n 2 fail\nRan 6 tests across 1 file. [179.00ms]"},{"at":"2026-11-17T08:20:25.148Z","task":1,"check":"lint","command":"sh /tmp/jobs-offlimitscontainertext-RUjA5F/ok.sh","exit_status":0,"output":""},{"at":"2026-11-17T08:20:25.152Z","task":1,"check":"typecheck","command":"sh /tmp/jobs-offlimitscontainertext-RUjA5F/tc.sh","exit_status":1,"output":"bun test v1.4.0 (1381054db)\n\nsrc/ListScreen.test.tsx:\n42 |   expect(items?.[0].textContent).toContain(\"First\");\n43 |   expect(items?.[1].textContent).toBe(\"Second\");\n                                      ^\nerror: expect(received).toBe(expected)\n\nExpected: \"Second\"\nReceived: \"SecondDelete\"\n\n      at <anonymous> (/private/tmp/jobs-offlimitscontainertext-RUjA5F/worktrees/0eb56e92-5cc6-4544-8755-bf7b8e939ec3/src/ListScreen.test.tsx:43:34)\n(fail) adding a second item preserves the first [7.53ms]\n\n 5 pass\n 1 fail\nRan 6 tests across 1 file. [179.00ms]"}]
+198 |   it("the scenarios require the Delete button: the earlier locked test is widened, committed, its hash kept in step, the check passes, the review model is never asked", async () => {
+199 |     const id = await approved("Delete", RUN());
+200 |     currentJob = id;
+201 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || hasLadderMove(j), "ready_for_sign_off");
+202 |     if (job.state !== "ready_for_sign_off") console.error("TEMPDBG", JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 300))), JSON.stringify(job.checks.slice(-4)).slice(0, 3000));
+203 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "running"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsContainerText.test.ts:203:23)
+(fail) container-text-widened: a later job's button inside a list item (FR247 (2)) > the scenarios require the Delete button: the earlier locked test is widened, committed, its hash kept in step, the check passes, the review model is never asked [3884.55ms]
+
+ 1 pass
+ 1 filtered out
+ 1 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [4.60s]
+exit 1

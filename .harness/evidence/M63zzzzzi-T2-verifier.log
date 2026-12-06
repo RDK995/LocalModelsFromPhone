@@ -1,0 +1,105 @@
+VERIFIER LOG M63zzzzzi-T2 (verifier run 2026-11-14T10:53:51Z)
+Commit: 7ec3803f9f703743bc4d0167535c7c8e887ac80c
+
+### Group 1
+Command: cd server && bun test scripts/e2e-driver-recheck.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver-max-rounds.test.ts
+Verifier log M63zzzzzi-T2
+Commit: 7ec3803f9f703743bc4d0167535c7c8e887ac80c
+Sat 14 Nov 2026 10:52:15 UTC
+=== Group 1 ===
+Exit status: 0
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T10:52:17.280Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-8PxIQ0/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T10:52:17.697Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-wHxS1B/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T10:52:18.101Z run table not written: ENOENT: no such file or directory, open '/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-driver-leftover-kwq1R6/repo/.harness/evidence/e2e/run-table.md'
+
+ 88 pass
+ 0 fail
+ 390 expect() calls
+Ran 88 tests across 6 files. [8.55s]
+
+### Group 2
+Command: cd server && bun test scripts/e2e-driver.test.ts scripts/e2e-driver-resume.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-round-log-recheck.test.ts scripts/e2e-round-log.test.ts scripts/e2e-run-table.test.ts
+=== Group 2 ===
+Sat 14 Nov 2026 10:52:26 UTC
+Exit status: 0
+bun test v1.4.0 (1381054db)
+
+ 118 pass
+ 0 fail
+ 467 expect() calls
+Ran 118 tests across 6 files. [38.38s]
+
+### gateCorpus
+Command: cd server && bun test src/jobs/gateCorpus.test.ts
+=== gateCorpus ===
+Sat 14 Nov 2026 10:53:04 UTC
+Exit status: 0
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+ 161 pass
+ 0 fail
+ 354 expect() calls
+Ran 161 tests across 1 file. [257.00ms]
+
+### typecheck
+Command: cd server && bun run typecheck
+=== typecheck ===
+Sat 14 Nov 2026 10:53:06 UTC
+Exit status: 0
+$ tsc --noEmit
+
+### New file alone
+Command: cd server && bun test scripts/e2e-driver-recheck.test.ts
+=== new file alone (for per-test count) ===
+Sat 14 Nov 2026 10:53:47 UTC
+Exit status: 0
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 42 expect() calls
+Ran 8 tests across 1 file. [23.00ms]
+
+### git status (server/, excluding .harness)
+ M server/scripts/e2e-driver-core.ts
+ M server/scripts/e2e-driver.ts
+?? server/scripts/e2e-driver-recheck.test.ts

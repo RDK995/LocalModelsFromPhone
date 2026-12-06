@@ -1,0 +1,60 @@
+{
+  "id": "scenario-proposal-2026-11-12T17-49-02-346Z-kx2of4__1943081d-p1",
+  "gate": "scenario-proposal",
+  "kind": "acceptance",
+  "run_id": "2026-11-12T17-49-02-346Z-kx2of4",
+  "job_id": "1943081d-184a-4176-9378-f0468e547e45",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "accepted",
+    "reason": null,
+    "at": "2026-11-12T18:15:01.214Z"
+  },
+  "replay": "scenario_proposal",
+  "input": {
+    "reply": "{\n  \"feature\": \"Feature checks\",\n  \"scenarios\": [\n    {\n      \"name\": \"countWords function handles a single word with no spaces\",\n      \"label\": \"new\",\n      \"given\": [\n        {\n          \"phrase\": \"the project folder has a package.json\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I call the function {string} in {string} with {string}\",\n          \"args\": [\n            \"countWords\",\n            \"src/word-count.ts\",\n            \"hello\"\n          ]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the result is {string}\",\n          \"args\": [\n            \"1\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"countWords function handles multiple whitespaces between words\",\n      \"label\": \"new\",\n      \"given\": [\n        {\n          \"phrase\": \"the project folder has a package.json\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I call the function {string} in {string} with {string}\",\n          \"args\": [\n            \"countWords\",\n            \"src/word-count.ts\",\n            \"hello   world\"\n          ]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the result is {string}\",\n          \"args\": [\n            \"2\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
+    "feature_checks": [
+      {
+        "name": "countWords function counts words separated by whitespace",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I call the function {string} in {string} with {string}",
+            "args": [
+              "countWords",
+              "src/word-count.ts",
+              "hello world"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the result is {string}",
+            "args": [
+              "2"
+            ]
+          }
+        ]
+      }
+    ],
+    "language": "typescript",
+    "library": [],
+    "note": "the proposal call's reply as saved; the feature checks the job held are put in by code (putInFeatureChecks) and the whole is checked with the check menu (checkMenuProposal); the project's step library is taken as empty"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T17-49-02-346Z-kx2of4/diagnosis.md",
+    "quote": "Proposal 1 (coder model) was valid"
+  }
+}

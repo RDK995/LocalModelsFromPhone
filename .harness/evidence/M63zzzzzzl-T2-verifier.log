@@ -1,0 +1,66 @@
+VERIFIER LOG M63zzzzzzl-T2
+Commit: 552198086907adb5a6e4ddf10e1b7d6621191e52
+Date: 2026-11-17T12:10:12Z
+Note: first attempt wrapped in 'timeout', which is absent on this macOS host (exit 127, command never ran); rerun below without it.
+Group 1 command: cd server && bun test src/http/jobsContainerTextTurnCap.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts src/http/jobsTurnCapFinish.test.ts src/http/jobsOffLimitsAttemptEnd.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsTaskQuestionOptions.test.ts
+----- group 1 output -----
+bun test v1.4.0 (1381054db)
+
+ 32 pass
+ 0 fail
+ 193 expect() calls
+Ran 32 tests across 7 files. [99.19s]
+Group 1 exit status: 0
+
+Group 2 command: cd server && bun test src/jobs/knownRepairsContainerText.test.ts src/jobs/knownRepairs.test.ts src/jobs/redContainerTextRole.test.ts src/jobs/redContainerText.test.ts
+----- group 2 output -----
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 300 expect() calls
+Ran 43 tests across 4 files. [40.00ms]
+Group 2 exit status: 0
+
+Group 3 command: cd server && bun run typecheck
+----- group 3 output -----
+$ tsc --noEmit
+Group 3 exit status: 0
+
+Replay command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+----- replay output -----
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 251, 206 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 73 of 77, fake turned down 5 of 5, unlabelled accepted 61 of 88, 11 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [219.00ms]
+Replay exit status: 0
+
+----- verifier summary -----
+Commit under test: 55219808 (working tree on top of it)
+Group 1 exit 0: 32 pass, 0 fail (7 files)
+Group 2 exit 0: 43 pass, 0 fail (4 files)
+Typecheck exit 0: tsc --noEmit clean
+Replays exit 0: planReplay.test.ts + redReplay.test.ts 16 pass, 0 fail
+Red evidence (.harness/evidence/M63zzzzzzl-T2-red.log): new test fails at test line 161 (expected one container-text-widened repair event, received []); 1 pass (setup), 1 fail.
+Tracked test files modified vs 55219808: NONE (only server/src/jobs/jobs.ts and server/src/jobs/knownRepairs.ts). No existing expect line changed.
+Gap: the packet asks the new test to assert the stored red test equals the new file content; it does not (no assertion on stored red test state; HEAD:APP equality checks the disk content that was committed, not the stored value).
+Gap: separate-file turn-limit case not asserted by a named test found in this review (only the no-unit-failure side is covered by jobsTurnCapFinish AC205 (b)/(c), by name).
+Result: FAIL (one packet-required assertion absent; all commands passed).

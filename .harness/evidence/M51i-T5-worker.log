@@ -1,0 +1,8 @@
+commit 5b05ac467d307fba92fc7bc26211f41d235b458f
+$ python3 -c ... ready counts
+.harness/evidence/M51i/run/results.json 0
+.harness/evidence/M51/run4/results.json 0
+exit 0
+$ grep -c -E "^\| 0[1-6]-" .harness/evidence/M51i/diagnosis.md
+6
+exit 0

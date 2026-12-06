@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "scenarios",
+  "fix_kind": "code",
+  "phone_update": "The word-count test stopped at its first job, before any code was written, because the scenario writer gave three unusable rewrites in a row. The reviewer kept objecting to the one allowed setup step, an objection the app is already meant to ignore. That ignore rule never kicked in because the reviewer added the word new to each scenario's name, so the app did not recognise the names. The fix is to match those names in code even when a label like that is stuck on the end."
+}

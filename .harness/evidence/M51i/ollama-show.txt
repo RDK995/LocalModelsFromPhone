@@ -1,0 +1,59 @@
+$ ollama show qwen3-coder-next:latest
+  Model
+    architecture        qwen3next    
+    parameters          79.7B        
+    context length      262144       
+    embedding length    2048         
+    quantization        Q4_K_M       
+    requires            0.15.5       
+
+  Capabilities
+    completion    
+    tools         
+
+  Parameters
+    temperature    1       
+    top_k          40      
+    top_p          0.95    
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+
+
+$ ollama show qwen3.6:35b-a3b
+  Model
+    architecture        qwen35moe    
+    parameters          35.5B        
+    context length      262144       
+    embedding length    2048         
+    quantization        Q4_K_M       
+    requires            0.30.0       
+
+  Capabilities
+    completion    
+    vision        
+    tools         
+    thinking      
+
+  Projector
+    architecture        clip       
+    parameters          446.57M    
+    embedding length    1152       
+    dimensions          2048       
+
+  Parameters
+    top_k                20      
+    top_p                0.95    
+    draft_num_predict    2       
+    min_p                0       
+    presence_penalty     1.5     
+    repeat_penalty       1       
+    temperature          1       
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+    ...                          
+

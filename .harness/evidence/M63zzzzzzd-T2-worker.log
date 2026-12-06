@@ -1,0 +1,125 @@
+M63zzzzzzd-T2 worker log; commit 4b5f9d047a669bfde80bc9ff74b6820cdae00dbe + uncommitted T2 diff
+=== RED run: bun test src/jobs/offLimitsDecision.test.ts src/http/jobsOffLimitsAllow.test.ts (before implementation) ===
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsAllow.test.ts:
+223 |     const id = await approved([planOf(task), ...phased(lockedTypeBad, [peek(edit(LOUD, LOUD_REWRITTEN)), finish, greetLoud, finish])], [verdict("allow", reason)]);
+224 |     const job = await waitUntil(id, settled, "settled");
+225 |     expect(decisions(job).length).toBe(1);
+226 |     expect(decisions(job)[0].detail).toBe(`task 1: decided by the review model on ${LOUD} (green check): allow: ${reason}`);
+227 |     expect(atRed).toBeDefined();
+228 |     expect(atRed!.exists).toBe(false);
+                                ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:228:27)
+(fail) acting on the review model's allow decision (FR243 (4)) > (1) allow on the locked red test: it is unlocked, a new red test for the same scenario fails first, passes the gate and is locked [3677.50ms]
+246 |     const id = await approved(
+247 |       [planOf(task), ...phased(lockedTypeBad, [edit(LOUD, PASSES_AT_ONCE), finish, after(edit(LOUD, LOUD_REWRITTEN)), finish, greetLoud, finish])],
+248 |       [verdict("allow", "the test has a type error of its own")],
+249 |     );
+250 |     const job = await waitUntil(id, settled, "settled");
+251 |     expect(decisions(job).length).toBe(1);
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:251:35)
+(fail) acting on the review model's allow decision (FR243 (4)) > (1b) allow on the locked red test: a rewrite that passes at once is not locked; the next one that fails first is [5.11ms]
+267 |           ),
+268 |         ],
+269 |         [verdict("allow", reason)],
+270 |       );
+271 |       const job = await waitUntil(id, settled, "settled");
+272 |       expect(decisions(job).length).toBe(1);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:272:37)
+      at async withBadTsconfig (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:173:11)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:258:11)
+(fail) acting on the review model's allow decision (FR243 (4)) > (2)-(4) allow on tsconfig.json: only that file becomes task 1's from its next attempt; package.json and task 2 are still refused [93.60ms]
+62 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+63 |   const deadline = Date.now() + 150000;
+64 |   for (;;) {
+65 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+66 |     if (ok(job)) return job;
+67 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted the owner question; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:67:42)
+(fail) acting on the review model's allow decision (FR243 (4)) > (5) keep on tsconfig.json: the next attempt's tsconfig.json edit is still refused [150181.44ms]
+
+src/jobs/offLimitsDecision.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'offLimitsAllowedFile' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/offLimitsDecision.ts'.
+-------------------------------
+
+
+ 1 pass
+ 5 fail
+ 1 error
+ 10 expect() calls
+Ran 6 tests across 2 files. [154.88s]
+=== GREEN: bun run typecheck ===
+$ tsc --noEmit
+=== GREEN group 1 ===
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 251 expect() calls
+Ran 35 tests across 5 files. [112.22s]
+=== RED check for (2)-(4): offLimitsAllowedFile temporarily forced to null (reverted after) ===
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsAllow.test.ts:
+272 |         [verdict("allow", reason)],
+273 |       );
+274 |       const job = await waitUntil(id, settled, "settled");
+275 |       expect(decisions(job).length).toBe(1);
+276 |       expect(decisions(job)[0].detail).toBe(`task 1: decided by the review model on tsconfig.json (green check): allow: ${reason}`);
+277 |       expect(job.state).toBe("ready_for_sign_off");
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "waiting_for_you"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:277:25)
+      at async withBadTsconfig (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:176:11)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:261:11)
+(fail) acting on the review model's allow decision (FR243 (4)) > (2)-(4) allow on tsconfig.json: only that file becomes task 1's from its next attempt; package.json and task 2 are still refused [4213.31ms]
+62 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+63 |   const deadline = Date.now() + 150000;
+64 |   for (;;) {
+65 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+66 |     if (ok(job)) return job;
+67 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted the owner question; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job 3e2ada20-7413-4cb7-8475-61bcb4e0bac9 (demo) is waiting for a task question answer"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsAllow.test.ts:67:42)
+(fail) acting on the review model's allow decision (FR243 (4)) > (5) keep on tsconfig.json: the next attempt's tsconfig.json edit is still refused [150142.38ms]
+
+ 1 pass
+ 2 filtered out
+ 2 fail
+ 5 expect() calls
+Ran 3 tests across 1 file. [154.84s]
+=== GREEN group 2 ===
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 329 expect() calls
+Ran 39 tests across 5 files. [217.21s]

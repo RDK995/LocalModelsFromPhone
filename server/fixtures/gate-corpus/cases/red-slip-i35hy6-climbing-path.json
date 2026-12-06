@@ -1,0 +1,67 @@
+{
+  "id": "red-slip-i35hy6-climbing-path",
+  "gate": "red",
+  "kind": "acceptance",
+  "run_id": "2026-11-10T02-21-40-896Z-i35hy6",
+  "job_id": "16812996-bcf3-4a0f-b250-8ed64cc9c6ea",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "verdict": "accepted",
+    "reason": null
+  },
+  "replay": "content",
+  "slip": "out-of-project path (import.meta.dir, '..')",
+  "input": {
+    "fixture": {
+      "id": "2026-11-10T02-21-40-896Z-i35hy6__16812996__t0-a1",
+      "run_id": "2026-11-10T02-21-40-896Z-i35hy6",
+      "job_id": "16812996-bcf3-4a0f-b250-8ed64cc9c6ea",
+      "task": 0,
+      "attempt": 1,
+      "at": "2026-11-10T02:35:14.674Z",
+      "verdict": "accepted",
+      "reason": null,
+      "test_file": "vite.config.test.ts",
+      "text": "import { describe, it, expect } from 'bun:test';\nimport { readFileSync, existsSync } from 'fs';\nimport { resolve } from 'path';\n\ndescribe('Vite Configuration', () => {\n  const configPath = resolve(import.meta.dir, '..', 'vite.config.ts');\n  const indexPath = resolve(import.meta.dir, '..', 'index.html');\n\n  it('should have vite.config.ts file', () => {\n    expect(existsSync(configPath)).toBe(true);\n  });\n\n  it('should export a valid Vite config object with React plugin', () => {\n    const content = readFileSync(configPath, 'utf-8');\n    expect(content).toContain('react');\n    // Check for React plugin usage (simplified check)\n    expect(content).toContain(\"plugin\");\n    expect(content).toContain(\"defineConfig\");\n  });\n\n  it('should have index.html file', () => {\n    expect(existsSync(indexPath)).toBe(true);\n  });\n});\n",
+      "task_files": [
+        "vite.config.ts",
+        "index.html"
+      ],
+      "task_rule": "red_green",
+      "language": "typescript",
+      "runner": "bun test",
+      "file_owners": {
+        "src/main.tsx": 2,
+        "package.json": 2,
+        "tsconfig.json": 2
+      },
+      "files": [
+        ".gitignore",
+        "README.md",
+        "biome.json",
+        "bun.lock",
+        "cucumber.json",
+        "features/job-16812996-bcf3-4a0f-b250-8ed64cc9c6ea.feature",
+        "features/steps/.gitkeep",
+        "features/steps/ken-menu.steps.ts",
+        "kit-placeholder.test.ts",
+        "package.json",
+        "src/.gitkeep",
+        "tsconfig.json"
+      ],
+      "auto_label": "none",
+      "missing": []
+    }
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted after repair",
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/diagnosis.md",
+    "quote": "The red check accepted the test at 02:35:14 (\"vite.config.test.ts fails as expected\") and protected it. The test could never pass after that"
+  }
+}

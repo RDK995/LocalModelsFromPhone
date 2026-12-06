@@ -1,0 +1,45 @@
+=== verifier run 2026-10-13T09:05:57Z ===
+commit: bd0ecee182546b237073bbaab7c303fc3cf0fc1a
+--- A: BEFORE (HEAD copy, run from scratchpad fakeroot whose .git links to repo) ---
++ bash /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/ceedfd68-fee7-4d98-8177-e5e9bd23d7e3/scratchpad/fakeroot/server/scripts/old.sh > /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/ceedfd68-fee7-4d98-8177-e5e9bd23d7e3/scratchpad/before.txt; echo $?
+exit=1
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a descends from 5f73b8d
+FAIL started-after-head: process start 1791868734 not after HEAD commit time 1791882308
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+--- B: AFTER (working tree script, unset M51_JOB_MODEL) ---
++ bash server/scripts/m51-readiness.sh | diff /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/ceedfd68-fee7-4d98-8177-e5e9bd23d7e3/scratchpad/before.txt -; echo $?
+script exit=1
+diff exit=0
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a descends from 5f73b8d
+FAIL started-after-head: process start 1791868734 not after HEAD commit time 1791882308
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+--- C: M51_JOB_MODEL=some-other-model ---
++ M51_JOB_MODEL=some-other-model bash server/scripts/m51-readiness.sh | grep job-model-config
+script exit=1
+FAIL job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768 (want some-other-model / 32768)
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a descends from 5f73b8d
+FAIL started-after-head: process start 1791868734 not after HEAD commit time 1791882308
+OK server-reply: GET /v1/state -> 200
+FAIL job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768 (want some-other-model / 32768)
+OK ollama-version: 0.32.14
+FAIL model-installed: some-other-model not in /api/tags
+failures: 3
+--- D: packet Tests line 1 analogue, worker log ---
+git status --porcelain:
+ M server/scripts/m51-readiness.sh
+?? .harness/evidence/M51i-T1-verifier.log
+?? .harness/evidence/M51i-T1-worker.log

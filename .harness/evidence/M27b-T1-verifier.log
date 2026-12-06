@@ -1,0 +1,167 @@
+=== M27b-T1 Verification ===
+Date: 2026-10-05
+Commit: aefd59c (starting point)
+
+Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/appMode.test.ts && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+ 11 pass
+ 0 fail
+ 22 expect() calls
+Ran 11 tests across 1 file. [19.00ms]
+
+bun test v1.4.0 (1381054db)
+ 575 pass
+ 0 fail
+ 12462 expect() calls
+Ran 575 tests across 45 files. [278.00ms]
+
+$ tsc --noEmit
+(no output - typecheck clean)
+
+=== Files Changed ===
+mobile/src/ui/appMode.ts (allowed)
+mobile/src/ui/appMode.test.ts (allowed)
+mobile/src/ui/useAppMode.tsx (allowed)
+
+=== Test Analysis ===
+Existing tests in appMode.test.ts:
+- flipMode: unchanged
+- AppModeController: unchanged (4 tests)
+- No tests were deleted or weakened
+
+New tests in appMode.test.ts:
+- createAppModeBinding: 6 new tests added
+
+=== Acceptance Criteria Coverage ===
+
+AC1: Test reproducing M28 - flip to coding, new mount shows "coding" both immediately and after settling
+- Verified: Lines 130-134 in appMode.test.ts
+  it("a screen mounted after a flip to coding shows coding, immediately and after settling", async () => {
+    const r = await reproduce(createAppModeBinding);
+    expect(r.immediate).toBe("coding");
+    expect(r.last).toBe("coding");
+  });
+
+AC2: Flip back to chat, mount afterwards shows "chat"
+- Verified: Lines 136-144 in appMode.test.ts
+  it("a screen mounted after flipping back shows chat", async () => {
+    const r = await reproduce(createAppModeBinding);
+    await r.controller.flip();
+    const seen: string[] = [];
+    r.binding.mount((m) => seen.push(m));
+    expect(r.binding.current()).toBe("chat");
+    await settle();
+    expect(seen[seen.length - 1] ?? "chat").toBe("chat");
+  });
+
+AC3: Mount before init resolves with stored coding from previous session
+- Verified: Lines 146-160 in appMode.test.ts
+  it("mount before init resolves restores the stored coding mode", async () => {
+    const storage = createMemoryStorage();
+    const prev = createAppModeController(createAppModeStore(storage));
+    await prev.init();
+    await prev.flip();
+    const binding = createAppModeBinding(...);
+    const seen: string[] = [];
+    binding.mount((m) => seen.push(m));
+    await settle();
+    expect(seen[seen.length - 1]).toBe("coding");
+    expect(binding.current()).toBe("coding");
+  });
+
+AC4: Mounting never changes controller's mode and never writes store
+- Verified: Lines 162-175 in appMode.test.ts
+  it("mounting, re-mounting and unmounting never change mode or write the store", async () => {
+    const { storage, counts } = countingStorage();
+    const controller = createAppModeController(createAppModeStore(storage));
+    const binding = createAppModeBinding(controller);
+    const off1 = binding.mount(() => {});
+    await settle();
+    const off2 = binding.mount(() => {});
+    off1();
+    off2();
+    binding.mount(() => {})();
+    await settle();
+    expect(controller.getMode()).toBe("chat");
+    expect(counts.sets).toBe(0);
+  });
+
+AC5: Unmounted listener receives no further updates
+- Verified: Lines 177-190 in appMode.test.ts
+  it("an unmounted listener receives no further updates", async () => {
+    const controller = createAppModeController(...);
+    const binding = createAppModeBinding(controller);
+    const seen: string[] = [];
+    const off = binding.mount((m) => seen.push(m));
+    off();
+    await settle();
+    const before = seen.length;
+    await controller.flip();
+    await settle();
+    expect(seen.length).toBe(before);
+  });
+
+AC6: Without fix, reproduction test fails; with fix, it passes
+- Verified: Lines 125-128 and 130-134 in appMode.test.ts
+  Guard test (old logic fails):
+  it("the old logic reproduces the M28 defect (guard)", async () => {
+    const r = await reproduce(legacyBinding);
+    expect(r.last).toBe("chat"); // stale start-up mode
+  });
+
+  Fix test (new logic passes):
+  it("a screen mounted after a flip to coding shows coding, immediately and after settling", async () => {
+    const r = await reproduce(createAppModeBinding);
+    expect(r.immediate).toBe("coding");
+    expect(r.last).toBe("coding");
+  });
+
+=== Implementation Verification ===
+
+createAppModeBinding implementation (appMode.ts):
+- Returns AppModeBinding interface with current() and mount(setMode) ✓
+- current() calls controller.getMode() ✓
+- mount() subscribes with controller.subscribe(setMode) ✓
+- mount() lazily initializes with controller.init() once per binding ✓
+- mount() calls setMode(controller.getMode()) after init resolves (not stale init result) ✓
+- mount() respects mounted flag and unsubscribes ✓
+- Unsubscribe function marks as unmounted and calls subscription off() ✓
+
+useAppMode hook changes (useAppMode.tsx):
+- Removed module-level initPromise variable ✓
+- Created module-level appModeBinding = createAppModeBinding(appModeController) ✓
+- useState seeded from appModeBinding.current() ✓
+- useEffect calls appModeBinding.mount(setMode) ✓
+- Still uses exported module-level appModeController ✓
+
+ModeSwitch component:
+- Completely unchanged - only import/binding setup modified ✓
+
+=== Additional Requested Checks ===
+
+(a) M28 reproduction test fails against old logic:
+- VERIFIED: legacyBinding function (lines 94-105) reproduces old initPromise.then(setMode) logic
+- Guard test (lines 125-128) confirms old logic produces "chat" instead of "coding"
+- New fix test (lines 130-134) confirms new logic produces "coding"
+
+(b) ModeSwitch body unchanged in diff:
+- VERIFIED: ModeSwitch component (lines 63-135) is completely unchanged
+
+(c) Hook still uses exported module-level appModeController:
+- VERIFIED: Line 26-28 exports appModeController
+- Line 53 creates appModeBinding = createAppModeBinding(appModeController)
+- Hook uses appModeBinding which wraps the module-level appModeController
+
+=== Summary ===
+All validation checks PASSED
+- Command exit status: 0
+- Tests: 11 pass in appMode.test.ts, 575 pass full suite, 0 fail
+- Typecheck: clean
+- All changed files allowed
+- No tests weakened
+- All acceptance criteria exercised

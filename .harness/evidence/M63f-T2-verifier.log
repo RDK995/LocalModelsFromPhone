@@ -1,0 +1,24 @@
+COMMIT: b06891a714eb939365f8ca981bd66699cefbb2db
+DATE: Wed 28 Oct 2026 08:34:53 GMT
+COMMAND: cd mobile && bun test src/ui/jobsOneProject.test.ts src/app-routing/jobsOneProject.structure.test.ts src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsTabs.test.ts src/ui/headerMenu.test.ts && bunx tsc --noEmit -p .
+----- BEGIN OUTPUT -----
+bun test v1.4.0 (1381054db)
+
+ 134 pass
+ 0 fail
+ 958 expect() calls
+Ran 134 tests across 17 files. [25.00ms]
+BUN_TEST_EXIT=0
+TSC_EXIT=0
+CHAIN_EXIT=0
+
+--- VERIFIER NOTES (appended after the run above) ---
+Changed (outside .harness/, excluding pre-existing owner reports/ and research_notes/):
+  M mobile/src/app/jobs.tsx, M mobile/src/ui/projectJobsRoute.ts,
+  M mobile/src/app-routing/{jobsNewJobFilter,jobsProjectFilter,jobsTabBar,jobsTabs,projectToJobs}.structure.test.ts,
+  ?? mobile/src/ui/jobsOneProject.test.ts, ?? mobile/src/app-routing/jobsOneProject.structure.test.ts
+All allowed by the packet. Not changed: _layout.tsx, projects.tsx, headerMenu.ts, jobsScreens.structure.test.ts, projectJobsRoute.test.ts.
+Hooks in jobs.tsx: last hook call at line 206 (handleDeleteDead useCallback); Redirect at line 216; no hook after it.
+Header: numberOfLines={1} ellipsizeMode="tail" at line 240; no headerLeft/headerBackTitle/headerBackVisible/gestureEnabled in jobs.tsx or the jobs entry of _layout.tsx.
+Gone from jobs.tsx: projectFilterChoices, filterRow, setFilter, styles.choice, ALL_PROJECTS, choice.testID.
+Tab bar (testID jobs-tab-bar) is the first child of ListHeaderComponent.

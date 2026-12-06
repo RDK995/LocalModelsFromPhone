@@ -1,0 +1,13 @@
+commit: c2bd9309acd1740655a68a0ea38fa4f251aed049 (branch m63zi-test-server)
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/test-server-live-check.test.ts && bun run typecheck && bun scripts/test-server-live-check.ts
+started: 2026-11-06T09:53:06Z
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 18 expect() calls
+Ran 9 tests across 1 file. [16.00ms]
+$ tsc --noEmit
+PASS
+exit status: 0
+finished: 2026-11-06T09:53:10Z

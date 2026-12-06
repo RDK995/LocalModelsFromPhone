@@ -1,0 +1,202 @@
+VERIFIER LOG M63zzzzv-T1
+commit: d4ca7289638124acf377267a212cbbfee93df6fe
+branch: m63zzzzv-bun-test-import-split-scenarios
+date: 2026-11-12T17:29:50Z
+
+=== CMD 1: cd server && bun test src/jobs/redCrashNoImport.test.ts src/jobs/redCrash.test.ts src/jobs/redEditCheck.test.ts src/jobs/redContent.test.ts src/jobs/redTestShape.test.ts
+bun test v1.4.0 (1381054db)
+
+ 170 pass
+ 0 fail
+ 270 expect() calls
+Ran 170 tests across 5 files. [793.00ms]
+EXIT_STATUS=0
+
+=== CMD 2: cd server && bun test src/http/jobsRedEditCheck.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedTestShape.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 48 expect() calls
+Ran 11 tests across 3 files. [41.75s]
+EXIT_STATUS=0
+
+=== CMD 3: cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 175, 130 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 36 of 40, fake turned down 5 of 5, unlabelled accepted 44 of 71, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 20 pass
+ 0 fail
+ 58 expect() calls
+Ran 20 tests across 3 files. [284.00ms]
+EXIT_STATUS=0
+
+=== CMD 4: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT_STATUS=0
+
+=== CHECK 5: git diff HEAD -- three existing test files (verifier read-only)
+diff --git a/server/src/http/jobsRedEditCheck.test.ts b/server/src/http/jobsRedEditCheck.test.ts
+index 81154637..6a1a0fc3 100644
+--- a/server/src/http/jobsRedEditCheck.test.ts
++++ b/server/src/http/jobsRedEditCheck.test.ts
+@@ -163,18 +163,18 @@ describe("red-stage per-edit check handles what the red check handles (FR213)",
+     writeFileSync(configFile, JSON.stringify(cfg));
+   }, 240000);
+ 
+-  it("AC4: the attempt-2 draft's edit turn has no 'fix it', has the handled line, and red is accepted with no imports event", async () => {
++  it("AC4: the attempt-2 draft's edit turn has no 'fix it', has the handled line, and red is accepted with the bun:test import added", async () => {
+     const id = await approved([planOf(indexTask), edit(IDX_TEST, "", REAL_DRAFT), finish, edit("src/index.ts", "", COUNT_SRC), finish]);
+     const job = await waitUntil(id, (j) => j.events.some((e: any) => e.kind === "red_passed") || ["stuck", "ready_for_sign_off"].includes(j.state), "red_passed");
+     const feedback = lastUser(workerRequests()[1]);
+     expect(feedback).toContain("Edit applied to src/index.test.ts");
+     expect(feedback).not.toContain("fix it");
+     expect(feedback).not.toMatch(/check of .* (failed \(|did not finish)/);
+-    expect(feedback).toContain("bun test supplies describe, it, expect when it runs the test");
++    expect(feedback).toContain("the server adds describe, it, expect to the bun:test import");
+     expect(feedback).toContain('"./index" is src/index.ts, the code the green stage writes');
+     expect(kinds(job)).toContain("red_passed");
+-    expect(kinds(job)).not.toContain("red_test_imports_added");
+-    expect(worktreeFile(job, IDX_TEST)).toBe(REAL_DRAFT);
++    expect(kinds(job)).toContain("red_test_imports_added");
++    expect(worktreeFile(job, IDX_TEST)).toBe(`import { describe, it, expect } from "bun:test";\n${REAL_DRAFT}`);
+     // let the job finish its green stage so it does not take the next test's scripted replies
+     await waitUntil(id, (j) => !["queued", "running"].includes(j.state), "the job to stop running");
+   }, 240000);
+diff --git a/server/src/jobs/redCrash.test.ts b/server/src/jobs/redCrash.test.ts
+index 4a954d1e..93587aa1 100644
+--- a/server/src/jobs/redCrash.test.ts
++++ b/server/src/jobs/redCrash.test.ts
+@@ -218,10 +218,10 @@ describe('x', () => { test('y', () => { expect(1).toBe(1); }); });
+     expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
+   });
+ 
+-  it("returns the identical source when there is no named bun:test import", () => {
++  it("adds the import line when there is no bun:test import, and leaves a star import alone", () => {
+     const noImport = `describe("x", () => {});\n`;
+     const starImport = `import * as b from "bun:test";\ndescribe("x", () => {});\n`;
+-    expect(addMissingBunTestImports("a.test.ts", noImport)).toEqual({ source: noImport, added: [] });
++    expect(addMissingBunTestImports("a.test.ts", noImport)).toEqual({ source: `import { describe } from "bun:test";\n${noImport}`, added: ["describe"] });
+     expect(addMissingBunTestImports("a.test.ts", starImport)).toEqual({ source: starImport, added: [] });
+   });
+ 
+@@ -385,14 +385,14 @@ describe('x', () => { it('y', () => { vi.fn(); }); });
+     const source = `import expect from 'expect';
+ describe("x", () => { expect(1).toBe(1); });
+ `;
+-    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
++    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source: `import { describe } from "bun:test";\n${source}`, added: ["describe"] });
+   });
+ 
+   it("leaves a namespace import from 'vitest' unchanged", () => {
+     const source = `import * as e from 'vitest';
+ describe("x", () => { e.expect(1).toBe(1); });
+ `;
+-    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source, added: [] });
++    expect(addMissingBunTestImports("a.test.ts", source)).toEqual({ source: `import { describe } from "bun:test";\n${source}`, added: ["describe"] });
+   });
+ 
+   it("leaves a .py file unchanged even when it has a vitest-style import", () => {
+diff --git a/server/src/jobs/redEditCheck.test.ts b/server/src/jobs/redEditCheck.test.ts
+index c402437d..5df280b0 100644
+--- a/server/src/jobs/redEditCheck.test.ts
++++ b/server/src/jobs/redEditCheck.test.ts
+@@ -147,20 +147,20 @@ describe("Option A: bun:test globals supplied by bun test (FR213, owner 2026-11-
+   mkdirSync(join(dir, "src"), { recursive: true });
+   writeFileSync(join(dir, TEST), realDraft);
+   const red = redEditRepairs(realInput);
+-  it("names no bun:test name to add and no rewrite for the real draft, and writes nothing", () => {
+-    expect(red.namesAdded).toEqual([]);
++  it("names the called bun:test names to add, supplies no globals and no rewrite for the real draft, and writes nothing", () => {
++    expect(red.namesAdded).toEqual(["describe", "it", "expect"]);
+     expect(red.rewrites).toEqual([]);
+-    expect(red.globalsSupplied).toContain("describe");
++    expect(red.globalsSupplied).toEqual([]);
+     expect(readFileSync(join(dir, TEST), "utf8")).toBe(realDraft);
+   });
+   it("supplies no globals when the draft imports from bun:test", () => {
+     expect(redEditRepairs(input(draft("./index"))).globalsSupplied).toEqual([]);
+   });
+-  it("handles the describe/it/expect lines and says bun test supplies them", () => {
++  it("handles the describe/it/expect lines and says the server adds them to the bun:test import", () => {
+     const r = filterRedTypecheck(REAL_TSC.join("\n"), red);
+     expect(r.remaining).toEqual([]);
+     expect(r.handledLine).toBe(
+-      'The typecheck check of src/index.test.ts found only what the red check handles: bun test supplies describe, it, expect when it runs the test; "./index" is src/index.ts, the code the green stage writes, so keep the import.',
++      'The typecheck check of src/index.test.ts found only what the red check handles: the server adds describe, it, expect to the bun:test import; "./index" is src/index.ts, the code the green stage writes, so keep the import.',
+     );
+   });
+   it("does not fail the edit in runFileChecks", async () => {
+@@ -170,7 +170,7 @@ describe("Option A: bun:test globals supplied by bun test (FR213, owner 2026-11-
+     const out = await runFileChecks(wt, { lint_file: lint, typecheck_file: script("tc-real.sh", REAL_TSC, 2) }, TEST, 10_000, red);
+     expect(out).not.toContain("fix it");
+     expect(out).not.toMatch(/check of .* (failed \(|did not finish)/);
+-    expect(out).toContain("bun test supplies describe, it, expect");
++    expect(out).toContain("the server adds describe, it, expect to the bun:test import");
+     expect(out).toContain('"./index" is src/index.ts');
+   });
+   it("still fails when a line is not a bun:test global (Deno)", async () => {
+EXIT_STATUS=0
+=== CHECK 6: git status --porcelain excluding .harness/ (server/src and reports only shown)
+ M server/src/http/jobsRedEditCheck.test.ts
+ M server/src/jobs/planAccept.ts
+ M server/src/jobs/redCrash.test.ts
+ M server/src/jobs/redCrash.ts
+ M server/src/jobs/redEditCheck.test.ts
+ M server/src/jobs/redEditCheck.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? reports/linkedin-graphic-src/
+?? reports/linkedin-self-fixing-loop.gif
+?? reports/linkedin-self-fixing-loop.mp4
+?? reports/linkedin-self-fixing-loop.png
+?? "research_notes/Model roles and upgrade options/"
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__eda4c99f__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__t0-a1.json
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsSplitNoScenarios.test.ts
+?? server/src/jobs/orkerTurn.ts
+?? server/src/jobs/planAcceptSplitScenarios.test.ts
+?? server/src/jobs/redCrashNoImport.test.ts
+?? server/src/jobs/splitScenarioPlace.ts
+EXIT_STATUS=0

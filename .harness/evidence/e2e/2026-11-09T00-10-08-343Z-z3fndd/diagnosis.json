@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "why_not_code": "",
+  "phone_update": "The third job, which adds the code that reacts when the form is submitted, got stuck while writing its checks, so the feature paused. The app has no check that can open a plain web page and type and click in it; that only works for one kind of screen library, so the checks could only look for words in the code, and the reviewer rightly turned those down. Small gaps also wasted tries: a check for an empty box is refused, a pointer to the result paragraph by its name is refused, and steps under the wrong heading are rejected instead of being moved. The proposed fix is code only: add a plain-page check, allow empty values and named pointers, and move misplaced steps automatically."
+}

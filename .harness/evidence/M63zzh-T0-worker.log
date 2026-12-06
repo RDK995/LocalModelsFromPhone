@@ -1,0 +1,62 @@
++ git show HEAD:.harness/milestones.md | sed -n '2880,2936p' | cmp - .harness/archive/M63zzf.md && git diff --stat -- .harness/milestones.md
+cmp exit 0
+ .harness/milestones.md | 51 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 47 deletions(-)
+--- diff (M63zzf area only):
+-### Architecture
+-
+-C16
+-
+-### As-Built
+-
+-.harness/as-built/M63zzf.md — RECORDED; 1 claim mismatch: C9 file server/scri
+-
+-### Acceptance Criteria
+-
+-- [x] **M63zzf-AC1**: A test shows a written And( or But( call is rewritten to 
+-- [x] **M63zzf-AC2**: (Only if the owner allows FR152 (2) and its named test ch
+-- [x] **M63zzf-AC3**: A test through the job API with a scripted model shows a 
+-- [x] **M63zzf-AC4**: git diff of existing test files from Baseline shows no ch
+-
+-### Baseline
+-
+-90d74eb2bc8a6d0b487ff30555b9731343d5af4e on m63zzf-skeleton-repairs
+-
+-### Evidence
+-
+-- T0 — archive M63zza detail        Cheap, attempt 1, PASS (c3be5cbb; cmp exi
+-- T1 — pure TS skeleton corrector (server/src/jobs/outlineRepairs.ts)   Mid (
+-- T2 — wiring into jobs.ts step-definitions stage, step_definitions_outline_r
+-- M63zzf-AC1: stepDefinitions.test.ts, 4 tests named M63zzf-AC1 (T1 40ecd247).
+-- M63zzf-AC2: stepDefinitions.test.ts, 7 tests named M63zzf-AC2 (T1 40ecd247); 
+-- M63zzf-AC3: jobsRedGate.test.ts test "M63zzf-AC3" (~line 600): one step_defin
+-- M63zzf-AC4: removed/changed existing expect lines since Baseline are only ins
+-
+-### Validation
+-
+-- `cd server && bun test src/jobs/stepDefinitions.test.ts && bun test src/http/
+-
+-### Review
+-
+-- Cycle 1 (2026-11-07): PASS — tier Mid, reviewer sonnet (reason ORDINARY_IMP
+-
+-### Review Cycles
+-
+-0
+-
+-### Follow-ups
+-
+-- Planned 2026-11-07 from owner direction in chat. 4 criteria; shape OK (job AP
+-- Owner stop named in the Outcome: part 2 (quote/slash corrections) changes wha
+-- Next after DONE: the fix-loop driver is restarted with --round 3 --feature e2
++Detail: `.harness/archive/M63zzf.md`
+-Status: TODO
++Status: IN_PROGRESS
++988d24329fc50f0aaf00dddb9b9e7f1780c8e7ca on m63zzh-step-file-import-fixes
++
+--- head of archive:
+## M63zzf — The server corrects the step-definition skeleton against the outli
+
+Status: DONE
+      57 .harness/archive/M63zzf.md
+--- HEAD sha: 988d24329fc50f0aaf00dddb9b9e7f1780c8e7ca

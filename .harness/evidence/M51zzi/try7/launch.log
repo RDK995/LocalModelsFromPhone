@@ -1,0 +1,5 @@
+launch time (UTC) 2026-10-23T05:30:02Z
+46506 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try7 > ../.harness/evidence/M51zzi/try7/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzi/try7/live-run.exit
+46509 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try7
+driver pids: 46506 (bash wrapper), 46509 (bun)
+GET first job: state clarifying waiting_for None events 3 last proposal_rejected 2026-10-23T05:30:10.868Z

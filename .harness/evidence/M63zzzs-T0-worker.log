@@ -1,0 +1,33 @@
+M63zzzs-T0 worker log: archive M63zzzq detail
+commit: 98c058daba49b0dc566175ae25d1bec7fb0a7daf
+--- cmp archive vs extracted pre-edit section
+cmp exit 0 (IDENTICAL)
+--- wc -l before/after/archive
+    3925 /tmp/M63zzzq-T0/milestones.before.md
+    3876 .harness/milestones.md
+      61 .harness/archive/M63zzzq.md
+    7862 total
+--- diff pre-edit copy vs milestones.md (summary)
+50
+1
+--- diff hunks
+3354,3361d3353
+3363,3399c3355
+3401,3405d3356
+--- retained M63zzzq section
+## M63zzzq — A check that a yes-or-no page setting such as a greyed-out button is on or off means what it says, so a frozen check can pass when the page is right
+
+Status: DONE
+
+### Outcome
+
+FR187 (AC186). Fix loop round 2's fix (FR137 steps 3 and 4), during the job-model trial. Run 2026-11-10T00-35-31-021Z-82swzo, diagnosis `.harness/evidence/e2e/2026-11-10T00-35-31-021Z-82swzo/diagnosis.md`, its proposed fix (fix_kind "code"; no prompt change). Agreement: FR137 standing OK (owner, 2026-11-06: "Fully on its own (Recommended)"). FR150's standing rule applies. What failed: job b554f8ee (create src/App.tsx and src/main.tsx) had a correct app (button disabled), but its frozen scenario "Submit button is disabled while input is empty" held `the page has an element "button" with the attribute "disabled" set to "true"`; the step in server/check-menu/typescript/ken-menu.steps.ts (~line 294-301) compares exactly, React renders disabled={true} as disabled="", so it found [""] every time; the worker cannot write disabled="true" under the strict typecheck; checkMenu.ts's "text" blank only checks one non-empty line, so nothing caught it; the loop guard fired after three identical failures, the split was unusable and the job asked a task_question the unattended runner does not answer. Fix (FR187 (1)-(4)): (1) in ken-menu.steps.ts, for a fixed list of HTML boolean attributes (FR187 (1); case-insensitive), "true", "" or the attribute's own name passes when some element with the tag has the attribute (any value), "false" passes when no element with the tag has it, failure messages keep today's form; other attributes keep the exact match; (2) in checkMenu.ts checkMenuProposal, for that step, a boolean attribute's "true"/""/own-name value is rewritten to "true" and "false" kept (case-insensitive) in the returned proposal; any other value is turned down naming the step and saying a yes-or-no attribute takes "true" or "false"; the entry's meaning text describes boolean attributes; phrase and blanks unchanged (menu append-only); one boolean list shared by (1) and (2), or two identical lists pinned equal by a test; (3) tests: through cucumber on the step file (as checkMenuPage.test.ts), <button disabled=""> passes "true", "disabled" and "" and fails "false", a button without it does the opposite, type set to "submit" still exact; checkMenuProposal on run 82swzo's step gives "true", rewrites "disabled" and "" to "true", keeps "false", turns down "yes"; (4) server/scripts/e2e-runner.ts (~line 428) logs q.text ?? q.question for a job question. Unchanged (FR187 (5)): prompts, other menu entries and phrases, the Python menu, the scenario review, red/green stages, loop guard; existing tests' assertions unchanged. Existing tests' assertions unchanged; made-up model answers may be edited with assertions unchanged (owner's standing class-level OK), each edit listed in Evidence. Any other existing expect line changing is a stop for the owner. Planned tasks: T0 archive M63zzzo detail to .harness/archive/ (Cheap); T1 boolean attribute rule in ken-menu.steps.ts with cucumber tests (e.g. appended to src/jobs/checkMenuPage.test.ts or a new src/jobs/checkMenuBooleanAttr.test.ts) (Cheap); T2 checkMenuProposal rewrite and refusal, meaning text, shared list, tests (e.g. new src/jobs/checkMenuBooleanAttrProposal.test.ts) (Cheap); T3 e2e-runner.ts question wording with a test in scripts/e2e-runner-job-questions.test.ts (Cheap). Signals: none (production files server/check-menu/typescript/ken-menu.steps.ts, server/src/jobs/checkMenu.ts, server/scripts/e2e-runner.ts; one outcome: a frozen yes-or-no attribute check passes exactly when the page has the setting). Built red, green, refactor. Focused tests only (owner 2026-10-18), from server/, each group run in the foreground, never backgrounded: group 1 `bun test src/jobs/checkMenu.test.ts src/jobs/checkMenuBlanks.test.ts src/jobs/checkMenuProposal.test.ts src/jobs/checkMenuPage.test.ts`; group 2 `bun test src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuSelectorBlank.test.ts` plus the new test files; group 3 `bun test scripts/e2e-runner-job-questions.test.ts scripts/e2e-runner.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts`; then `bun run typecheck`; no full suite. The owner's real server (127.0.0.1:7789) is not touched, and the fix-loop driver is not started. No live run in this milestone; once DONE the same test feature runs again (fix loop).
+
+Owns: FR187. Traces to: FR187, AC186, FR163, FR172, FR137, FR150, FR70. Depends on: M63zzzp.
+
+Detail: `.harness/archive/M63zzzq.md`
+
+## M63zzzr — A TypeScript job whose unit test uses Testing Library's jest-dom checks passes the typecheck, because the server adds the missing type info for bun:test
+--- git diff --stat (includes orchestrator's pre-existing uncommitted edits)
+ .harness/milestones.md | 55 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 51 deletions(-)

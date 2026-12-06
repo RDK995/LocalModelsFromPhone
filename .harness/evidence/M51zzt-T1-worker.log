@@ -1,0 +1,37 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsStepParameterReplay01.test.ts:
+
+src/http/jobsStepTraps.test.ts:
+
+ 29 pass
+ 0 fail
+ 144 expect() calls
+Ran 29 tests across 4 files. [35.47s]
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGate.test.ts:
+
+src/http/jobsStepGuidance.test.ts:
+
+src/http/jobsRedGateLabels.test.ts:
+
+src/http/jobsStepFileChecks.test.ts:
+
+ 31 pass
+ 0 fail
+ 274 expect() calls
+Ran 31 tests across 4 files. [109.36s]
+bun test v1.4.0 (1381054db)
+
+src/http/jobsStepDefinitionReview.test.ts:
+
+src/http/jobsRedGatePython.test.ts:
+
+src/http/jobsStepDefinitionReviewPython.test.ts:
+
+ 37 pass
+ 0 fail
+ 377 expect() calls
+Ran 37 tests across 3 files. [128.60s]

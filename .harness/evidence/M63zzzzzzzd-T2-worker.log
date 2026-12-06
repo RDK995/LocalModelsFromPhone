@@ -1,0 +1,11 @@
+bun test v1.4.0 (1381054db)
+
+src/generations/research.test.ts:
+
+src/generations/researchFootnoteCite.test.ts:
+
+ 56 pass
+ 0 fail
+ 486 expect() calls
+Ran 56 tests across 2 files. [4.20s]
+$ tsc --noEmit

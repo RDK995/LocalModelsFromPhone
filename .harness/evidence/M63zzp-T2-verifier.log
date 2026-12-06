@@ -1,0 +1,23 @@
+commit: dea1c98e26dc2ed6711de2623fa622ce69c61cc3
+branch: m63zzp-split-reset-react-tsconfig
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/reactTsconfig.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsPackages.test.ts src/jobs/packageInstall.test.ts && bun run typecheck
+date: 2026-11-08T08:56:55Z
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 184 expect() calls
+Ran 35 tests across 4 files. [46.75s]
+$ tsc --noEmit
+EXIT=0
+
+--- red check (step 3), run after the command above ---
+temp copy outside repo; server/src/jobs/jobs.ts replaced by: git show HEAD:server/src/jobs/jobs.ts (dea1c98e)
+command: bun test src/http/jobsReactTsconfig.test.ts   (in the temp copy's server dir)
+(fail) react-dom sets up tsconfig.json ... > an allowed react-dom install sets jsx and DOM, the task commits tsconfig.json, and an event is recorded
+  error: expect(received).toContain(expected)  Expected to contain: "tsconfig_set_for_react"
+(fail) ... > a tsconfig.json that does not parse is left as it was and a tsconfig_not_set event is recorded
+  error: expect(received).toContain(expected)  Expected to contain: "tsconfig_not_set"
+ 2 pass
+ 2 fail
+EXIT=1

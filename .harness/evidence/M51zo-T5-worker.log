@@ -1,0 +1,211 @@
+=== M51zo T5 worker log; commit 5b83764b49642d3a747503f9efa966a0387c80b8 ===
+=== BEFORE: file alone --rerun-each 20 (x3) ===
+ 120 pass
+ 0 fail
+Ran 120 tests across 1 file. [25.89s]
+ 120 pass
+ 0 fail
+Ran 120 tests across 1 file. [25.88s]
+ 120 pass
+ 0 fail
+Ran 120 tests across 1 file. [25.89s]
+=== BEFORE: group 3 (10 files) x5 ===
+-- run 1
+-- run 2
+-- run 3
+-- run 4
+-- run 5
+(the previous 'group 3 x5' block printed nothing: zsh did not word-split the file list, so no tests ran; redone below with bash)
+=== BEFORE: group 3 (10 files) x40, bash ===
+run 1 exit 0  0 fail
+run 2 exit 0  0 fail
+run 3 exit 0  0 fail
+run 4 exit 0  0 fail
+run 5 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [84.14ms]
+run 6 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [84.63ms]
+run 7 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [83.95ms]
+run 8 exit 0  0 fail
+run 9 exit 0  0 fail
+run 10 exit 0  0 fail
+run 11 exit 0  0 fail
+run 12 exit 0  0 fail
+run 13 exit 0  0 fail
+run 14 exit 0  0 fail
+run 15 exit 0  0 fail
+run 16 exit 0  0 fail
+run 17 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [87.71ms]
+run 18 exit 1  1 fail
+-   "https://good.example/one",
++   "https://good.example/one",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [83.08ms]
+run 19 exit 0  0 fail
+run 20 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [84.38ms]
+run 21 exit 0  0 fail
+run 22 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [84.10ms]
+run 23 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [83.65ms]
+run 24 exit 0  0 fail
+run 25 exit 0  0 fail
+run 26 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [90.62ms]
+run 27 exit 1  1 fail
+-   "https://good.example/one",
++   "https://good.example/one",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [88.28ms]
+run 28 exit 0  0 fail
+run 29 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [84.03ms]
+run 30 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [85.87ms]
+run 31 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [85.94ms]
+run 32 exit 0  0 fail
+run 33 exit 0  0 fail
+run 34 exit 0  0 fail
+run 35 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [83.14ms]
+run 36 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [87.82ms]
+run 37 exit 0  0 fail
+run 38 exit 1  1 fail
+-   "https://thin.example/p",
++   "https://thin.example/p",
++ Received  + 1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [85.72ms]
+run 39 exit 0  0 fail
+run 40 exit 0  0 fail
+=== AFTER fix (fixture records reads at send time): group 3 (10 files) x40, bash ===
+run 1 exit 0  68 pass  0 fail 
+run 2 exit 0  68 pass  0 fail 
+run 3 exit 0  68 pass  0 fail 
+run 4 exit 0  68 pass  0 fail 
+run 5 exit 0  68 pass  0 fail 
+run 6 exit 0  68 pass  0 fail 
+run 7 exit 0  68 pass  0 fail 
+run 8 exit 0  68 pass  0 fail 
+run 9 exit 0  68 pass  0 fail 
+run 10 exit 0  68 pass  0 fail 
+run 11 exit 0  68 pass  0 fail 
+run 12 exit 0  68 pass  0 fail 
+run 13 exit 0  68 pass  0 fail 
+run 14 exit 0  68 pass  0 fail 
+run 15 exit 0  68 pass  0 fail 
+run 16 exit 0  68 pass  0 fail 
+run 17 exit 0  68 pass  0 fail 
+run 18 exit 0  68 pass  0 fail 
+run 19 exit 0  68 pass  0 fail 
+run 20 exit 0  68 pass  0 fail 
+run 21 exit 0  68 pass  0 fail 
+run 22 exit 0  68 pass  0 fail 
+run 23 exit 0  68 pass  0 fail 
+run 24 exit 0  68 pass  0 fail 
+run 25 exit 0  68 pass  0 fail 
+run 26 exit 0  68 pass  0 fail 
+run 27 exit 0  68 pass  0 fail 
+run 28 exit 0  68 pass  0 fail 
+run 29 exit 0  68 pass  0 fail 
+run 30 exit 0  68 pass  0 fail 
+run 31 exit 0  68 pass  0 fail 
+run 32 exit 0  68 pass  0 fail 
+run 33 exit 0  68 pass  0 fail 
+run 34 exit 0  68 pass  0 fail 
+run 35 exit 0  68 pass  0 fail 
+run 36 exit 0  68 pass  0 fail 
+run 37 exit 0  68 pass  0 fail 
+run 38 exit 0  68 pass  0 fail 
+run 39 exit 0  68 pass  0 fail 
+run 40 exit 0  68 pass  0 fail 
+=== AFTER: file alone --rerun-each 20 ===
+ 120 pass
+ 0 fail
+Ran 120 tests across 1 file. [25.88s]
+exit 0
+=== typecheck ===
+$ tsc --noEmit
+typecheck exit 0
+=== git diff ===
+diff --git a/server/src/http/deepResearchUnreadable.test.ts b/server/src/http/deepResearchUnreadable.test.ts
+index 2b75096..8f03f1b 100644
+--- a/server/src/http/deepResearchUnreadable.test.ts
++++ b/server/src/http/deepResearchUnreadable.test.ts
+@@ -115,7 +115,6 @@ function setup(opts: SetupOptions) {
+         return Response.json({ results: opts.results.map((r, i) => ({ title: `Result ${i + 1}`, url: r.url, snippet: "s" })) });
+       }
+       if (path === "/v1/read") {
+-        readCalls.push(body.url);
+         const page = pages.get(body.url);
+         if (!page) return new Response("nope", { status: 404 });
+         if (page.delayMs) await new Promise((r) => setTimeout(r, page.delayMs));
+@@ -124,7 +123,13 @@ function setup(opts: SetupOptions) {
+       return new Response("nope", { status: 404 });
+     },
+   });
+-  const web = createWebTools({ baseUrl: `http://127.0.0.1:${search.port}` });
++  // Reads run in parallel (FR44), so the order they reach the fake service is not their start order
++  // (separate connections, each body parsed after an await). Record each read when the server sends it.
++  const recordingFetch = ((input: string | URL | Request, init?: RequestInit) => {
++    if (String(input).endsWith("/v1/read")) readCalls.push(JSON.parse(String(init?.body)).url);
++    return fetch(input, init);
++  }) as typeof fetch;
++  const web = createWebTools({ baseUrl: `http://127.0.0.1:${search.port}`, fetch: recordingFetch });
+   setValidToken(TOKEN);
+   const research: Partial<ResearchSettings> = {
+     subQuestionCount: 1,
+=== ROOT CAUSE ===
+Test fixture, not source. research.ts starts reads in a fixed order: choosePages starts every chosen read at once (FR44),
+and noteNext handles prefetched reads first-in-first-out, so replaceUnreadable starts good/one (replacing scribd) before
+good/two (replacing thin) every time. The fixture recorded readCalls inside the fake search server's fetch handler, and
+only after `await req.json()`. With reads in flight together (separate connections), the order in which requests reach
+the handler and finish body parsing is not the start order. Under group 3 (10 files in one process) that swap happened
+in 16/40 runs (40%), both scribd<->thin and one<->two swaps; alone it was 0/60 (3x --rerun-each 20).
+FR47a (requirements AC/edge cases ~1291) promises "the next unread URL" replaces the page, i.e. a start order, which the
+source keeps. Fix: record each read in a fetch wrapper passed to createWebTools (its existing `fetch` option) at the
+moment the server sends it. Assertions unchanged; no skip/only/timeout change.
+AFTER: group 3 x40 -> 40/40 pass (0%); file alone --rerun-each 20 -> 120 pass 0 fail; typecheck exit 0.

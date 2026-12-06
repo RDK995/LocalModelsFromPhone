@@ -1,0 +1,33 @@
+COMMIT: e40f12855cb3476982797c6fc5f93966e1768038
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2 && grep -n -E 'stepKeywords\.ts|jobsScreen\.ts:236|Feature branch' .harness/evidence/M64/step-list-T19.md; sed -n 25,36p mobile/src/ui/stepKeywords.ts; sed -n 236p mobile/src/ui/jobsScreen.ts; sed -n 96p mobile/src/ui/featureFinish.ts
+----
+46:6. DONE: when the feature screen shows "Feature done", screenshot the job rows with their checks, the line "Feature branch: ken-code/feature-a32f6a77-652d-43e8-be72-eec27b24617f" (the branch recorded on the feature; the line reads "Feature branch: unknown" only if none is recorded) and "Nothing was merged or pushed." If no feature checks ran it reads "No feature checks were run".
+72:- Scenario proposal: now holds the job's approved checks labelled "new": "Scenario: <name> — new" (jobsScreen.ts:236). (Its old "  new" on each new step was replaced by a badge, see the T23 rows below.)
+77:- (T23, FR129) Step words Given/When/Then/And: coloured inline words -> each in its own fixed-width coloured left-hand column (CheckStepsText.tsx:19, 47-49, 141-143); And is a new purple of its own (stepKeywords.ts:33-34; look.ts:61, 110, 156).
+142:| "Feature branch: <branch>" / "Feature branch: ken-code/feature-<id>" | mobile/src/ui/featureFinish.ts:96 (text); branch name built server/src/jobs/worktree.ts:52; record field branch "ken-code/feature-a32f6a77-652d-43e8-be72-eec27b24617f" in .harness/evidence/M64/feature-a32f6a77-T20.json |
+151:| "Scenario: <name> — new" | mobile/src/ui/jobsScreen.ts:236 |
+154:| Given/When/Then/And colours | mobile/src/ui/stepKeywords.ts:25-36 (Given accent :27-28, When warningText :29-30, Then danger :31-32, And stepAnd :33-34); dark Ken Code look (codingLook mobile/src/ui/look.ts:114) values: Given "#5EEAD4" look.ts:133, When "#F5C26B" look.ts:149, Then "#FF8A80" look.ts:136 |
+155:| And purple (stepAnd) "#6D28D9" (light) / "#C4B5FD" (dark Ken Code look) | mobile/src/ui/look.ts:110 ("#6D28D9"), :156 ("#C4B5FD"); field :61; used mobile/src/ui/stepKeywords.ts:34 |
+156:| Step word in its own fixed-width coloured left-hand column, text beside it dimmer | mobile/src/ui/CheckStepsText.tsx:19 (width 52), :20 (text opacity 0.85), :47-50 (CheckText), :141-144 (StepRow); row split mobile/src/ui/stepKeywords.ts:45-49 |
+158:| "Scenario: <name> — new" bold heading inside the check's box; one box per scenario | mobile/src/ui/jobsScreen.ts:236 (text; "new" from scenarioLabelText :215-216); rendered mobile/src/app/job/[id].tsx:556-561 (bold :558); box boundaries mobile/src/ui/jobsScreen.ts:260-270 (proposalLineBoxes); box style job/[id].tsx:547-555 |
+200:| "Scenario: <check name> — new" | mobile/src/ui/jobsScreen.ts:236 ("new" from scenarioLabelText :215-216) |
+201:| Check names "Scaffolded project boots and renders a blank page", "Welcome form shows header, placeholder, and disabled submit", "Submit button enables after typing", "Message page displays header, submitted text, and Back button", "Submit navigates to message page and URL updates" | record plan.checks.scenarios[].name in .harness/evidence/M64/feature-a32f6a77-T20.json; shown in the heading at mobile/src/ui/jobsScreen.ts:236 |
+204:| "Feature branch: ken-code/feature-a32f6a77-652d-43e8-be72-eec27b24617f" / "Feature branch: unknown" | mobile/src/ui/featureFinish.ts:96 (text and "unknown" fallback); branch built server/src/jobs/worktree.ts:52; record field branch in .harness/evidence/M64/feature-a32f6a77-T20.json |
+[grep exit 0]
+export function stepKeywordColour(keyword: StepKeyword, look: Look): string {
+  switch (keyword) {
+    case "Given":
+      return look.accent;
+    case "When":
+      return look.warningText;
+    case "Then":
+      return look.danger;
+    case "And":
+      return look.stepAnd;
+  }
+}
+[sed1 exit 0]
+    text: `Scenario: ${sc.name} \u2014 ${scenarioLabelText(sc.label)}`,
+[sed2 exit 0]
+    branchText: `Feature branch: ${f.branch !== undefined && f.branch !== "" ? f.branch : "unknown"}`,
+[sed3 exit 0]

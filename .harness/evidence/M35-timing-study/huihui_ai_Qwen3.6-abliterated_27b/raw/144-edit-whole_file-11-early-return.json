@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-11-early-return",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Make `firstWord` return an empty string early when `text` is empty.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function firstWord(text: string): string {\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n\nexport function wordCount(text: string): number {\n  return text.trim() === \"\" ? 0 : text.trim().split(/\\s+/).length;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "created_at": "2026-10-08T09:47:02.664599Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function firstWord(text: string): string {\n  if (text === \"\") {\n    return \"\";\n  }\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n\nexport function wordCount(text: string): number {\n  return text.trim() === \"\" ? 0 : text.trim().split(/\\s+/).length;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 8028226750,
+    "load_duration": 217420542,
+    "prompt_eval_count": 122,
+    "prompt_eval_duration": 1133091000,
+    "eval_count": 85,
+    "eval_duration": 6624192000
+  },
+  "status": 200,
+  "wall_ms": 8029,
+  "started_at": "2026-10-08T09:46:54.635Z"
+}

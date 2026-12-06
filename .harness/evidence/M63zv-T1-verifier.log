@@ -1,0 +1,9 @@
+commit: 91dbb1593971def838e365d9c0b8d6b73502bd85
+command: cd server && bun test scripts/e2e-driver-core.test.ts scripts/e2e-round-log.test.ts && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-driver-core.ts scripts/e2e-driver-core.test.ts scripts/e2e-round-log.ts scripts/e2e-round-log.test.ts
+bun test v1.4.0 (1381054db)
+
+ 48 pass
+ 0 fail
+ 276 expect() calls
+Ran 48 tests across 2 files. [56.00ms]
+EXIT STATUS: 0

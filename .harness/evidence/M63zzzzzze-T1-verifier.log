@@ -1,0 +1,27 @@
+# M63zzzzzze-T1 verifier log
+HEAD (commit this task started from / current): d7dcd0687ad98ceb3b46775e375ed0d2dd51295c
+
+## 1. Packet Tests command 1
+commit: d7dcd0687ad98ceb3b46775e375ed0d2dd51295c
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 649 expect() calls
+Ran 8 tests across 2 files. [9.63s]
+exit status: 0
+
+## 2. Packet Tests command 2
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+## 3. Verbose run of new test file
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-scripted-model.test.ts --verbose
+exit status: 0
+5 pass / 0 fail / 32 expect() calls (test names: (a)(b), (c), (d), (e), (f))
+
+## 4. Changed-file check
+git status --porcelain -- server: new untracked server/scripts/e2e-scripted-model.ts, server/scripts/e2e-scripted-model.test.ts (allowed); other untracked server/ entries are pre-existing (fixtures/*, server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts) and not attributed to this task
+git diff --name-only HEAD -- server: (empty) - no tracked file modified

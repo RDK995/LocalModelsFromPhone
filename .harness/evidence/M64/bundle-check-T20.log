@@ -1,0 +1,17 @@
+# M64-T20 bundle check (GET only) 2026-10-30T14:33:47Z; bundle host: 	runs = 2 	pid = 39863  (T18: runs 2 pid 39863)
+last mobile commit 3567f15b 2026-10-30T11:58:23Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+bundle url: http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+bundle GET -> 200 4204271 bytes
+feature-try-again-note	occurrences=1
+feature-card-arrow-	occurrences=1
+Hide jobs	occurrences=1
+Show jobs	occurrences=1
+job-feature-link	occurrences=1
+got stuck before its work started	occurrences=1
+work_started	occurrences=1
+automaticallyAdjustKeyboardInsets	occurrences=7
+feature-progress-live	occurrences=1
+REMOVED feature-card-open-	occurrences=0
+REMOVED feature-progress-commentary	occurrences=0
+REMOVED Tap to show its	occurrences=0

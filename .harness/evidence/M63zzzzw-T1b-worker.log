@@ -1,0 +1,38 @@
+== RED (before green change) ==
+bun test v1.4.0 (1381054db)
+
+src/jobs/reviewScenarioNames.test.ts:
+40 |   it("counts a real name given twice as one real name", () => {
+41 |     const out = matchReviewScenarioNames(
+42 |       [{ scenario: "Feature check A (new)", reason: "x" }],
+43 |       ["Counts words", "Feature check A", "Feature check A"]
+44 |     )[0]!;
+45 |     expect(out).toEqual({ scenario: "Feature check A", reason: "x" });
+                     ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    "reason": "x",
+-   "scenario": "Feature check A",
++   "scenario": "Feature check A (new)",
+  }
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/reviewScenarioNames.test.ts:45:17)
+(fail) matchReviewScenarioNames > counts a real name given twice as one real name [0.30ms]
+
+ 16 pass
+ 1 fail
+ 25 expect() calls
+Ran 17 tests across 1 file. [113.00ms]
+== GREEN: bun test src/jobs/reviewScenarioNames.test.ts ==
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 25 expect() calls
+Ran 17 tests across 1 file. [114.00ms]
+== typecheck: bun run typecheck ==
+$ tsc --noEmit

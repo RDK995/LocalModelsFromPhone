@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8428.10ms]
+
+ 24 pass
+ 1 fail
+ 135 expect() calls
+Ran 25 tests across 4 files. [144.68s]

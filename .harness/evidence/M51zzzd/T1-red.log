@@ -1,0 +1,31 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/jobsLoadProjects.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'loadProjectsWithToken' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/jobsScreen.ts'.
+-------------------------------
+
+
+src/app-routing/jobsLoadProjects.structure.test.ts:
+16 | 
+17 | describe("jobs.tsx project list loading (FR89, FR90)", () => {
+18 |   it("M51zzzd-AC2: no direct .listProjects( call; the focus effect uses loadProjectsWithToken(client, getToken)", () => {
+19 |     expect(focusStart).toBeGreaterThan(-1);
+20 |     expect(focusEnd).toBeGreaterThan(focusStart);
+21 |     expect(jobs.includes(".listProjects(")).toBe(false);
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/jobsLoadProjects.structure.test.ts:21:45)
+(fail) jobs.tsx project list loading (FR89, FR90) > M51zzzd-AC2: no direct .listProjects( call; the focus effect uses loadProjectsWithToken(client, getToken) [0.17ms]
+
+ 1 pass
+ 2 fail
+ 1 error
+ 7 expect() calls
+Ran 3 tests across 2 files. [14.00ms]

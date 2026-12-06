@@ -1,0 +1,40 @@
+M63zzx-T1 verifier log (diagnosis check of causes.md; no fix, no commit)
+Main tree HEAD at start: 3893f3d3b9001d511aedfc00111737a2cf9d9b50
+Main tree HEAD later in run: 8c58cd3561a04f3bd365d8d7cf559c0f983c6b83 (f0658626 is HEAD at end). 8c58cd35 changed only server/scripts/e2e-runner-failures.test.ts (another worker's M63zzx T2, landed mid-run).
+Raw outputs: /tmp/m63zzx-verify/*.txt (outside the repo)
+
+[a] main tree @3893f3d3: cd server && bun test scripts/e2e-runner.test.ts   -> 6 pass / 2 fail, 8 tests (exit 1)
+    (fail) M63zj-AC1/AC2/AC3: from the command line ... [3876.44ms]
+    (fail) M63zj-AC3: the run folder holds the report ... [18.74ms]
+[b] main tree @3893f3d3: cd server && bun test scripts/e2e-runner-failures.test.ts   -> 8 pass / 0 fail (exit 0), 6.40s
+[c] main tree @3893f3d3: cd server && bun test scripts/e2e-runner-failures.test.ts -t "stall" -> 1 pass / 0 fail (exit 0)
+[d] worktree 16d8c970: cd server && bun test scripts/e2e-runner.test.ts -> 8 pass / 0 fail, Ran 8 tests (exit status not captured; no failure lines)
+[e] worktree 16d8c970: bun test scripts/e2e-runner-failures.test.ts -> 8 pass / 0 fail, Ran 8 tests, 5.00s (exit 0)
+[f] worktree 9872f3f3: bun test scripts/e2e-runner.test.ts -> 6 pass / 2 fail (exit 1)
+    (fail) M63zj-AC1/AC2/AC3 ... ; error: "menu jobs pick only listed steps, not a new step" (feature paused, 3 times)
+    (fail) M63zj-AC3: the run folder holds the report ...; report says "Result: FAIL"
+[g] worktree 9872f3f3: bun test scripts/e2e-runner-failures.test.ts (after [f]) -> 3 pass / 5 fail (exit 1), Ran 8 tests [121.96s]
+    (fail) M63zk-AC1 stuck: TypeError: undefined is not an object (evaluating 'feature.jobs[0]') at 315 ms
+    (fail) M63zk-AC1 stopped: "this test timed out after 120000ms" [120011 ms]
+    (fail) M63zk-AC2 stall: Received "the runner could not reach the server: Unable to connect" (ConnectionRefused)
+    (fail) M63zk-AC2 refused route: Received "the runner could not reach the server: Unable to connect" (ConnectionRefused)
+    (fail) plan guard M63zk-AC2: ConnectionRefused
+[h] worktree 9872f3f3: bun test scripts/e2e-runner-failures.test.ts ALONE (no runner file first) -> 3 pass / 5 fail (exit 1), same five names, 121.96s
+[i] main tree @8c58cd35 (HEAD after f0658626): bun test scripts/e2e-runner.test.ts -> 6 pass / 2 fail (exit 1), same two names
+[j] main tree @8c58cd35: bun test scripts/e2e-runner-failures.test.ts -t "stall" -> 1 pass / 0 fail (exit 0)
+[k] main tree @8c58cd35: bun test scripts/e2e-runner-failures.test.ts ALONE, run 1 -> 8 pass / 0 fail (exit 0), 6.96s
+[l] main tree @8c58cd35: bun test scripts/e2e-runner-failures.test.ts ALONE, run 2 -> 8 pass / 0 fail (exit 0), 6.45s
+[m] worktree 3893f3d3 (fresh bun install): bun test scripts/e2e-runner-failures.test.ts ALONE -> 3 pass / 5 fail (exit 1), same five names as [g], 121.96s
+
+Mechanism reads:
+- 9872f3f3 server/src/index.ts: main() now calls mainJobsOptions(env) which sets checkMenu: true (line 133 of the commit); the stub server/scripts/e2e-stub-model.ts changed in the same commit. checkMenu is still true at 3893f3d3 (index.ts:133, :159).
+- The runner test M63zj (e2e-runner.test.ts) starts the server through scripts/test-server.ts:216, spawn(process.execPath, ["src/index.ts"]), so it runs main(). Its failure text matches the menu rule.
+
+Observations that do not fit the worker's account:
+- The stuck-job test fails at 312-316 ms, before the stopped-job test's 120 s timeout, in [g], [h] and [m]. The cascade-from-stopped-job explanation cannot cause that failure.
+- Main tree @3893f3d3 ([b]) passed 8/8 while the identical commit in a fresh worktree ([m]) failed 5/8. The only difference found: location, and a process still listening on 127.0.0.1:7799 (pid 3933, `bun src/index.ts`, cwd /Users/ryankenny/Projects/CodingHarnessv2/server, started 19:56 on 8 Nov) left running by an earlier session. This was not resolved; the failures file's outcome may depend on what is listening on the test port.
+- Not run by me: the refused-route and plan-guard tests alone at HEAD (only stall was run alone).
+- Not run by me: the fix-loop driver (not started); 127.0.0.1:7789 (not contacted).
+- Untracked server/scripts/e2e-runner-package.test.ts exists in the main tree and was not run or modified.
+
+Worktrees removed after this log was written: 16d8c970, 9872f3f3, 3893f3d3 (git worktree remove --force).

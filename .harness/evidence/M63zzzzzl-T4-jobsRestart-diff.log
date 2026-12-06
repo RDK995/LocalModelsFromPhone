@@ -1,0 +1,37 @@
+diff --git a/server/src/http/jobsRestart.test.ts b/server/src/http/jobsRestart.test.ts
+index 49549cbc..fa5fec69 100644
+--- a/server/src/http/jobsRestart.test.ts
++++ b/server/src/http/jobsRestart.test.ts
+@@ -29,6 +29,14 @@ const gate = () => {
+   gates.push(g);
+   return g;
+ };
++/**
++ * FR228 (1), owner-approved 2026-11-14: a job's computed `waiting_to_start_because` and its `waiting_to_start` events are left out
++ * of the comparison across a restart; every other field and event is compared as before.
++ */
++const withoutWaitReason = (body: any) => {
++  const { waiting_to_start_because: _reason, ...rest } = body;
++  return { ...rest, events: rest.events?.filter((e: any) => e.kind !== "waiting_to_start") };
++};
+ 
+ const shout = JSON.stringify({
+   feature: "Greeting",
+@@ -394,13 +402,15 @@ describe("jobs across a server restart (FR75, FR65)", () => {
+     expect(await b.get(`/v1/jobs/${x}`)).toEqual(xBody);
+ 
+     // M42-AC3: every other job and its record is unchanged, in the same list order
+-    for (const id of kept) expect(await b.get(`/v1/jobs/${id}`)).toEqual(bodiesBefore[id]);
++    for (const id of kept) expect(withoutWaitReason(await b.get(`/v1/jobs/${id}`))).toEqual(withoutWaitReason(bodiesBefore[id]));
+     expect(await b.get(`/v1/jobs/${r}/sign-off`)).toEqual(signOffBefore);
+     const listAfter = (await b.get("/v1/jobs")).jobs as any[];
+     expect(listAfter.map((j) => j.id)).toEqual(listBefore.map((j) => j.id));
+-    expect(listAfter.filter((j) => j.id !== x)).toEqual(listBefore.filter((j) => j.id !== x));
++    expect(listAfter.filter((j) => j.id !== x).map(withoutWaitReason)).toEqual(listBefore.filter((j) => j.id !== x).map(withoutWaitReason));
+     const queuedOrder = listAfter.filter((j) => j.state === "queued").sort((p, q) => (p.queued_at < q.queued_at ? -1 : 1)).map((j) => j.id);
+     expect(queuedOrder).toEqual([q1, q2]);
++    // FR228 (1): after the restart the interrupted job x is what q1 waits behind
++    expect((await b.get(`/v1/jobs/${q1}`)).waiting_to_start_because).toBe(`job ${x} (demo) is interrupted`);
+ 
+     // resume is refused for a job waiting for the owner
+     expect((await b.post(`/v1/jobs/${w}/resume`)).status).toBe(409);

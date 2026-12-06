@@ -1,0 +1,297 @@
+$ bun test src/http/jobsReviewReask.test.ts (unchanged production code)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsReviewReask.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+161 |   describe("scenario review", () => {
+162 |     it("M51zzj-AC1: num_predict is 2048; the first request is temperature 0, seed 78, no reminder, and the same inputs give the same first request", async () => {
+163 |       await scenarioJob([noQuestions, proposal("Shout"), pass]);
+164 |       const a = scenarioReviews();
+165 |       expect(a).toHaveLength(1);
+166 |       expect(a[0].options).toEqual({ num_ctx: 32768, num_predict: 2048, temperature: 0, seed: 78 });
+                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    "num_ctx": 32768,
+-   "num_predict": 2048,
++   "num_predict": 8192,
+    "seed": 78,
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:166:28)
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC1: num_predict is 2048; the first request is temperature 0, seed 78, no reminder, and the same inputs give the same first request [9.48ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:178:7)
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC2: invalid, invalid, pass: three calls; each re-ask has the reminder and a new seed; no two requests are equal [4.92ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:187:7)
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC2: three invalid replies (not cut off) are a failed review and go back to the proposer; no fourth call [5.60ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:199:9)
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC3: cut off, then a pass: two calls and the verdict is used [3.06ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC3: cut off twice is a failed review after exactly two calls; the proposer is told about the cut-off [5001.97ms]
+  ^ this test timed out after 5000ms.
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC3: cut off, then an invalid reply is a failed review after exactly two calls [5000.19ms]
+  ^ this test timed out after 5000ms.
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:247:9)
+(fail) M51zzj FR78 re-asks > scenario review > M51zzj-AC3: invalid, then cut off, then a pass: the cut-off permits the third call and its verdict is used [15.28ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+265 |   describe("step-definition review", () => {
+266 |     it("M51zzj-AC1: num_predict is 2048; the first request is temperature 0, seed 78, no reminder, and the same inputs give the same first request", async () => {
+267 |       const a = await stepJob([good, pass]);
+268 |       await waitForFrozen(a.id);
+269 |       const first = stepReviews(a.from)[0];
+270 |       expect(first.options).toMatchObject({ num_predict: 2048, temperature: 0, seed: 78 });
+                                  ^
+error: expect(received).toMatchObject(expected)
+
+@@ -1,3 +1,4 @@
+  {
+-   "num_predict": 2048,
++   "num_ctx": 32768,
++   "num_predict": 8192,
+    "seed": 78,
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:270:29)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC1: num_predict is 2048; the first request is temperature 0, seed 78, no reminder, and the same inputs give the same first request [3585.88ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:284:7)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC2: invalid, invalid, pass: three calls; each re-ask has the reminder and a new seed; no two requests are equal [3356.80ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:294:7)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC2: three invalid replies (not cut off) use one FR67 attempt; no fourth call [3943.20ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:306:9)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC3: cut off, then a pass: two calls and the verdict is used [3299.32ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+51 | async function waitForFrozen(id: string): Promise<any> {
+52 |   const deadline = Date.now() + 240000;
+53 |   for (;;) {
+54 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+55 |     if (job.events.some((e: any) => e.kind === "checks_frozen") && job.state === "stuck") return job;
+56 |     if (job.state === "stuck") throw new Error(`job stuck before the checks were frozen: ${JSON.stringify(job.events)}`);
+                                              ^
+error: job stuck before the checks were frozen: [{"at":"2026-10-21T17:49:17.342Z","kind":"created"},{"at":"2026-10-21T17:49:17.343Z","kind":"no_questions"},{"at":"2026-10-21T17:49:17.344Z","kind":"scenario_review","detail":"review 1: passed"},{"at":"2026-10-21T17:49:17.343Z","kind":"proposed","detail":"proposal 1"},{"at":"2026-10-21T17:49:17.346Z","kind":"approved","detail":"proposal 1; queued"},{"at":"2026-10-21T17:49:17.444Z","kind":"worktree_created","detail":"ken-code/c5cdb8be-1ef8-4da1-8b78-ba2a3e625b4c at 1e814d012f0eb83321f7a7c1dd63ca63a78b8ed3"},{"at":"2026-10-21T17:49:17.445Z","kind":"feature_written","detail":"features/job-c5cdb8be-1ef8-4da1-8b78-ba2a3e625b4c.feature"},{"at":"2026-10-21T17:49:19.622Z","kind":"step_file_checks","detail":"attempt 1: passed; safe fixes changed features/steps/shout.steps.ts"},{"at":"2026-10-21T17:49:19.714Z","kind":"step_definition_review","detail":"attempt 1: review: no valid verdict"},{"at":"2026-10-21T17:49:19.715Z","kind":"step_definitions_rejected","detail":"attempt 2: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."},{"at":"2026-10-21T17:49:19.715Z","kind":"step_definitions_rejected","detail":"attempt 3: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."},{"at":"2026-10-21T17:49:19.716Z","kind":"step_definitions_rejected","detail":"attempt 4: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."},{"at":"2026-10-21T17:49:19.716Z","kind":"stuck","detail":"The step definitions failed their checks 4 times; the last failure was the reply being rejected."}]
+      at waitForFrozen (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:56:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:318:27)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC3: cut off twice uses one FR67 attempt after exactly two review calls [2376.54ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+51 | async function waitForFrozen(id: string): Promise<any> {
+52 |   const deadline = Date.now() + 240000;
+53 |   for (;;) {
+54 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+55 |     if (job.events.some((e: any) => e.kind === "checks_frozen") && job.state === "stuck") return job;
+56 |     if (job.state === "stuck") throw new Error(`job stuck before the checks were frozen: ${JSON.stringify(job.events)}`);
+                                              ^
+error: job stuck before the checks were frozen: [{"at":"2026-10-21T17:49:19.719Z","kind":"created"},{"at":"2026-10-21T17:49:19.719Z","kind":"no_questions"},{"at":"2026-10-21T17:49:19.720Z","kind":"scenario_review","detail":"review 1: passed"},{"at":"2026-10-21T17:49:19.720Z","kind":"proposed","detail":"proposal 1"},{"at":"2026-10-21T17:49:19.723Z","kind":"approved","detail":"proposal 1; queued"},{"at":"2026-10-21T17:49:19.816Z","kind":"worktree_created","detail":"ken-code/ad8ddf76-d294-4c1a-baa4-662d40d76e65 at 1e814d012f0eb83321f7a7c1dd63ca63a78b8ed3"},{"at":"2026-10-21T17:49:19.817Z","kind":"feature_written","detail":"features/job-ad8ddf76-d294-4c1a-baa4-662d40d76e65.feature"},{"at":"2026-10-21T17:49:21.937Z","kind":"step_file_checks","detail":"attempt 1: passed; safe fixes changed features/steps/shout.steps.ts"},{"at":"2026-10-21T17:49:22.031Z","kind":"step_definition_review","detail":"attempt 1: review: no valid verdict"},{"at":"2026-10-21T17:49:22.032Z","kind":"step_definitions_rejected","detail":"attempt 2: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."},{"at":"2026-10-21T17:49:22.033Z","kind":"step_definitions_rejected","detail":"attempt 3: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."},{"at":"2026-10-21T17:49:22.033Z","kind":"step_definitions_rejected","detail":"attempt 4: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."},{"at":"2026-10-21T17:49:22.033Z","kind":"stuck","detail":"The step definitions failed their checks 4 times; the last failure was the reply being rejected."}]
+      at waitForFrozen (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:56:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:333:27)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC3: cut off, then an invalid reply uses one FR67 attempt after exactly two review calls [2317.43ms]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+ 95 | const eventsOf = (job: any, kind: string): string[] => job.events.filter((e: any) => e.kind === kind).map((e: any) => e.detail);
+ 96 | 
+ 97 | /** The reviews' requests, checked as FR78 (amended 2026-10-21) asks: the first is the plain request, each re-ask adds the reminder and a new seed. */
+ 98 | function expectReasks(reviews: any[]): void {
+ 99 |   const first = reviews[0];
+100 |   expect(first.options.num_predict).toBe(2048);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 2048
+Received: 8192
+
+      at expectReasks (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:100:37)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsReviewReask.test.ts:349:9)
+(fail) M51zzj FR78 re-asks > step-definition review > M51zzj-AC3: invalid, then cut off, then a pass: the cut-off permits the third call and its verdict is used [3366.25ms]
+
+ 2 pass
+ 14 fail
+ 35 expect() calls
+Ran 16 tests across 1 file. [34.13s]

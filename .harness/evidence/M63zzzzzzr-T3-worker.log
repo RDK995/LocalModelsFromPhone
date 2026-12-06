@@ -1,0 +1,8 @@
+commit: 4d01a25fa33134e9782cc217372af62b11595353
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 184 expect() calls
+Ran 14 tests across 1 file. [18.44s]
+exit: 0

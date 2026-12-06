@@ -1,0 +1,16 @@
+
+ 159 pass
+ 0 fail
+ 334 expect() calls
+Ran 159 tests across 1 file. [181.00ms]
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [128.00ms]
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [76.00ms]
+$ tsc --noEmit

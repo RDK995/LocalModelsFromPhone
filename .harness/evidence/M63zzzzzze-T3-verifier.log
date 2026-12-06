@@ -1,0 +1,28 @@
+=== M63zzzzzze-T3 verifier run 1 of 3 ===
+commit: 62abb12078b877f37a2167f02998c7b85e48462d
+command: cd server && bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 704 expect() calls
+Ran 21 tests across 3 files. [9.91s]
+exit status: 0
+
+=== verifier run 2 of 3 ===
+commit: 62abb12078b877f37a2167f02998c7b85e48462d
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+=== verifier run 3 of 3 (replay) ===
+commit: 62abb12078b877f37a2167f02998c7b85e48462d
+command: cd server && bun scripts/e2e-replay.ts --feature e2e-word-count
+PASS e2e-word-count: the feature reached done with no refusal and no scripted-model failure
+exit status: 0
+
+=== verifier checks after the three commands ===
+replay run folder: .harness/evidence/e2e/replay-2026-11-16T18-50-28-877Z-tsjl35/ (replay.json pass true, durationMs 7421, refusals [], modelFailures [], remaining all 0)
+7789 grep over run folder: no match; e2e-replay.ts: 7789 only in comments and the free-port exclusion; no realServer option passed
+removed lines: e2e-scripted-model.test.ts 0, e2e-replay.test.ts 0; e2e-scripted-model.ts 3 and e2e-replay.ts 3 removed (non-test, refactored lines)
+tracked server/src modifications: none (only untracked server/src/jobs/orkerTurn.ts, pre-existing)

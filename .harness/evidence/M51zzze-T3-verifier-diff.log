@@ -1,0 +1,25 @@
+== git diff --stat 977368f1c27871cace36425c0b5b65599c15daeb -- server shared
+[exit 0]
+== git diff --name-only 977368f1c27871cace36425c0b5b65599c15daeb
+.harness/evidence/M51zzze-T2-verifier.log
+.harness/evidence/M51zzze-worker.log
+.harness/evidence/M51zzze/T1-blocked-attempt.log
+.harness/evidence/M51zzze/T1-green.log
+.harness/evidence/M51zzze/T1-red.log
+.harness/evidence/M51zzze/T1-verifier.log
+.harness/milestones.md
+.harness/state.json
+.harness/tasks/M51zzze-T1.md
+.harness/tasks/M51zzze-T2.md
+.harness/tasks/M51zzze-T3.md
+mobile/src/app-routing/jobQuestionFlow.structure.test.ts
+mobile/src/app/job/[id].tsx
+mobile/src/ui/jobQuestionFlow.test.ts
+mobile/src/ui/jobQuestionFlow.ts
+[exit 0]
+== git diff --name-only --diff-filter=M 977368f1c27871cace36425c0b5b65599c15daeb -- '*.test.ts' '*.test.tsx'
+[exit 0]
+== git status --porcelain (excluding .harness/)
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"

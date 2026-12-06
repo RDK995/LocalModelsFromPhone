@@ -1,0 +1,31 @@
+SESSION RULES for every M63zzzzzc task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzc-red-test-dispute (already checked out). Baseline 677416ca.
+
+- Never commit, push, stash, reset, rebase or switch branch. The orchestrator commits.
+- Do not touch: untracked files under reports/, research_notes/, server/fixtures/plan-replies/replies/; the modified files under .harness/evidence/e2e/. Do not edit anything under .harness/ except an evidence file your packet names.
+- The owner's real server at 127.0.0.1:7789 is read-only: never send it requests. Never start the fix-loop driver.
+- Focused tests only, never the whole suite (`bun test` with no file list is forbidden).
+- Run server tests from server/, each group below as ITS OWN foreground shell call (never backgrounded, never chained with another group in one call; a call over ~180s gets backgrounded by the shell). At most about 8 test files per call.
+- This milestone adds behaviour (FR223 red-test disputes). New test files and new test() blocks are allowed. No existing `expect` line in any test file that existed at 677416ca may be added to, removed or edited. If an existing test fails because of your change, STOP and return BLOCKED naming the test and why (that is an owner decision).
+
+TEST GROUPS (cd /Users/ryankenny/Projects/CodingHarnessv2/server first)
+G1: bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingAlias.test.ts src/jobs/redClimbingAliasReplay.test.ts
+G2: bun test src/jobs/redClimbingPaths.test.ts src/jobs/redCrash.test.ts src/jobs/redCrashJest.test.ts src/jobs/redCrashNoImport.test.ts src/jobs/redEditCheck.test.ts src/jobs/redEndings.test.ts src/jobs/redGate.test.ts src/jobs/redGateGivenWhen.test.ts
+G3: bun test src/jobs/redGatePython.test.ts src/jobs/redIsolation.test.ts src/jobs/redIsolationFixture.test.ts src/jobs/redMissingImport.test.ts src/jobs/redOutOfTaskCertain.test.ts src/jobs/redOutsideRead.test.ts src/jobs/redPathsDetail.test.ts src/jobs/redRootRender.test.ts
+G4: bun test src/jobs/redTaskFileImport.test.ts src/jobs/redTestShape.test.ts src/jobs/redTestShapeBareName.test.ts src/jobs/redTestShapeDotSlash.test.ts src/jobs/redTestShapeRootSlash.test.ts src/jobs/redUnrenderedProps.test.ts src/jobs/redUnrenderedPropsReplay.test.ts src/jobs/taskRedGreen.test.ts
+G5: bun test src/jobs/taskRedGreenClimbing.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuPython.test.ts src/jobs/alreadyDoneNeedsRed.test.ts src/http/jobsOutOfTaskFault.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedTestShape.test.ts
+G6: bun test src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsRedClimbingPaths.test.ts src/http/jobsRedEndings.test.ts src/http/jobsRedOutOfTaskWarning.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedBareName.test.ts src/http/jobsRedInstall.test.ts
+G7: bun test src/http/jobsRedIsolationClash.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsCheckOnlyTask.test.ts
+G8a: bun test src/http/jobsDomTestPreload.test.ts src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts
+G8b: bun test src/http/jobsRefactor.test.ts src/http/jobsSplitReset.test.ts src/http/jobsStages.test.ts
+(G8 at baseline took ~200s as one call; always run it as G8a then G8b.)
+G9: bun test src/jobs/redRules.test.ts
+TC: bun run typecheck
+
+For each group record the bun summary lines verbatim (" N pass", " N fail", "N expect() calls", "Ran N tests across M files"). From G1 also record verbatim every gate count line printed by gateCorpus.test.ts (lines starting "reconciliation:", "feature-plan:", "checks:", "checks-fixup:", "scenario-proposal:", "review-verdict:", "red:", "  red ...", "plan-accept:", "  plan-accept ...", "already-done:") and the red replay score line(s) printed by redReplay.test.ts (e.g. "red tests: good accepted ...") and any score/count line printed by planReplay.test.ts.
+
+KNOWN BASELINE FAILURES (pre-existing at b47cc4b2 and still the same 7 at 677416ca after M63zzzzzb, recorded in .harness/evidence/M63zzzzza-review.log, which is the BEFORE log for this milestone: server/ is identical between 99e5eb70 and 677416ca (server/ identical to b47cc4b2 for these 7)): G4 has exactly 7 failing tests, all in src/jobs/redTaskFileImport.test.ts (4 under "task file import corrected first (FR212 (1))", 3 under "no task file rewrite when not certain (FR212 (1))"); the received source has an added `import { test, expect } from "bun:test";` line the expectation lacks. Do NOT fix them and do NOT edit that test's assertions. A pure refactor must leave exactly these 7 failing with the same received/expected diff, and every other test passing. Any other failure, or any of these 7 changing, is a regression.
+
+ALSO (M63zzzzzb): untracked files server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts and server/fixtures/red-tests/tests/2026-11-1* are not yours: never edit, delete or commit them. If TC fails only because of server/src/jobs/orkerTurn.ts, report it, do not touch it.
+BEFORE numbers (from .harness/evidence/M63zzzzza-review.log): G1-G8 790 pass, 7 fail (the known redTaskFileImport ones), 4332 expect; G9 6 pass; typecheck exit 0. The G1 gate count lines and replay score lines in that log are the before values to compare against verbatim.

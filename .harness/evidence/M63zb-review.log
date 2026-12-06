@@ -1,0 +1,81 @@
+=== M63zb review cycle1 on 6a2404f408e2c93b6c7523f3caf5b7c8f3105998 Fri 30 Oct 2026 12:46:56 GMT
+--- server typecheck
+$ tsc --noEmit
+exit 0
+--- mobile typecheck
+$ tsc --noEmit
+exit 0
+--- mobile full suite
+bun test v1.4.0 (1381054db)
+
+ 1548 pass
+ 0 fail
+ 17885 expect() calls
+Ran 1548 tests across 144 files. [2.97s]
+exit 
+--- server grp_00 12:47:10
+exit 0
+ 329 pass
+ 0 fail
+Ran 329 tests across 19 files. [170.10s]
+--- server grp_01 12:50:00
+exit 0
+ 129 pass
+ 0 fail
+Ran 129 tests across 19 files. [54.48s]
+--- server grp_02 12:50:54
+exit 0
+ 103 pass
+ 0 fail
+Ran 103 tests across 19 files. [194.22s]
+--- server grp_03 12:54:14
+exit 0
+ 109 pass
+ 0 fail
+Ran 109 tests across 19 files. [215.25s]
+--- server grp_04 12:57:49
+exit 0
+ 121 pass
+ 0 fail
+Ran 121 tests across 19 files. [281.12s]
+--- server grp_05 13:02:30
+exit 0
+ 95 pass
+ 0 fail
+Ran 95 tests across 19 files. [406.81s]
+--- server grp_06 13:09:21
+exit 0
+ 119 pass
+ 0 fail
+Ran 119 tests across 19 files. [143.31s]
+--- server grp_07 13:11:44
+exit 0
+ 146 pass
+ 0 fail
+Ran 146 tests across 19 files. [456.88s]
+--- server grp_08 13:19:29
+exit 0
+ 108 pass
+ 0 fail
+Ran 108 tests across 19 files. [352.17s]
+--- server grp_09 13:25:26
+exit 0
+ 144 pass
+ 0 fail
+Ran 144 tests across 19 files. [150.22s]
+--- server grp_10 13:28:01
+exit 0
+ 154 pass
+ 0 fail
+Ran 154 tests across 19 files. [4.56s]
+--- server grp_11 13:28:10
+exit 0
+ 262 pass
+ 0 fail
+Ran 262 tests across 19 files. [34.83s]
+--- server grp_12 13:28:45
+exit 0
+ 283 pass
+ 0 fail
+Ran 283 tests across 14 files. [4.86s]
+=== server full suite total: 2102 pass / 0 fail over 242 files (13 groups, 0 fail lines) on 6a2404f4; groups 03-05 and 06-07 exceeded the call limit and finished detached, all exit 0

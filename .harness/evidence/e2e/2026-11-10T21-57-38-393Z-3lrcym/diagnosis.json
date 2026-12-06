@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "job_plan",
+  "phone_update": "The first job built the page fine, but the second job, styling the screen, got stuck on its second step. That step only had to confirm the page still had its header, box and button, which it already did, so there was nothing new to build. The rules demand a test that fails before the work is done, which is impossible when there is no work, so it gave up and asked for help. The fix is for the planner to stop making steps that only re-check things that already work."
+}

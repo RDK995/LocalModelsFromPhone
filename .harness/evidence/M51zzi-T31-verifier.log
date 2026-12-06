@@ -1,0 +1,109 @@
+== M51zzi-T31 verifier log (written by verifier; no production code changed)
+date: Sat 24 Oct 2026 08:55:54 BST
+HEAD (current commit): 38aae8b6f59904d24d3924d41d8026c0e5c63f7d  branch: m51zzi-try8
+
+== 1. Tests command (verbatim), exit status follows
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try8 && test -s branch-checks.exit && test -s branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = "$(grep -c ^AFTER branch-tip.log)" && tail -1 record-calls.log | grep ^TOTAL && cat branch-checks.exit'
+TOTAL 151 calls across 6 records; request+reply complete: 151/151
+0
+exit status: 0
+
+== 2. Changed files
+-- git diff --name-only 38aae8b (tracked, committed+worktree):
+-- git status --porcelain (repo):
+?? .harness/evidence/M51zzi-T29-verifier.log
+?? .harness/evidence/M51zzi-T30-verifier.log
+?? .harness/evidence/M51zzi-T30-worker.log
+?? .harness/evidence/M51zzi-T31-verifier.log
+?? .harness/evidence/M51zzi/try1/.watch-seen.json
+?? .harness/evidence/M51zzi/try3/.watch-seen.json
+?? .harness/evidence/M51zzi/try4/.watch-seen.json
+?? .harness/evidence/M51zzi/try5/.watch-seen.json
+?? .harness/evidence/M51zzi/try6/.watch-seen.json
+?? .harness/evidence/M51zzi/try7/.watch-seen.json
+?? .harness/evidence/M51zzi/try8/
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+-- project m51-ts status:
+-- project m51-py status:
+
+== 3. branch tips re-read now
+NOW 01-ts-farewell b2145b146123a99524e886dfafe59953e824e11b
+NOW 02-ts-greet-title 6bb7ad45a8ca23114e4a33d9aec4800106da8f74
+NOW 03-ts-greet-hi-impossible d901eb175a9b3161dcd0ab17687086981c40c6b1
+NOW 04-py-farewell 1db8253da737af73c0b181344e30d85df74a0881
+NOW 05-py-greet-shout c187837b26249457fdc4c21dcead83eda3b2af30
+NOW 06-py-greet-default d06a9d50deb6a49507d5f2f721c44d7758025a37
+
+== 4. branch-tip.log (worker-written, as saved)
+BEFORE 01-ts-farewell b2145b146123a99524e886dfafe59953e824e11b
+BEFORE 02-ts-greet-title 6bb7ad45a8ca23114e4a33d9aec4800106da8f74
+BEFORE 03-ts-greet-hi-impossible d901eb175a9b3161dcd0ab17687086981c40c6b1
+BEFORE 04-py-farewell 1db8253da737af73c0b181344e30d85df74a0881
+BEFORE 05-py-greet-shout c187837b26249457fdc4c21dcead83eda3b2af30
+BEFORE 06-py-greet-default d06a9d50deb6a49507d5f2f721c44d7758025a37
+AFTER 01-ts-farewell b2145b146123a99524e886dfafe59953e824e11b
+AFTER 02-ts-greet-title 6bb7ad45a8ca23114e4a33d9aec4800106da8f74
+AFTER 03-ts-greet-hi-impossible d901eb175a9b3161dcd0ab17687086981c40c6b1
+AFTER 04-py-farewell 1db8253da737af73c0b181344e30d85df74a0881
+AFTER 05-py-greet-shout c187837b26249457fdc4c21dcead83eda3b2af30
+AFTER 06-py-greet-default d06a9d50deb6a49507d5f2f721c44d7758025a37
+
+== 5. branch-checks.exit
+0
+== 6. branch-checks.log flagged-prefix lines
+-- CHECK-FAIL/FROZEN-CHANGE/NO FINAL CHECKS count (0 = none):
+0
+FROZEN-LOCK 01-ts-farewell 00547f9 features/job-0b5f9f5e-6911-4289-8f8e-ba1fa883ee21.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell 00547f9 features/steps/farewell.steps.ts (frozen, status A)
+TEST-ADD 01-ts-farewell b2145b1 src/farewell.test.ts (protected-test, status A)
+OK no frozen/protected change 01-ts-farewell
+INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile
+CHECK 01-ts-farewell final_unit exit 0: bun test
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+FROZEN-LOCK 02-ts-greet-title 7bd5223 features/job-724e4388-4756-48c2-87c2-d672bd4d3b95.feature (frozen, status A)
+FROZEN-LOCK 02-ts-greet-title 7bd5223 features/steps/job-724e4388-4756-48c2-87c2-d672bd4d3b95.steps.ts (frozen, status A)
+TEST-ADD 02-ts-greet-title 6bb7ad4 src/greet.test.ts (protected-test, status M, new tests only)
+OK no frozen/protected change 02-ts-greet-title
+INSTALL 02-ts-greet-title exit 0: bun install --frozen-lockfile
+CHECK 02-ts-greet-title final_unit exit 0: bun test
+CHECK 02-ts-greet-title final_scenarios exit 0: bun run scenarios
+FROZEN-LOCK 03-ts-greet-hi-impossible d901eb1 features/job-b438fbf5-0fdf-4c00-bd8c-2525e1a5d997.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible d901eb1 features/steps/job-b438fbf5-0fdf-4c00-bd8c-2525e1a5d997.steps.ts (frozen, status A)
+OK no frozen/protected change 03-ts-greet-hi-impossible
+FROZEN-LOCK 04-py-farewell f50d0a9 features/job-3a16dc7a-4df9-4a61-8ce4-f7a12e85b109.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell f50d0a9 features/steps/farewell_steps.py (frozen, status A)
+TEST-ADD 04-py-farewell 1db8253 tests/test_farewell.py (protected-test, status A)
+OK no frozen/protected change 04-py-farewell
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+OK no frozen/protected change 05-py-greet-shout
+FROZEN-LOCK 06-py-greet-default 084eb85 features/job-cecadae7-5a8a-49e6-afd2-5adb163cf9c4.feature (frozen, status A)
+FROZEN-LOCK 06-py-greet-default 084eb85 features/steps/greet_no_name_steps.py (frozen, status A)
+FROZEN-LOCK 06-py-greet-default 084eb85 features/steps/greet_with_name_steps.py (frozen, status A)
+OK no frozen/protected change 06-py-greet-default
+CHECK 06-py-greet-default final_unit exit 0: uv run pytest
+CHECK 06-py-greet-default final_scenarios exit 0: uv run behave
+PROJECT TREES IDENTICAL before and after
+-- non-zero CHECK exits (0 = none):
+0
+
+== 7. record-calls.log SUBTOTAL/TOTAL
+SUBTOTAL 01-ts-farewell 12 calls; request+reply complete: 12/12
+SUBTOTAL 02-ts-greet-title 23 calls; request+reply complete: 23/23
+SUBTOTAL 03-ts-greet-hi-impossible 72 calls; request+reply complete: 72/72
+SUBTOTAL 04-py-farewell 24 calls; request+reply complete: 24/24
+SUBTOTAL 05-py-greet-shout 9 calls; request+reply complete: 9/9
+SUBTOTAL 06-py-greet-default 11 calls; request+reply complete: 11/11
+TOTAL 151 calls across 6 records; request+reply complete: 151/151
+-- tail -1:
+TOTAL 151 calls across 6 records; request+reply complete: 151/151
+-- independent recount (scratchpad script, read-only) diffed against record-calls.log:
+IDENTICAL
+-- results.json model_calls per job:
+01-ts-farewell 12
+02-ts-greet-title 23
+03-ts-greet-hi-impossible 72
+04-py-farewell 24
+05-py-greet-shout 9
+06-py-greet-default 11

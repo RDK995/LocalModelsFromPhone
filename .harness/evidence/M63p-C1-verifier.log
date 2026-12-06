@@ -1,0 +1,11 @@
+commit: 7df193782cc177b856df8b5ac325b2bac5a61a51 (working tree dirty)
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedGreenOldJob.test.ts && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 20 expect() calls
+Ran 3 tests across 1 file. [10.85s]
+bun test exit: 0
+tsc exit: 0
+OVERALL EXIT: 0

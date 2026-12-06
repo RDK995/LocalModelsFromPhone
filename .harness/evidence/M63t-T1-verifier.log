@@ -1,0 +1,14 @@
+Commit: b80c7c23c34986352588f4a793cb82510027637d
+Date: Thu 29 Oct 2026 10:57:32 UTC
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/api/clientFeatureLive.test.ts src/ui/featureProgressPopup.test.ts src/api/clientFeatures.test.ts src/ui/jobLiveWindow.test.ts && bunx tsc --noEmit
+---- bun test ----
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 77 expect() calls
+Ran 19 tests across 4 files. [15.00ms]
+bun test exit status: 0
+---- tsc ----
+tsc exit status: 0
+Overall exit status: 0

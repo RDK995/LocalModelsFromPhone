@@ -1,0 +1,142 @@
+{
+  "id": "2026-11-10T10-31-13-818Z-9hursh__f88d18c6__plan-1",
+  "run_id": "2026-11-10T10-31-13-818Z-9hursh",
+  "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+  "step": "plan",
+  "at": "2026-11-10T10:41:36.627Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Update package.json to include Vite, React, and their plugins in devDependencies, then install them.\",\n      \"files\": [\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"Project dependencies are declared and installed\"\n      ]\n    },\n    {\n      \"goal\": \"Create vite.config.ts for React and index.html entry point.\",\n      \"files\": [\n        \"vite.config.ts\",\n        \"index.html\"\n      ],\n      \"scenarios\": [\n        \"Vite config and entry HTML are set up for React\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Project dependencies are declared and installed",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "vite"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "@vitejs/plugin-react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "typescript"
+            ]
+          },
+          {
+            "phrase": "the package {string} is installed",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "the package {string} is installed",
+            "args": [
+              "vite"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Vite config and entry HTML are set up for React",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "vite.config.ts"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "vite.config.ts",
+              "react"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "/src/main.tsx"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Project dependencies are declared and installed",
+      "Vite config and entry HTML are set up for React"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-f88d18c6-0c28-44e5-afc5-f54f56f00ab9.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

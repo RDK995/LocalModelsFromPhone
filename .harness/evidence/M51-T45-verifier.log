@@ -1,0 +1,90 @@
+VERIFIER LOG: M51-T45 (run-8 diagnosis part a)
+Packet: .harness/tasks/M51-T45.md
+HEAD: c37bac5fc491bf7f13ec53dc9ef9bad223e3385b (working tree uncommitted)
+
+== Packet Tests, run 1 ==
+Command: test -s .harness/evidence/M51/run8-diagnosis/a-plan-and-tasks.md && grep -c '^## Q' .harness/evidence/M51/run8-diagnosis/a-plan-and-tasks.md
+test exit=0
+grep exit=0, output: 4
+
+== Packet Tests, run 2 ==
+Command: git -C /Users/ryankenny/Projects/CodingHarnessv2 status --porcelain
+exit=0
+ M .harness/tasks/M51-T44.md
+?? .harness/evidence/M51-T44-verifier.log
+?? .harness/evidence/M51/run8-diagnosis/
+?? .harness/evidence/M51/run8/05-at-close.json
+?? .harness/evidence/M51/run8/branch-checks.exit
+?? .harness/evidence/M51/run8/branch-checks.log
+?? .harness/evidence/M51/run8/record-findings.md
+?? .harness/evidence/M51/run8/server-jobs-at-close.json
+?? .harness/evidence/M51/run8/stop-closure.md
+?? .harness/tasks/M51-T45.md
+?? .harness/tasks/M51-T46.md
+(Non-.harness changes: none. git diff --name-only c37bac5 lists only .harness/tasks/M51-T44.md. Untracked files outside .harness: none.)
+Changed by this task: .harness/evidence/M51/run8-diagnosis/a-plan-and-tasks.md (allowed). Other .harness entries belong to other tasks and were ignored.
+
+== Claim check (56 claims) ==
+Method: sed/awk on cited server/src and .harness/requirements.md lines; python3 -I read-only over run8/run7 records and jobs/01 request; git read-only (log, show, ls-tree, branch --list, status) on ~/Projects/ken-code/m51-py and m51-ts.
+
+HELD (49): C1 rec01 plan_rejected 16:29:28.817Z/16:29:33.021Z and stuck; C3 rec01 plan null, earlier_plans [], checks [], task_splits [], stage planning, state stuck; C4 and C5 rec01 plan-attempt JSON quotes; C6 rejection text (events and model_calls); C7 taskPlan.ts:60-68, :122-129, :123, :125; C8 jobs.ts:59; C9 jobs.ts:58 comment; C10 jobs.ts:1382-1383; C11 stuck.reason; C12 jobs.ts:1313; C13 jobs.ts:1323-1325 retry text; C16 taskPlan.ts:55 exact sentence; C17 jobs.ts:1335; C18 jobs.ts:1341 think:false; C19 rec01 plan model qwen3-coder-next:latest; C20 taskPlan.ts:19, :31, :109; C21 taskFailFirst.ts:38-62, :92, :96; C22 jobs/01 request and expected_checks quotes; C23 run7 01 stage checking, failing_check step_definition_review, event tail; C24 rec04 plan; C25 rec04 model_calls[5] (attempt 1 command "uv run pytest tests/test_farewell.py") and model_calls[6] (retry "uv run pytest"); C26 rec04 plan_rejected text; C27 task_committed "task 1: d0e5657"; C28 d0e5657 stat src/kit/farewell.py 2 insertions; C29 branch src/kit/farewell.py content; C30 branch ls-tree has no tests/test_farewell.py; C31 branch log d0e5657, 31c1ff3, c187837; C32 checks[14], [29] fail_first text exit 0; C33 taskFailFirst.ts:101-108; C34 workerTurn.ts:129; C35 jobs.ts:1827, :1947; C36 requirements.md:616-617 FR67 text; C37 checks[22], [24] "1 passed" exit 0; C38 checks[17] ModuleNotFoundError: No module named 'src' exit 2; C40 package_requested pypi src@0.0.0 refused; C41 task_split_skipped text; C42 split detail text and jobs.ts:1534; C43 task_question choice; C44 stuck.reason and failing_check fail_first; C45 jobModel.ts:59 MAX_TASK_ATTEMPTS=5; C46 run7 b-task-cap 04 exit 4, file not found, 18 of 18; C47 rec04 plan_accepted 16:55:36.693Z after M51ze rejection; C48 checks[0..5] exit 0; C49 checks[19], [20] "Found 1 error."; C50 checks[23] "1 scenario passed, 0 failed, 1 skipped"; C53 no "Scenario" / "Failing scenarios" text in any rec04 check output; C55 requirements.md:627 FR68 re-plan sentence; C56 results.md 319.1 and 398.7.
+
+NOT HELD (7):
+C2  Q1 "Events up to there: scenario_review passed, approved, ..." omits rec01 event scenario_review "review 1: failed" at 16:25:39.642Z (review 2 passed at 16:26:28.716Z). Incomplete, not false.
+C14 jobs.ts:1362 cited as where "reasons = checked.reasons" is set. Actual: jobs.ts:1357 (reasons = checked.reasons; 1358 detail = ...). jobs.ts:1362 is reasons = [`The model call failed: ${detail}`].
+C15 jobs.ts:1368-1371 cited as the place "only an accepted plan is stored". Actual: 1368-1371 is the model_calls.push (step, model, duration_ms, outcome, reply). Accepted plan stored at jobs.ts:1376 (job.plan = ...). earlier_plans push is jobs.ts:504 (send-back path, if (job.plan) job.earlier_plans.push(job.plan)).
+C39 Q2 "task 2's worker first imported hello/src.kit.farewell (rec04 checks[17] ...)". checks[17] is a repeat; the first failing import is checks[6] (exit 2, ModuleNotFoundError: No module named 'src'). The missing module named is 'src', not 'src.kit.farewell'. "hello" appears in worker model_calls replies 11-13 only, not as an import in a check.
+C51 Q3 "checks[28] exit 0, '1 scenario passed, 0 failed'". checks[28] (scenarios) exit 0 with output "". The text is in checks[23] only.
+C52 Q3 "the only non-zero checks were ... checks[17], [18] ... [19], [20]". Actual non-zero checks: [6] (exit 2), [17] (2), [18] (2), [19] (1), [20] (1). checks[6] omitted.
+C54 Q2/Q4 "FR68 ... `.harness/requirements.md:623`" for "at most 2 files; may only edit its own files". Line 623 is "supports it, FR81) splits the job into". The at-most-2 text is at 624-626 ("the files it may change (at most 2, ...)", "exceeds 2 files per task"). "may only edit its own files" is a paraphrase, not in FR68 text.
+
+NOT CHECKED (cannot establish offline or not sampled): rec01 model_calls key list in Q1 (only rec04 keys printed); "Task 2 changed only the new test file / others empty" (inference from taskFailFirst.ts logic, not run); M51zf trimOutput.ts behaviour (not exercised, not read); whether M51ze prompt sentence was in the planner request body (request bodies not stored; code only).
+
+== Non-model / non-GET confirmation ==
+Model calls by verifier: none. Non-GET API calls by verifier: none. Commands run were local file reads, python3 -I over JSON, git read-only.
+Diagnosis file: header states no model call and no API call. No artifact in the working tree shows one: records/ are not in git status; no new model_calls beyond the stored records were checked for. Worker-side call absence is asserted in its header and not independently proven.
+Fixture projects: git status --porcelain on ~/Projects/ken-code/m51-py and m51-ts both empty (0 lines) after my reads.
+
+== Result ==
+Packet Tests exit 0 (grep count 4). Changed file allowed. Acceptance criterion 1 (every factual claim carries an accurate file:line / JSON key / git ref and verbatim quotes) NOT MET: 7 of 56 checked claims wrong or incomplete (C2, C14, C15, C39, C51, C52, C54).
+
+## attempt 4
+
+Verifier: fresh Mid/Top verifier, attempt 4 of M51-T45 (a-plan-and-tasks.md, seven corrections re-checked). Read-only: no model call, no API call, no restart, no change outside this log.
+HEAD at check: 97112a9 (M51 T44: run-8 closure after the owner's stop; branch checks over 01-04 (no frozen/protected change, no ready job); record findings)
+Date at check: 2026-10-18 18:15 BST
+
+Command 1 (packet Tests, as given):
+  test -s .harness/evidence/M51/run8-diagnosis/a-plan-and-tasks.md && grep -c '^## Q' .harness/evidence/M51/run8-diagnosis/a-plan-and-tasks.md
+  exit 0; output: "4" (non-empty file; four "## Q" headings Q1-Q4)
+
+Command 2 (packet Tests, as given):
+  git -C /Users/ryankenny/Projects/CodingHarnessv2 status --porcelain
+  exit 0; output: ?? .harness/evidence/M51-T45-verifier.log, ?? .harness/evidence/M51-T45-worker.log, ?? .harness/evidence/M51-T46-verifier.log, ?? .harness/evidence/M51/run8-diagnosis/, ?? .harness/tasks/M51-T45.md, ?? .harness/tasks/M51-T46.md (all .harness/; the only non-.harness output is none). Dir listing of run8-diagnosis/:
+    a-plan-and-tasks.md
+    b-step-definitions.md
+
+Fixture projects (read-only):
+  git -C ~/Projects/ken-code/m51-ts status --porcelain  -> empty, exit 0
+  git -C ~/Projects/ken-code/m51-py status --porcelain  -> empty, exit 0
+
+Seven corrections, each checked against source (all HOLD):
+  1. rec01 events: {"at":"2026-10-18T16:25:39.642Z","kind":"scenario_review","detail":"review 1: failed..."} present; Q1 cites it.
+  2. server/src/jobs/jobs.ts:1357 "reasons = checked.reasons;"; :1362 "reasons = [`The model call failed: ${detail}`];".
+  3. jobs.ts:1365-1373 job.model_calls.push({...}); :1376 "job.plan = { at, tasks: accepted.tasks };"; :504 "if (job.plan) job.earlier_plans.push(job.plan);".
+  4. rec04 checks[6]: exit_status 2, output contains "E   ModuleNotFoundError: No module named 'src'"; no earlier check (0-5) contains "No module named".
+  5. rec04 checks[4], [13], [28] (scenarios): exit 0, output "". Worker behave checks[23], [30]: exit 0, output "1 feature passed, 0 failed, 1 skipped\n1 scenario passed, 0 failed, 1 skipped\n3 steps passed, 0 failed, 3 skipped".
+  6. rec04 checks: TOTAL 31; non-zero = [(6,2),(17,2),(18,2),(19,1),(20,1)] (5 of 31). Confirmed.
+  7. .harness/requirements.md:624 "tasks, each naming its goal, the files it may change (at most 2, ..."; :626 "...exceeds 2 files per task, and"; :627 "re-plans once before the job is *stuck*." (FR68 header at :620). workerTurn.ts:128-129 "if (!taskFiles.includes(edit.path)) { return { ok: false, text: `Rejected: ...` } }". Q2 now cites the own-files rule to code, not FR68. Confirmed.
+
+Other file:line claims re-checked (all match unless noted):
+  jobs.ts:58-59 (MAX_PLAN_ATTEMPTS = 2), :1313, :1323-1325, :1335, :1341 (think: false), :1382-1383 (stuck), :1827, :1947, :1534, :504 context (send-back); taskPlan.ts:19, :31, :55, :60-68, :109, :122-129 (:123, :125, :127); taskFailFirst.ts:38-62, :92, :96, :101-108, :107; jobModel.ts:59 (MAX_TASK_ATTEMPTS = 5); requirements.md:616 (FR67 header at :606, FR67 range 606-619).
+  Mismatch found: a-plan-and-tasks.md Q4 candidate 5 cites "planTasks (`jobs.ts:1311+`)"; the function is declared at jobs.ts:1302 (1311 is inside its body). Minor citation imprecision; not corrected (read-only).
+  Model: rec01 model_calls[7],[8] and rec04 model_calls[5],[6],[47],[48] model = qwen3-coder-next:latest (matches Q1/Q2).
+  Q2 task_question decision: {"kind":"chosen","choice":0,"option":"Create both files and re-run the test"} (matches).
+  rec04 package_requests[0]: package "src", decision "refuse" (matches).
+  results.md: 01 319.1 s, 04 398.7 s (matches).
+  run 7: r7rec01 stage "checking", stuck.failing_check "step_definition_review" (matches); b-task-cap.md line 9 contains "18 of 18" (matches).
+  Fixture branch ken-code/f786e7c0-c1a0-413b-b1aa-aff8bc6367a8: log d0e5657 (task 1), 31c1ff3 (checks frozen), c187837 (initial); d0e5657 stat "src/kit/farewell.py | 2 ++"; ls-tree lists src/kit/farewell.py and no tests/test_farewell.py; git log --all -- tests/test_farewell.py empty.
+
+Result: Packet Tests exit 0; the seven corrections all hold against source; one minor citation imprecision recorded above. Conclusions Q1-Q4 unchanged.

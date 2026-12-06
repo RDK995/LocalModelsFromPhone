@@ -1,0 +1,30 @@
+commit: 8ea69ef9e6bd79837df94ec8d13694af6983c397
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/redTestShape.test.ts && bun run typecheck
+----
+bun test v1.4.0 (1381054db)
+
+ 78 pass
+ 0 fail
+ 92 expect() calls
+Ran 78 tests across 1 file. [16.00ms]
+$ tsc --noEmit
+exit status: 0
+
+==== additional checks (run after the packet command) ====
+check: git diff -U0 HEAD -- server/src/jobs/redTestShape.test.ts | grep '^-[^-]'  -> no output, grep exit 1 (no removed test lines)
+check: git diff --stat HEAD -- server/src/jobs/redTestShape.ts server/src/jobs/redTestShape.test.ts -> 2 files changed, 429 insertions(+), 2 deletions(-); the 2 deletions are the top doc comment lines
+check: sha256sum .harness/tasks/M63zzzm-rbu9pd-main.test.tsx.txt -> 673afa108165fab717b68c08a270d9f3e012dc1f20843643514855ddf697811c
+check: embedded RBU9PD_MAIN_TEST (String.raw) vs fixture file -> identical (565 chars, sha256 673afa10...811c)
+check: changed files outside .harness/ -> only server/src/jobs/redTestShape.ts and server/src/jobs/redTestShape.test.ts (other untracked files belong to other work, untouched)
+check: bun -e spot inputs (run from server/):
+  packet: hasNoChecks('it("x", () => { if (a) throw new Error("b"); })') = false
+  packet: alwaysThrowingTests('test("t", async () => { for (const x of y) { throw e; } })') = []
+  packet: alwaysThrowingTests('test("t", function () { throw e; })') = ["t"]
+  extra: alwaysThrowingTests('it("a", () => { if (a) { g(); } throw e; })') = ["a"]
+  extra: hasNoChecks of same = true
+  extra: hasNoChecks('it("a", () => { if (a) {} else throw e; })') = false; alwaysThrowingTests = []
+  extra: alwaysThrowingTests('describe("d", () => { it("x", () => { throw e; }); })') = ["x"]
+  extra: alwaysThrowingTests('it("a", () => g(() => { throw e; }))') = []
+  extra: hasNoChecks('it("x", () => { const s = `${expect(x).toBe(1)}`; })') = true  (template ${} blanked entirely, spec prefers keeping it as code)
+  extra: hasNoChecks('expect.assertions(1);') = false; hasNoChecks('myexpect(1);') = true
+  extra: hasNoChecks("const r = /'/;\nexpect(x).toBe(1);") = false

@@ -1,0 +1,12 @@
+$ mobile: bun test && bun run typecheck; server: bun test && bun run typecheck
+ 675 pass
+ 0 fail
+ 13128 expect() calls
+Ran 675 tests across 51 files. [306.00ms]
+$ tsc --noEmit
+mobile typecheck exit 0
+ 490 pass
+ 0 fail
+ 3654 expect() calls
+Ran 490 tests across 35 files. [19.95s]
+$ tsc --noEmit

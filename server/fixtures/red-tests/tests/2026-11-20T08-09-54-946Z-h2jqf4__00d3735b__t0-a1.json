@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-20T08-09-54-946Z-h2jqf4__00d3735b__t0-a1",
+  "run_id": "2026-11-20T08-09-54-946Z-h2jqf4",
+  "job_id": "00d3735b-c48a-49c1-b71d-105433c03e7a",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-20T08:59:03.581Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { expect, test, beforeEach, spyOn } from \"bun:test\";\nimport { render, fireEvent } from \"@testing-library/react\";\nimport { App } from \"./App\";\n\ntest(\"App shows its heading\", () => {\n  const { getByText } = render(<App />);\n  expect(getByText(\"Hello from the screen kit\")).toBeTruthy();\n});\n\ntest(\"App renders a header, a text input, and a submit button\", () => {\n  const { container } = render(<App />);\n\n  const header = container.querySelector(\"header\");\n  expect(header).toBeTruthy();\n\n  const input = container.querySelector(\"input\");\n  expect(input).toBeTruthy();\n  expect(input?.getAttribute(\"type\")).toBe(\"text\");\n\n  const button = container.querySelector(\"button\");\n  expect(button).toBeTruthy();\n});\n\ntest(\"App applies the specified Tailwind classes to the screen elements\", () => {\n  const { container } = render(<App />);\n\n  const header = container.querySelector(\"header\");\n  expect(header?.getAttribute(\"class\")).toBe(\"bg-white text-2xl font-bold py-4\");\n\n  const input = container.querySelector(\"input\");\n  expect(input?.getAttribute(\"class\")).toBe(\"border border-gray-300 rounded px-3 py-2\");\n\n  const button = container.querySelector(\"button\");\n  expect(button?.getAttribute(\"class\")).toBe(\"bg-blue-500 text-white px-4 py-2 rounded\");\n});\n\ntest(\"submitting the form logs the typed value to the console\", () => {\n  const consoleLogSpy = spyOn(console, \"log\").mockImplementation(() => {});\n\n  const { container } = render(<App />);\n\n  const input = container.querySelector(\"input\") as HTMLInputElement;\n  const button = container.querySelector(\"button\") as HTMLButtonElement;\n\n  fireEvent.change(input, { target: { value: \"hello world\" } });\n  fireEvent.click(button);\n\n  expect(consoleLogSpy).toHaveBeenCalledWith(\"hello world\");\n\n  consoleLogSpy.mockRestore();\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-00d3735b-c48a-49c1-b71d-105433c03e7a.feature",
+    "features/job-8bc3cb31-d538-4713-bc1d-ba419faf76d8.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

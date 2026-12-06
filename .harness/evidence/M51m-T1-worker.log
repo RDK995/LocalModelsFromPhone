@@ -1,0 +1,17 @@
+commit 69f729a25014935c156ade90bac2be26cc185e5a (+ uncommitted M51m-T1 work)
+cd server && bun test && bun run typecheck
+ 1090 pass
+ 2 fail
+Ran 1092 tests across 96 files. [650.65s]
+bun test exit 1
+$ tsc --noEmit
+typecheck exit 0
+
+--- continuation run (after updating jobsJobModel.test.ts:326) ---
+cd server && bun test && bun run typecheck
+ 1092 pass
+ 0 fail
+Ran 1092 tests across 96 files.
+bun test exit 0 (0 fail)
+typecheck exit 0
+commit 69f729a25014935c156ade90bac2be26cc185e5a

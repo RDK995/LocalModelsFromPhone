@@ -1,0 +1,8 @@
+Checked 2026-10-08 with curl:
+  https://ollama.com/library/qwen3.6/tags
+  https://ollama.com/library/qwen3-coder-next/tags
+Qwen3.6-35B-A3B: tag chosen qwen3.6:35b-a3b (digest 8a43277aac50, 23GB-24GB; identical digest to qwen3.6:latest and qwen3.6:35b).
+  It is the default (non-MLX, non-"coding", non-mtp) tag; not an mlx/nvfp4/mxfp8 variant and not a larger quant (q8_0 39GB, bf16 71GB rejected).
+Qwen3-Coder-Next: tag chosen qwen3-coder-next:latest (digest ca06e9e4087c, 52GB; identical to qwen3-coder-next:q4_K_M).
+  Default tag, no mlx variants exist; q8_0 (85GB) rejected as larger-than-default and larger than 64GB RAM.
+  Note: 52GB on a 64GB Mac may fail to load or swap; the driver records any failure.

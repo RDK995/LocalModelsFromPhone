@@ -1,0 +1,10 @@
+commit: e1bc41b809052e76240725b7ffec9806551906e6 branch: m63zzzzzzh-stop-and-refresh
+command: cd server && bun test src/jobs/checkMenuStorage.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 67 pass
+ 0 fail
+ 1672 expect() calls
+Ran 67 tests across 7 files. [18.56s]
+$ tsc --noEmit
+exit status: 0

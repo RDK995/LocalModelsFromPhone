@@ -1,0 +1,74 @@
+M63zzzzza baseline (BEFORE) test results
+Baseline commit: c920baa6c9503f1e77968a9476821ebac7b96226
+Server diff since c920baa6 before run: (empty)
+Command rules: server/ focused groups per _M63zzzzza-rules.txt; G9 not run
+== G1 exit=0
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+reconciliation: (not printed by any test under server/src)
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+accepted 40 of 180, 135 context incomplete
+ 206 pass
+ 0 fail
+ 491 expect() calls
+Ran 206 tests across 8 files. [428.00ms]
+== G2 exit=0
+ 118 pass
+ 0 fail
+ 253 expect() calls
+Ran 118 tests across 8 files. [11.87s]
+== G3 exit=0
+ 109 pass
+ 0 fail
+ 260 expect() calls
+Ran 109 tests across 8 files. [15.53s]
+== G4 exit=1
+ 174 pass
+ 7 fail
+ 273 expect() calls
+Ran 181 tests across 8 files. [3.22s]
+== G5 exit=0
+ 79 pass
+ 0 fail
+ 2373 expect() calls
+Ran 79 tests across 8 files. [83.43s]
+== G6 exit=0
+ 33 pass
+ 0 fail
+ 251 expect() calls
+Ran 33 tests across 8 files. [136.46s]
+== G7 exit=0
+ 30 pass
+ 0 fail
+ 210 expect() calls
+Ran 30 tests across 8 files. [145.00s]
+== G8 exit=0
+ 41 pass
+ 0 fail
+ 221 expect() calls
+Ran 41 tests across 7 files. [197.23s]
+== TC exit=0
+$ tsc --noEmit
+TOTAL pass=790 fail=7 expect=4332

@@ -1,0 +1,26 @@
+SESSION RULES for every M63zzzzzr task (read first, follow exactly)
+
+Working directory /Users/ryankenny/Projects/CodingHarnessv2, branch m63zzzzzr-resume-restore-packages (already checked out). Baseline be7f75630b81c38e6ca0c74068888b6eca5e6f28.
+
+- Never commit, push, stash, reset (--hard or otherwise), rebase, restore, clean, `git checkout -- <path>`, or switch branch. Never touch main/master. The orchestrator commits.
+- Leave every pre-existing modified/untracked file alone (e.g. the modified .harness/evidence/e2e/driver/* files, untracked files anywhere). Do not edit anything under .harness/ except an evidence file your packet names.
+- Never restart the owner's real server com.harness.server (no launchctl). 127.0.0.1:7789 is read-only (GET only, and you should not need it at all). 127.0.0.1:7799 is the test server: do not start/stop it. Never start the fix-loop driver for real.
+- No shell polling loops (no while/until, no sleep-and-check). Long commands run once in the foreground with a timeout. Never background a test run.
+- Never copy tokens into any file, commit, log or message.
+- Focused tests only, never the whole suite (`bun test` with no file list is forbidden). Run from server/, at most about 8 test files per call, each group its own foreground call.
+- Existing tests' assertions (`expect` lines existing at be7f7563) must stay unchanged. Setup-only edits to an existing test are allowed but must be listed in your return (file, line, old, new). If a fix needs an existing expect line changed, STOP and return BLOCKED naming the test and line.
+- Prompts and schemas unchanged: do not edit any prompt text, existing ruleFeedback/reject message texts, or schema (server/src/**/prompts*, *.schema.json, schema definitions).
+- Builds may download needed packages from the normal registry (should not be needed).
+- If `bun run typecheck` fails only in a file you did not touch that was already untracked/modified before you started, report it, do not touch it.
+
+TEST GROUPS (cd /Users/ryankenny/Projects/CodingHarnessv2/server first)
+G1: bun test src/http/jobsResumeRestorePackages.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/importedPackages.test.ts
+G2: bun test src/http/jobsJobModel.test.ts src/http/jobsStop.test.ts src/http/jobsRestart.test.ts
+G3: bun test src/http/jobsLockedCheckResume.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsWorkerActions.test.ts
+G4: bun test src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsFreshRetryTestSetup.test.ts
+G5: bun test src/http/jobsPlaywrightSpecs.test.ts src/http/jobsChecks.test.ts src/http/jobsWorktree.test.ts
+R: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+TC: bun run typecheck
+(A file in a group that does not exist yet is simply left out of the command until it exists.)
+
+Shell note: the shell backgrounds any call running longer than ~180 s, so keep each test call to the groups above, in the foreground, with a timeout; never background a test run.

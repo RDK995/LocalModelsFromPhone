@@ -1,0 +1,39 @@
+{
+  "id": "2026-11-16T20-36-38-752Z-9f3bvp__acc618a0__t0-a1",
+  "run_id": "2026-11-16T20-36-38-752Z-9f3bvp",
+  "job_id": "acc618a0-2907-48e4-b870-948943739463",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-16T21:13:17.268Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/word-count.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { countWords } from \"./word-count.ts\";\nimport { spawnSync } from \"node:child_process\";\n\ndescribe(\"countWords\", () => {\n  test(\"counts words in a multi-word string\", () => {\n    expect(countWords(\"The quick brown fox\")).toBe(4);\n  });\n\n  test(\"counts words in an empty string\", () => {\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  test(\"counts words in a single-word string\", () => {\n    expect(countWords(\"Hello\")).toBe(1);\n  });\n});\n\ndescribe(\"CLI entry point\", () => {\n  function runCLI(args: string[]): { exitCode: number; stdout: string } {\n    const result = spawnSync(\n      \"bun\",\n      [\"src/index.ts\", ...args],\n      {\n        cwd: new URL(\"..\", import.meta.url).pathname,\n      },\n    );\n    return {\n      exitCode: result.status ?? -1,\n      stdout: result.stdout?.toString() ?? \"\",\n    };\n  }\n\n  test(\"prints the word count for a string passed as arguments\", () => {\n    const result = runCLI([\"The\", \"quick\", \"brown\", \"fox\"]);\n    expect(result.exitCode).toBe(0);\n    expect(result.stdout.trim()).toBe(\"4\");\n  });\n\n  test(\"prints 0 when no words are given\", () => {\n    const result = runCLI([]);\n    expect(result.exitCode).toBe(0);\n    expect(result.stdout.trim()).toBe(\"0\");\n  });\n\n  test(\"prints the word count for a single word\", () => {\n    const result = runCLI([\"Hello\"]);\n    expect(result.exitCode).toBe(0);\n    expect(result.stdout.trim()).toBe(\"1\");\n  });\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-acc618a0-2907-48e4-b870-948943739463.feature",
+    "features/job-dff13501-74c0-4c29-a2c7-26faaa61f2fa.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/word-count.test.ts",
+    "src/word-count.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

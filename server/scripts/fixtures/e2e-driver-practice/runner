@@ -1,0 +1,35 @@
+#!/usr/bin/env bun
+/**
+ * Fake end-to-end runner for the driver's practice run (M63zs-T5). Takes the real runner's options, plus --scenario <file>.
+ * Makes the run folder named by --out-dir with a report.md, prints the runner's one PASS/FAIL line, exits 0 (pass) or 1 (fail).
+ * scenario.json: {"runs": ["pass", "fail", ...], "delayMs": 400, "runSleepMs": {"<run number>": 60000}}; the nth run uses runs[n-1].
+ * A run number in runSleepMs sleeps that long first (a long step, for the stop scenario). No model, no server, no network.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+const argv = process.argv.slice(2);
+const arg = (name: string) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
+const scenarioFile = arg("--scenario") ?? "";
+const outDir = arg("--out-dir") ?? "";
+const name = arg("--name") ?? "feature";
+const scenario = JSON.parse(readFileSync(scenarioFile, "utf8"));
+
+const counter = join(dirname(scenarioFile), "practice", "runner.count");
+mkdirSync(dirname(counter), { recursive: true });
+const n = (existsSync(counter) ? Number(readFileSync(counter, "utf8")) : 0) + 1;
+writeFileSync(counter, String(n));
+
+await Bun.sleep(scenario.delayMs ?? 400);
+const sleepMs = scenario.runSleepMs?.[String(n)];
+if (sleepMs) await Bun.sleep(sleepMs);
+
+const result: string = scenario.runs?.[n - 1] ?? "pass";
+const pass = result === "pass";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(
+  join(outDir, "report.md"),
+  `# Practice run ${n} of ${name}\n\n- Result: ${pass ? "PASS" : "FAIL"}\n- The owner's real server: never busy\n`,
+);
+console.log(`${pass ? "PASS" : "FAIL"} ${name}: practice run ${n} ${pass ? "passed" : "failed (planted)"}`);
+process.exit(pass ? 0 : 1);

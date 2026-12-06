@@ -1,0 +1,63 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureJobListSaved.test.ts:
+157 |     const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+158 |     expect(made.status).toBe(201);
+159 |     const id = ((await made.json()) as any).id as string;
+160 |     await waitFor(`/v1/features/${id}`, (f) => f.state === "paused", "paused");
+161 |     expect(seen.length).toBeGreaterThanOrEqual(1);
+162 |     expect(seen[0].job_list).toEqual({ at: expect.any(String), title: "Shout option", jobs: jobsOf(3) });
+                                   ^
+error: expect(received).toEqual(expected)
+
+- {
+-   "at": Any<String>,
+-   "jobs": [
+-     {
+-       "builds_on": [],
+-       "request": "Do the change number 1",
+-       "title": "Job 1",
+-     },
+-     {
+-       "builds_on": [
+-         1,
+-       ],
+-       "request": "Do the change number 2",
+-       "title": "Job 2",
+-     },
+-     {
+-       "builds_on": [
+-         2,
+-       ],
+-       "request": "Do the change number 3",
+-       "title": "Job 3",
+-     },
+-   ],
+-   "title": "Shout option",
+- }
++ undefined
+
+- Expected  - 25
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobListSaved.test.ts:162:30)
+(fail) the job list is saved before the checks call (M63u, FR119) > M63u-AC3: a first plan's job list is in the persisted record when the checks call arrives, before plan is set, and a failed checks call keeps it [24.45ms]
+184 |       pause_reason: "Job 2 is stuck",
+185 |     } as any);
+186 |     seen.length = 0;
+187 |     const newJobs = [{ title: "New job 1", request: "Do the new change 1", builds_on: [1] }, { title: "New job 1b", request: "Do the other new change 1", builds_on: [1, 2] }];
+188 |     replies = [JSON.stringify({ jobs: newJobs }), checksOf([["Fresh check two", 2], ["Fresh check three", 3]])];
+189 |     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
+                                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 404
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobListSaved.test.ts:189:62)
+(fail) the job list is saved before the checks call (M63u, FR119) > M63u-AC3: a re-plan saves the whole kept+new list with replan_from before its checks call [204.77ms]
+
+ 1 pass
+ 2 fail
+ 4 expect() calls
+Ran 3 tests across 1 file. [642.00ms]

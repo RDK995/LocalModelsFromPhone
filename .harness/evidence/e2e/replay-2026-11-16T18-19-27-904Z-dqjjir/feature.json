@@ -1,0 +1,84 @@
+{
+  "id": "50a3f567-8836-4f00-a792-1993bf069291",
+  "project": "e2e-word-count",
+  "language": "typescript",
+  "description": "A small word-count tool with no screen: it counts the words in a text given to it, with tests",
+  "title": "A small word-count tool with no screen: it counts the words…",
+  "state": "waiting_for_you",
+  "created_at": "2026-11-16T18:19:28.237Z",
+  "updated_at": "2026-11-16T18:19:28.246Z",
+  "model_calls": [
+    {
+      "at": "2026-11-16T18:19:28.246Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 434,
+        "prompt_eval_duration": 434000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "What counts as a word?",
+      "options": [
+        {
+          "label": "Any run of characters between spaces or line breaks",
+          "suggested": true
+        },
+        {
+          "label": "Only runs of letters and digits; punctuation splits words",
+          "suggested": false
+        }
+      ],
+      "round": 1
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-16T18:19:28.246Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 434,
+        "prompt_eval_duration": 434000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "waiting_round": {
+    "round": 1,
+    "questions": [
+      {
+        "question": "What counts as a word?",
+        "options": [
+          {
+            "label": "Any run of characters between spaces or line breaks",
+            "suggested": true
+          },
+          {
+            "label": "Only runs of letters and digits; punctuation splits words",
+            "suggested": false
+          }
+        ],
+        "round": 1
+      }
+    ]
+  }
+}

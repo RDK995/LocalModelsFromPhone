@@ -1,0 +1,9 @@
+Run rules (no exception):
+- Never push. Never commit, merge, or switch branches; the orchestrator commits. Work only on the current branch m63zzv-python-check-menu.
+- Never restart the owner's real server com.harness.server (no launchctl); 127.0.0.1:7789 GET requests only. The test server on 127.0.0.1:7799 is not the owner's.
+- Never run git stash. Never discard uncommitted work (no git reset --hard, git checkout -- <path>, git restore, git clean). Others' uncommitted changes in the tree (.harness/evidence/e2e/*, reports/, research_notes/, anything you did not write) are left alone.
+- No shell polling: no while/until loops, no sleep-and-check. Run long commands once in the foreground with a timeout. Never background a command.
+- Tokens are never copied into any file, commit, log or message.
+- Tests: only the focused tests named in your packet plus `cd server && bun run typecheck`. Never the whole suite; server test files in foreground groups of at most ~8 files.
+- Keep existing tests' assertions unchanged: do not change or remove any existing expect line in any existing test file, EXCEPT the lines your packet explicitly names as "updated under the owner's standing rule". If anything else seems to need an existing assertion changed, stop and return BLOCKED naming file:line.
+- Downloads from the normal package registries (npm, PyPI via uv) are allowed if needed (e.g. `uv sync` in a test project made from kits/python).

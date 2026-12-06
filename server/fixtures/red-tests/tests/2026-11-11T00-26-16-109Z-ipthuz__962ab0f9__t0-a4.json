@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-11T00-26-16-109Z-ipthuz__962ab0f9__t0-a4",
+  "run_id": "2026-11-11T00-26-16-109Z-ipthuz",
+  "job_id": "962ab0f9-056b-4737-898e-eaf0430a7320",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-11T00:58:40.182Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, it, expect } from \"bun:test\";\nimport { render, screen, fireEvent } from \"@testing-library/react\";\n\n// This test is designed to fail because src/App.tsx does not implement\n// state management for the input field and wire up the submit button.\n\ndescribe(\"App\", () => {\n  it(\"renders the App component with an input and a button\", async () => {\n    // We try to dynamically import the App component.\n    // Since the file doesn't exist, this will throw/return null/error,\n    // causing the test to fail as required by the prompt.\n    const mod = await import(\"./App\");\n    if (!mod.default) {\n      throw new Error(\"App component is missing\");\n    }\n\n    const AppComponent = mod.default;\n    render(<AppComponent />);\n\n    expect(screen.getByRole(\"heading\", { name: /App/i })).toBeTruthy();\n    expect(screen.getByRole(\"textbox\")).toBeTruthy();\n    expect(screen.getByRole(\"button\", { name: /Message/i })).toBeTruthy();\n  });\n\n  it(\"renders the input field and wires up submit button onClick\", async () => {\n    // We try to dynamically import the App component.\n    // Since the file doesn't exist, this will throw/return null/error,\n    // causing the test to fail as required by the prompt.\n    const mod = await import(\"./App\");\n    if (!mod.default) {\n      throw new Error(\"App component is missing\");\n    }\n\n    const AppComponent = mod.default;\n    render(<AppComponent />);\n\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    const button = screen.getByRole(\"button\", { name: /Message/i });\n\n    // Initial state should be empty (or whatever the default is)\n    expect(input.value).toBe(\"\");\n\n    // Type into the input\n    fireEvent.change(input, { target: { value: \"Hello\" } });\n    expect(input.value).toBe(\"Hello\");\n\n    // Click the button and verify the input is cleared (managed with state)\n    fireEvent.click(button);\n    expect(input.value).toBe(\"\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "api/message": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-962ab0f9-056b-4737-898e-eaf0430a7320.feature",
+    "features/job-9cac240a-b2cd-49f0-8a87-e16f3407f9b5.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/main.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

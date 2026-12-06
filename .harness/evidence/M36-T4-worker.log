@@ -1,0 +1,23 @@
+Test Command 1: grep -n '^### D-M36-1' .harness/architecture.md && git diff --stat -- .harness/architecture.md
+Exit Status: 0
+Output:
+668:### D-M36-1 — New server component C16 (jobs and projects) owns listed projects, starter kits and the job lifecycle
+ .harness/architecture.md | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+Test Command 2: git diff -- .harness/architecture.md | grep '^-[^-]' | wc -l
+Exit Status: 0
+Output:
+0
+
+Summary: 
+- New entry D-M36-1 created at line 668
+- 7 lines added, 0 lines removed (additions only)
+- No deletions in the diff (verified no lines starting with '-' except diff header)
+- Format matches D-M34-1 exactly with Milestone, Material, Change, and Why fields
+
+Validation: PASS
+- Entry exists and is properly formatted
+- Contains required fields: Milestone, Material (yes with explanation), Change (comprehensive), Why
+- Follows existing Deviation entry format
+- No other content in architecture.md was modified

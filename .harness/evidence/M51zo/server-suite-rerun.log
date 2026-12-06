@@ -1,0 +1,347 @@
+# M51zo T4 full server suite rerun (post T3). Commit: 3cb445070c8323ab8e15ecec188bc613df56fe05. Groups of 10 files, foreground, from server/.
+=== GROUP 1 (lines 1-10, 10 files) elapsed 147 s ===
+files: scripts/ac29-live-run.test.ts
+scripts/m51-branch-checks.test.ts
+scripts/m51-live-jobs.test.ts
+scripts/m51s-check-proof.test.ts
+scripts/review-bench.test.ts
+scripts/timing-study.test.ts
+src/codingModels.test.ts
+src/edits/forgivingApplier.test.ts
+src/generations/contextUsage.test.ts
+src/generations/manager.test.ts
+--- last 15 lines ---
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+
+src/generations/manager.test.ts:
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":20,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"thinking_detected":false,"outcome":"aborted"}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":22,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"thinking_detected":false,"outcome":"aborted"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"partial","elapsed_ms":22}
+
+ 167 pass
+ 0 fail
+ 2079 expect() calls
+Ran 167 tests across 10 files. [147.25s]
+exit status: 0
+
+=== GROUP 2 (lines 11-20, 10 files) elapsed 10 s ===
+files: src/generations/passages.test.ts
+src/generations/quoteMatch.test.ts
+src/generations/research.test.ts
+src/http/codingModels.test.ts
+src/http/contextWindow.test.ts
+src/http/deepResearch.test.ts
+src/http/deepResearchBreadthFirst.test.ts
+src/http/deepResearchDate.test.ts
+src/http/deepResearchGate.test.ts
+src/http/deepResearchModelCalls.test.ts
+--- last 15 lines ---
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":21,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"thinking_detected":false,"outcome":"aborted"}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"partial","elapsed_ms":25}
+
+ 167 pass
+ 0 fail
+ 1786 expect() calls
+Ran 167 tests across 10 files. [10.49s]
+exit status: 0
+
+=== GROUP 3 (lines 21-30, 10 files) elapsed 4 s ===
+files: src/http/deepResearchPartialNotes.test.ts
+src/http/deepResearchPassages.test.ts
+src/http/deepResearchPlanCount.test.ts
+src/http/deepResearchPrices.test.ts
+src/http/deepResearchQuotes.test.ts
+src/http/deepResearchResume.test.ts
+src/http/deepResearchStartedSteps.test.ts
+src/http/deepResearchStop.test.ts
+src/http/deepResearchUnreadable.test.ts
+src/http/jobs.test.ts
+--- last 15 lines ---
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":5,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":5,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":5,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":6,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":6,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":6,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"gap","think":false,"attempt":1,"wall_ms":5,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"gap","think":false,"attempt":1,"wall_ms":5,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":6,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":4,"notes_dropped":0,"pages_read":4,"status":"complete","elapsed_ms":106}
+
+ 67 pass
+ 1 fail
+ 824 expect() calls
+Ran 68 tests across 10 files. [4.21s]
+exit status: 1
+
+=== GROUP 4 (lines 31-40, 10 files) elapsed 191 s ===
+files: src/http/jobsAllowList.test.ts
+src/http/jobsChatWaits.test.ts
+src/http/jobsChecks.test.ts
+src/http/jobsCoderModel.test.ts
+src/http/jobsContainment.test.ts
+src/http/jobsCutOff.test.ts
+src/http/jobsFailFirst.test.ts
+src/http/jobsFailureScenarioLines.test.ts
+src/http/jobsGuards.test.ts
+src/http/jobsJobModel.test.ts
+--- last 15 lines ---
+
+src/http/jobsFailureScenarioLines.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":5,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 60 pass
+ 0 fail
+ 519 expect() calls
+Ran 60 tests across 10 files. [191.23s]
+exit status: 0
+
+=== GROUP 5 (lines 41-50, 10 files) elapsed 170 s ===
+files: src/http/jobsLadder.test.ts
+src/http/jobsLibraryStepApprove.test.ts
+src/http/jobsLibraryStepReplacement.test.ts
+src/http/jobsLibraryStepRequest.test.ts
+src/http/jobsLoopGuards.test.ts
+src/http/jobsModelCallRequest.test.ts
+src/http/jobsModelConfig.test.ts
+src/http/jobsModelReplies.test.ts
+src/http/jobsOllamaVersion.test.ts
+src/http/jobsPackages.test.ts
+--- last 15 lines ---
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 74 pass
+ 0 fail
+ 896 expect() calls
+Ran 74 tests across 10 files. [170.32s]
+exit status: 0
+
+=== GROUP 6 (lines 51-60, 10 files) elapsed 91 s ===
+files: src/http/jobsPlan.test.ts
+src/http/jobsPlanAllowList.test.ts
+src/http/jobsPlanTestFile.test.ts
+src/http/jobsPlanTestOnlyTask.test.ts
+src/http/jobsProposalLibraryMatch.test.ts
+src/http/jobsProposalRules.test.ts
+src/http/jobsProposals.test.ts
+src/http/jobsQueue.test.ts
+src/http/jobsQueueMode.test.ts
+src/http/jobsRecord.test.ts
+--- last 15 lines ---
+
+src/http/jobsProposalLibraryMatch.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 68 pass
+ 0 fail
+ 909 expect() calls
+Ran 68 tests across 10 files. [90.73s]
+exit status: 0
+
+=== GROUP 7 (lines 61-70, 10 files) elapsed 224 s ===
+files: src/http/jobsRedGate.test.ts
+src/http/jobsRedGateLabels.test.ts
+src/http/jobsRedGatePython.test.ts
+src/http/jobsRestart.test.ts
+src/http/jobsReviewModel.test.ts
+src/http/jobsScenarioLabels.test.ts
+src/http/jobsScenarioReview.test.ts
+src/http/jobsSendBack.test.ts
+src/http/jobsSignOff.test.ts
+src/http/jobsSignOffApprove.test.ts
+--- last 15 lines ---
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 81 pass
+ 0 fail
+ 1603 expect() calls
+Ran 81 tests across 10 files. [223.89s]
+exit status: 0
+
+=== GROUP 8 (lines 71-80, 10 files) elapsed 170 s ===
+files: src/http/jobsSignOffLabels.test.ts
+src/http/jobsSignOffView.test.ts
+src/http/jobsStepDefinitionReview.test.ts
+src/http/jobsStepDefinitionReviewPython.test.ts
+src/http/jobsStepFileChecks.test.ts
+src/http/jobsStop.test.ts
+src/http/jobsStuckExits.test.ts
+src/http/jobsStuckReason.test.ts
+src/http/jobsThinkingOff.test.ts
+src/http/jobsThrowAway.test.ts
+--- last 15 lines ---
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":1,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+
+ 57 pass
+ 0 fail
+ 643 expect() calls
+Ran 57 tests across 10 files. [169.68s]
+exit status: 0
+
+=== GROUP 9 (lines 81-90, 10 files) elapsed 100 s ===
+files: src/http/jobsUnitCommandUvRun.test.ts
+src/http/jobsWorkerActions.test.ts
+src/http/jobsWorkerEdits.test.ts
+src/http/jobsWorktree.test.ts
+src/http/projects.test.ts
+src/http/projectsCreate.test.ts
+src/http/projectsCreatePython.test.ts
+src/http/replyTokenCount.test.ts
+src/http/routeTable.test.ts
+src/http/server.test.ts
+--- last 15 lines ---
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":35,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 98 pass
+ 0 fail
+ 601 expect() calls
+Ran 98 tests across 10 files. [100.26s]
+exit status: 0
+
+=== GROUP 10 (lines 91-100, 10 files) elapsed 4 s ===
+files: src/http/streamKeepAlive.test.ts
+src/http/webFailure.test.ts
+src/http/webQuiet.test.ts
+src/http/webReplyInProgress.test.ts
+src/http/webStop.test.ts
+src/http/webUnreadable.test.ts
+src/index.test.ts
+src/jobs/allowList.test.ts
+src/jobs/libraryStepReplacement.test.ts
+src/jobs/loopGuards.test.ts
+--- last 15 lines ---
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"gap","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":3,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":2,"notes_dropped":0,"pages_read":3,"status":"complete","elapsed_ms":511}
+
+ 98 pass
+ 0 fail
+ 460 expect() calls
+Ran 98 tests across 10 files. [4.42s]
+exit status: 0
+
+=== GROUP 11 (lines 101-110, 10 files) elapsed 38 s ===
+files: src/jobs/packageInstall.test.ts
+src/jobs/projects.test.ts
+src/jobs/redGate.test.ts
+src/jobs/redGatePython.test.ts
+src/jobs/scenarios.test.ts
+src/jobs/stepDefinitions.test.ts
+src/jobs/stepFileChecks.test.ts
+src/jobs/stepLibrary.test.ts
+src/jobs/stepReview.test.ts
+src/jobs/taskChecks.test.ts
+--- last 15 lines ---
+bun test v1.4.0 (1381054db)
+
+ 188 pass
+ 0 fail
+ 467 expect() calls
+Ran 188 tests across 10 files. [37.48s]
+exit status: 0
+
+=== GROUP 12 (lines 111-120, 10 files) elapsed 4 s ===
+files: src/jobs/taskFailFirst.test.ts
+src/jobs/taskGuards.test.ts
+src/jobs/taskPlan.test.ts
+src/jobs/trimOutput.test.ts
+src/jobs/workerActions.test.ts
+src/models/manager.test.ts
+src/ollama/client.test.ts
+src/web/pageNumbers.test.ts
+src/web/readability.test.ts
+src/web/tools.test.ts
+--- last 15 lines ---
+bun test v1.4.0 (1381054db)
+
+ 232 pass
+ 0 fail
+ 689 expect() calls
+Ran 232 tests across 10 files. [3.38s]
+exit status: 0
+
+=== COVERAGE CHECK ===
+enumerated: 120 files; grouped: 120 entries; duplicates: 0
+diff: identical (every file in exactly one group)
+
+=== TYPECHECK ===
+$ cd server && bun run typecheck → exit 0
+$ tsc --noEmit
+
+=== TOTALS ===
+Groups: 12 (120 files, each in exactly one group), all run foreground from server/.
+Pass: 1357 (167+167+67+60+74+68+81+57+98+98+188+232 = 1358 tests run)
+Fail: 1 (group 3, src/http/deepResearchUnreadable.test.ts > "AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search" - readCalls order mismatch: received good.example/two before good.example/one)
+Re-check: src/http/deepResearchUnreadable.test.ts run alone -> exit 0, 6 pass, 0 fail. Failure appears order-dependent/flaky under group 3 (not reproduced alone). No source changed; not fixed per task.
+No group timed out; no splitting needed.
+Typecheck: exit 0.
+Overall: NOT a clean pass (1 failing test in group 3 on the grouped run). 

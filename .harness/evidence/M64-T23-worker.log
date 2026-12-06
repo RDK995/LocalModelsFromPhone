@@ -1,0 +1,77 @@
+28:   - CHECK its scenario proposal (under the heading "Check these scenarios") already holds that job's approved checks, each in its OWN rounded box (the card colour, set off from the screen). The first line of the box is the check name in bold, written "Scenario: <check name> — new" (the "— new" is still part of that heading text; a check kept from earlier work would read "— keeps working"). Under the name there is one row per step: the step word (Given, When, Then or And) sits alone in a fixed-width column on the left, and the step text sits beside it, a little dimmer. Each step the job adds shows a small rounded teal badge reading "new" at the right-hand end of its row (teal text on a pale teal fill). Steps are NO LONGER written with "  new" at the end of the line, and a step that is not new shows no badge. Job 1's check is "Scaffolded project boots and renders a blank page"; job 2's are "Welcome form shows header, placeholder, and disabled submit" and "Submit button enables after typing"; job 3's is "Message page displays header, submitted text, and Back button"; job 4's is "Submit navigates to message page and URL updates" (plan.checks in feature-a32f6a77-T18.json; the check_jobs list is 1,2,2,3,4). If a job's approved check is missing or reworded, screenshot and tell the harness before tapping "Approve". Steps with / ( ) { } \ in them should now be quoted and kept, not refused.
+70:- Scenario proposal: now holds the job's approved checks labelled "new": "Scenario: <name> — new" (jobsScreen.ts:236). (Its old "  new" on each new step was replaced by a badge, see the T23 rows below.)
+74:- (T23, FR129) Check approval step lines: "...  new" written at the end of each new step -> a teal "new" badge at the right end of the step's row (CheckStepsText.tsx:101-122, text :119; drawn by StepRow :145; job/[id].tsx:563-570). The heading "Scenario: <name> — new" stays, now bold in the check's box (job/[id].tsx:556-561).
+146:| "Scenario: <name> — new" | mobile/src/ui/jobsScreen.ts:236 |
+147:| "  new" written at the end of a step line (ABSENT now) | no longer rendered: job/[id].tsx:563-570 draws StepRow (isNew={line.isNew}, jobsScreen.ts:231) instead of line + `  ${label}` |
+153:| "Scenario: <name> — new" bold heading inside the check's box; one box per scenario | mobile/src/app/job/[id].tsx:556-561 (bold :558); box boundaries mobile/src/ui/jobsScreen.ts:260-270 (proposalLineBoxes); box style job/[id].tsx:547-555 |
+192:| "Scenario: <check name> — new" | mobile/src/ui/jobsScreen.ts:236 ("new" from scenarioLabelText :215-216) |
+32:   - STUCK FEATURE JOB: if a NEW job shows "Stuck", with the line "This job belongs to its feature and got stuck before its work started. Open the feature to try again.", the button "Open feature" and the red "Delete job" button, STOP and tell the harness. Do NOT tap "Delete job". The OLD stuck job 86c0f29e DOES show this same line, the "Open feature" button and the red "Delete job" button when you open it from the feature screen's old "Job 1: Scaffold the Vite + Tailwind entry point — Stuck" row: since the restart the Mac reports it with work_started false and actions {"send_back":false,"throw_away":false,"delete":true,"stop":false,"resume":false} (job-86c0f29e-T20.json), so stuckFeatureJobLink (jobsScreen.ts:481-486) returns the line and canDelete (jobDelete.ts:18-19) is true; it shows no "Send back", "Throw away", "Stop" or "Resume". That is expected for the old job: screenshot it once, do not delete, and do not stop the session for it.
+54:- Capture: feature-a32f6a77-T18.json: state "paused", pause_step "job", pause_choices [try_again, replan, stop], pause_suggested try_again, paused_job {index 1, job_id 86c0f29e, outcome stuck}, plan_approved_at 2026-10-30T07:11:09Z, one jobs entry (86c0f29e, outcome stuck). Job 86c0f29e (job-86c0f29e-T18.json): state "stuck", stuck.reason "The model gave no usable scenario proposal in 3 attempts.", no work space (worktree null), no actions served (captured before the restart). After the T20 restart (2026-10-30T14:33Z, server at HEAD), job-86c0f29e-T20.json: state "stuck", work_started false, actions {"send_back":false,"throw_away":false,"delete":true,"stop":false,"resume":false}; so its job screen shows STUCK_FEATURE_LINE, "Open feature" and "Delete job" (jobsScreen.ts:481-486; job/[id].tsx:823-834, 913-920). feature-a32f6a77-T20.json still holds the same pause (pause_step "job", same pause_reason, pause_choices [try_again, replan, stop]).
+58:- Why no skip: pauseChoices at featureJobs.ts:22-25 drops "skip" when a later job builds on job 1; the phone then offers only "Try again (suggested)", "Re-plan the rest" (featureFinish.ts:47-52) plus the separate "Stop the feature" (feature screen canStopFeature, app/feature/[id].tsx:574).
+63:- Card: "Open the card, tap 'Open feature ›'" -> removed; one tap on the card opens the feature (jobs.tsx:291). Only a screen-reader label "Open feature" remains on the card (jobs.tsx:293), not a visible button. The visible "Open feature" button now exists only on a stuck feature JOB screen (job/[id].tsx:834).
+64:- Card: tap the word "Paused" on the card for the pop-up -> removed (state words on the card are plain text, jobs.tsx:331-332); the pop-up opens from the feature screen state line (feature/[id].tsx:218-226).
+66:- Paused feature: no note box -> optional note box with hint "What should change?" above the choice buttons (feature/[id].tsx:486-501; featureFinish.ts:102).
+70:- Scenario proposal: now holds the job's approved checks labelled "new": "Scenario: <name> — new" (jobsScreen.ts:236). (Its old "  new" on each new step was replaced by a badge, see the T23 rows below.)
+71:- Job screen: stuck-before-start feature job shows STUCK_FEATURE_LINE, "Open feature" and "Delete job" (jobsScreen.ts:477-486; job/[id].tsx:834, 920).
+73:- (T23, FR129) Feature screen and plan screen, under each job: "Checks:" -> a small grey capital label "CHECKS · <n>" and one rounded box per check with the name in bold (feature/[id].tsx:384-399 plan, 609-624 job rows; label CheckStepsText.tsx:59-78; box CheckStepsText.tsx:25-56).
+74:- (T23, FR129) Check approval step lines: "...  new" written at the end of each new step -> a teal "new" badge at the right end of the step's row (CheckStepsText.tsx:101-122, text :119; drawn by StepRow :145; job/[id].tsx:563-570). The heading "Scenario: <name> — new" stays, now bold in the check's box (job/[id].tsx:556-561).
+75:- (T23, FR129) Step words Given/When/Then/And: coloured inline words -> each in its own fixed-width coloured left-hand column (CheckStepsText.tsx:19, 47-49, 141-143); And is a new purple of its own (stepKeywords.ts:33-34; look.ts:61, 110, 156).
+76:- (T23, FR129) Sign-off: plain coloured lines -> labels "SCENARIOS · <n> PASSED" / "SCENARIOS · <k> OF <n> PASSED" and "PROJECT CHECKS · <n> PASSED" / "PROJECT CHECKS · <k> OF <n> PASSED", each over a rounded box whose lines start with "✓" or "✕" (jobsScreen.ts:551-570; job/[id].tsx:725-769).
+77:- (T23, FR129) Feature screen job-row text "Job <n>: <title> — <state>" is bold and larger (feature/[id].tsx:599; planTitle style); plan job request and "Builds on" lines are dimmer (feature/[id].tsx:368-374; CheckStepsText.tsx:22).
+105:| Feature state line as the pop-up button ("Show progress") | mobile/src/app/feature/[id].tsx:218-226 |
+106:| Grey "Paused: ..." line | mobile/src/ui/featureScreen.ts:84 (`Paused: ${f.pause_reason}`), reached via mobile/src/app/feature/[id].tsx:154 (featureNotice) |
+107:| Red pause line | mobile/src/ui/featureFinish.ts:72-76 (pauseStepText; PAUSE_STEP_WORDS :61-69), called at mobile/src/app/feature/[id].tsx:180 |
+113:| "Running" (job state word, button while running) | mobile/src/ui/jobsScreen.ts:26 |
+114:| "Clarifying" (job state word, button while clarifying) | mobile/src/ui/jobsScreen.ts:23 |
+115:| "What should change?" (try-again note box, hint) | mobile/src/ui/featureFinish.ts:102; box mobile/src/app/feature/[id].tsx:495 (placeholder) |
+116:| "Try again (suggested)" | mobile/src/ui/featureFinish.ts:48; rendered feature/[id].tsx:546 |
+120:| "Stop the feature" (button) | mobile/src/app/feature/[id].tsx:580 |
+121:| "Stop this feature?" / confirm "Stop the feature" | mobile/src/ui/featureFinish.ts:84; mobile/src/app/feature/[id].tsx:186 |
+122:| "Jobs" heading (feature screen) | mobile/src/app/feature/[id].tsx:586 |
+123:| "job 1 of 4" (feature progress line under "Jobs") | rendered mobile/src/app/feature/[id].tsx:589 ({feature.progress}); built server/src/jobs/featureJobs.ts:111 (startFeatureJob) and :307 (retryFeatureJob); record field progress in .harness/evidence/M64/feature-a32f6a77-T20.json |
+124:| "Job <n>: <title> — <state>" (feature screen job row) | built mobile/src/ui/featurePlan.ts:64 (featureJobRows, called mobile/src/app/feature/[id].tsx:177); rendered mobile/src/app/feature/[id].tsx:599 ({r.label}) |
+132:| "Checks:" (ABSENT now; replaced by "CHECKS · <n>" below) | no match at HEAD in mobile/src/app/feature/[id].tsx |
+133:| "CHECKS · <n>" (grey capital label; "·" is the middle dot U+00B7; n = number of that job's checks) | text `CHECKS · ${...length}` mobile/src/app/feature/[id].tsx:386 (plan screen) and :611 (job rows); drawn by SectionLabel mobile/src/ui/CheckStepsText.tsx:59-78 (fontSize 11, letterSpacing 1, weight 600, secondary text colour :73) |
+134:| "no check" | mobile/src/app/feature/[id].tsx:381 (plan), 606 (job rows) |
+136:| "Feature done" | mobile/src/app/feature/[id].tsx:555 |
+144:| "Waiting for plan approval" / "The plan" | mobile/src/ui/featureScreen.ts:21; mobile/src/app/feature/[id].tsx:362 |
+145:| "Check these scenarios" | mobile/src/app/job/[id].tsx:545 |
+146:| "Scenario: <name> — new" | mobile/src/ui/jobsScreen.ts:236 |
+147:| "  new" written at the end of a step line (ABSENT now) | no longer rendered: job/[id].tsx:563-570 draws StepRow (isNew={line.isNew}, jobsScreen.ts:231) instead of line + `  ${label}` |
+148:| "new" badge on a new step (teal text on pale teal fill, rounded, at the right end of the step row) | mobile/src/ui/CheckStepsText.tsx:101-122 (text "new" :119; colour look.accent :110, fill `${look.accent}26` :111); drawn by StepRow :145; used mobile/src/app/job/[id].tsx:563-570 |
+149:| Given/When/Then/And colours | mobile/src/ui/stepKeywords.ts:25-36 (Given accent :27-28, When warningText :29-30, Then danger :31-32, And stepAnd :33-34) |
+150:| And purple (stepAnd) | mobile/src/ui/look.ts:61 (field), :110 (#6D28D9), :156 (#C4B5FD dark Ken Code look); used stepKeywords.ts:34 |
+151:| Step word in its own fixed-width coloured left-hand column, text beside it dimmer | mobile/src/ui/CheckStepsText.tsx:19 (width 52), :20 (text opacity 0.85), :47-50 (CheckText), :141-144 (StepRow); row split mobile/src/ui/stepKeywords.ts:45-49 |
+152:| Check in its own rounded box, name in bold | mobile/src/ui/CheckStepsText.tsx:25-56 (CheckText; box :38-41, bold name :42); used mobile/src/app/feature/[id].tsx:393, 467, 618 |
+153:| "Scenario: <name> — new" bold heading inside the check's box; one box per scenario | mobile/src/app/job/[id].tsx:556-561 (bold :558); box boundaries mobile/src/ui/jobsScreen.ts:260-270 (proposalLineBoxes); box style job/[id].tsx:547-555 |
+154:| "keeps working" (heading/sign-off wording for a kept check) | mobile/src/ui/jobsScreen.ts:216 |
+155:| "Feature checks" (heading of the running feature checks section; one box per check) | mobile/src/app/feature/[id].tsx:462; rows :466-473; plan fallback heading :405 |
+156:| "SCENARIOS · <n> PASSED" / "SCENARIOS · <k> OF <n> PASSED" | mobile/src/ui/jobsScreen.ts:551-566 (signOffLabels; count :552-553); rendered mobile/src/app/job/[id].tsx:727 |
+157:| "PROJECT CHECKS · <n> PASSED" / "PROJECT CHECKS · <k> OF <n> PASSED" | mobile/src/ui/jobsScreen.ts:551-566 (name "PROJECT CHECKS" :563); rendered mobile/src/app/job/[id].tsx:748 |
+158:| "✓" (passed) / "✕" (failed) tick or cross at the start of each sign-off line | mobile/src/ui/jobsScreen.ts:568-570 (resultMark); drawn mobile/src/app/job/[id].tsx:734 (scenarios), :755 (project checks) |
+159:| Sign-off line "<check name> (new) — passed" / "— failed" | mobile/src/ui/jobsScreen.ts:584 (`${s.name} (${scenarioLabelText(s.label)}) \u2014 ${s.result}`) |
+160:| Sign-off line "<command>: passed" / "<command>: failed (exit <n>)" | mobile/src/ui/jobsScreen.ts:589 |
+161:| Sign-off boxes (rounded, card colour; green passed / red failed text) | mobile/src/app/job/[id].tsx:725-769 (box :728, :749; colours look.success / look.danger) |
+162:| Feature screen job row text bold and larger | mobile/src/app/feature/[id].tsx:599 (styles.planTitle); style defined mobile/src/app/feature/[id].tsx:661 |
+163:| "What should change?" (job reject box) | mobile/src/app/job/[id].tsx:605 |
+164:| "Approve" (scenarios) | mobile/src/app/job/[id].tsx:617 |
+165:| "Reject" | mobile/src/app/job/[id].tsx:628 |
+166:| "Package request" | mobile/src/app/job/[id].tsx:635 |
+167:| "Allow" / "Refuse" | mobile/src/app/job/[id].tsx:645, 652 |
+168:| "Library step replacement" | mobile/src/app/job/[id].tsx:659 |
+169:| "Ready for sign-off" | mobile/src/app/job/[id].tsx:724 |
+170:| "Approve" (sign-off) | mobile/src/app/job/[id].tsx:812 |
+171:| "Branch: <branch>" | mobile/src/app/job/[id].tsx:819 |
+172:| Stuck-before-start line | mobile/src/ui/jobsScreen.ts:477-478; shown when stuckFeatureJobLink (jobsScreen.ts:481-486) is not null, rendered mobile/src/app/job/[id].tsx:826 |
+173:| "Open feature" (visible button, job screen only) | mobile/src/app/job/[id].tsx:834 |
+174:| "Delete job" | mobile/src/app/job/[id].tsx:920 (shown when canDelete, :913; jobDelete.ts) |
+175:| "Stop", "Resume", "Throw away", "Send back", "Files changed" | mobile/src/app/job/[id].tsx:885, 894, 903, 865, 876 |
+176:| "Stuck" heading | mobile/src/app/job/[id].tsx:704 |
+177:| Job state line is a button only while "clarifying"/"running" | mobile/src/ui/jobProgress.ts:11-13; mobile/src/app/job/[id].tsx:386-400 |
+178:| Job pop-up "Close" | mobile/src/app/job/[id].tsx:939 |
+184:| Text boxes above the keyboard (automaticallyAdjustKeyboardInsets) | mobile/src/app/feature/[id].tsx:211; mobile/src/app/job/[id].tsx:376 |
+185:| "Job 1: Scaffold the Vite + Tailwind entry point — Stuck" / "Job 1: ... — Stuck" / "Job 1: Scaffold the Vite + Tailwind entry point — In progress" | template mobile/src/ui/featurePlan.ts:64 ("Stuck" :48, "In progress" :63), rendered mobile/src/app/feature/[id].tsx:599; title from jobs[].title in .harness/evidence/M64/feature-a32f6a77-T20.json |
+192:| "Scenario: <check name> — new" | mobile/src/ui/jobsScreen.ts:236 ("new" from scenarioLabelText :215-216) |
+193:| Check names "Scaffolded project boots and renders a blank page", "Welcome form shows header, placeholder, and disabled submit", "Submit button enables after typing", "Message page displays header, submitted text, and Back button", "Submit navigates to message page and URL updates" | record plan.checks.scenarios[].name in .harness/evidence/M64/feature-a32f6a77-T20.json; shown in the heading at mobile/src/ui/jobsScreen.ts:236 |
+194:| "This job belongs to its feature and got stuck before its work started. Open the feature to try again." | mobile/src/ui/jobsScreen.ts:477-478 (STUCK_FEATURE_LINE), rendered mobile/src/app/job/[id].tsx:826 |
+195:| "Branch: ..." | mobile/src/app/job/[id].tsx:819 |

@@ -1,0 +1,1 @@
+Make `firstWord` return an empty string early when `text` is empty.

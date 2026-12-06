@@ -1,0 +1,35 @@
+# M64-T28 bundle check (GET only) 2026-11-05T22:13:43Z; bundle host (not restarted): runs = 2pid = 39863  (T22: runs 2 pid 39863)
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+process start: 
+last mobile commits:
+cbfe0a4e 2026-11-04T21:46:04Z M63zh T3: feature screen lists each planned job once as its latest try with live state and an 'n earlier tries' line; an earlier t
+17167438 2026-11-04T21:43:56Z M63zh T2: phone helpers show each planned job once as its latest try, with its earlier tries (state, when, why) tucked under 'n ea
+20745ceb 2026-11-04T18:10:12Z M63ze T3: the phone's check approval shows the FR131 send-back note above the rewritten checks
+68a08fcd 2026-10-30T17:52:10Z M63zd T2: job sign-off shows labelled count boxes with a tick or cross on each line
+ea5757bb 2026-10-30T17:50:44Z M63zd T1: job check approval draws one surface box per scenario, step word column and new as a badge
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+Mon 19 Oct 18:31:35 2026    
+bundle GET -> 200 4221314 bytes (T22: 200 4213231 bytes)
+#6D28D9	occurrences=1
+#C4B5FD	occurrences=1
+PASSED	occurrences=2
+job-signoff	occurrences=1
+signoff-approve	occurrences=1
+CHECKS · 	occurrences=3
+job-untestable-note	occurrences=1
+untestable_note	occurrences=1
+earlier try	occurrences=4
+earlier tries	occurrences=2
+An earlier try of job	occurrences=1
+Open the latest try	occurrences=1
+Latest try: 	occurrences=1
+job-earlier-try-link	occurrences=1
+job-earlier-try	occurrences=4
+Sources: FR129: mobile/src/ui/look.ts:110 (#6D28D9), look.ts:156 (#C4B5FD), mobile/src/ui/jobsScreen.ts:553 (PASSED)
+M63ze (20745ceb): mobile/src/app/job/[id].tsx testID "job-untestable-note"; mobile/src/ui/jobsScreen.ts untestableNote() reads proposal.untestable_note (shared/api.ts); the note sentence itself comes from the server, so it is not a literal in the bundle
+M63zh (17167438, cbfe0a4e): mobile/src/ui/featurePlan.ts:108 "1 earlier try"/"n earlier tries", :124 "An earlier try of job"; mobile/src/app/job/[id].tsx:415 "Latest try: ", :423 "Open the latest try", testIDs job-earlier-try* at :410-421

@@ -1,0 +1,132 @@
+{
+  "id": "2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__split-2",
+  "run_id": "2026-11-09T20-40-12-856Z-44zbdm",
+  "job_id": "eaf552a4-803a-49f4-bb8b-b13455df9d9f",
+  "step": "split",
+  "at": "2026-11-09T21:06:02.917Z",
+  "outcome": "invalid",
+  "detail": "Task 2 names the scenario \"App clears the input on submit\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"App clears the input on submit\" from task 2.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Add the App component to src/App.tsx exporting a default component that renders an h1 with 'E2E Front-End Screen', a text input, and a submit button.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"App component renders header, input, and button\"\n      ]\n    },\n    {\n      \"goal\": \"Wire up the submit button in src/App.tsx to log the current input value and clear the input. Add the corresponding test for this behavior.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"App clears the input on submit\"\n      ]\n    },\n    {\n      \"goal\": \"Ensure src/main.tsx mounts the App component into the #root div. Update or add a test to verify the App is rendered in the DOM.\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": []\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "App component renders header, input, and button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "h1",
+              "E2E Front-End Screen"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "main.tsx renders App into root div",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          },
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "<App />"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "root"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "App component renders header, input, and button"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-4b3f4261-dfd3-4ce3-9582-4b463fbd0a71.feature",
+      "features/job-eaf552a4-803a-49f4-bb8b-b13455df9d9f.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "index.html",
+      "index.test.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/main.test.tsx",
+      "src/main.tsx",
+      "tsconfig.json",
+      "vite.config.ts"
+    ],
+    "parent_task": {
+      "goal": "Create the App component in src/App.tsx with an h1, input, and button that clears the input on submit.",
+      "files": [
+        "src/App.tsx"
+      ],
+      "scenarios": [
+        "App component renders header, input, and button"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

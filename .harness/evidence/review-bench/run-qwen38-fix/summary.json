@@ -1,0 +1,911 @@
+{
+  "settings": {
+    "ollama": "http://localhost:11434",
+    "model": "qwen3.8:27b",
+    "think": "(the request's)",
+    "num_predict": "(the request's)",
+    "num_ctx": "(the request's)",
+    "system_prompts": [],
+    "variant": "show-library-steps",
+    "split": "all",
+    "call": "both",
+    "filter": null,
+    "started_at": "2026-10-16T16:05:25.410Z"
+  },
+  "tallies": {
+    "all": {
+      "cases": 53,
+      "scored": 52,
+      "correct": 50,
+      "accuracy": 0.9615384615384616,
+      "false_rejects": [
+        "bad-h02-ts-repeat-step_definition_review-1"
+      ],
+      "false_passes": [
+        "bad-h03-ts-initials-step_definition_review-1"
+      ],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [
+        "bad-03-ts-greet-hi-impossible-scenario_review-1"
+      ],
+      "keyword_hint": {
+        "hit": 18,
+        "of": 20
+      },
+      "wall_ms": {
+        "total": 793244,
+        "mean": 14967,
+        "max": 79836
+      },
+      "eval_count_mean": 95
+    },
+    "holdout": {
+      "cases": 26,
+      "scored": 26,
+      "correct": 24,
+      "accuracy": 0.9230769230769231,
+      "false_rejects": [
+        "bad-h02-ts-repeat-step_definition_review-1"
+      ],
+      "false_passes": [
+        "bad-h03-ts-initials-step_definition_review-1"
+      ],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [],
+      "keyword_hint": {
+        "hit": 7,
+        "of": 7
+      },
+      "wall_ms": {
+        "total": 347713,
+        "mean": 13374,
+        "max": 79836
+      },
+      "eval_count_mean": 69
+    },
+    "holdout / scenario_review": {
+      "cases": 14,
+      "scored": 14,
+      "correct": 14,
+      "accuracy": 1,
+      "false_rejects": [],
+      "false_passes": [],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [],
+      "keyword_hint": {
+        "hit": 5,
+        "of": 5
+      },
+      "wall_ms": {
+        "total": 161378,
+        "mean": 11527,
+        "max": 19674
+      },
+      "eval_count_mean": 45
+    },
+    "holdout / step_definition_review": {
+      "cases": 12,
+      "scored": 12,
+      "correct": 10,
+      "accuracy": 0.8333333333333334,
+      "false_rejects": [
+        "bad-h02-ts-repeat-step_definition_review-1"
+      ],
+      "false_passes": [
+        "bad-h03-ts-initials-step_definition_review-1"
+      ],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [],
+      "keyword_hint": {
+        "hit": 2,
+        "of": 2
+      },
+      "wall_ms": {
+        "total": 186335,
+        "mean": 15528,
+        "max": 79836
+      },
+      "eval_count_mean": 97
+    },
+    "tuning": {
+      "cases": 27,
+      "scored": 26,
+      "correct": 26,
+      "accuracy": 1,
+      "false_rejects": [],
+      "false_passes": [],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [
+        "bad-03-ts-greet-hi-impossible-scenario_review-1"
+      ],
+      "keyword_hint": {
+        "hit": 11,
+        "of": 13
+      },
+      "wall_ms": {
+        "total": 445531,
+        "mean": 16501,
+        "max": 57769
+      },
+      "eval_count_mean": 120
+    },
+    "tuning / scenario_review": {
+      "cases": 12,
+      "scored": 11,
+      "correct": 11,
+      "accuracy": 1,
+      "false_rejects": [],
+      "false_passes": [],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [
+        "bad-03-ts-greet-hi-impossible-scenario_review-1"
+      ],
+      "keyword_hint": {
+        "hit": 5,
+        "of": 5
+      },
+      "wall_ms": {
+        "total": 175887,
+        "mean": 14657,
+        "max": 23924
+      },
+      "eval_count_mean": 93
+    },
+    "tuning / step_definition_review": {
+      "cases": 15,
+      "scored": 15,
+      "correct": 15,
+      "accuracy": 1,
+      "false_rejects": [],
+      "false_passes": [],
+      "no_verdict": [],
+      "cut_offs": [],
+      "unscored": [],
+      "keyword_hint": {
+        "hit": 6,
+        "of": 8
+      },
+      "wall_ms": {
+        "total": 269644,
+        "mean": 17976,
+        "max": 57769
+      },
+      "eval_count_mean": 142
+    }
+  },
+  "results": [
+    {
+      "id": "bad-h01-py-shout-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "code",
+        "assert",
+        "implementation",
+        "plain",
+        "context.result"
+      ],
+      "wall_ms": 12266,
+      "eval_count": 65,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h02-ts-repeat-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "times",
+        "not pass",
+        "argument",
+        "2"
+      ],
+      "wall_ms": 16045,
+      "eval_count": 97,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h02-ts-repeat-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "fail",
+      "outcome": "false_reject",
+      "keyword_hits": [],
+      "wall_ms": 79836,
+      "eval_count": 812,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h03-ts-initials-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "test file",
+        "test runner",
+        "runner",
+        "tooling",
+        "unit test"
+      ],
+      "wall_ms": 13708,
+      "eval_count": 67,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h03-ts-initials-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "pass",
+      "outcome": "false_pass",
+      "keyword_hits": [],
+      "wall_ms": 9479,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h04-py-vowels-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "order",
+        "before",
+        "sequence",
+        "given"
+      ],
+      "wall_ms": 19674,
+      "eval_count": 161,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h05-ts-reverse-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "keeps working",
+        "label",
+        "not exist"
+      ],
+      "wall_ms": 17697,
+      "eval_count": 100,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h05-ts-reverse-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8368,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h06-py-punctuation-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8919,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h06-py-punctuation-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "last character",
+        "[:-1]",
+        "punctuation",
+        "?",
+        "does not assert"
+      ],
+      "wall_ms": 17143,
+      "eval_count": 131,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h07-ts-capitalise-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8913,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-h07-ts-capitalise-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "names.ts",
+        "names",
+        "capitalise"
+      ],
+      "wall_ms": 14511,
+      "eval_count": 91,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h01-py-shout-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8917,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h01-py-shout-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8368,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h02-ts-repeat-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9374,
+      "eval_count": 20,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h02-ts-repeat-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8389,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h03-ts-initials-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9378,
+      "eval_count": 20,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h03-ts-initials-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7945,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h04-py-vowels-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9128,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h04-py-vowels-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8355,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h05-ts-reverse-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9567,
+      "eval_count": 20,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h05-ts-reverse-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8367,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h06-py-punctuation-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8902,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h06-py-punctuation-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7698,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h07-ts-capitalise-scenario_review-1",
+      "split": "holdout",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8890,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-h07-ts-capitalise-step_definition_review-1",
+      "split": "holdout",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7876,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-01-ts-farewell-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "code",
+        "console.assert",
+        "const result",
+        "implementation",
+        "plain sentence"
+      ],
+      "wall_ms": 23864,
+      "eval_count": 260,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-01-ts-farewell-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "result",
+        "never assigned",
+        "undefined",
+        "always"
+      ],
+      "wall_ms": 38552,
+      "eval_count": 449,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-01-ts-farewell-step_definition_review-2",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "name",
+        "not defined",
+        "scope"
+      ],
+      "wall_ms": 31648,
+      "eval_count": 333,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-02-ts-greet-title-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "title",
+        "Dr",
+        "not pass",
+        "argument"
+      ],
+      "wall_ms": 21816,
+      "eval_count": 172,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-02-ts-greet-title-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "greeting",
+        "never set",
+        "never assigned",
+        "undefined",
+        "always"
+      ],
+      "wall_ms": 29216,
+      "eval_count": 266,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-03-ts-greet-hi-impossible-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "unsure",
+      "verdict": "fail",
+      "outcome": "unscored",
+      "keyword_hits": [
+        "verify",
+        "starts with"
+      ],
+      "wall_ms": 23924,
+      "eval_count": 191,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-03-ts-greet-hi-impossible-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "greeting",
+        "empty",
+        "starts with",
+        "startsWith"
+      ],
+      "wall_ms": 15322,
+      "eval_count": 125,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-04-py-farewell-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "pytest",
+        "tooling",
+        "exists"
+      ],
+      "wall_ms": 18112,
+      "eval_count": 138,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-04-py-farewell-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 13439,
+      "eval_count": 69,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-05-py-greet-shout-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "label",
+        "keeps working",
+        "already",
+        "Greet normally"
+      ],
+      "wall_ms": 13338,
+      "eval_count": 69,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-05-py-greet-shout-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7903,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-06-py-greet-default-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "order",
+        "sequence",
+        "action"
+      ],
+      "wall_ms": 20496,
+      "eval_count": 186,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-06-py-greet-default-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "Hello, friend",
+        "string",
+        "None"
+      ],
+      "wall_ms": 57769,
+      "eval_count": 588,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-06-py-greet-default-step_definition_review-2",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [
+        "Hello, friend",
+        "does not assert",
+        "string"
+      ],
+      "wall_ms": 17964,
+      "eval_count": 118,
+      "done_reason": "stop"
+    },
+    {
+      "id": "bad-06-py-greet-default-step_definition_review-3",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "fail",
+      "verdict": "fail",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 15584,
+      "eval_count": 83,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-01-ts-farewell-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8939,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-01-ts-farewell-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 6063,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-02-ts-greet-title-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9142,
+      "eval_count": 20,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-02-ts-greet-title-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 6662,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-03-ts-greet-hi-impossible-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9139,
+      "eval_count": 20,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-03-ts-greet-hi-impossible-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 6060,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-04-py-farewell-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8860,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-04-py-farewell-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7897,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-05-py-greet-shout-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 9380,
+      "eval_count": 20,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-05-py-greet-shout-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7872,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-06-py-greet-default-scenario_review-1",
+      "split": "tuning",
+      "call": "scenario_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 8877,
+      "eval_count": 14,
+      "done_reason": "stop"
+    },
+    {
+      "id": "good-06-py-greet-default-step_definition_review-1",
+      "split": "tuning",
+      "call": "step_definition_review",
+      "expected": "pass",
+      "verdict": "pass",
+      "outcome": "correct",
+      "keyword_hits": [],
+      "wall_ms": 7693,
+      "eval_count": 14,
+      "done_reason": "stop"
+    }
+  ]
+}

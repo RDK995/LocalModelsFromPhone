@@ -1,0 +1,33 @@
+{
+  "started_at": "2026-10-21T09:47:57.931Z",
+  "pass": {
+    "possible": 1,
+    "ready": 1,
+    "rate": 1
+  },
+  "jobs": [
+    {
+      "job": "01-ts-farewell",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 512.3,
+      "model_calls": 26,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 5,
+        "scenario_review": 4,
+        "step_definitions": 2,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 12
+      },
+      "branch": "ken-code/0406e58a-7b5e-40e2-b3a1-cd7f51c706c8",
+      "job_id": "0406e58a-7b5e-40e2-b3a1-cd7f51c706c8",
+      "error": null,
+      "met_expectation": true
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+=== 2026-11-08T19:57:25Z verifier M63zzt-T1 ===
+HEAD: a3acf596861e747137f9e6e962a5218b3562a973  branch: m63zzt-restart-loop-trial-model
+CMD: test -s .harness/evidence/M63zzt/precheck.md && curl -s -o /dev/null -w '%{http_code}
+' -m 5 http://127.0.0.1:7799/health
+401
+EXIT: 0
+=== 7789 listener ===
+COMMAND   PID      USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+bun     54255 ryankenny    4u  IPv4 0x777411f5a2b8e581      0t0  TCP 127.0.0.1:7789 (LISTEN)
+  PID  PPID STARTED                      COMMAND
+54255     1 Thu Nov  5 22:13:12 2026     /opt/homebrew/bin/bun src/index.ts
+GET 7789 /health:
+401
+=== 7799 listener ===
+COMMAND  PID      USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+bun     3933 ryankenny    4u  IPv4 0xfdffa6864f0c5754      0t0  TCP 127.0.0.1:7799 (LISTEN)
+  PID  PPID STARTED                      COMMAND
+ 3933     1 Sun Nov  8 19:56:28 2026     /opt/homebrew/Cellar/bun/1.4.0/bin/bun src/index.ts
+parent 1:
+  PID  PPID STARTED                      COMMAND
+    1     0 Fri Oct 16 21:43:30 2026     /sbin/launchd
+=== driver status ===
+not running (last outcome: round-limit: round limit 5 reached)
+driver status exit: 0
+=== ps filter ===
+=== ancestors ===
+M63zzq 4274413e22d083a701a22cb728789cf26a92d27c
+ancestor exit 0
+M63zzr ff38b21eedede594c49b467512a5f96db51ad63a
+ancestor exit 0
+M63zzs ebb18d3b5d8eaa1d512eec4afb33e626aea5d615
+ancestor exit 0
+M63zzu cc7860c1f2cd3c5ddb0eb1ef8407acd3169d1fc0
+ancestor exit 0
+M63zzv 5f1d31202ac9637423de53f694de60a7c65b1bf2
+ancestor exit 0
+M63zzn a3acf596861e747137f9e6e962a5218b3562a973
+ancestor exit 0
+=== job-model ===
+{"model": "qwen3.6:35b-a3b", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+
+=== trial wrapper status ===
+running: pid 3933, port 7799, home /Users/ryankenny/.phone-models-test
+status exit 0
+=== 2026-11-08T19:57:47Z follow-up ===
+  PID STARTED                      COMMAND
+pid 38147 (old test server) gone
+total 24
+drwx------    9 ryankenny  staff   288 Oct 29 17:22 .
+drwxr-x---+  51 ryankenny  staff  1632 Nov  8 19:56 ..
+drwx------    6 ryankenny  staff   192 Nov  6 07:39 features
+-rw-r--r--    1 ryankenny  staff    86 Oct 17 05:19 job-model.json
+drwx------  156 ryankenny  staff  4992 Nov  6 08:27 jobs
+-rw-------    1 ryankenny  staff  2197 Oct 29 17:22 projects.json
+drwx------    5 ryankenny  staff   160 Sep 29 15:12 retired-pwa
+-rw-------    1 ryankenny  staff    64 Sep 25 08:44 token
+drwx------   61 ryankenny  staff  1952 Nov  6 08:21 worktrees
+b50da8b11320f66f5267b5463c12b158e42f58034fd6584b435ea739daa512ca  /Users/ryankenny/.phone-models/job-model.json
+356e717a17122c02c75a7da6c83f6e46d8fdda19aeaa9bdae77277f2f977e02a  /Users/ryankenny/.phone-models/projects.json
+ 3232 93005 Sun Nov  8 19:51:53 2026     /Users/ryankenny/.local/bin/claude -p /harness:implement M63zzt\012\012Step: build milestone M63zzt (fix loop, FR137 step 4).\012Run exactly one phase of milestone M63zzt as the implement skill directs, then r
+93005     1 Sun Nov  8 19:14:50 2026     bun run /Users/ryankenny/.claude/jobs/19e4cb85/tmp/build-menu.ts
+Nov  7 17:20:28 2026 server/scripts/e2e-runner-package.test.ts
+Nov  8 19:56:33 2026 .harness/evidence/M63zzt/precheck.md

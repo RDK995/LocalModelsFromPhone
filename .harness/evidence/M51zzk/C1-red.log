@@ -1,0 +1,23 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsSetupLimit.test.ts:
+321 |     };
+322 |     const mark = fake.requests.length;
+323 |     expect((await api.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+324 |     const job = await settled(api, id, "stuck");
+325 |     expect(job.state).toBe("stuck");
+326 |     expect(job.stuck.reason).toBe("Setup took longer than 30 minutes");
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "Setup took longer than 30 minutes"
+Received: "Task 1 ("shout the greeting") reached its attempt cap (1 attempt). The last failure: Task 1 ("shout the greeting") did not pass its checks within 2 turns."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:326:30)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC1: the limit passed during the red gate (no model call in flight) -> stuck during the red gate, no plan call [4942.39ms]
+
+ 1 pass
+ 11 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [5.87s]

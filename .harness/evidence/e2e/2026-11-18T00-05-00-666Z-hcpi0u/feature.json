@@ -1,0 +1,1118 @@
+{
+  "id": "45b04efe-7bb2-4ea5-8ec2-9f676d027d5e",
+  "project": "e2e-list-screen",
+  "language": "typescript",
+  "description": "A list screen where items can be added and removed",
+  "title": "List screen with add/remove items",
+  "state": "paused",
+  "created_at": "2026-11-18T00:05:01.611Z",
+  "updated_at": "2026-11-18T00:48:11.068Z",
+  "model_calls": [
+    {
+      "at": "2026-11-18T00:06:46.986Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 89109,
+        "load_duration": 193635666,
+        "prompt_eval_count": 873,
+        "prompt_eval_duration": 5501159000,
+        "eval_count": 347,
+        "eval_duration": 25491332000,
+        "thinking_chars": 2320,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-18T00:08:21.566Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 92761,
+        "load_duration": 239138417,
+        "prompt_eval_count": 995,
+        "prompt_eval_duration": 4722323000,
+        "eval_count": 267,
+        "eval_duration": 21320233000,
+        "thinking_chars": 2169,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-18T00:09:47.107Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 84228,
+        "load_duration": 233995084,
+        "prompt_eval_count": 1119,
+        "prompt_eval_duration": 5745878000,
+        "eval_count": 245,
+        "eval_duration": 22833713000,
+        "thinking_chars": 2386,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-18T00:39:49.195Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1802036,
+        "load_duration": null,
+        "prompt_eval_count": null,
+        "prompt_eval_duration": null,
+        "eval_count": null,
+        "eval_duration": null,
+        "thinking_chars": 15127,
+        "outcome": "timeout"
+      }
+    },
+    {
+      "at": "2026-11-18T00:44:38.088Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 2,
+        "wall_ms": 288852,
+        "load_duration": 196330500,
+        "prompt_eval_count": 5147,
+        "prompt_eval_duration": 17831342000,
+        "eval_count": 1035,
+        "eval_duration": 74539578000,
+        "thinking_chars": 7081,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-18T00:45:22.818Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 41555,
+        "load_duration": 227835208,
+        "prompt_eval_count": 747,
+        "prompt_eval_duration": 2908880000,
+        "eval_count": 91,
+        "eval_duration": 8475187000,
+        "thinking_chars": 1334,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which framework or library should the screen be built with?",
+      "options": [
+        {
+          "label": "React (screen kit)",
+          "suggested": true
+        }
+      ],
+      "answer": "React (screen kit)",
+      "round": 1,
+      "server_answer": true
+    },
+    {
+      "question": "What does a single list item look like from the user's perspective?",
+      "options": [
+        {
+          "label": "A plain text string (e.g. \"Buy milk\")",
+          "suggested": true
+        },
+        {
+          "label": "Name + description",
+          "suggested": false
+        },
+        {
+          "label": "Structured object (id, title, checked state)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A plain text string (e.g. \"Buy milk\")"
+    },
+    {
+      "question": "How does the user add and remove items in the UI?",
+      "options": [
+        {
+          "label": "Add: type in an input + click \"Add\"; Remove: click an \"×\" button on each row",
+          "suggested": true
+        },
+        {
+          "label": "Add: press Enter in a textarea; Remove: double-click the row",
+          "suggested": false
+        },
+        {
+          "label": "Both add and remove via keyboard shortcuts only",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Add: type in an input + click \"Add\"; Remove: click an \"×\" button on each row"
+    },
+    {
+      "question": "What Cucumber e2e scenarios should the feature file cover?",
+      "options": [
+        {
+          "label": "Basic: add one item, add multiple items, remove an item, remove all items, input rejects empty strings",
+          "suggested": true
+        },
+        {
+          "label": "Minimal: only add one item and remove it",
+          "suggested": false
+        },
+        {
+          "label": "Comprehensive: includes edge cases like duplicate entries, very long strings, and accessibility checks",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What input validation rules should the 'Add' button enforce?",
+      "options": [
+        {
+          "label": "Reject empty/whitespace-only input; trim before storing; allow duplicates",
+          "suggested": true
+        },
+        {
+          "label": "No validation – store whatever is typed",
+          "suggested": false
+        },
+        {
+          "label": "Reject empty input AND reject duplicate entries",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-18T00:06:46.994Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 89109,
+        "load_duration": 193635666,
+        "prompt_eval_count": 873,
+        "prompt_eval_duration": 5501159000,
+        "eval_count": 347,
+        "eval_duration": 25491332000,
+        "thinking_chars": 2320,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-18T00:06:48.752Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-18T00:08:21.586Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 92761,
+        "load_duration": 239138417,
+        "prompt_eval_count": 995,
+        "prompt_eval_duration": 4722323000,
+        "eval_count": 267,
+        "eval_duration": 21320233000,
+        "thinking_chars": 2169,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-18T00:08:22.845Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-18T00:09:47.130Z",
+    "title": "List screen with add/remove items",
+    "jobs": [
+      {
+        "title": "ListItem row component",
+        "request": "Make a ListItem component that shows a plain text string on the left and a small × button on the right. Clicking × calls an onRemove callback passed in as a prop. One file, just the component and its props type.",
+        "builds_on": []
+      },
+      {
+        "title": "Add-item input form",
+        "request": "Make an AddItemForm component: a single-line text input and an 'Add' button next to it. When the user clicks Add, call an onAdd callback with the current input text, then clear the input. Ignore empty strings (don't fire the callback). One file.",
+        "builds_on": []
+      },
+      {
+        "title": "ListScreen that ties it together",
+        "request": "Create a ListScreen component that keeps a list of item strings in state. It renders AddItemForm at the top and a vertical list of ListItem rows below. onAdd pushes the new string into state; onRemove removes that specific item. Wire it up so the screen works standalone – no external state needed. One file, import the two components from their own files.",
+        "builds_on": [
+          1,
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "ListItem file contains text display and remove callback",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/ListItem.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListItem.tsx",
+                "onRemove"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListItem.tsx",
+                "×"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "ListItem file renders a button element",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/ListItem.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "AddItemForm file has input and onAdd callback",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/AddItemForm.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/AddItemForm.tsx",
+                "onAdd"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/AddItemForm.tsx",
+                "input"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "AddItemForm renders an input and an Add button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/AddItemForm.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Add"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "ListScreen imports both sub-components and uses state",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/ListScreen.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListScreen.tsx",
+                "ListItem"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListScreen.tsx",
+                "AddItemForm"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListScreen.tsx",
+                "useState"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "ListScreen renders the add form at the top",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/ListScreen.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Add"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "List screen where items can be added and removed"
+  },
+  "turned_down": [
+    {
+      "at": "2026-11-18T00:39:49.215Z",
+      "step": "checks",
+      "attempt": 1,
+      "answer": "",
+      "thinking": "",
+      "reason": "The feature model's reply did not finish within 30 minutes."
+    }
+  ],
+  "plan": {
+    "too_big": false,
+    "title": "List screen with add/remove items",
+    "jobs": [
+      {
+        "title": "ListItem row component",
+        "request": "Make a ListItem component that shows a plain text string on the left and a small × button on the right. Clicking × calls an onRemove callback passed in as a prop. One file, just the component and its props type.",
+        "builds_on": []
+      },
+      {
+        "title": "Add-item input form",
+        "request": "Make an AddItemForm component: a single-line text input and an 'Add' button next to it. When the user clicks Add, call an onAdd callback with the current input text, then clear the input. Ignore empty strings (don't fire the callback). One file.",
+        "builds_on": []
+      },
+      {
+        "title": "ListScreen that ties it together",
+        "request": "Create a ListScreen component that keeps a list of item strings in state. It renders AddItemForm at the top and a vertical list of ListItem rows below. onAdd pushes the new string into state; onRemove removes that specific item. Wire it up so the screen works standalone – no external state needed. One file, import the two components from their own files.",
+        "builds_on": [
+          1,
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "List screen where items can be added and removed",
+      "scenarios": [
+        {
+          "name": "ListItem file contains text display and remove callback",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/ListItem.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListItem.tsx",
+                "onRemove"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListItem.tsx",
+                "×"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ListItem file renders a button element",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/ListItem.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "button"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AddItemForm file has input and onAdd callback",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/AddItemForm.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/AddItemForm.tsx",
+                "onAdd"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/AddItemForm.tsx",
+                "input"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AddItemForm renders an input and an Add button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/AddItemForm.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Add"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ListScreen imports both sub-components and uses state",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/ListScreen.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListScreen.tsx",
+                "ListItem"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListScreen.tsx",
+                "AddItemForm"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/ListScreen.tsx",
+                "useState"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ListScreen renders the add form at the top",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/ListScreen.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string}",
+              "args": [
+                "input"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Add"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: List screen where items can be added and removed\n\n  Scenario: ListItem file contains text display and remove callback\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/ListItem.tsx\" exists\n    And the file \"src/ListItem.tsx\" contains \"onRemove\"\n    And the file \"src/ListItem.tsx\" contains \"×\"\n\n  Scenario: ListItem file renders a button element\n    Given the project folder has a package.json\n    When I open the component in \"src/ListItem.tsx\"\n    Then the page has an element \"button\"\n\n  Scenario: AddItemForm file has input and onAdd callback\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/AddItemForm.tsx\" exists\n    And the file \"src/AddItemForm.tsx\" contains \"onAdd\"\n    And the file \"src/AddItemForm.tsx\" contains \"input\"\n\n  Scenario: AddItemForm renders an input and an Add button\n    Given the project folder has a package.json\n    When I open the component in \"src/AddItemForm.tsx\"\n    Then the page has an element \"input\"\n    And the page contains the text \"Add\"\n\n  Scenario: ListScreen imports both sub-components and uses state\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/ListScreen.tsx\" exists\n    And the file \"src/ListScreen.tsx\" contains \"ListItem\"\n    And the file \"src/ListScreen.tsx\" contains \"AddItemForm\"\n    And the file \"src/ListScreen.tsx\" contains \"useState\"\n\n  Scenario: ListScreen renders the add form at the top\n    Given the project folder has a package.json\n    When I open the component in \"src/ListScreen.tsx\"\n    Then the page has an element \"input\"\n    And the page contains the text \"Add\"\n",
+    "checks_text": "Feature: List screen where items can be added and removed\n\nScenario: ListItem file contains text display and remove callback (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/ListItem.tsx\" exists\n  And the file \"src/ListItem.tsx\" contains \"onRemove\"\n  And the file \"src/ListItem.tsx\" contains \"×\"\n\nScenario: ListItem file renders a button element (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/ListItem.tsx\"\n  Then the page has an element \"button\"\n\nScenario: AddItemForm file has input and onAdd callback (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/AddItemForm.tsx\" exists\n  And the file \"src/AddItemForm.tsx\" contains \"onAdd\"\n  And the file \"src/AddItemForm.tsx\" contains \"input\"\n\nScenario: AddItemForm renders an input and an Add button (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/AddItemForm.tsx\"\n  Then the page has an element \"input\"\n  And the page contains the text \"Add\"\n\nScenario: ListScreen imports both sub-components and uses state (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/ListScreen.tsx\" exists\n  And the file \"src/ListScreen.tsx\" contains \"ListItem\"\n  And the file \"src/ListScreen.tsx\" contains \"AddItemForm\"\n  And the file \"src/ListScreen.tsx\" contains \"useState\"\n\nScenario: ListScreen renders the add form at the top (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/ListScreen.tsx\"\n  Then the page has an element \"input\"\n  And the page contains the text \"Add\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-18T00:44:38.116Z",
+      "attempt": 2,
+      "jobs": [
+        {
+          "title": "ListItem row component",
+          "request": "Make a ListItem component that shows a plain text string on the left and a small × button on the right. Clicking × calls an onRemove callback passed in as a prop. One file, just the component and its props type.",
+          "builds_on": []
+        },
+        {
+          "title": "Add-item input form",
+          "request": "Make an AddItemForm component: a single-line text input and an 'Add' button next to it. When the user clicks Add, call an onAdd callback with the current input text, then clear the input. Ignore empty strings (don't fire the callback). One file.",
+          "builds_on": []
+        },
+        {
+          "title": "ListScreen that ties it together",
+          "request": "Create a ListScreen component that keeps a list of item strings in state. It renders AddItemForm at the top and a vertical list of ListItem rows below. onAdd pushes the new string into state; onRemove removes that specific item. Wire it up so the screen works standalone – no external state needed. One file, import the two components from their own files.",
+          "builds_on": [
+            1,
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "List screen where items can be added and removed",
+        "scenarios": [
+          {
+            "name": "ListItem file contains text display and remove callback",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/ListItem.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/ListItem.tsx",
+                  "onRemove"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/ListItem.tsx",
+                  "×"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "ListItem file renders a button element",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/ListItem.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "button"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "AddItemForm file has input and onAdd callback",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/AddItemForm.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/AddItemForm.tsx",
+                  "onAdd"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/AddItemForm.tsx",
+                  "input"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "AddItemForm renders an input and an Add button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/AddItemForm.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "input"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Add"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "ListScreen imports both sub-components and uses state",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/ListScreen.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/ListScreen.tsx",
+                  "ListItem"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/ListScreen.tsx",
+                  "AddItemForm"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/ListScreen.tsx",
+                  "useState"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "ListScreen renders the add form at the top",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/ListScreen.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string}",
+                "args": [
+                  "input"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Add"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true,
+      "asked_jobs": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "base_check_run": {
+    "at": "2026-11-18T00:44:39.744Z",
+    "after_job": 0,
+    "commit": "0c0d7a5ab52995d8f345185869296e8ca8809b07",
+    "results": [
+      {
+        "name": "ListItem file contains text display and remove callback",
+        "result": "not_yet_runnable",
+        "detail": "UUUUU\n\nUndefined scenarios:\n  1) ListItem file contains text display and remove callback # features/feature-checks-87a6121c.feature:3\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"src/ListItem.tsx\" exists\n       And the file \"src/ListItem.tsx\" contains \"onRemove\"\n       And the file \"src/ListItem.tsx\" contains \"×\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} exists', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-87a6121c.feature\" --name \"^ListItem file contains text display and remove callback\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "ListItem file renders a button element",
+        "result": "not_yet_runnable",
+        "detail": "UUU\n\nUndefined scenarios:\n  1) ListItem file renders a button element # features/feature-checks-87a6121c.feature:10\n       Given the project folder has a package.json\n       When I open the component in \"src/ListItem.tsx\"\n       Then the page has an element \"button\"\n\n1 scenario (1 undefined)\n3 steps (3 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-87a6121c.feature\" --name \"^ListItem file renders a button element\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "AddItemForm file has input and onAdd callback",
+        "result": "not_yet_runnable",
+        "detail": "UUUUU\n\nUndefined scenarios:\n  1) AddItemForm file has input and onAdd callback # features/feature-checks-87a6121c.feature:15\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"src/AddItemForm.tsx\" exists\n       And the file \"src/AddItemForm.tsx\" contains \"onAdd\"\n       And the file \"src/AddItemForm.tsx\" contains \"input\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.002s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} exists', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-87a6121c.feature\" --name \"^AddItemForm file has input and onAdd callback\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "AddItemForm renders an input and an Add button",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) AddItemForm renders an input and an Add button # features/feature-checks-87a6121c.feature:22\n       Given the project folder has a package.json\n       When I open the component in \"src/AddItemForm.tsx\"\n       Then the page has an element \"input\"\n       And the page contains the text \"Add\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page contains the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-87a6121c.feature\" --name \"^AddItemForm renders an input and an Add button\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "ListScreen imports both sub-components and uses state",
+        "result": "not_yet_runnable",
+        "detail": "UUUUUU\n\nUndefined scenarios:\n  1) ListScreen imports both sub-components and uses state # features/feature-checks-87a6121c.feature:28\n       Given the project folder has a package.json\n       When I look at the project files\n       Then the file \"src/ListScreen.tsx\" exists\n       And the file \"src/ListScreen.tsx\" contains \"ListItem\"\n       And the file \"src/ListScreen.tsx\" contains \"AddItemForm\"\n       And the file \"src/ListScreen.tsx\" contains \"useState\"\n\n1 scenario (1 undefined)\n6 steps (6 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I look at the project files', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} exists', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the file {string} contains {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-87a6121c.feature\" --name \"^ListScreen imports both sub-components and uses state\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "ListScreen renders the add form at the top",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) ListScreen renders the add form at the top # features/feature-checks-87a6121c.feature:36\n       Given the project folder has a package.json\n       When I open the component in \"src/ListScreen.tsx\"\n       Then the page has an element \"input\"\n       And the page contains the text \"Add\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page contains the text {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-87a6121c.feature\" --name \"^ListScreen renders the add form at the top\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      }
+    ],
+    "passed": 0,
+    "total": 6,
+    "summary": "0 of 6 feature checks pass"
+  },
+  "branch": "ken-code/feature-45b04efe-7bb2-4ea5-8ec2-9f676d027d5e",
+  "base_commit": "0c0d7a5ab52995d8f345185869296e8ca8809b07",
+  "plan_approved_at": "2026-11-18T00:44:40.312Z",
+  "events": [
+    {
+      "at": "2026-11-18T00:44:41.194Z",
+      "kind": "screen_kit_set",
+      "detail": "The screen kit was set up on the feature's branch before the first job.",
+      "commit": "580464d38f097b8b402cdb076643c8fd23f01ede",
+      "files": [
+        "bun.lock",
+        "bunfig.toml",
+        "package.json",
+        "src/App.test.tsx",
+        "src/App.tsx",
+        "test/happydom.ts",
+        "tsconfig.json"
+      ]
+    },
+    {
+      "at": "2026-11-18T00:44:41.194Z",
+      "kind": "screen_kit_file_kept",
+      "detail": "The project's own README.md was kept as it is and not overwritten by the screen kit."
+    }
+  ],
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "7409ab87-1022-4224-924d-ef171acc591b",
+      "title": "ListItem row component",
+      "outcome": "stuck",
+      "ended_at": "2026-11-18T00:48:11.068Z",
+      "stopped_reason": "Stuck: The final_unit check failed (bun test, exit 1).\nbun test v1.4.0 (1381054db)\nsrc/ListItem.test.tsx:\n54 |       const elementStrings = els.map(element => getElementError(null, element).message).join('\\n\\n');\n55 |       throw getMultipleElementsFoundError(`${getMultipleError(container, ...args)}\n56 | \n57 | Here are the matching elements:\n58 | \n59 | ${elementStrings}`, container);\n                                  ^\nTestingLibraryElementError: Found multiple elements with the role \"button\"\nHere are the matching elements:\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n(fail) ListItem > renders a remove button with × symbol [4.96ms]\n54 |       const elementStrings = els.map(element => getElementError(null, element).message).join('\\n\\n');\n55 |       throw getMultipleElementsFoundError(`${getMultipleError(container, ...args)}\n56 | \n57 | Here are the matching elements:\n58 | \n59 | ${elementStrings}`, container);\n                                  ^\nTestingLibraryElementError: Found multiple elements with the role \"button\"\nHere are the matching elements:\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n(fail) ListItem > calls onRemove when the remove button is clicked [5.26ms]\n 2 pass\n 2 fail\n 2 expect() calls\nRan 4 tests across 3 files. [143.00ms]."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "7409ab87-1022-4224-924d-ef171acc591b",
+      "planned_request": "Make a ListItem component that shows a plain text string on the left and a small × button on the right. Clicking × calls an onRemove callback passed in as a prop. One file, just the component and its props type.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nA list screen where items can be added and removed\n\nQ: Which framework or library should the screen be built with?\nA: React (screen kit)\nQ: What does a single list item look like from the user's perspective?\nA: A plain text string (e.g. \"Buy milk\")\nQ: How does the user add and remove items in the UI?\nA: Add: type in an input + click \"Add\"; Remove: click an \"×\" button on each row\n\nApproved job list:\n1. ListItem row component - next\n2. Add-item input form - not made yet\n3. ListScreen that ties it together - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Add a new file src/ListItem.tsx with a React component called ListItem. It takes two props: a `label` string (the plain text to show, e.g. \"Buy milk\") and an `onRemove` function. The component renders the label on the left and a small × button on the right; clicking the button calls onRemove. Export the component and a ListItemProps type from that one file.",
+      "at": "2026-11-18T00:45:22.844Z"
+    }
+  ],
+  "pause_reason": "Job 1 (ListItem row component) is stuck: The final_unit check failed (bun test, exit 1).\nbun test v1.4.0 (1381054db)\nsrc/ListItem.test.tsx:\n54 |       const elementStrings = els.map(element => getElementError(null, element).message).join('\\n\\n');\n55 |       throw getMultipleElementsFoundError(`${getMultipleError(container, ...args)}\n56 | \n57 | Here are the matching elements:\n58 | \n59 | ${elementStrings}`, container);\n                                  ^\nTestingLibraryElementError: Found multiple elements with the role \"button\"\nHere are the matching elements:\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n(fail) ListItem > renders a remove button with × symbol [4.96ms]\n54 |       const elementStrings = els.map(element => getElementError(null, element).message).join('\\n\\n');\n55 |       throw getMultipleElementsFoundError(`${getMultipleError(container, ...args)}\n56 | \n57 | Here are the matching elements:\n58 | \n59 | ${elementStrings}`, container);\n                                  ^\nTestingLibraryElementError: Found multiple elements with the role \"button\"\nHere are the matching elements:\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\nIgnored nodes: comments, script, style\n\u001b[36m<button\u001b[39m\n  \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n\u001b[36m>\u001b[39m\n  \u001b[0m×\u001b[0m\n\u001b[36m</button>\u001b[39m\n(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).\nIgnored nodes: comments, script, style\n\u001b[36m<body>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n  \u001b[36m<div>\u001b[39m\n    \u001b[36m<div>\u001b[39m\n      \u001b[36m<span>\u001b[39m\n        \u001b[0mTest Item\u001b[0m\n      \u001b[36m</span>\u001b[39m\n      \u001b[36m<button\u001b[39m\n        \u001b[33mtype\u001b[39m=\u001b[32m\"button\"\u001b[39m\n      \u001b[36m>\u001b[39m\n        \u001b[0m×\u001b[0m\n      \u001b[36m</button>\u001b[39m\n    \u001b[36m</div>\u001b[39m\n  \u001b[36m</div>\u001b[39m\n\u001b[36m</body>\u001b[39m\n(fail) ListItem > calls onRemove when the remove button is clicked [5.26ms]\n 2 pass\n 2 fail\n 2 expect() calls\nRan 4 tests across 3 files. [143.00ms]",
+  "paused_job": {
+    "index": 1,
+    "job_id": "7409ab87-1022-4224-924d-ef171acc591b",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

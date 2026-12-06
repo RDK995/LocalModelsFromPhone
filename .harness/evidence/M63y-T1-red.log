@@ -1,0 +1,94 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobActionsServed.test.ts:
+(fail) served job actions (FR127) > M63y-AC1: a job stuck at its scenario proposal (no work space) is refused send back and throw away in plain words; delete works [240002.05ms]
+  ^ this test timed out after 240000ms.
+140 |   it("a job that has not started offers only delete; the list items carry actions and work_started too", async () => {
+141 |     replies.length = 0;
+142 |     replies.push(noQuestions, shout);
+143 |     const made = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+144 |     const waiting = await waitUntil(made.id, (j) => j.state === "waiting_for_you", "waiting_for_you");
+145 |     expect(waiting.actions).toEqual({ ...NONE, delete: true });
+                                  ^
+error: expect(received).toEqual(expected)
+
+- {
+-   "delete": true,
+-   "resume": false,
+-   "send_back": false,
+-   "stop": false,
+-   "throw_away": false,
+- }
++ undefined
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobActionsServed.test.ts:145:29)
+(fail) served job actions (FR127) > a job that has not started offers only delete; the list items carry actions and work_started too [12.94ms]
+
+# Unhandled error between tests
+-------------------------------
+49 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+50 |   const deadline = Date.now() + 240000;
+51 |   for (;;) {
+52 |     const job = await getJob(id);
+53 |     if (ok(job)) return job;
+54 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+                                              ^
+error: job stayed waiting_for_you/null, wanted stuck
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobActionsServed.test.ts:54:42)
+-------------------------------
+
+162 | 
+163 |   it("a stuck job with its work space and frozen checks offers send back and throw away; after the limit send back is gone", async () => {
+164 |     const stuck = await stuckJob();
+165 |     const id = stuck.id as string;
+166 |     expect(stuck.frozen_checks).not.toBeNull();
+167 |     expect(stuck.actions).toEqual({ send_back: true, throw_away: true, delete: true, stop: false, resume: false });
+                                ^
+error: expect(received).toEqual(expected)
+
+- {
+-   "delete": true,
+-   "resume": false,
+-   "send_back": true,
+-   "stop": false,
+-   "throw_away": true,
+- }
++ undefined
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobActionsServed.test.ts:167:27)
+(fail) served job actions (FR127) > a stuck job with its work space and frozen checks offers send back and throw away; after the limit send back is gone [4492.66ms]
+201 |     replies.push(pendingSteps, noAssertionSteps, wontCompileSteps);
+202 |     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
+203 |     const stuck = await waitUntil(job.id, (j) => j.state === "stuck", "stuck at the red gate");
+204 |     expect(stuck.frozen_checks).toBeNull();
+205 |     expect(stuck.worktree).not.toBeNull();
+206 |     expect(stuck.actions).toEqual({ send_back: false, throw_away: true, delete: true, stop: false, resume: false });
+                                ^
+error: expect(received).toEqual(expected)
+
+- {
+-   "delete": true,
+-   "resume": false,
+-   "send_back": false,
+-   "stop": false,
+-   "throw_away": true,
+- }
++ undefined
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobActionsServed.test.ts:206:27)
+(fail) served job actions (FR127) > a stuck job with a work space but no frozen checks offers throw away but not send back [4841.79ms]
+
+ 11 pass
+ 4 fail
+ 1 error
+ 39 expect() calls
+Ran 15 tests across 2 files. [250.37s]

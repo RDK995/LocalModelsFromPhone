@@ -1,0 +1,143 @@
+=== M28-T6 VERIFICATION LOG (Verifier) ===
+Date: Tue  6 Oct 2026 07:43:41 BST
+Verifier run after worker completion
+
+TASK: M28-T6 — Restart chat server and run readiness check
+
+BASELINE: 811088f97075d65e029d368c2c4a23e7d6a37073 (M27d, 2026-10-06T07:01:37+01:00)
+
+=== FILE VERIFICATION ===
+
+Files allowed to change:
+- .harness/evidence/M28-T6-readiness.log
+- .harness/evidence/M28-a3-apips-0-start.json
+
+Status:
+✓ .harness/evidence/M28-T6-readiness.log exists (11314 bytes)
+✓ .harness/evidence/M28-a3-apips-0-start.json exists (401 bytes)
+
+Files changed outside .harness/:
+- None (clean repo, untracked reports/ and research_notes/ belong to owner)
+
+Git status: CLEAN
+  Command: git status --porcelain -- server mobile shared
+  Output: (empty)
+
+Git HEAD: 811088f97075d65e029d368c2c4a23e7d6a37073
+Branch: m28-coding-mode-live-proof-3
+
+=== RESTART VERIFICATION ===
+
+Before restart:
+  PID: 33158
+  Start time: Tue Oct 6 06:31:38 2026
+
+After restart:
+  PID: 38785
+  Start time: Tue Oct 6 07:41:27 2026
+
+✓ PID changed: 33158 -> 38785
+✓ Start time is after M27d commit (07:01:37): 07:41:27 > 07:01:37
+✓ Start time is after last non-scripts server commit (2026-10-05T16:28:40+01:00)
+
+Kickstart count in log: 1
+✓ Exactly one kickstart recorded
+
+=== READINESS CHECK TESTS ===
+
+Test 1: boot-readiness-check.sh exit status
+Command: bash ops/scripts/boot-readiness-check.sh
+Exit status: 0
+✓ PASS
+
+Test 2: Server PID and timing
+Current server PID: 38785
+Current server start time: Tue Oct 6 07:41:27 2026
+✓ PID differs from before (33158 != 38785)
+✓ Start time after M27d commit (07:41:27 > 07:01:37)
+✓ Start time after last non-scripts server commit
+
+Test 3: Git status clean
+Command: git status --porcelain -- server mobile shared
+Output: (empty)
+✓ PASS
+
+Test 4: TCP 8081 listener cwd
+PID: 64430
+Working directory: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+✓ Within /Users/ryankenny/Projects/CodingHarnessv2
+
+Test 5: Bundle fetch
+iOS manifest: 200
+Bundle URL: http://127.0.0.1:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+Bundle fetch: HTTP 200, 3930144 bytes
+CODING MODE grep count: 4
+✓ PASS (contains 'CODING MODE' at least once)
+
+Test 6: ollama list
+Command: ollama list
+Models present:
+  qwen3.5:35b-a3b (resident)
+  nemotron3:33b
+  qwen3.8:27b
+  devstral:24b
+  qwen3-coder:30b
+  qwen3.6:27b
+✓ qwen3-coder:30b present
+✓ devstral:24b present
+
+Test 7: /api/ps resident model
+Command: curl -s http://127.0.0.1:11434/api/ps
+Resident model: qwen3.5:35b-a3b
+✓ At least one resident model (qwen3.5:35b-a3b)
+✓ Not in coding list (qwen3-coder:30b, devstral:24b)
+✓ M28-a3-apips-0-start.json contains exact JSON
+✓ JSON verified to match current /api/ps output exactly
+
+Test 8: /v1/state coding flags
+Coding models:
+  qwen3-coder:30b: coding=true, coding_suggested=true
+  devstral:24b: coding=true, coding_suggested=false
+  All others: coding=false, coding_suggested=false
+✓ Exactly qwen3-coder:30b and devstral:24b flagged as coding
+✓ qwen3-coder:30b marked as suggested
+
+=== ACCEPTANCE CRITERIA ===
+
+AC1: "Before any restart, the owner is asked and agrees to com.harness.server 
+being restarted onto the code at or after M27d's last commit; a read-only readiness 
+check then shows the server running committed code at or after M27d's last commit, 
+the bundle host serving that same checkout to Expo Go, qwen3-coder:30b and 
+devstral:24b installed, and a chat model that is not on the coding list resident 
+(GET /api/ps)."
+
+Verification:
+✓ Owner agreement recorded in task packet (page 7-12): "Yes, go ahead now"
+✓ Server running committed code: HEAD = 811088f (M27d last commit)
+✓ Bundle host serving same checkout: CODING MODE string found (4x) in bundle
+✓ qwen3-coder:30b installed: confirmed via ollama list
+✓ devstral:24b installed: confirmed via ollama list
+✓ Non-coding model resident: qwen3.5:35b-a3b resident (not in coding list)
+✓ M28-a3-apips-0-start.json contains /api/ps JSON with this model
+
+=== CONSTRAINTS VERIFICATION ===
+
+✓ Exactly one launchctl kickstart (only on attempt 1)
+✓ All other operations read-only
+✓ No other services restarted (com.harness.search, com.harness.bundle-host, Ollama)
+✓ Token never printed or stored (header-file method used)
+✓ No shell loops or sleep commands used
+✓ No files modified outside .harness/evidence/
+✓ No commits made
+✓ No stashing done
+
+=== CONCLUSION ===
+
+All tests PASS
+All acceptance criteria satisfied
+All constraints honored
+All files properly recorded
+
+RESULT: PASS
+
+=== END OF VERIFICATION LOG ===

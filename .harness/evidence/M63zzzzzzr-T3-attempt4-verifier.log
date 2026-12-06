@@ -1,0 +1,11 @@
+Commit: 4d01a25fa33134e9782cc217372af62b11595353
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsJobModel.test.ts
+Started: 2026-11-19T23:38:44Z
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 184 expect() calls
+Ran 14 tests across 1 file. [18.32s]
+EXIT=0
+Finished: 2026-11-19T23:39:02Z

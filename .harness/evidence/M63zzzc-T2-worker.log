@@ -1,0 +1,9 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanRedGreen.test.ts:
+
+ 100 pass
+ 0 fail
+ 313 expect() calls
+Ran 100 tests across 8 files. [66.22s]
+$ tsc --noEmit

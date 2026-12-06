@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__t0-a1",
+  "run_id": "2026-11-09T18-33-53-308Z-tbjuyo",
+  "job_id": "ab1b6ec1-d426-4ead-bf23-99d39c690902",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-09T18:53:51.806Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "package.test.ts",
+  "text": "import { describe, it, expect } from \"bun:test\";\nimport { readFileSync } from \"fs\";\n\ndescribe(\"React dependencies\", () => {\n  it(\"should have react in devDependencies\", () => {\n    const packageJson = JSON.parse(readFileSync(\"package.json\", \"utf-8\"));\n    expect(packageJson.devDependencies).toHaveProperty(\"react\");\n  });\n\n  it(\"should have @vitejs/plugin-react in devDependencies\", () => {\n    const packageJson = JSON.parse(readFileSync(\"package.json\", \"utf-8\"));\n    expect(packageJson.devDependencies).toHaveProperty(\"@vitejs/plugin-react\");\n  });\n\n  it(\"should have react-dom in devDependencies\", () => {\n    const packageJson = JSON.parse(readFileSync(\"package.json\", \"utf-8\"));\n    expect(packageJson.devDependencies).toHaveProperty(\"react-dom\");\n  });\n});\n\ndescribe(\"Entry point files\", () => {\n  it(\"should have index.html\", () => {\n    const html = readFileSync(\"index.html\", \"utf-8\");\n    expect(html.length).toBeGreaterThan(0);\n    expect(html).toContain(\"<div id=\\\"root\\\"></div>\");\n  });\n\n  it(\"should have vite.config.ts\", () => {\n    const config = readFileSync(\"vite.config.ts\", \"utf-8\");\n    expect(config.length).toBeGreaterThan(0);\n    expect(config).toContain(\"react()\");\n  });\n\n  it(\"should have src/main.tsx\", () => {\n    const main = readFileSync(\"src/main.tsx\", \"utf-8\");\n    expect(main.length).toBeGreaterThan(0);\n    expect(main).toContain(\"ReactDOM.createRoot\");\n  });\n});\n",
+  "task_files": [
+    "package.json",
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "vite.config.ts": 2,
+    "src/main.tsx": 3,
+    "tsconfig.json": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-ab1b6ec1-d426-4ead-bf23-99d39c690902.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

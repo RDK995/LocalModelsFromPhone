@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+ 113 pass
+ 0 fail
+ 11386 expect() calls
+Ran 113 tests across 3 files. [144.00ms]
+$ tsc --noEmit
+{"event":"deep_research_run_end","notes_kept":2,"notes_dropped":0,"pages_read":2,"status":"complete","elapsed_ms":1}
+
+ 59 pass
+ 0 fail
+ 495 expect() calls
+Ran 59 tests across 2 files. [4.25s]
+$ tsc --noEmit

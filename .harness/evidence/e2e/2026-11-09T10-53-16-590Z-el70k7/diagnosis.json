@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test job to show a header on the React page got stuck on its first piece of work and stopped to ask a question nobody answers. That piece had to pass checks that need the main page file, but the plan only let the second piece create that file, so the worker was blocked every time it tried. The planner made this mix-up and the app accepted the plan without checking it. The fix is for the app to move each check to the piece of work that is allowed to create the files it needs."
+}

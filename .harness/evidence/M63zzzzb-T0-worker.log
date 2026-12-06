@@ -1,0 +1,5 @@
+T0 archive move (M63zzzz, M63zzzzaa) - 2026-11-10T20:46:07Z
+python3 /tmp/m63zzzzb-T0/archive.py
+before 4127 after 3996 diff 131; archive 167 lines, stub 36 lines, reconcile 131 == 131
+archive copies byte-identical to pre-move sections: verified
+check-state exit 0

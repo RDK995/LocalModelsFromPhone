@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The test run stopped straight away, before any work began, because a stuck job left over from the earlier word-count test was still blocking the test server's queue. The clean-up that should move that job out of the way before each run was built today, but it did not run here. Most likely the test loop was started before that change and is still running its old copy of the code. The plan is to make the loop notice when its own code has changed and restart itself, and to always record what its clean-up check found."
+}

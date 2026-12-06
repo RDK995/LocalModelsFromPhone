@@ -1,0 +1,67 @@
+=== VERIFIER M63zzzzzt-T1 ===
+commit: 7f0cccb17276ad3babde64d39d221086ad117a03
+date: 2026-11-15T11:42:23Z
+
+=== RUN 1 ===
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/scenarioReviewFeatureCheckInteraction.test.ts src/http/scenarioReviewMenuInteraction.test.ts src/http/scenarioReviewRenderStep.test.ts src/http/scenarioReviewUnanswerableObjection.test.ts
+=== RUN 1 (output) ===
+bun test v1.4.0 (1381054db)
+
+src/http/scenarioReviewMenuInteraction.test.ts:
+
+ 32 pass
+ 0 fail
+ 156 expect() calls
+Ran 32 tests across 4 files. [8.89s]
+exit=0
+
+=== RUN 2 ===
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureCheckReviewSendBack.test.ts src/http/jobsUntestableSendBack.test.ts src/http/jobsPutInImpossibleStep.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPutInImpossibleStep.test.ts:
+
+src/http/jobsUntestableSendBack.test.ts:
+
+ 16 pass
+ 0 fail
+ 126 expect() calls
+Ran 16 tests across 3 files. [6.57s]
+exit=0
+
+=== RUN 3 ===
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== CHECKS (no command re-run beyond the above) ===
+--- git diff --name-only HEAD (tracked, excluding .harness):
+server/src/jobs/jobs.ts
+--- untracked, excluding .harness, T1-relevant:
+server/scripts/e2e-runner-package.test.ts
+server/src/http/scenarioReviewFeatureCheckInteraction.test.ts
+server/src/jobs/orkerTurn.ts
+--- test-file diffs in server/src/http:
+(end)
+--- jobs.ts diff:
+diff --git a/server/src/jobs/jobs.ts b/server/src/jobs/jobs.ts
+index dedc0723..224962fe 100644
+--- a/server/src/jobs/jobs.ts
++++ b/server/src/jobs/jobs.ts
+@@ -5621,8 +5621,9 @@ export class JobService {
+             let failed = !verdict.passed;
+             if (failed && menu) {
+               // FR172 (5): a "needs a browser" objection (untestable, or rule (7) alone) to one of the job's own menu-only scenarios that opens, types or clicks is set aside.
++              // FR236 (1) extends it to a put-in feature check of the same kind.
+               const menuPhrases = new Set(menu.map((e) => e.phrase));
+-              const asideNames = new Set(proposal.scenarios.filter((s) => !featureCheckNames.has(s.name) && isMenuInteractionScenario(s, menuPhrases)).map((s) => s.name));
++              const asideNames = new Set(proposal.scenarios.filter((s) => isMenuInteractionScenario(s, menuPhrases)).map((s) => s.name));
+               const setAside = verdict.reasons.filter((r) => asideNames.has(r.scenario) && (r.untestable === true || citesOnlyRuleSeven(r.reason)));
+               if (setAside.length > 0) {
+                 const fresh = this.store.load(id);
+--- menu phrases in checkMenu.ts:
+31:    phrase: "the project folder has a package.json",
+33:    example: "the project folder has a package.json",
+171:    phrase: "the page contains the text {string}",
+234:    phrase: "I open the component in {string}",
+269:    phrase: "I click the button with the text {string}",

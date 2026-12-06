@@ -1,0 +1,207 @@
+# M51zh-T1 verifier log
+commit: 377e7152410f0fc1279981dee24510d933fa8dc6 branch: m51zh-test-additions-allowed
+date: Sun 18 Oct 2026 15:49:14 UTC
+## git status --porcelain
+ M server/scripts/m51-branch-checks.sh
+ M server/scripts/m51-branch-checks.test.ts
+?? .harness/evidence/M51zh-T1-worker.log
+?? .harness/tasks/M51zh-T2.md
+## Step 1: focused test
+bun test v1.4.0 (1381054db)
+
+ 23 pass
+ 0 fail
+ 92 expect() calls
+Ran 23 tests across 1 file. [12.24s]
+EXIT=0
+## Step 1b: typecheck
+$ tsc --noEmit
+EXIT=0
+
+## Step 2: full suite, group 1 of 8 (files 1-15 of /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/fe6a6463-6636-4fea-9d87-a3be9c77b5fa/scratchpad/files.txt)
+Command: cd server && bun test $(sed -n '1,15p' files.txt)
+./scripts/ac29-live-run.test.ts
+./scripts/m51-branch-checks.test.ts
+./scripts/m51-live-jobs.test.ts
+./scripts/m51s-check-proof.test.ts
+./scripts/review-bench.test.ts
+./scripts/timing-study.test.ts
+./src/codingModels.test.ts
+./src/edits/forgivingApplier.test.ts
+./src/generations/contextUsage.test.ts
+./src/generations/manager.test.ts
+./src/generations/passages.test.ts
+./src/generations/quoteMatch.test.ts
+./src/generations/research.test.ts
+./src/http/codingModels.test.ts
+./src/http/contextWindow.test.ts
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1251,"prompt_eval_duration":0,"eval_count":56,"eval_duration":1000000000,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1252,"prompt_eval_duration":0,"eval_count":56,"eval_duration":1000000000,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":6,"notes_dropped":0,"pages_read":6,"status":"complete","elapsed_ms":3}
+
+ 278 pass
+ 0 fail
+ 2656 expect() calls
+Ran 278 tests across 15 files. [130.82s]
+GROUP1 EXIT=0
+
+## Step 2: full suite, group 2 of 8 (files 16-30)
+Command: cd server && bun test $(sed -n '16,30p' files.txt)
+./src/http/deepResearch.test.ts
+./src/http/deepResearchBreadthFirst.test.ts
+./src/http/deepResearchDate.test.ts
+./src/http/deepResearchGate.test.ts
+./src/http/deepResearchModelCalls.test.ts
+./src/http/deepResearchPartialNotes.test.ts
+./src/http/deepResearchPassages.test.ts
+./src/http/deepResearchPlanCount.test.ts
+./src/http/deepResearchPrices.test.ts
+./src/http/deepResearchQuotes.test.ts
+./src/http/deepResearchResume.test.ts
+./src/http/deepResearchStartedSteps.test.ts
+./src/http/deepResearchStop.test.ts
+./src/http/deepResearchUnreadable.test.ts
+./src/http/jobs.test.ts
+ 111 pass
+ 0 fail
+ 2018 expect() calls
+Ran 111 tests across 15 files. [10.01s]
+GROUP2 EXIT=0
+
+## Step 2: full suite, group 3 of 8 (files 31-45)
+Command: cd server && bun test $(sed -n '31,45p' files.txt)
+./src/http/jobsAllowList.test.ts
+./src/http/jobsChatWaits.test.ts
+./src/http/jobsChecks.test.ts
+./src/http/jobsCoderModel.test.ts
+./src/http/jobsContainment.test.ts
+./src/http/jobsCutOff.test.ts
+./src/http/jobsFailFirst.test.ts
+./src/http/jobsFailureScenarioLines.test.ts
+./src/http/jobsGuards.test.ts
+./src/http/jobsJobModel.test.ts
+./src/http/jobsLadder.test.ts
+./src/http/jobsLoopGuards.test.ts
+./src/http/jobsModelConfig.test.ts
+./src/http/jobsModelReplies.test.ts
+./src/http/jobsOllamaVersion.test.ts
+ 103 pass
+ 0 fail
+ 1117 expect() calls
+Ran 103 tests across 15 files. [250.35s]
+GROUP3 EXIT=0
+
+## Step 2: full suite, group 4 of 8 (files 46-60)
+Command: cd server && bun test $(sed -n '46,60p' files.txt)
+./src/http/jobsPackages.test.ts
+./src/http/jobsPlan.test.ts
+./src/http/jobsPlanAllowList.test.ts
+./src/http/jobsPlanTestFile.test.ts
+./src/http/jobsProposalRules.test.ts
+./src/http/jobsProposals.test.ts
+./src/http/jobsQueue.test.ts
+./src/http/jobsQueueMode.test.ts
+./src/http/jobsRecord.test.ts
+./src/http/jobsRedGate.test.ts
+./src/http/jobsRedGateLabels.test.ts
+./src/http/jobsRedGatePython.test.ts
+./src/http/jobsRestart.test.ts
+./src/http/jobsReviewModel.test.ts
+./src/http/jobsScenarioLabels.test.ts
+ 125 pass
+ 0 fail
+ 2255 expect() calls
+Ran 125 tests across 15 files. [302.25s]
+GROUP4 EXIT=0
+
+## Step 2: full suite, group 5 of 8 (files 61-75)
+Command: cd server && bun test $(sed -n '61,75p' files.txt)
+./src/http/jobsScenarioReview.test.ts
+./src/http/jobsSendBack.test.ts
+./src/http/jobsSignOff.test.ts
+./src/http/jobsSignOffApprove.test.ts
+./src/http/jobsSignOffLabels.test.ts
+./src/http/jobsSignOffView.test.ts
+./src/http/jobsStepDefinitionReview.test.ts
+./src/http/jobsStepDefinitionReviewPython.test.ts
+./src/http/jobsStepFileChecks.test.ts
+./src/http/jobsStop.test.ts
+./src/http/jobsStuckExits.test.ts
+./src/http/jobsStuckReason.test.ts
+./src/http/jobsThinkingOff.test.ts
+./src/http/jobsThrowAway.test.ts
+./src/http/jobsUnitCommandUvRun.test.ts
+ 78 pass
+ 0 fail
+ 930 expect() calls
+Ran 78 tests across 15 files. [197.34s]
+GROUP5 EXIT=0
+
+## Step 2: full suite, group 6 of 8 (files 76-90)
+Command: cd server && bun test $(sed -n '76,90p' files.txt)
+./src/http/jobsWorkerActions.test.ts
+./src/http/jobsWorkerEdits.test.ts
+./src/http/jobsWorktree.test.ts
+./src/http/projects.test.ts
+./src/http/projectsCreate.test.ts
+./src/http/projectsCreatePython.test.ts
+./src/http/replyTokenCount.test.ts
+./src/http/routeTable.test.ts
+./src/http/server.test.ts
+./src/http/streamKeepAlive.test.ts
+./src/http/webFailure.test.ts
+./src/http/webQuiet.test.ts
+./src/http/webReplyInProgress.test.ts
+./src/http/webStop.test.ts
+./src/http/webUnreadable.test.ts
+ 124 pass
+ 0 fail
+ 813 expect() calls
+Ran 124 tests across 15 files. [96.03s]
+GROUP6 EXIT=0
+
+## Step 2: full suite, group 7 of 8 (files 91-105)
+Command: cd server && bun test $(sed -n '91,105p' files.txt)
+./src/index.test.ts
+./src/jobs/allowList.test.ts
+./src/jobs/loopGuards.test.ts
+./src/jobs/packageInstall.test.ts
+./src/jobs/projects.test.ts
+./src/jobs/redGate.test.ts
+./src/jobs/redGatePython.test.ts
+./src/jobs/scenarios.test.ts
+./src/jobs/stepDefinitions.test.ts
+./src/jobs/stepFileChecks.test.ts
+./src/jobs/stepLibrary.test.ts
+./src/jobs/stepReview.test.ts
+./src/jobs/taskChecks.test.ts
+./src/jobs/taskFailFirst.test.ts
+./src/jobs/taskGuards.test.ts
+ 253 pass
+ 0 fail
+ 699 expect() calls
+Ran 253 tests across 15 files. [32.00s]
+GROUP7 EXIT=0
+
+## Step 2: full suite, group 8 of 8 (files 106-113)
+Command: cd server && bun test $(sed -n '106,113p' files.txt)
+./src/jobs/taskPlan.test.ts
+./src/jobs/trimOutput.test.ts
+./src/jobs/workerActions.test.ts
+./src/models/manager.test.ts
+./src/ollama/client.test.ts
+./src/web/pageNumbers.test.ts
+./src/web/readability.test.ts
+./src/web/tools.test.ts
+ 200 pass
+ 0 fail
+ 619 expect() calls
+Ran 200 tests across 8 files. [1267.00ms]
+GROUP8 EXIT=0
+
+## Step 3: test-file review (git diff HEAD -- server/scripts/m51-branch-checks.test.ts)
+Deleted lines in test file: 2 (function fixture(): Fixture signature and the commitFiles base line, both replaced by extended versions with baseFiles; no assertion or test removed).
+All 14 new tests are inside describe 'm51-branch-checks.sh test additions (M51zh)'.
+## Step 4: script diff: 3 deleted lines, all header comment lines rewritten; no code removed.
+## Coverage: 113 enumerated files, 8 groups (15,15,15,15,15,15,15,8), union == enumerated list, no duplicates. Group totals: 278+111+103+125+78+124+253+200 = 1272 tests, all 0 fail.
+## Result: PASS

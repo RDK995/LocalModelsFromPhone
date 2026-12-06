@@ -1,0 +1,20 @@
+commit: f752f37be92e1b0014a395dfc7188981e41c7ad8
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlanDerive.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanFillTestFile.test.ts src/jobs/planReplay.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 38 of 51, 6 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-2: Task 3's unit_test_command "bun run build" is not allowed. Refused: "bun run build" was not run. It is not on the allow-list. Allowed commands (extra arguments may follow): bun test, bun run typecheck, bun run lint, bun run scenarios, bunx tsc, tsc, bunx biome lint, bunx biome format, bunx biome check, biome lint, biome format, biome check, bun --bun cucumber-js, bunx cucumber-js, bun run test, bun run format. Use one of the allowed unit test commands named in the instructions.
+2026-11-08T23-43-21-112Z-g6w57k__224121eb__plan-1: Task 1's unit_test_command "bun test kit-placeholder.test.ts" does not run the test_file "src/components/TextInputForm.test.tsx". Make task 1's unit_test_command run "src/components/TextInputForm.test.tsx".
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 92 pass
+ 0 fail
+ 231 expect() calls
+Ran 92 tests across 4 files. [33.00ms]
+$ tsc --noEmit
+exit status: 0

@@ -1,0 +1,14 @@
+COMMIT: d563631f686b7dac7f37d0c768a829403a8c4ec6
+DATE: Tue 27 Oct 2026 12:34:50 GMT
+=== CMD 1 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureRecord.test.ts src/http/featureQuestions.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureRewrite.test.ts src/http/featureSlot.test.ts src/http/featureChecksRun.test.ts
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 520 expect() calls
+Ran 39 tests across 7 files. [44.08s]
+EXIT_STATUS_1: 0
+=== CMD 2 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bunx tsc --noEmit -p .
+EXIT_STATUS_2: 0

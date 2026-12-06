@@ -1,0 +1,40 @@
+commit: d270ed88dadca7f849c87f591f34c77606d26f84 (uncommitted worker changes)
+$ bun test src/app-routing/keyboardHandling.test.ts src/app-routing/keyboardAboveBox.structure.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 136 expect() calls
+Ran 26 tests across 2 files. [12.00ms]
+$ tsc --noEmit
+exit 0
+$ bun test src/app-routing
+bun test v1.4.0 (1381054db)
+
+ 220 pass
+ 0 fail
+ 1413 expect() calls
+Ran 220 tests across 40 files. [66.00ms]
+exit 0
+$ npx eslint (changed files)
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/keyboardAboveBox.structure.test.ts
+   76:25  error  Strings must use doublequote  quotes
+  107:31  error  Strings must use doublequote  quotes
+  117:33  error  Strings must use doublequote  quotes
+
+✖ 3 problems (3 errors, 0 warnings)
+  3 errors and 0 warnings potentially fixable with the `--fix` option.
+
+exit 1
+$ npx eslint (after --fix on new test)
+exit 0
+$ rerun focused
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 136 expect() calls
+Ran 26 tests across 2 files. [12.00ms]
+$ tsc --noEmit
+exit 0

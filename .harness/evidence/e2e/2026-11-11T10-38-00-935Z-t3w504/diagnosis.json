@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The front end screen run stopped during the first building task, even though the code the model wrote passed its test on the very last allowed step. The server ran out of steps just before checking and saving that working code, so it counted the task as failed and asked a question nobody answers. Half of those steps went on asking again for packages the owner had already allowed, because each retry starts over without them. The fix is to accept a passing test on the last step and to keep allowed packages between retries."
+}

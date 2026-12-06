@@ -1,0 +1,114 @@
+== VERIFY M63zzzzzz-T2 (verifier) ==
+commit: 86806b50109a0c963af6c30a11dee042ba07d82c
+date: 2026-11-16T07:22:25Z
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/screenKitLayer.test.ts src/jobs/greetingKitsFixture.test.ts src/http/projectsCreate.test.ts src/http/projectsCreateEmpty.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 127 expect() calls
+Ran 21 tests across 4 files. [9.77s]
+exit status: 0
+
+== TEST 2 ==
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+== RED CHECK (temp copy in /tmp/verify-red-Vw1122, LAYER pointed at kits/typescript; repo file untouched) ==
+command: bun test screenKitLayer.test.ts (in temp copy)
+bun test v1.4.0 (1381054db)
+
+screenKitLayer.test.ts:
+35 |     expect(mismatches).toEqual([]);
+36 |   });
+37 | 
+38 |   it("the layer carries the screen libraries", () => {
+39 |     for (const name of ["react", "react-dom", "@types/react", "@types/react-dom", "@happy-dom/global-registrator", "@testing-library/react"]) {
+40 |       expect(layerDeps[name]).toBeDefined();
+                                   ^
+error: expect(received).toBeDefined()
+
+Received: undefined
+
+      at <anonymous> (/private/tmp/verify-red-Vw1122/server/src/jobs/screenKitLayer.test.ts:40:31)
+(fail) screen kit layer keeps step with the base kit (FR242 (1), AC241) > the layer carries the screen libraries [0.18ms]
+45 |     const notExact = Object.entries(layerDeps).filter(([, version]) => !/^\d+\.\d+\.\d+$/.test(version));
+46 |     expect(notExact).toEqual([]);
+47 |   });
+48 | 
+49 |   it("the layer package.json marks itself as typescript-screen", () => {
+50 |     expect(layerPkg.kenCodeKit).toBe("typescript-screen");
+                                     ^
+error: expect(received).toBe(expected)
+
+Expected: "typescript-screen"
+Received: undefined
+
+      at <anonymous> (/private/tmp/verify-red-Vw1122/server/src/jobs/screenKitLayer.test.ts:50:33)
+(fail) screen kit layer keeps step with the base kit (FR242 (1), AC241) > the layer package.json marks itself as typescript-screen [0.05ms]
+50 |     expect(layerPkg.kenCodeKit).toBe("typescript-screen");
+51 |   });
+52 | 
+53 |   it("the layer tsconfig.json adds DOM and react-jsx, keeps every other base compilerOptions value, and keeps every base include", () => {
+54 |     const lib: string[] = layerTsconfig.compilerOptions?.lib ?? [];
+55 |     expect(lib.some((entry) => entry.toLowerCase() === "dom")).toBe(true);
+                                                                    ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/private/tmp/verify-red-Vw1122/server/src/jobs/screenKitLayer.test.ts:55:64)
+(fail) screen kit layer keeps step with the base kit (FR242 (1), AC241) > the layer tsconfig.json adds DOM and react-jsx, keeps every other base compilerOptions value, and keeps every base include [0.10ms]
+68 |     expect(missingInclude).toEqual([]);
+69 |   });
+70 | 
+71 |   it("the layer has its files and the proof script sits beside it", () => {
+72 |     for (const file of ["package.json", "tsconfig.json", "bunfig.toml", "test/happydom.ts", "src/App.tsx", "src/App.test.tsx", "README.md"]) {
+73 |       expect(existsSync(join(LAYER, file))).toBe(true);
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/private/tmp/verify-red-Vw1122/server/src/jobs/screenKitLayer.test.ts:73:45)
+(fail) screen kit layer keeps step with the base kit (FR242 (1), AC241) > the layer has its files and the proof script sits beside it [0.10ms]
+74 |     }
+75 |     expect(existsSync(join(KITS, "typescript-screen.proof.sh"))).toBe(true);
+76 |   });
+77 | 
+78 |   it("bunfig.toml preloads ./test/happydom.ts, and that file is the DOM preload source", () => {
+79 |     expect(readText(join(LAYER, "bunfig.toml"))).toContain(`"./${DOM_TEST_PRELOAD_FILE}"`);
+                ^
+error: ENOENT: no such file or directory, open '/private/tmp/verify-red-Vw1122/kits/typescript/bunfig.toml'
+      at <anonymous> (/private/tmp/verify-red-Vw1122/server/src/jobs/screenKitLayer.test.ts:79:12)
+(fail) screen kit layer keeps step with the base kit (FR242 (1), AC241) > bunfig.toml preloads ./test/happydom.ts, and that file is the DOM preload source [0.05ms]
+80 |     expect(readText(join(LAYER, DOM_TEST_PRELOAD_FILE))).toBe(DOM_TEST_PRELOAD_SOURCE);
+81 |   });
+82 | 
+83 |   it("README.md mentions kenCodeKit and typescript-screen", () => {
+84 |     const readme = readText(join(LAYER, "README.md"));
+85 |     expect(readme).toContain("kenCodeKit");
+                        ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "kenCodeKit"
+Received: "# TypeScript kit\n\nBun, TypeScript (strict), `bun test`, Biome and cucumber-js. Run `bun install` once, then:\n\n| Check | Command |\n| --- | --- |\n| Unit tests | `bun test` |\n| Typecheck | `bun run typecheck` |\n| Lint | `bun run lint` |\n| Scenarios | `bun run scenarios` |\n\nThe project starts empty: no source code, unit tests, scenarios or step definitions. Code goes in\n`src/`, unit tests are `*.test.ts` files, scenarios go in `features/` and step definitions in\n`features/steps/`. With nothing written yet, all four commands exit 0.\n\nTool files that are not project code: `.gitkeep` placeholders keep `src/` and `features/steps/` in\ngit; `kit-placeholder.test.ts` holds no tests, but gives `bun test` (which exits 1 when it finds no\ntest file) and `tsc` (which errors when it has no input) something to run on. The lint script passes\n`--no-errors-on-unmatched` so empty folders do not fail it.\n\nScenarios run cucumber-js under Bun (`bun --bun cucumber-js`) with TypeScript step definitions in `features/steps/`.\n"
+
+      at <anonymous> (/private/tmp/verify-red-Vw1122/server/src/jobs/screenKitLayer.test.ts:85:20)
+(fail) screen kit layer keeps step with the base kit (FR242 (1), AC241) > README.md mentions kenCodeKit and typescript-screen [0.12ms]
+
+ 3 pass
+ 6 fail
+ 10 expect() calls
+Ran 9 tests across 1 file. [11.00ms]
+exit status: 1
+
+== FILE CHECK ==
+git diff --name-only 86806b50 (excluding .harness): none
+git status server/src kits (excluding .harness):
+?? server/src/jobs/orkerTurn.ts
+?? server/src/jobs/screenKitLayer.test.ts
+kits diff stat vs 86806b50: 

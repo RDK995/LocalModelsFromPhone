@@ -1,0 +1,27 @@
+{
+  "id": "plan-accept-2026-11-09T01-27-32-233Z-1oypql__80e9e0f0__split-1",
+  "gate": "plan-accept",
+  "kind": "split",
+  "run_id": "2026-11-09T01-27-32-233Z-1oypql",
+  "job_id": "80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "ok",
+    "at": "2026-11-09T01:48:28.139Z"
+  },
+  "replay": "plan_accept",
+  "input": {
+    "plan_reply_fixture": "2026-11-09T01-27-32-233Z-1oypql__80e9e0f0__split-1",
+    "note": "the saved model reply and accept context, referenced from the FR179 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "accepted_json": "server/fixtures/plan-replies/accepted.json",
+    "note": "FR179's label: the accept step must keep accepting this reply"
+  }
+}

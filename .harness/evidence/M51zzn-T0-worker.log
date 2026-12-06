@@ -1,0 +1,7 @@
+M51zzl archive move; HEAD 411a71891d98d065b7128fb002c77322c3fbe216
+before_lines 2124 after_lines 2078 archive_lines 56 stub_lines 10 milestones_diff 46 archive_minus_stub 46
+OK: 149 milestone(s), state schema v1
+check-state exit 0
+ .harness/milestones.md | 52 ++++----------------------------------------------
+ .harness/state.json    |  4 ++--
+ 2 files changed, 6 insertions(+), 50 deletions(-)

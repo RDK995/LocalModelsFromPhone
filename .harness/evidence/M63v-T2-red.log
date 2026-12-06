@@ -1,0 +1,70 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksFixUpProgress.test.ts:
+(fail) checks fix-up progress (M63v, FR119) > M63v-AC2: a fix-up attempt that answers one of two missing jobs saves it; attempts 2 and 3 are clean [system, user] conversations asking only for the jobs still missing [5002.04ms]
+  ^ this test timed out after 5000ms.
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:202:22)
+(fail) checks fix-up progress (M63v, FR119) > M63v-AC2: when a fix-up attempt leaves nothing missing, the plan from the kept checks waits for approval at once [5.91ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:210:22)
+(fail) checks fix-up progress (M63v, FR119) > M63v-AC3: three failed fix-up attempts pause as before, keeping the saved checks in the fix-up record and the job list [2.04ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:226:22)
+(fail) checks fix-up progress (M63v, FR119) > M63v-AC3: after 3 checks and 3 fix-up attempts fail, try again carries on from the saved checks with no new plan call [1.38ms]
+120 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+121 | 
+122 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+123 |   replies = [...script];
+124 |   const res = await post("/v1/features", { project: "demo", description });
+125 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:125:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUpProgress.test.ts:254:22)
+(fail) checks fix-up progress (M63v, FR119) > M63v-AC3: carry on without it uses the saved checks [0.96ms]
+
+ 1 pass
+ 5 fail
+ 5 expect() calls
+Ran 6 tests across 1 file. [5.48s]

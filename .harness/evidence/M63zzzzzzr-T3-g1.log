@@ -1,0 +1,58 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureSlotAnswers.test.ts:
+85 | async function until<T>(read: () => Promise<T>, ok: (v: T) => boolean, what: string): Promise<T> {
+86 |   const deadline = Date.now() + 60000;
+87 |   for (;;) {
+88 |     const v = await read();
+89 |     if (ok(v)) return v;
+90 |     if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}: ${JSON.stringify(v).slice(0, 300)}`);
+                                              ^
+error: timed out waiting for waiting for package: {"id":"36c987b2-e2bd-44a6-b014-5dd021610bcb","project":"demo","request":"shout at people","state":"stuck","waiting_for":null,"created_at":"2026-11-19T23:18:58.072Z","updated_at":"2026-11-19T23:19:01.479Z","questions":[],"answers":[],"proposals":[{"n":1,"at":"2026-11-19T23:18:58.077Z","proposal":{"fe
+      at until (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureSlotAnswers.test.ts:90:42)
+(fail) answers to a waiting job are refused while a feature-model call holds the slot (M56-AC2, FR101) > a package answer (allow and refuse) is refused while a feature call is in flight; accepted after it [60020.72ms]
+
+src/http/jobsJobModel.test.ts:
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed stuck/working, wanted waiting for a package answer [{"at":"2026-11-19T23:20:02.704Z","kind":"plan_accepted","detail":"1 task(s)"},{"at":"2026-11-19T23:20:02.706Z","kind":"package_auto_allowed","detail":"npm left-pad@1.3.0"},{"at":"2026-11-19T23:20:02.708Z","kind":"stuck","detail":"Task 1 (\"shout the greeting\") reached its attempt cap (1 attempt). The last failure: Task 1 (\"shout the greeting\") did not pass its checks within 2 turns."}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:298:11)
+(fail) a job loads its model through the model manager (FR73, FR3, FR6, M46-AC3) > (c) the owner loads another model while a job waits for a package answer; answering loads the job model again first [120038.93ms]
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed stuck/working, wanted waiting for a package answer [{"at":"2026-11-19T23:22:03.923Z","kind":"plan_accepted","detail":"1 task(s)"},{"at":"2026-11-19T23:22:03.925Z","kind":"package_auto_allowed","detail":"npm left-pad@1.3.0"},{"at":"2026-11-19T23:22:03.926Z","kind":"stuck","detail":"Task 1 (\"shout the greeting\") reached its attempt cap (1 attempt). The last failure: Task 1 (\"shout the greeting\") did not pass its checks within 2 turns."}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (i) resume waiting for a stopped step held in a check: chat and model load/unload are refused until the job runs; it loads the job model first [120024.71ms]
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed stuck/working, wanted waiting for a package answer [{"at":"2026-11-19T23:24:03.983Z","kind":"plan_accepted","detail":"1 task(s)"},{"at":"2026-11-19T23:24:03.985Z","kind":"package_auto_allowed","detail":"npm left-pad@1.3.0"},{"at":"2026-11-19T23:24:03.986Z","kind":"stuck","detail":"Task 1 (\"shout the greeting\") reached its attempt cap (1 attempt). The last failure: Task 1 (\"shout the greeting\") did not pass its checks within 2 turns."}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (j) throw-away waiting for a stopped step, nothing queued at first: a reply and an approval meanwhile make it need confirm_reply after the wait [120038.27ms]
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed stuck/working, wanted waiting for a package answer [{"at":"2026-11-19T23:26:04.192Z","kind":"plan_accepted","detail":"1 task(s)"},{"at":"2026-11-19T23:26:04.193Z","kind":"package_auto_allowed","detail":"npm left-pad@1.3.0"},{"at":"2026-11-19T23:26:04.195Z","kind":"stuck","detail":"Task 1 (\"shout the greeting\") reached its attempt cap (1 attempt). The last failure: Task 1 (\"shout the greeting\") did not pass its checks within 2 turns."}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+      at async stoppedInInstall (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:479:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:589:32)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (k) a job approved while a throw-away deletes the worktree, during a reply begun before it, needs confirm: the reply is never cut unconfirmed [120057.48ms]

@@ -1,0 +1,121 @@
+{
+  "id": "2026-11-15T16-47-03-452Z-yf1yca__e5d423bb__split-1",
+  "run_id": "2026-11-15T16-47-03-452Z-yf1yca",
+  "job_id": "e5d423bb-7f2a-40b4-8e02-09b3adc0e24f",
+  "step": "split",
+  "at": "2026-11-15T17:25:15.048Z",
+  "outcome": "invalid",
+  "detail": "Task 2 only adds the new test file(s) \"src/index.test.ts\" for code that task 1 changes; a test added after its code cannot fail first. Put a new test in the same task as the code it tests: list it in task 1's files, have task 1's unit_test_command run it, and move task 2's scenarios to task 1.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create src/index.html with required header, input, button, and success message container, and fix the argument count mismatch in src/index.test.ts for typechecking\",\n      \"files\": [\n        \"src/index.html\",\n        \"src/index.test.ts\"\n      ],\n      \"scenarios\": [\n        \"Verify HTML structure\"\n      ]\n    },\n    {\n      \"goal\": \"Validate the success message container logic in src/index.test.ts\",\n      \"files\": [\n        \"src/index.test.ts\"\n      ],\n      \"scenarios\": [\n        \"Verify success message container in HTML\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Verify HTML structure",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the page {string}",
+            "args": [
+              "src/index.html"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Verify success message container in HTML",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the page {string}",
+            "args": [
+              "src/index.html"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "div",
+              "id",
+              "success-message"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Verify HTML structure",
+      "Verify success message container in HTML"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-e5d423bb-7f2a-40b4-8e02-09b3adc0e24f.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create src/index.html with required header, input, button, and success message container",
+      "files": [
+        "src/index.html",
+        "package.json",
+        "index.html"
+      ],
+      "scenarios": [
+        "Verify HTML structure",
+        "Verify success message container in HTML"
+      ],
+      "unit_test_command": "bun test src/index.test.ts",
+      "test_file": "src/index.test.ts"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

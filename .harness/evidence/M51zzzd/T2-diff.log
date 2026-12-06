@@ -1,0 +1,17 @@
+== git diff --stat (server shared)
+exit=0
+== git diff --name-only
+.harness/evidence/M51zzzd-T1-verifier.log
+.harness/evidence/M51zzzd/T1-green.log
+.harness/evidence/M51zzzd/T1-red.log
+.harness/milestones.md
+.harness/state.json
+.harness/tasks/M51zzzd-T1.md
+.harness/tasks/M51zzzd-T2.md
+mobile/src/app-routing/jobsLoadProjects.structure.test.ts
+mobile/src/app/jobs.tsx
+mobile/src/ui/jobsLoadProjects.test.ts
+mobile/src/ui/jobsScreen.ts
+== existing test files changed (present at baseline)
+NEW mobile/src/app-routing/jobsLoadProjects.structure.test.ts
+NEW mobile/src/ui/jobsLoadProjects.test.ts

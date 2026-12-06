@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The first job stopped while it was building the page and ended up waiting on a question that nobody answers. After the work was split into smaller pieces, the model said it had written the test but had not written anything, and the server treated that one slip as a whole failed try. That was the last try before asking the owner, so the job stopped. The fix is to have the server tell the model right away that the test is still missing and let it carry on, without using up a try."
+}

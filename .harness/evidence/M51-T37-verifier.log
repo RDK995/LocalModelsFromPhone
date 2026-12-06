@@ -1,0 +1,37 @@
+# M51-T37 verifier log
+commit: 5d3bc9218b3708da9cf1f2f0f2faf85b0eb97e96
+date: Sat 17 Oct 2026 22:30:07 BST
+
+## Tests line 1
+command: bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run7/results.json; echo exit=$?
+exit=0
+salient: 'ready_for_sign_off jobs: 1 (check re-runs not implemented)'; 'PROJECT TREES IDENTICAL before and after'
+
+## Tests line 2
+command: test -s .harness/evidence/M51/run7/record-findings.md && grep -c '^## ' .harness/evidence/M51/run7/record-findings.md
+output: 7
+
+## Redirected run (packet step 1)
+branch-checks.exit: 0
+branch-checks.log:       73 lines, copy at .harness/evidence/M51/run7/branch-checks.log
+
+## (a) script source
+script line 108: if ready=0 print 'NO ready_for_sign_off jobs; no checks to re-run' else print 'ready_for_sign_off jobs: $ready (check re-runs not implemented)'. No re-run code in the 112-line script (grep for rerun/re-run found only the header comment at line 15 and line 108).
+
+## (b) m51-py 6b3fd18 (~/Projects/ken-code/m51-py)
+
+ tests/test_greet.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+tests/test_greet.py: 8 insertions, 0 deletions; existing test_greet_says_hello lines unchanged; file exists on main (c187837).
+
+## (c) spot-checks (python -I on records)
+01 model_calls[2] scenario_review ok; events[3] scenario_review 'review 1: failed'; events[14] step_file_checks 'attempt 3: failed (typecheck)'; stuck.reason matches.
+05 events[25] ready_for_sign_off '2 task(s)'; frozen_checks.commit 6b35b5d4ce4da729af27706c1d2ad4b5b39caa9f; worktree.branch ken-code/5a0bb434-dec2-4978-80f4-22274740ff0d.
+03 failing_check None; worktree.branch ken-code/9d9ed53c-6030-4432-a768-75fe7327f071; model_calls[76] worker; events[40] stuck.
+Per-record counts (scenario_review / step_definition_review / step_file_checks / lint+typecheck checks) match the closing table for all six.
+
+## (3) 03 branch (~/Projects/ken-code/m51-ts)
+ken-code/9d9ed53c-6030-4432-a768-75fe7327f071 exists; log: ff8d0d4 'ken-code: checks frozen' over 41adcdb.
+
+## (d) git status
+git status --porcelain -- .harness/evidence/M51 ':!.harness/evidence/M51/run7' : (empty)

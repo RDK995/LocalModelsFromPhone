@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "feature_plan",
+  "phone_update": "The word-count test got through its first job but got stuck on the second one. The plan made the second job just 'add tests', but the first job had already written the code and its tests, so there was nothing left for it to do. Every check it suggested already passed before it started, and the safety rule that says a new check must fail first stopped it. The fix is to turn down plans with a tests-only job like this, and to skip a job automatically when its checks already pass."
+}

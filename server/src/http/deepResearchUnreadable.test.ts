@@ -115,7 +115,6 @@ function setup(opts: SetupOptions) {
         return Response.json({ results: opts.results.map((r, i) => ({ title: `Result ${i + 1}`, url: r.url, snippet: "s" })) });
       }
       if (path === "/v1/read") {
-        readCalls.push(body.url);
         const page = pages.get(body.url);
         if (!page) return new Response("nope", { status: 404 });
         if (page.delayMs) await new Promise((r) => setTimeout(r, page.delayMs));
@@ -124,7 +123,13 @@ function setup(opts: SetupOptions) {
       return new Response("nope", { status: 404 });
     },
   });
-  const web = createWebTools({ baseUrl: `http://127.0.0.1:${search.port}` });
+  // Reads run in parallel (FR44), so the order they reach the fake service is not their start order
+  // (separate connections, each body parsed after an await). Record each read when the server sends it.
+  const recordingFetch = ((input: string | URL | Request, init?: RequestInit) => {
+    if (String(input).endsWith("/v1/read")) readCalls.push(JSON.parse(String(init?.body)).url);
+    return fetch(input, init);
+  }) as typeof fetch;
+  const web = createWebTools({ baseUrl: `http://127.0.0.1:${search.port}`, fetch: recordingFetch });
   setValidToken(TOKEN);
   const research: Partial<ResearchSettings> = {
     subQuestionCount: 1,

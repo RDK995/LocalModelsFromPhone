@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-09T01-27-32-233Z-1oypql__80e9e0f0__t0-a2",
+  "run_id": "2026-11-09T01-27-32-233Z-1oypql",
+  "job_id": "80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf",
+  "task": 0,
+  "attempt": 2,
+  "at": "2026-11-09T01:47:25.298Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "kit-placeholder.test.ts",
+  "text": "// Kit placeholder test for stage: index.html has a root div and a module script pointing to src/main.tsx; src/main.tsx mounts a hello placeholder via ReactDOM\nimport { test, expect } from \"bun:test\";\nimport { readFileSync, existsSync } from \"fs\";\n\ntest(\"index.html contains #root div and module script for src/main.tsx\", () => {\n  expect(existsSync(\"index.html\")).toBe(true);\n  const html = readFileSync(\"index.html\", \"utf-8\");\n\n  // Check for root div\n  expect(html).toContain(\"<div id=\\\"root\\\">\");\n\n  // Check for module script pointing to src/main.tsx\n  expect(html).toMatch(/<script type=\"module\" src=[\"']src\\/main\\.tsx[\"']><\\/script>/);\n});\n\ntest(\"src/main.tsx exists and renders into #root\", () => {\n  expect(existsSync(\"src/main.tsx\")).toBe(true);\n  const main = readFileSync(\"src/main.tsx\", \"utf-8\");\n\n  // Must import React/ReactDOM or at least render to #root\n  expect(main).toMatch(/from ['\"].*react.*['\"]/); \n  expect(main).toMatch(/from ['\"].*react-dom.*['\"]/); \n  expect(main).toContain(\"createRoot\");\n  expect(main).toContain(\"#root\");\n  // Should contain some form of hello text\n  expect(main.toLowerCase()).toContain(\"hello\");\n});\n",
+  "task_files": [
+    "index.html",
+    "src/main.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

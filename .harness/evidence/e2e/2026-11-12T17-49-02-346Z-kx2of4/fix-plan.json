@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzw",
+  "phone_update": "When the checking model names a check with an extra label like the word new on the end, or with quotes or different capital letters, the app will now work out which check it means by itself. That lets the app set aside the objection about the one opening line every check must start with, as it was already meant to. This should stop the first word-count job from running out of tries on rewrites that could never be accepted.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-12T17-49-02-346Z-kx2of4 cannot be resumed (the run was stuck before job 1's tasks (job 1 is at stage none))",
+  "fault_stage": "scenarios"
+}

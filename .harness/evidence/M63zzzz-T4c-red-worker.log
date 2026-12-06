@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-run-table.test.ts:
+221 |     const RESUMED = "2026-11-10T10-31-13-818Z-9hursh at job 1 task 2";
+222 |     mk(R1, { "report.md": report("FAIL", "a".repeat(40), "boom", ["project"]).replace("- Result: FAIL\n", `- Result: FAIL\n- Resumed from: ${RESUMED}\n`) });
+223 |     mk(R2, { "report.md": report("FAIL", "b".repeat(40), "boom", ["project"]) });
+224 |     const out = buildRunTable(ev, join(root, "no-log.md"));
+225 |     const header = cellsOf(out.split("\n").find((l) => l.startsWith("| Run id"))!);
+226 |     expect(header[11]).toBe("Resumed from");
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: "Resumed from"
+Received: "fix_kind"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-run-table.test.ts:226:24)
+(fail) run table > M63zzzz-AC4: the Resumed from column shows the report's resume line, and is empty for a fresh run [1.05ms]
+
+ 11 pass
+ 1 fail
+ 61 expect() calls
+Ran 12 tests across 1 file. [43.00ms]

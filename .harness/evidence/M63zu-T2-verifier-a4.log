@@ -1,0 +1,11 @@
+commit: ac85dea6da7ee3f43260ef7a7a9017d4b5863450
+command: cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 143 pass
+ 0 fail
+ 732 expect() calls
+Ran 143 tests across 4 files. [26.10s]
+$ tsc --noEmit
+--- exit status: 0

@@ -1,0 +1,65 @@
+== validation
+.harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/:
+diagnosis.md
+feature.json
+git-log.txt
+jobs
+real-server.jsonl
+report.md
+requests.jsonl
+runner.log
+
+.harness/evidence/e2e/2026-11-06T15-22-31-796Z-a5dmro/jobs:
+291c76df-659d-4038-ba56-46f83f84a757.json
+15:- Owner's answer (word for word): Drop impossible checks (Recommended)
+diff-exit 0
+== per-commit files outside .harness
+5b2da95c459fca4c83221c9966b9a211ee6275c8        0
+e68ae584c7a9bb8802306230023bb3a92f0bba3e        0
+2fb48cdf9907da1760e9f17f2abc34b3860e861e        0
+5ad47e1cea2e87d83e99348dbe8aaef741d53594        0
+0f4335fe4cd196de44e9e79888b78bc09c1d95aa        0
+3af9e9ea4e4ccc8f4c5bc3392859b2c62b882a56        0
+1c9e2c2922090874742f4592381192138eae5ba6        0
+== real-server methods
+Counter({'GET': 152})
+Counter({'/v1/jobs': 76, '/v1/features': 76})
+== request log methods (test server)
+[(('GET', ''), 2021), (('POST', ''), 7)]
+== runner.log
+2026-11-06T14:44:04.681Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-06T15:22:31.796Z the run failed: job 291c76df-659d-4038-ba56-46f83f84a757 became stuck: Setup took longer than 30 minutes; the feature became paused: Job 1 (Scaffold Vite + React + Tailwind entry files) is stuck: Setup took longer than 30 minutes
+== report
+# End-to-end run: e2e-front-end-screen
+
+- Feature: e2e-front-end-screen (feature db893b7a-e08c-409a-b19e-07957857baf1)
+- Code commit: 3af9e9ea4e4ccc8f4c5bc3392859b2c62b882a56
+- Result: FAIL
+- Where it stopped: while the jobs were running, at job 291c76df-659d-4038-ba56-46f83f84a757, with the feature in state "paused"
+- The server's reason: job 291c76df-659d-4038-ba56-46f83f84a757 became stuck: Setup took longer than 30 minutes; the feature became paused: Job 1 (Scaffold Vite + React + Tailwind entry files) is stuck: Setup took longer than 30 minutes
+- The owner's real server: stayed idle during the run
+- Summary: job 291c76df-659d-4038-ba56-46f83f84a757 became stuck: Setup took longer than 30 minutes; the feature became paused: Job 1 (Scaffold Vite + React + Tailwind entry files) is stuck: Setup took longer than 30 minutes
+
+## How long each stage took
+
+- project: 0.6 s
+- questions: 418.8 s
+- plan: 2.1 s
+- total: 2307.3 s
+
+## Jobs
+
+- 291c76df-659d-4038-ba56-46f83f84a757
+== git-log
+commit 06790a8eeb04986871072db4d17d36810e816c0c
+Author: Ken Code <ken-code@localhost>
+Date:   Fri Nov 6 14:44:05 2026 +0000
+
+    Initial commit from the TypeScript starter kit
+== stdout/exit
+1
+FAIL e2e-front-end-screen (feature db893b7a-e08c-409a-b19e-07957857baf1): job 291c76df-659d-4038-ba56-46f83f84a757 became stuck: Setup took longer than 30 minutes; the feature became paused: Job 1 (Scaffold Vite + React + Tailwind entry files) is stuck: Setup took longer than 30 minutes
+== live real server (read-only ps)
+  PID STARTED                      COMMAND
+54255 Thu  5 Nov 22:13:12 2026     /opt/homebrew/bin/bun src/index.ts
+54255	-15	com.harness.server

@@ -1,0 +1,32 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsChecks.test.ts:
+162 |     await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+163 |     const next = lastUser(workerRequests()[2]);
+164 |     expect(next).toContain('Expected: "Hello, World!"');
+165 |     expect(next).toContain('Received: "Hi, World!"');
+166 |     expect(next).not.toContain("node_modules");
+167 |     expect(next).not.toContain("greet.test.ts:5");
+                           ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "greet.test.ts:5"
+Received: "The unit check failed (bun test, exit 1).\nbun test v1.4.0 (1381054db)\n\nsrc/greet.test.ts:\n1 | import { expect, test } from \"bun:test\";\n2 | import { greet } from \"./greet.ts\";\n3 | \n4 | test(\"greet says hello to the name\", () => {\n5 |   expect(greet(\"World\")).toBe(\"Hello, World!\");\n                             ^\nerror: expect(received).toBe(expected)\n\nExpected: \"Hello, World!\"\nReceived: \"Hi, World!\"\n\n      at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/jobs-checks-bM3Kxg/worktrees/64687eec-22b1-434c-9de9-f83b2c547ca5/src/greet.test.ts:5:26)\n(fail) greet says hello to the name [0.20ms]\n\n 0 pass\n 1 fail\n 1 expect() calls\nRan 1 test across 1 file. [9.00ms]"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsChecks.test.ts:167:22)
+(fail) task checks > M40a-AC2: the failing unit test's assertion text reaches the next worker request without foreign stack frames [5684.78ms]
+
+src/http/jobsFailureScenarioLines.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":5,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 36 pass
+ 1 fail
+ 245 expect() calls
+Ran 37 tests across 8 files. [146.05s]

@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The test project for the bare React start page got stuck while writing its checks: it used up all four tries and was paused. Two of the tries were wasted on small, predictable mistakes in the lines that load other code, which the app could fix by itself before checking. By the time the checks were clean, the reviewer found them too strict, and there were no tries left to act on that. The plan is to have the app correct those small mistakes automatically, so the model keeps its tries for the real feedback."
+}

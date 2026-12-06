@@ -1,0 +1,5 @@
+2026-11-11T08:48:27.255Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-11T09:09:34.233Z job 49a94db8-8bbe-497b-94d6-9a72c076b526 asked for package npm @testing-library/react@16.0.0 (Required for rendering React components and querying DOM in tests); the runner allowed it
+2026-11-11T09:09:38.289Z job 49a94db8-8bbe-497b-94d6-9a72c076b526 asked for package npm @testing-library/jest-dom@6.1.0 (Required for toBeInTheDocument matcher); the runner allowed it
+2026-11-11T09:09:46.600Z job 49a94db8-8bbe-497b-94d6-9a72c076b526 asked for package npm @types/jest-dom@0.0.1 (Required for TypeScript types for jest-dom matchers like toBeInTheDocument); the runner allowed it
+2026-11-11T09:11:59.186Z the run failed: job 49a94db8-8bbe-497b-94d6-9a72c076b526 is waiting for task_question, which the runner does not answer

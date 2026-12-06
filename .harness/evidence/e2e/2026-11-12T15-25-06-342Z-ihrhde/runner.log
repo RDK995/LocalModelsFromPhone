@@ -1,0 +1,3 @@
+2026-11-12T15:25:06.685Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-12T15:53:05.277Z job 933708ab-50a3-40cb-9c04-4ce1d21b07b1 asked for package npm @types/bun@1.4.2 (Needed to provide bun test runner type definitions (describe, it, expect) for typecheck.); the runner allowed it
+2026-11-12T15:56:36.799Z the run failed: job 933708ab-50a3-40cb-9c04-4ce1d21b07b1 is waiting for task_question, which the runner does not answer

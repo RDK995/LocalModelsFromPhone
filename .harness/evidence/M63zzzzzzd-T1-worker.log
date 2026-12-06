@@ -1,0 +1,6 @@
+commit ed7d075178589a49baa61640315288f4b4b9fe65
+ 49 pass
+ 0 fail
+Ran 49 tests across 7 files. [213.23s]
+exit 
+$ tsc --noEmit

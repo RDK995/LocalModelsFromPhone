@@ -1,0 +1,33 @@
+
+You can implement step definitions for undefined steps with these snippets:
+
+from behave.api.pending_step import StepNotImplementedError
+@given(u'the greeting is "Hello, Ken!"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Given the greeting is "Hello, Ken!"')
+
+
+@when(u'the name "Ken"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When the name "Ken"')
+
+
+@then(u'I greet them')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then I greet them')
+
+
+@then(u'the name "Ken"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then the name "Ken"')
+
+
+USING RUNNER: behave.runner:Runner
+Feature: greet function with optional loud argument
+
+  Scenario: Greeting is uppercase when loud is true
+    Given the greeting is "Hello, Ken!" ... undefined in 0.000s
+
+  Scenario: Greeting is standard when loud is false
+    Given the greeting is "Hello, Ken!" ... undefined in 0.000s
+

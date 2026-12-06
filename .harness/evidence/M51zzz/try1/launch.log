@@ -1,0 +1,4 @@
+launch 2026-10-24T18:09:15Z
+36018 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzz/try1 > ../.harness/evidence/M51zzz/try1/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzz/try1/live-run.exit
+36020 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzz/try1
+job 26e75636 state stuck waiting_for None events 6 last {'at': '2026-10-24T18:09:34.152Z', 'kind': 'stuck', 'detail': 'The model gave no usable scenario proposal in 3 attempts.'}

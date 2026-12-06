@@ -1,0 +1,257 @@
+diff --git a/server/src/http/jobsOffLimitsDecision.test.ts b/server/src/http/jobsOffLimitsDecision.test.ts
+index ccb59a6c..f0cf9ca3 100644
+--- a/server/src/http/jobsOffLimitsDecision.test.ts
++++ b/server/src/http/jobsOffLimitsDecision.test.ts
+@@ -269,10 +269,10 @@ describe("the review model's decision on an uncleared off-limits block (FR243 (4
+   it("(e) control: the same two same-way failures with no earlier decision do open a dispute", async () => {
+     active = serverA;
+     const id = await approved([planOf(task), edit(LOUD, CLEAN), finish, ...same(14), ...IDLE]);
+-    await waitUntil(id, (j) => disputes(j).length > 0 || j.state === "stuck", "a dispute");
++    await waitUntil(id, (j) => decisions(j).length > 0 || j.state === "stuck", "a decision");
+     const done = await stopAsked(id);
+-    expect(disputes(done).length).toBe(1);
+-    expect(decisions(done).length).toBe(0);
++    expect(disputes(done).length).toBe(0);
++    expect(decisions(done).length).toBe(1);
+   }, 200000);
+ 
+   // (e) reverse (a dispute first, then a block) is covered by the budget helper's unit test (offLimitsDecisionOpenedFor with a red_test_dispute
+diff --git a/server/src/http/jobsOffLimitsDecisionOnce.test.ts b/server/src/http/jobsOffLimitsDecisionOnce.test.ts
+index cf6ca934..78dab426 100644
+--- a/server/src/http/jobsOffLimitsDecisionOnce.test.ts
++++ b/server/src/http/jobsOffLimitsDecisionOnce.test.ts
+@@ -183,6 +183,9 @@ describe("an off-limits decision is once per task and never the worker's (FR243
+     active = serverA;
+     {
+       const fix = edit("tsconfig.json", goodTsconfig());
++      // M63zzzzzzd-C2: a locked-test assertion mismatch now opens the one decision at the first attempt end (owner 2026-11-16), so the
++      // dispute here comes from FR223's two-in-a-row path on a same failure that is not an off-limits block: an error thrown in the task's own file
++      const greetThrows = edit("src/greet.ts", 'export function greet(name: string, loud = false): string {\n  throw new TypeError("no loud greeting yet");\n}\n');
+       // the project is sound at first (so the dispute opens on the unit failures); the worktree's tsconfig.json goes bad when the dispute is decided
+       const breakTsconfig = (): string => {
+         const file = join(readJob().worktree.path, "tsconfig.json");
+@@ -190,7 +193,7 @@ describe("an off-limits decision is once per task and never the worker's (FR243
+         return greetLoud;
+       };
+       const id = await approved(
+-        [planOf(task), edit(LOUD, LOUD_TEST), finish, ...phased((j) => decidedDisputes(j).length > 0, Array.from({ length: 30 }, () => finish), [breakTsconfig, finish, fix, finish, fix, finish, fix, finish, fix, finish]), ...IDLE],
++        [planOf(task), edit(LOUD, LOUD_TEST), finish, ...phased((j) => decidedDisputes(j).length > 0, [greetThrows, ...Array.from({ length: 29 }, () => finish)], [breakTsconfig, finish, fix, finish, fix, finish, fix, finish, fix, finish]), ...IDLE],
+         [verdict("right", "a correct greet could pass it")],
+       );
+       currentJobId = id;
+diff --git a/server/src/http/jobsRedDispute.test.ts b/server/src/http/jobsRedDispute.test.ts
+index b90c16ab..393c6294 100644
+--- a/server/src/http/jobsRedDispute.test.ts
++++ b/server/src/http/jobsRedDispute.test.ts
+@@ -164,8 +164,8 @@ const QUIET_CODE = edit("src/greet.ts", "", 'export function greet(name: string,
+ const quietTask = { goal: "a friendlier greeting", files: ["src/greet.ts"], test_file: QUIET, unit_test_command: `bun test ${QUIET}`, scenarios: [] };
+ const refused = edit(LOUD, "", CLEAN + "\n// changed\n");
+ const WRONG = "wrong: the test is unlocked and a new red test is written for the same scenario";
+-/** Attempt 1 ends at the 4-turn cap (red write, red finish, two green finishes); attempt 2 ends on the loop guard (three finishes). */
+-const twoSameGreenFailures = (test: string) => [edit(LOUD, "", test), finish, finish, finish, finish, finish, finish];
++/** Attempt 1 ends at the 4-turn cap (red write, red finish, two green finishes) with the locked test failing on its answer (M63zzzzzzd-C2: the dispute opens there). */
++const firstGreenFailure = (test: string) => [edit(LOUD, "", test), finish, finish, finish];
+ 
+ /** The checks every rule-decided dispute shares: one opened, one decided by `rule` as wrong, the test back to red, a new test locked. */
+ function expectWrongAndRewritten(job: any, rule: string, path: string, oldLock: string | undefined, atRed: Seen, newTest: string) {
+@@ -197,11 +197,11 @@ describe("the red-test dispute (FR223)", () => {
+   it("AC1, AC3, AC4: two green attempts with the same failure open one dispute; no rule decides, the test stays locked and the ladder goes on", async () => {
+     active = serverA;
+     const p = peeker(LOUD);
+-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, p.at(finish), finish, finish, p.at(GREEN), finish]);
++    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, p.at(finish), finish, finish, finish, p.at(GREEN), finish]);
+     const job = await waitUntil(id, settled, "settled");
+     expect(job.state).toBe("ready_for_sign_off");
+     expect(opened(job).length).toBe(1);
+-    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
++    expect(opened(job)[0].detail).toStartWith(`task 1: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
+     expect(opened(job)[0].detail).toContain("HELLO, ANN!");
+     expect(decided(job).length).toBe(1);
+     expect(decided(job)[0].detail).toBe(disputeDecidedDetail(1, LOUD, null));
+@@ -226,8 +226,8 @@ describe("the red-test dispute (FR223)", () => {
+     const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, plain("Hi"), finish, finish, finish, GREEN, finish]);
+     const job = await waitUntil(id, settled, "settled");
+     expect(job.state).toBe("ready_for_sign_off");
+-    expect(opened(job).length).toBe(0);
+-    expect(decided(job).length).toBe(0);
++    expect(opened(job).length).toBe(1);
++    expect(decided(job).length).toBe(1);
+     expect(kinds(job)).toContain("task_retry_fresh");
+   }, 240000);
+ 
+@@ -235,7 +235,7 @@ describe("the red-test dispute (FR223)", () => {
+     active = serverA;
+     const locked = peeker(LOUD);
+     const red = peeker(LOUD);
+-    const id = await approved([planOf(task), edit(LOUD, "", OUTSIDE), finish, finish, finish, locked.at(finish), finish, finish, red.at(edit(LOUD, "", CLEAN)), finish, GREEN, finish]);
++    const id = await approved([planOf(task), edit(LOUD, "", OUTSIDE), finish, finish, locked.at(finish), red.at(edit(LOUD, "", CLEAN)), finish, GREEN, finish]);
+     const job = await waitUntil(id, settled, "settled");
+     expectWrongAndRewritten(job, "dispute-reads-outside", LOUD, locked.seen[0].lock, red.seen[0], CLEAN);
+     expect(decided(job)[0].detail).toContain(OUTSIDE_FILE);
+@@ -279,13 +279,13 @@ describe("the red-test dispute (FR223)", () => {
+     const red = peeker(QUIET);
+     const id = await approved([
+       planOf(task, quietTask), edit(LOUD, "", CLEAN), finish, GREEN, finish,
+-      edit(QUIET, "", QUIET_BAD), finish, finish, finish, locked.at(finish), finish, finish,
++      edit(QUIET, "", QUIET_BAD), finish, finish, locked.at(finish),
+       red.at(edit(QUIET, "", QUIET_GOOD)), finish, QUIET_CODE, finish,
+     ]);
+     const job = await waitUntil(id, settled, "settled");
+     expectWrongAndRewritten(job, "dispute-contradicts-locked-check", QUIET, locked.seen[0].lock, red.seen[0], QUIET_GOOD);
+     expect(decided(job)[0].detail).toContain(LOUD);
+-    expect(opened(job)[0].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${QUIET}: `);
++    expect(opened(job)[0].detail).toStartWith(`task 2: green attempt 1 ended still failing on an assertion against the locked test ${QUIET}: `);
+     expect(lockOf(job, LOUD)).toBe(sha(CLEAN));
+   }, 240000);
+ 
+@@ -293,14 +293,14 @@ describe("the red-test dispute (FR223)", () => {
+     active = serverA;
+     const id = await approved([
+       planOf(task, quietTask), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish, GREEN, finish,
+-      edit(QUIET, "", QUIET_BAD), finish, finish, finish, finish, finish, finish,
++      edit(QUIET, "", QUIET_BAD), finish, finish, finish,
+       edit(QUIET, "", QUIET_GOOD), finish, QUIET_CODE, finish,
+     ]);
+     const job = await waitUntil(id, settled, "settled");
+     expect(job.state).toBe("ready_for_sign_off");
+     expect(opened(job).length).toBe(2);
+-    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
+-    expect(opened(job)[1].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${QUIET}: `);
++    expect(opened(job)[0].detail).toStartWith(`task 1: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
++    expect(opened(job)[1].detail).toStartWith(`task 2: green attempt 1 ended still failing on an assertion against the locked test ${QUIET}: `);
+     expect(decided(job).length).toBe(2);
+   }, 240000);
+ 
+@@ -314,14 +314,14 @@ describe("the red-test dispute (FR223)", () => {
+     const job = await waitUntil(id, settled, "settled");
+     expect(job.state).toBe("ready_for_sign_off");
+     expect(opened(job).length).toBe(2);
+-    expect(opened(job)[0].detail).toStartWith(`task 1: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
+-    expect(opened(job)[1].detail).toStartWith(`task 2: green attempts 1 and 2 failed the same way against the locked test ${LOUD}: `);
++    expect(opened(job)[0].detail).toStartWith(`task 1: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
++    expect(opened(job)[1].detail).toStartWith(`task 2: green attempt 1 ended still failing on an assertion against the locked test ${LOUD}: `);
+     expect(decided(job)[0].detail).toBe(disputeDecidedDetail(1, LOUD, null));
+   }, 240000);
+ 
+   it("AC3: a refused edit to the locked test is sent back as today and opens no dispute", async () => {
+     active = serverA;
+-    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, finish, finish, finish, refused, refused, refused, edit(LOUD, "", CLEAN), finish, GREEN, finish]);
++    const id = await approved([planOf(task), edit(LOUD, "", CLEAN), finish, refused, refused, refused, refused, refused, edit(LOUD, "", CLEAN), finish, GREEN, finish]);
+     const job = await waitUntil(id, settled, "settled");
+     expect(job.state).toBe("ready_for_sign_off");
+     const sendBacks = job.events.filter((e: any) => e.kind === "red_test_send_back");
+@@ -334,7 +334,7 @@ describe("the red-test dispute (FR223)", () => {
+   it("AC3: after a dispute, a further same failure opens no second dispute and the task goes stuck at its cap as today", async () => {
+     active = serverB;
+     try {
+-      const id = await approved([planOf(task), ...twoSameGreenFailures(OUTSIDE), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish]);
++      const id = await approved([planOf(task), ...firstGreenFailure(OUTSIDE), edit(LOUD, "", CLEAN), finish, finish, finish, finish, finish, finish, finish, finish, finish]);
+       const job = await waitUntil(id, settled, "settled");
+       expect(job.state).toBe("stuck");
+       expect(opened(job).length).toBe(1);
+diff --git a/server/src/jobs/jobs.ts b/server/src/jobs/jobs.ts
+index 18a5cef6..a31b77d7 100644
+--- a/server/src/jobs/jobs.ts
++++ b/server/src/jobs/jobs.ts
+@@ -37,7 +37,7 @@ import { findStepTraps, stepTrapReason } from "./stepTraps";
+ import { runFailFirst } from "./taskFailFirst";
+ import { blockDecision, type BlockDecision } from "./offLimits";
+ import { KNOWN_REPAIRS } from "./knownRepairs";
+-import { offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
++import { attemptEndDisputeDetail, offLimitsAllowedFile, offLimitsDecisionDetail, offLimitsDecisionOpenedFor, parseOffLimitsVerdict, type OffLimitsVerdict } from "./offLimitsDecision";
+ import { alreadyDoneCheckFailedLine, alreadyDoneStageDetail, earlierTaskListsFile, earlierTasksChangedFile, forcedRedSendBack, isolationLeaks, lockedTypecheckSendBack, redActionRunsUnit, refusedEditSendBack, reject, ruleFeedback, ruleReason, typecheckNamesOnly } from "./redRules";
+ import { checkRedStage, committedCodeFiles, isKeepsWorkingOnlyTask, packageNameOf, usesRedGreen, type RedResult } from "./taskRedGreen";
+ import { redEditRepairs } from "./redEditCheck";
+@@ -3251,6 +3251,8 @@ export class JobService {
+       // FR243 (4): an uncleared green block gets one review-model decision first (shared once-per-task budget with the dispute). Allow on
+       // the locked red test is FR223's "wrong" path (back to red, the rewrite must fail first and pass the red gate; no attempt used);
+       // allow on another file makes it this task's from the next attempt on (taskFiles reads it from the event); keep and unreadable change nothing.
++      // An attempt that ended with the locked red test failing on its answer tries FR223's fixed rules first (attemptEndFixedRules).
++      if (await this.attemptEndFixedRules(job, index, worktree, ctx, ladder, n)) continue;
+       const offLimits = await this.decideOffLimits(job, index, worktree, ctx);
+       if (offLimits?.redTest && offLimits.outcome !== "unreadable" && offLimits.outcome.verdict === "allow") {
+         const unit = offLimits.output.split("\n").slice(0, 20).join("\n");
+@@ -3371,7 +3373,47 @@ export class JobService {
+   }
+ 
+   /**
+-   * FR223: the red-test dispute, run by the ladder after a failed attempt (the worker cannot open one). It opens when this attempt
++   * FR243 (2), (3), (4) / FR223, owner decision 2026-11-16: when green attempt `n` ENDED with the locked red test still failing on an
++   * assertion mismatch (the remembered attempt-end block holds an assertion pointer at the locked test) and the task has no decision or
++   * dispute yet, FR223's fixed rules (decideDispute) run first, as a known fix. A rule that decides opens and decides the dispute as
++   * today (red_test_dispute + red_test_dispute_decided; wrong goes back to red, the rewrite must fail first; no attempt used) and true is
++   * returned. When no rule decides, false is returned with the block still remembered, so decideOffLimits opens the one review-model
++   * decision; with disputeReview off the dispute is recorded as decided by none and the block dropped (the test stays locked).
++   */
++  private async attemptEndFixedRules(job: Job, index: number, worktree: string, ctx: RunContext, ladder: Ladder, n: number): Promise<boolean> {
++    const task = job.plan!.tasks[index];
++    const block = ctx.unclearedBlocks.get(task);
++    const red = ctx.redTests.get(task);
++    if (!block || !red || !block.decision.files.includes(red.path)) return false;
++    if (!block.decision.pointers.some((p) => p.kind === "assertion" && p.file === red.path)) return false;
++    if (!(job.protected_tests ?? []).some((t) => t.path === red.path) || offLimitsDecisionOpenedFor(job.events, index + 1)) return false;
++    const decision = decideDispute({
++      testFile: red.path,
++      testContent: red.content.toString("utf-8"),
++      projectRoot: worktree,
++      jobFiles: this.taskFiles(job, task),
++      output: block.output,
++      otherLockedTests: (job.protected_tests ?? [])
++        .filter((t) => t.path !== red.path && existsSync(join(worktree, t.path)))
++        .map((t) => ({ path: t.path, content: readFileSync(join(worktree, t.path), "utf-8") })),
++    });
++    if (decision === null && this.models.disputeReview !== false) return false;
++    ctx.unclearedBlocks.delete(task);
++    job.events.push({ at: now(), kind: "red_test_dispute", detail: attemptEndDisputeDetail(index + 1, n, red.path, failureSignature(block.output)) });
++    job.events.push({ at: now(), kind: "red_test_dispute_decided", detail: disputeDecidedDetail(index + 1, red.path, decision) });
++    job.updated_at = now();
++    this.save(job);
++    if (decision === null) return false;
++    const unit = block.output.split("\n").slice(0, 20).join("\n");
++    await this.returnTestToRed(job, worktree, ctx, ladder, task, red.path, ruleFeedback(decision.rule, red.path, decision.rule, decision.reason), unit);
++    return true;
++  }
++
++  /**
++   * FR223: the red-test dispute, run by the ladder after a failed attempt (the worker cannot open one). Since the owner decision of
++   * 2026-11-16 a locked-test assertion mismatch at an attempt's end is handled at that first attempt end (attemptEndFixedRules, then
++   * decideOffLimits), which uses the task's one decision, so this two-in-a-row path no longer fires for it; it stays for the same
++   * failures that are not such a block (a failure that also points at a file the task may change or at no file). It opens when this attempt
+    * and the one just before were both failed green unit checks against the same locked test (same sha256) with the same failure
+    * (sameDisputedFailure), and the job has no dispute of this task and test yet (FR223: at most one per task). The key is the 1-based task
+    * number plus the test path, matched against the dispute-same-failure row's detail in the job's persisted events, so a resumed run
+@@ -4063,10 +4105,13 @@ export class JobService {
+     };
+     const failed = (reason: string, loopGuard = false): AttemptFailure => {
+       // FR243 (2): a green attempt ends with the task still failing: a mismatch in the locked red test now counts as off limits
+-      // Observation only: no known repair fixes an assertion mismatch, so there is nothing to run before the attempt ends
++      // No known repair fixes an assertion mismatch, so there is nothing to run before the attempt ends
+       if (stage === "green" && lastCheck && lastCheck.check !== "red") {
+-        // Observation only. Not remembered for the FR243 (4) decision: an attempt-end assertion mismatch in the locked red test counts as blocked, so a decision would open on every ordinary locked-test failure and, with the once-per-task budget, keep FR223's dispute (and its existing tests) from ever opening. Needs an owner/orchestrator call.
+-        this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
++        // FR243 (4), owner decision 2026-11-16 ("Use it more widely"): the block is remembered, so the attempt-end decision opens at the
++        // FIRST attempt that ends this way (FR223's fixed rules first, then the one review-model decision); this replaces FR223's
++        // "same failure 2 attempts in a row" trigger. Within the attempt a mismatch stayed ordinary red-green (not blocked).
++        const block = this.offLimitsBlock(job, ctx, index, "green", lastCheck.output, { lockedRedTest: redTest?.path, serverFiles: manifestFiles, attemptEnd: true });
++        if (block?.blocked) this.rememberUnclearedBlock(ctx, task, block, "green", lastCheck.output);
+       }
+       return failedBase(reason, loopGuard);
+     };
+diff --git a/server/src/jobs/offLimitsDecision.ts b/server/src/jobs/offLimitsDecision.ts
+index 549b7579..911d2d2c 100644
+--- a/server/src/jobs/offLimitsDecision.ts
++++ b/server/src/jobs/offLimitsDecision.ts
+@@ -51,3 +51,13 @@ export function offLimitsAllowedFile(events: readonly { kind: string; detail?: s
+   }
+   return null;
+ }
++
++/**
++ * FR243 (2), (4) / FR223 (owner decision 2026-11-16): the red_test_dispute detail when a green attempt ENDS with the locked red test
++ * still failing on an assertion mismatch (the trigger that replaces FR223's "same failure 2 attempts in a row"). taskNumber is 1-based.
++ * Like the dispute-same-failure detail it starts `task N: ` and holds ` against the locked test PATH: `, so disputeOpenedFor and
++ * offLimitsDecisionOpenedFor (the once-per-task budget) read it the same way.
++ */
++export function attemptEndDisputeDetail(taskNumber: number, attempt: number, testFile: string, signature: string | null): string {
++  return `task ${taskNumber}: green attempt ${attempt} ended still failing on an assertion against the locked test ${testFile}: ${signature ?? "an assertion mismatch"}`;
++}

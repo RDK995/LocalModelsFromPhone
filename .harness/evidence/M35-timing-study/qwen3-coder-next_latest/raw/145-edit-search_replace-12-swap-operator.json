@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-12-swap-operator",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Change `isAdult` so that exactly 18 counts as an adult.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function isAdult(age: number): boolean {\n  return age > 18;\n}\n\nexport function isSenior(age: number): boolean {\n  return age >= 65;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:56:50.265974Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function isAdult(age: number): boolean {\n  return age > 18;\n}\n=======\nexport function isAdult(age: number): boolean {\n  return age >= 18;\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2007518125,
+    "load_duration": 147519625,
+    "prompt_eval_count": 107,
+    "prompt_eval_duration": 504758000,
+    "eval_count": 45,
+    "eval_duration": 991104000
+  },
+  "status": 200,
+  "wall_ms": 2008,
+  "started_at": "2026-10-08T08:56:48.258Z"
+}

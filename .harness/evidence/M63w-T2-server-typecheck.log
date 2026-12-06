@@ -1,0 +1,2 @@
+$ tsc --noEmit
+src/http/featureJobListSaved.test.ts(62,120): error TS2304: Cannot find name 'farewellOf'.

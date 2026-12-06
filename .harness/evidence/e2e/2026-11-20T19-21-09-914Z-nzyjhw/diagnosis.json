@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "other",
+  "phone_update": "The app actually finished the whole screen, and all three final checks passed. The test run still marked it as failed. One of the three jobs turned out to be already covered by the first job's work, so the app skipped it without making changes, which is a normal ending. The test runner only counts fully signed-off jobs as good, so it treated that skipped job as a failure, and the runner's pass rule needs to accept it."
+}

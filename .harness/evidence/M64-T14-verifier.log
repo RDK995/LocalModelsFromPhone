@@ -1,0 +1,40 @@
+== VERIFIER M64-T14 log ==
+date: 2026-10-29T13:57:49Z
+HEAD: 023d4f9e M64: lift twelfth BLOCKED on owner OK for one server restart ("Yes, restart it (Recommended)"); T14 packet
+
+## Command 1
+launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='
+	state = running
+	runs = 30
+	pid = 45186
+		state = active
+		state = active
+exit=0
+
+## Command 2
+launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	runs = 2
+	pid = 39863
+exit=0
+
+## Command 3
+git -C /Users/ryankenny/Projects/CodingHarnessv2 log -1 --format='%h %cI' -- server shared
+7356682b 2026-10-29T10:18:36Z
+exit=0
+
+## Command 4
+curl -s -o /dev/null -w '%{http_code}
+' --max-time 10 -H "Authorization: Bearer $(cat ~/.phone-models/token)" http://127.0.0.1:7789/v1/features/4327e359-279f-42b4-a746-cb91ac6dedb1/live
+200
+exit=0
+
+## Command 5
+curl -s -o /dev/null -w '%{http_code}
+' --max-time 10 -H "Authorization: Bearer $(cat ~/.phone-models/token)" http://127.0.0.1:7789/v1/features/4327e359-279f-42b4-a746-cb91ac6dedb1/commentary
+200
+exit=0
+
+## Command 6
+grep -n 'Verdict:' .harness/evidence/M64/readiness-T14.md
+65:Verdict: READY
+exit=0

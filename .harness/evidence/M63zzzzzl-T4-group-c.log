@@ -1,0 +1,43 @@
+bun test v1.4.0 (1381054db)
+fatal: not a git repository (or any of the parent directories): .git
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-wait (feature 4d833842-45f6-463f-b6e5-c0bbe388e419): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+209 |     writeFileSync(tokenFile, `${REAL_TOKEN}\n`);
+210 |     const mtime = statSync(tokenFile).mtimeMs;
+211 |     const fakeReal = startFakeReal((n) => n <= 3);
+212 |     try {
+213 |       const { code, out, dir } = await runCli("e2e-busy-wait", fakeReal.url);
+214 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-busy.test.ts:214:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: before a run it sends the fake real server GET requests only, waits while it is busy and says so, and starts once it is idle [857.59ms]
+FAIL e2e-busy-during (feature 9b6986d9-7b27-42a6-9bc6-5cfd9b0c4258): the feature became paused: The checks fix-up (feature checks for job 1) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Shout at Ann", Then step: menu jobs pick only listed steps, not a new step. Pick steps only from the check menu list in the request..
+
+262 |         const text = JSON.stringify(await res.json());
+263 |         return text.includes("e2e-busy-during") ? true : undefined;
+264 |       });
+265 |       busyNow = true;
+266 |       const { code, out, dir } = await running;
+267 |       expect(code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/scripts/e2e-runner-busy.test.ts:267:20)
+(fail) e2e runner busy check on the owner's real server (FR136, AC133) > M63zk-AC4: the report says when the real server became busy during the run, and the run still passes [354.15ms]
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+
+ 32 pass
+ 2 fail
+ 2057 expect() calls
+Ran 34 tests across 6 files. [52.45s]

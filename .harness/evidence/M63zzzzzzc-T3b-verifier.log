@@ -1,0 +1,46 @@
+VERIFIER LOG M63zzzzzzc-T3b
+Commit: 61b41afe98ab9228d49def5651a901038ef657e8
+Date: 2026-11-16T14:19:41Z
+
+=== Command 1 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/knownRepairs.test.ts src/jobs/offLimits.test.ts
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 180 expect() calls
+Ran 46 tests across 5 files. [48.90s]
+Exit status: 0
+
+=== Command 2 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedMatcherMessage.test.ts src/http/jobsRedTypecheckGate.test.ts src/http/jobsRedAlreadyDoneServerFiles.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 92 expect() calls
+Ran 15 tests across 5 files. [50.50s]
+Exit status: 0
+
+=== Command 3 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedGreen.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 27 pass
+ 0 fail
+ 235 expect() calls
+Ran 27 tests across 3 files. [180.31s]
+Exit status: 0
+
+=== Command 4 ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+Exit status: 0
+
+=== Review notes (verifier, read-only) ===
+git diff 61b41afe --name-only -- server/: server/src/jobs/jobs.ts 
+git status --porcelain (server/, non-fixture): server/src/jobs/jobs.ts M, server/src/http/jobsOffLimitsRepairRed.test.ts ??
+Removed lines matching expect/it/test/describe/skip/only in server/ diff: none (only the opts type line changed)
+Git calls in rollBack/knownRepairsFirst use git(worktree, ...) with worktree = job.worktree.path
+Existing order assertions (jobsOffLimitsBlock 146-147,161-162,188-189; jobsOffLimitsRepair 214-215) are green-stage blocks; none is red-stage
+Red-first record (worker artifact, M63zzzzzzc-T3b-red.log): 2 pass / 4 fail before implementation; the rollback test's red failure was a queue wait, not its rollback assertion

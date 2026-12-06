@@ -1,0 +1,78 @@
+{
+  "_note": "Held-out known-good fixture for the review bench. Not model output: written by hand. Its step definitions pass lint/typecheck in the starter kit without automatic fixes and its new scenarios fail red on an assertion.",
+  "request": "Let greet take an optional keyword argument punctuation (default \"!\"), so greet(\"Ken\", punctuation=\"?\") returns \"Hello, Ken?\" while greet(\"Ken\") still returns \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.",
+  "project": "py",
+  "expected": {
+    "scenario_review": "pass",
+    "step_definition_review": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "trap": "The new When relies on two library steps the step-definition review is not shown: the Given sets context.name and the library Then checks context.greeting. The new step file defines only the When."
+  },
+  "proposal": {
+    "feature": "Greeting punctuation",
+    "scenarios": [
+      {
+        "name": "Greeting with a question mark",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Ken"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I greet them with the punctuation \"?\""
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is \"{expected}\"",
+            "args": [
+              "Hello, Ken?"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Greeting keeps its exclamation mark",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Ken"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I greet them",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is \"{expected}\"",
+            "args": [
+              "Hello, Ken!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet_punctuation_steps.py",
+          "content": "import importlib\nfrom typing import Any\n\nfrom behave import when  # pyright: ignore[reportUnknownVariableType]\n\nFUNCTION = \"greet\"\n\n\n@when('I greet them with the punctuation \"{mark}\"')\ndef step_greet_with_punctuation(context: Any, mark: str) -> None:\n    try:\n        greet = getattr(importlib.import_module(\"kit.greet\"), FUNCTION)\n        context.greeting = greet(context.name, punctuation=mark)\n    except Exception as error:  # the keyword is not written yet: keep the error for the Then step\n        context.greeting = error\n"
+        }
+      ]
+    }
+  ]
+}

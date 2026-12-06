@@ -1,0 +1,19 @@
+verifier run 2026-10-22T19:34:39Z
+HEAD 1cd3726b82632f8b64f7387dfaa2a8cc3c7dd1e8 2026-10-22T20:32:37+01:00
+COMMAND: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try6 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+2026-10-22T19:33:11.039Z 01-ts-farewell: job 99b063da-6d16-4f0c-b210-a17fc6d24261 asked for
+90760 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try6 > ../.harness/evidence/M51zzi/try6/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzi/try6/live-run.exit
+90762 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try6
+EXIT_STATUS=0
+
+--- verifier read-only checks (run after the Tests command, 2026-10-22T19:34Z) ---
+launchctl print gui/<uid>/com.harness.server: state = running, runs = 22, pid = 90638 (restart.log: old pid 85584 runs 21 -> new pid 90638 runs 22; one kickstart, "kickstart calls: 1")
+ps -o lstart= -p 90638 (TZ=UTC): Thu 22 Oct 19:32:59 2026 (= 19:32:59Z)
+HEAD 1cd3726b82632f8b64f7387dfaa2a8cc3c7dd1e8 commit time 2026-10-22T20:32:37+01:00 (= 19:32:37Z); readiness.log: "OK started-after-head: process start 1792697579 > HEAD commit time 1792697557"
+readiness.exit = 0; readiness.log contains no line beginning "FAIL" (grep -c '^FAIL' = 0); "failures: 0"
+git diff --name-only f0429b4 HEAD -- . ':!.harness' : empty (0 lines)
+git status --porcelain -- . ':!.harness' : empty
+Driver alive: pid 90760 (bash wrapper), pid 90762 (bun run scripts/m51-live-jobs.ts); driver.pid = 90762
+live-run.log line: 2026-10-22T19:33:11.039Z 01-ts-farewell: job 99b063da-6d16-4f0c-b210-a17fc6d24261 asked for
+live-run.exit: not present (driver still running; not waited on)
+Note: .harness/evidence/M51zzi/try6/ also holds watch.py and watch.log, which are not in this task's Files Allowed list; they are under .harness/ (excluded from the diff check) and postdate the T21 launch, so attributed to the T22 watch step, not established here.

@@ -1,0 +1,9 @@
+commit: 5b05ac467d307fba92fc7bc26211f41d235b458f
+date: Tue 13 Oct 2026 12:34:29 BST
+cmd1: python3 -c "..." (final_state counts)
+.harness/evidence/M51i/run/results.json 0
+.harness/evidence/M51/run4/results.json 0
+exit1: 0
+cmd2: grep -c -E '^\| 0[1-6]-' .harness/evidence/M51i/diagnosis.md
+6
+exit2: 0

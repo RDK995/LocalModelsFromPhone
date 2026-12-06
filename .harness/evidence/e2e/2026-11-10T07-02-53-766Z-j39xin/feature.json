@@ -1,0 +1,1140 @@
+{
+  "id": "96185699-28f4-4ce2-8696-8d0cdb5fbde8",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, text input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-10T07:02:54.058Z",
+  "updated_at": "2026-11-10T07:17:45.341Z",
+  "model_calls": [
+    {
+      "at": "2026-11-10T07:04:04.081Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 69747,
+        "load_duration": 184254709,
+        "prompt_eval_count": 700,
+        "prompt_eval_duration": 3496370000,
+        "eval_count": 385,
+        "eval_duration": 29814986000,
+        "thinking_chars": 1675,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T07:05:30.649Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 86071,
+        "load_duration": 229580125,
+        "prompt_eval_count": 1014,
+        "prompt_eval_duration": 4063240000,
+        "eval_count": 446,
+        "eval_duration": 35656472000,
+        "thinking_chars": 1743,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T07:07:17.553Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 106262,
+        "load_duration": 230650916,
+        "prompt_eval_count": 1280,
+        "prompt_eval_duration": 6461899000,
+        "eval_count": 373,
+        "eval_duration": 36107560000,
+        "thinking_chars": 2494,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T07:16:38.538Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 560966,
+        "load_duration": 208383291,
+        "prompt_eval_count": 7457,
+        "prompt_eval_duration": 39458088000,
+        "eval_count": 1120,
+        "eval_duration": 93110646000,
+        "thinking_chars": 15996,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T07:17:45.334Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 66572,
+        "load_duration": 226977750,
+        "prompt_eval_count": 981,
+        "prompt_eval_duration": 4718502000,
+        "eval_count": 155,
+        "eval_duration": 14786394000,
+        "thinking_chars": 2108,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which UI framework or rendering approach should the front-end screen use?",
+      "options": [
+        {
+          "label": "React (Vite + React)",
+          "suggested": true
+        },
+        {
+          "label": "Vue 3 (Vite + Vue)",
+          "suggested": false
+        },
+        {
+          "label": "Plain HTML/CSS/TS (no framework)",
+          "suggested": false
+        },
+        {
+          "label": "Svelte (Vite + Svelte)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (Vite + React)"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Send the input value to a backend API endpoint (fetch/axios)",
+          "suggested": true
+        },
+        {
+          "label": "Show an alert or in-page confirmation message",
+          "suggested": false
+        },
+        {
+          "label": "Log the value to the console (stub for now)",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to another page/route",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Send the input value to a backend API endpoint (fetch/axios)"
+    },
+    {
+      "question": "How should the screen be styled?",
+      "options": [
+        {
+          "label": "Plain CSS (single stylesheet or CSS modules)",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS utility classes",
+          "suggested": false
+        },
+        {
+          "label": "CSS-in-JS (e.g. styled-components or Emotion)",
+          "suggested": false
+        },
+        {
+          "label": "No styling beyond basic resets / default browser styles",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS (single stylesheet or CSS modules)"
+    },
+    {
+      "question": "Is the header text a fixed string (e.g. \"Welcome\") or should it be configurable / dynamic?",
+      "options": [
+        {
+          "label": "Fixed string hardcoded in the component",
+          "suggested": true
+        },
+        {
+          "label": "Passable as a prop / configuration value",
+          "suggested": false
+        },
+        {
+          "label": "Loaded from an API or config file",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Fixed string hardcoded in the component"
+    },
+    {
+      "question": "What HTTP method and payload format should the submit action use when calling the backend?",
+      "options": [
+        {
+          "label": "POST with JSON body {\"value\": \"...\"}",
+          "suggested": true
+        },
+        {
+          "label": "POST with form-encoded body (value=...)",
+          "suggested": false
+        },
+        {
+          "label": "GET with the value as a query param",
+          "suggested": false
+        },
+        {
+          "label": "PUT with JSON body {\"value\": \"...\"}",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What API endpoint (path) should the request be sent to?",
+      "options": [
+        {
+          "label": "/api/submit (relative, same-origin)",
+          "suggested": true
+        },
+        {
+          "label": "/api/message (relative, same-origin)",
+          "suggested": false
+        },
+        {
+          "label": "Configurable via a prop / env var (VITE_API_URL)",
+          "suggested": false
+        },
+        {
+          "label": "I'll specify the exact URL later",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "How should the UI react while the request is in flight and on error?",
+      "options": [
+        {
+          "label": "Disable button + show 'Sending…'; on error show an inline message below the form",
+          "suggested": true
+        },
+        {
+          "label": "Disable button + show 'Sending…'; on error show a browser alert()",
+          "suggested": false
+        },
+        {
+          "label": "No loading indicator; on error just log to console and re-enable button",
+          "suggested": false
+        },
+        {
+          "label": "No loading indicator; on error clear the input and show inline message",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "Should the input field be required (button disabled until non-empty) and what placeholder text should it show?",
+      "options": [
+        {
+          "label": "Required; placeholder 'Enter your message'",
+          "suggested": true
+        },
+        {
+          "label": "Optional (can submit empty); placeholder 'Enter your message'",
+          "suggested": false
+        },
+        {
+          "label": "Required; placeholder 'Type something…'",
+          "suggested": false
+        },
+        {
+          "label": "Optional; no placeholder text",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-10T07:04:04.086Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 69747,
+        "load_duration": 184254709,
+        "prompt_eval_count": 700,
+        "prompt_eval_duration": 3496370000,
+        "eval_count": 385,
+        "eval_duration": 29814986000,
+        "thinking_chars": 1675,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-10T07:04:04.560Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-10T07:05:30.651Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 86071,
+        "load_duration": 229580125,
+        "prompt_eval_count": 1014,
+        "prompt_eval_duration": 4063240000,
+        "eval_count": 446,
+        "eval_duration": 35656472000,
+        "thinking_chars": 1743,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-10T07:05:31.274Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-10T07:07:17.556Z",
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold Vite + React app",
+        "request": "Add Vite and React (React 18, TypeScript) to the project so it can render a component in the browser. Create vite.config.ts, index.html, and src/main.tsx that mounts a simple placeholder <div> into the DOM. Make sure `bun dev` starts the dev server on localhost:5173.",
+        "builds_on": []
+      },
+      {
+        "title": "Build the screen layout with header, input, and button",
+        "request": "In src/App.tsx, render a page that has: a fixed header saying \"My App\" at the top, a single text input field below it, and a \"Submit\" button next to the input. Style it with a plain CSS file (src/App.css) so it looks like a small centered form card with a visible label above the input. Replace the placeholder div in src/main.tsx with <App />.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire the submit button to a POST request",
+        "request": "In src/App.tsx, when the user clicks Submit, take the input value and POST it as JSON ({ \"text\": \"...\" }) to a configurable API endpoint (default /api/submit, overridable via a VITE_API_BASE env var). While the request is in flight, disable the button and show a brief \"Sending…\" label; on success clear the input and flash a short \"Sent!\" message under the form; on failure show the error text under the form. Keep it all in the existing App component and App.css.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Vite and React dependencies are declared with a dev script",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "vite"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "package.json has the script {string}",
+              "args": [
+                "dev"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Scaffold files for the Vite + React app are present",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "vite.config.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "App component renders a header saying My App, a text input, and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "My App"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "App is styled with a CSS file and mounted in main.tsx",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "App"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Submit handler posts the value as JSON to a configurable endpoint with loading and result states",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "fetch"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "/api/submit"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "Sending"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "Sent"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "disabled"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "User can type a value into the input and the field reflects it before submission",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                ""
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field, and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold Vite + React app",
+        "request": "Add Vite and React (React 18, TypeScript) to the project so it can render a component in the browser. Create vite.config.ts, index.html, and src/main.tsx that mounts a simple placeholder <div> into the DOM. Make sure `bun dev` starts the dev server on localhost:5173.",
+        "builds_on": []
+      },
+      {
+        "title": "Build the screen layout with header, input, and button",
+        "request": "In src/App.tsx, render a page that has: a fixed header saying \"My App\" at the top, a single text input field below it, and a \"Submit\" button next to the input. Style it with a plain CSS file (src/App.css) so it looks like a small centered form card with a visible label above the input. Replace the placeholder div in src/main.tsx with <App />.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Wire the submit button to a POST request",
+        "request": "In src/App.tsx, when the user clicks Submit, take the input value and POST it as JSON ({ \"text\": \"...\" }) to a configurable API endpoint (default /api/submit, overridable via a VITE_API_BASE env var). While the request is in flight, disable the button and show a brief \"Sending…\" label; on success clear the input and flash a short \"Sent!\" message under the form; on failure show the error text under the form. Keep it all in the existing App component and App.css.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field, and a submit button",
+      "scenarios": [
+        {
+          "name": "Vite and React dependencies are declared with a dev script",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "vite"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "package.json has the script {string}",
+              "args": [
+                "dev"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Scaffold files for the Vite + React app are present",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "vite.config.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App component renders a header saying My App, a text input, and a Submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "My App"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "button",
+                "Submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App is styled with a CSS file and mounted in main.tsx",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/App.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "App"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Submit handler posts the value as JSON to a configurable endpoint with loading and result states",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "fetch"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "/api/submit"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "Sending"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "Sent"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/App.tsx",
+                "disabled"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "User can type a value into the input and the field reflects it before submission",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                ""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field, and a submit button\n\n  Scenario: Vite and React dependencies are declared with a dev script\n    Given the project folder has a package.json\n    When I read the project's package.json\n    Then package.json lists the package \"vite\"\n    And package.json lists the package \"react\"\n    And package.json has the script \"dev\"\n\n  Scenario: Scaffold files for the Vite + React app are present\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"vite.config.ts\" exists\n    And the file \"index.html\" exists\n    And the file \"src/main.tsx\" exists\n\n  Scenario: App component renders a header saying My App, a text input, and a Submit button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page contains the text \"My App\"\n    And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n    And the page has an element \"button\" with the text \"Submit\"\n\n  Scenario: App is styled with a CSS file and mounted in main.tsx\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.css\" exists\n    And the file \"src/main.tsx\" contains \"App\"\n\n  Scenario: Submit handler posts the value as JSON to a configurable endpoint with loading and result states\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/App.tsx\" contains \"fetch\"\n    And the file \"src/App.tsx\" contains \"/api/submit\"\n    And the file \"src/App.tsx\" contains \"Sending\"\n    And the file \"src/App.tsx\" contains \"Sent\"\n    And the file \"src/App.tsx\" contains \"disabled\"\n\n  Scenario: User can type a value into the input and the field reflects it before submission\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    Then the field \"input[type=text]\" has the value \"\"\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field, and a submit button\n\nScenario: Vite and React dependencies are declared with a dev script (new)\n  Given the project folder has a package.json\n  When I read the project's package.json\n  Then package.json lists the package \"vite\"\n  And package.json lists the package \"react\"\n  And package.json has the script \"dev\"\n\nScenario: Scaffold files for the Vite + React app are present (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"vite.config.ts\" exists\n  And the file \"index.html\" exists\n  And the file \"src/main.tsx\" exists\n\nScenario: App component renders a header saying My App, a text input, and a Submit button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page contains the text \"My App\"\n  And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n  And the page has an element \"button\" with the text \"Submit\"\n\nScenario: App is styled with a CSS file and mounted in main.tsx (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.css\" exists\n  And the file \"src/main.tsx\" contains \"App\"\n\nScenario: Submit handler posts the value as JSON to a configurable endpoint with loading and result states (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/App.tsx\" contains \"fetch\"\n  And the file \"src/App.tsx\" contains \"/api/submit\"\n  And the file \"src/App.tsx\" contains \"Sending\"\n  And the file \"src/App.tsx\" contains \"Sent\"\n  And the file \"src/App.tsx\" contains \"disabled\"\n\nScenario: User can type a value into the input and the field reflects it before submission (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  Then the field \"input[type=text]\" has the value \"\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-10T07:16:38.542Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Scaffold Vite + React app",
+          "request": "Add Vite and React (React 18, TypeScript) to the project so it can render a component in the browser. Create vite.config.ts, index.html, and src/main.tsx that mounts a simple placeholder <div> into the DOM. Make sure `bun dev` starts the dev server on localhost:5173.",
+          "builds_on": []
+        },
+        {
+          "title": "Build the screen layout with header, input, and button",
+          "request": "In src/App.tsx, render a page that has: a fixed header saying \"My App\" at the top, a single text input field below it, and a \"Submit\" button next to the input. Style it with a plain CSS file (src/App.css) so it looks like a small centered form card with a visible label above the input. Replace the placeholder div in src/main.tsx with <App />.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Wire the submit button to a POST request",
+          "request": "In src/App.tsx, when the user clicks Submit, take the input value and POST it as JSON ({ \"text\": \"...\" }) to a configurable API endpoint (default /api/submit, overridable via a VITE_API_BASE env var). While the request is in flight, disable the button and show a brief \"Sending…\" label; on success clear the input and flash a short \"Sent!\" message under the form; on failure show the error text under the form. Keep it all in the existing App component and App.css.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field, and a submit button",
+        "scenarios": [
+          {
+            "name": "Vite and React dependencies are declared with a dev script",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I read the project's package.json",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "vite"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "react"
+                ]
+              },
+              {
+                "phrase": "package.json has the script {string}",
+                "args": [
+                  "dev"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Scaffold files for the Vite + React app are present",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "vite.config.ts"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "index.html"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "App component renders a header saying My App, a text input, and a Submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "My App"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "type",
+                  "text"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "button",
+                  "Submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "App is styled with a CSS file and mounted in main.tsx",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/App.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.tsx",
+                  "App"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Submit handler posts the value as JSON to a configurable endpoint with loading and result states",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "fetch"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "/api/submit"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "Sending"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "Sent"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/App.tsx",
+                  "disabled"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "User can type a value into the input and the field reflects it before submission",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text]",
+                  ""
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-96185699-28f4-4ce2-8696-8d0cdb5fbde8",
+  "base_commit": "2ae50b94436ba393cccdcb3f874a23f1bbfdabea",
+  "plan_approved_at": "2026-11-10T07:16:38.688Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "e090e5e9-eba3-4442-9172-c9e339ca2c7a",
+      "title": "Scaffold Vite + React app"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "e090e5e9-eba3-4442-9172-c9e339ca2c7a",
+      "planned_request": "Add Vite and React (React 18, TypeScript) to the project so it can render a component in the browser. Create vite.config.ts, index.html, and src/main.tsx that mounts a simple placeholder <div> into the DOM. Make sure `bun dev` starts the dev server on localhost:5173.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which UI framework or rendering approach should the front-end screen use?\nA: React (Vite + React)\nQ: What should happen when the user clicks the submit button?\nA: Send the input value to a backend API endpoint (fetch/axios)\nQ: How should the screen be styled?\nA: Plain CSS (single stylesheet or CSS modules)\nQ: Is the header text a fixed string (e.g. \"Welcome\") or should it be configurable / dynamic?\nA: Fixed string hardcoded in the component\n\nApproved job list:\n1. Scaffold Vite + React app - next\n2. Build the screen layout with header, input, and button - not made yet\n3. Wire the submit button to a POST request - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "The project already has package.json, tsconfig.json, and a src/ folder (just a .gitkeep), using bun and Biome. Add Vite, React 18, and react-dom as dependencies (bun add), then create vite.config.ts, an index.html at the project root, and src/main.tsx that mounts a small placeholder component (a <div> with some text) into the DOM. Update the \"dev\" script in package.json so that running `bun dev` starts the Vite dev server on localhost:5173. The existing tsconfig.json should already cover the new src files, but tweak it if needed (jsx, module resolution) so TypeScript and Vite are happy.",
+      "at": "2026-11-10T07:17:45.341Z"
+    }
+  ]
+}

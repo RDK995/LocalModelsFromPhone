@@ -1,0 +1,18 @@
+{
+  "label": "speed-32k-unload",
+  "endpoint": "/api/generate",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "keep_alive": 0
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-08T07:08:47.580929Z",
+    "response": "",
+    "done": true,
+    "done_reason": "unload"
+  },
+  "status": 200,
+  "wall_ms": 37,
+  "started_at": "2026-10-08T07:08:47.545Z"
+}

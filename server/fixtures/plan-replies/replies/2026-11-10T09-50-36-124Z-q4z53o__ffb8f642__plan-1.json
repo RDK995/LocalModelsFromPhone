@@ -1,0 +1,130 @@
+{
+  "id": "2026-11-10T09-50-36-124Z-q4z53o__ffb8f642__plan-1",
+  "run_id": "2026-11-10T09-50-36-124Z-q4z53o",
+  "job_id": "ffb8f642-a550-4402-9f0e-7a2a00a1f509",
+  "step": "plan",
+  "at": "2026-11-10T10:06:52.984Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Install React dependencies and add the Vite entry point HTML file\",\n      \"files\": [\n        \"index.html\",\n        \"package.json\"\n      ],\n      \"scenarios\": [\n        \"Vite entry point and React mount file exist\",\n        \"React runtime packages are declared\",\n        \"Index HTML references main.tsx\"\n      ]\n    },\n    {\n      \"goal\": \"Create the React mount file to render a placeholder component\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"scenarios\": [\n        \"Vite entry point and React mount file exist\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Vite entry point and React mount file exist",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "React runtime packages are declared",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react"
+            ]
+          },
+          {
+            "phrase": "package.json lists the package {string}",
+            "args": [
+              "react-dom"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Index HTML references main.tsx",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "src/main.tsx"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Vite entry point and React mount file exist",
+      "React runtime packages are declared",
+      "Index HTML references main.tsx"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-ffb8f642-a550-4402-9f0e-7a2a00a1f509.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

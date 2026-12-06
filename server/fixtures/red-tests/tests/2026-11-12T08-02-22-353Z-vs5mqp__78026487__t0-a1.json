@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-12T08-02-22-353Z-vs5mqp__78026487__t0-a1",
+  "run_id": "2026-11-12T08-02-22-353Z-vs5mqp",
+  "job_id": "78026487-81d7-4a5c-ad47-09eea0bbe42a",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-12T09:29:57.858Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\n// The goal of this stage is to implement CLI argument handling in src/index.ts\n// and add a \"start\" script to package.json.\n// The existing countWords tests are kept below for regression, but the new\n// tests exercise the CLI behaviour (arg parsing + start script) which has not\n// been implemented yet, so they are expected to FAIL in the red stage.\n\ndescribe(\"countWords (regression)\", () => {\n  test(\"counts words separated by spaces\", () => {\n    const { countWords } = require(\"./index\");\n    expect(countWords(\"hello world foo\")).toBe(3);\n  });\n\n  test(\"returns 0 for an empty string\", () => {\n    const { countWords } = require(\"./index\");\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  test(\"handles a single word\", () => {\n    const { countWords } = require(\"./index\");\n    expect(countWords(\"solo\")).toBe(1);\n  });\n\n  test(\"ignores multiple spaces between words\", () => {\n    const { countWords } = require(\"./index\");\n    expect(countWords(\"one   two    three\")).toBe(3);\n  });\n\n  test(\"ignores leading and trailing spaces\", () => {\n    const { countWords } = require(\"./index\");\n    expect(countWords(\"  padded words  \")).toBe(2);\n  });\n});\n\ndescribe(\"CLI argument handling\", () => {\n  test(\"parseArgs returns the input string for --count\", () => {\n    const { parseArgs } = require(\"./index\");\n    expect(parseArgs([\"--count\", \"hello world\"]).input).toBe(\"hello world\");\n  });\n\n  test(\"parseArgs returns the input string for -c\", () => {\n    const { parseArgs } = require(\"./index\");\n    expect(parseArgs([\"-c\", \"hi there\"]).input).toBe(\"hi there\");\n  });\n\n  test(\"parseArgs defaults input to empty string when no args given\", () => {\n    const { parseArgs } = require(\"./index\");\n    expect(parseArgs([]).input).toBe(\"\");\n  });\n\n  test(\"parseArgs returns showHelp flag for --help\", () => {\n    const { parseArgs } = require(\"./index\");\n    expect(parseArgs([\"--help\"]).showHelp).toBe(true);\n  });\n\n  test(\"parseArgs returns showHelp flag for -h\", () => {\n    const { parseArgs } = require(\"./index\");\n    expect(parseArgs([\"-h\"]).showHelp).toBe(true);\n  });\n\n  test(\"main is exported and callable\", () => {\n    const { main } = require(\"./index\");\n    expect(typeof main).toBe(\"function\");\n  });\n});\n\ndescribe(\"package.json start script\", () => {\n  test(\"package.json contains a start script\", async () => {\n    const pkg = await Bun.file(\"../package.json\").json();\n    expect(pkg.scripts.start).toBeDefined();\n    expect(typeof pkg.scripts.start).toBe(\"string\");\n    expect(pkg.scripts.start.length).toBeGreaterThan(0);\n  });\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "package.json",
+    "process.argv"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-373d08a4-0883-49f6-b877-3ba399b2e88b.feature",
+    "features/job-78026487-81d7-4a5c-ad47-09eea0bbe42a.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/index.test.ts",
+    "src/index.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

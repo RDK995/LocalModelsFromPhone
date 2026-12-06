@@ -1,0 +1,73 @@
+M63zzzzj T3 checks
+Commit under test: 070de287e7a67265a2536b8338626757a56d258d (HEAD at run time)
+Baseline: 1c29d14e
+No code or test changes made by this task.
+
+== AC1: server file status ==
+Command: git -C /Users/ryankenny/Projects/CodingHarnessv2 diff --name-status 1c29d14e..070de287 -- server
+Exit: 0
+Output:
+A	server/src/http/jobsPackagesRestore.test.ts
+A	server/src/http/jobsTurnCapFinish.test.ts
+M	server/src/jobs/jobs.ts
+
+Command: git diff --name-status 1c29d14e..070de287 -- 'server/**/*.test.ts' | grep '^M'
+Exit: 1 (no matching lines)
+Result: no existing (status M) test files changed.
+
+Command: git diff 1c29d14e..070de287 -- 'server/**/*.test.ts' | grep -n '^[-+].*expect('
+Exit: 0
+Result: all matching lines are additions (+) in the two new test files. Removed or changed expect( lines: none.
+
+== AC2: schema and prompt lines ==
+Command: git diff 1c29d14e..070de287 -- server | grep -n '^[-+].*\(SCHEMA\|role: "system"\|content:\)'
+Exit: 0
+Hits (all in new test files, all additions; none in jobs.ts):
+  112 +      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = ...
+  129 +const edit = (path: string, content: string) => JSON.stringify({ action: "edit", path, content });
+  401, 410 (same content: pattern, test fixtures)
+  417 +    { path: "features/steps/unused.steps.ts", content: "export const unused = 1;\n" },
+  421 +  JSON.stringify(search === "" ? { action: "edit", path, content: replace } : ...
+Command: git diff 1c29d14e..070de287 -- server/src/jobs/jobs.ts | grep -n '^[-+].*\(SCHEMA\|role: "system"\|content:\)'
+Exit: 1 (no matching lines)
+Result: no schema constant or prompt text changed in production code. The only prompt-text change is the FR206 (2) line:
+  +      (restored.specs.length > 0 ? `\n\nAlready installed for this job: ${restored.specs.join(", ")}. Do not ask for them again.` : "");
+  (jobs.ts; also the test constant LINE = "Already installed for this job: left-pad@1.3.0. Do not ask for them again.")
+
+== AC3: focused tests (run from /Users/ryankenny/Projects/CodingHarnessv2/server) ==
+Group 1
+Command: bun test src/http/jobsWorkerActions.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts src/http/jobsTurnCapFinish.test.ts
+Exit: not captured directly (output was piped through tail; zsh did not record bun's status). Inferred 0 from result: 0 fail.
+Output: 40 pass, 0 fail, 247 expect() calls, 40 tests across 5 files.
+
+Group 2a
+Command: bun test src/http/jobsPackages.test.ts src/http/jobsSplitReset.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsReactPairInstall.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsRedInstall.test.ts src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomTypes.test.ts
+Exit: 0
+Output: 39 pass, 0 fail, 246 expect() calls, 39 tests across 8 files.
+
+Group 2b
+Command: bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsLockfileSync.test.ts src/http/jobsDependencyEditSync.test.ts src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCoderModel.test.ts src/http/jobsJobModel.test.ts src/http/jobsProgressFields.test.ts
+Exit: 0
+Output: 51 pass, 0 fail, 535 expect() calls, 51 tests across 8 files.
+
+Group 2c
+Command: bun test src/http/jobsDelete.test.ts src/http/featureSlotAnswers.test.ts
+Exit: 0
+Output: 18 pass, 0 fail, 295 expect() calls, 18 tests across 2 files.
+
+Group 3
+Command: bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts
+Exit: 0
+Output: 20 pass, 0 fail, 58 expect() calls, 20 tests across 3 files.
+Plan replay score line: "accepted 40 of 127, 82 context incomplete"
+Red replay score line: "red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 37 of 55, 1 context incomplete"
+
+Typecheck
+Command: bun run typecheck
+Exit: 0
+Output: "$ tsc --noEmit" (no errors)
+
+== AC4 summary ==
+All groups: 0 fail. Typecheck exit 0. No FAIL items. Group 1 exit code is inferred, not captured.
+
+Full command output saved outside the repo at /tmp/m63zzzzj-T3/ (group2a.txt, group2b.txt, group2c.txt, group3.txt, typecheck.txt). Group 1 output was not saved to file.

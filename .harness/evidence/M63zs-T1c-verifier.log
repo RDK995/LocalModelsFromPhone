@@ -1,0 +1,15 @@
+commit: d86d1f7e27d87334fdc426314ad0d238cba3d765
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-alert.test.ts && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-alert.ts scripts/e2e-alert.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 60 expect() calls
+Ran 16 tests across 1 file. [56.00ms]
+bun test exit: 0
+tsc exit: 0
+--- leak check: python3 /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/1de7a148-1597-4323-aa29-4ee1d8a96b73/scratchpad/topic-leak-check.py
+files containing owner's ntfy topic: 0
+leak exit: 0
+--- grep readAlertAddress|buildOsascriptArgs under server/scripts: no matches

@@ -1,0 +1,3 @@
+{
+  "request": "Change src/App.tsx so the screen shows a header with the title \"Front end screen\", a text input field with the label \"Your text\" and a submit button with the text \"Submit\", the field and the button inside one form; submitting the form does not reload the page. Rewrite its unit tests in src/App.test.tsx with @testing-library/react."
+}

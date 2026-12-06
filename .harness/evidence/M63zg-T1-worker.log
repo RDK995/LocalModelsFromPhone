@@ -1,0 +1,9 @@
+commit: ec89b9f8bc2cc4c0d50b8426ed67d49aed3331fe (plus uncommitted M63zg-T1 attempt 4 changes)
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 563 expect() calls
+Ran 26 tests across 5 files. [95.64s]
+exit 0

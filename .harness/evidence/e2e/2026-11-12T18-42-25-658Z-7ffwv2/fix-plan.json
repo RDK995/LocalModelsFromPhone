@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzx",
+  "phone_update": "The app will only close a job as already done if its checks were once seen failing before, so a check that can never fail can no longer fool it. When a plan is made, its checks will also be tried once before any work starts, and a check that already passes sends the plan back for a better one. This should stop jobs being closed without doing their work, so the word-count test can finish all three jobs properly.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-12T18-42-25-658Z-7ffwv2 cannot be resumed (every job of the feature is finished)",
+  "fault_stage": "feature_plan"
+}

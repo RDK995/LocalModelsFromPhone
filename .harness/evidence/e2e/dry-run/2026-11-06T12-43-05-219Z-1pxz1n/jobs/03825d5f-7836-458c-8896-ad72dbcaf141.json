@@ -1,0 +1,2445 @@
+{
+  "id": "03825d5f-7836-458c-8896-ad72dbcaf141",
+  "project": "e2e-front-end-screen",
+  "request": "Make greet() able to shout",
+  "state": "approved",
+  "waiting_for": null,
+  "created_at": "2026-11-06T12:43:05.643Z",
+  "updated_at": "2026-11-06T12:43:11.704Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-11-06T12:43:05.648Z",
+      "proposal": {
+        "feature": "Greeting",
+        "scenarios": [
+          {
+            "name": "Shout at Ann",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ann"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the loud greeting number 1 reads \"HELLO, ANN!\""
+              }
+            ]
+          },
+          {
+            "name": "Plain hello",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ann"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the quiet greeting reads nothing"
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Greeting\n\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\n  Scenario: Plain hello\n    Given the name \"Ann\"\n    When I greet them\n    Then the quiet greeting reads nothing\n",
+      "plain_text": {
+        "text": "Feature: Greeting\n\nScenario: Shout at Ann (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the loud greeting number 1 reads \"HELLO, ANN!\" (new)\n\nScenario: Plain hello (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the quiet greeting reads nothing (new)\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the name \"Ann\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the loud greeting number 1 reads \"HELLO, ANN!\"",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "the name \"Ann\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the quiet greeting reads nothing",
+            "new": true
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-11-06T12:43:05.687Z"
+      },
+      "untestable_sent_back": {
+        "at": "2026-11-06T12:43:05.794Z",
+        "reasons": [
+          "attempt 1: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.",
+          "attempt 2: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.",
+          "attempt 3: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.",
+          "attempt 4: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+        ],
+        "feature_checks": [
+          {
+            "name": "Shout at Ann",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ann"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the loud greeting number 1 reads \"HELLO, ANN!\""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "at": "2026-11-06T12:43:05.996Z",
+      "proposal": {
+        "feature": "Greeting",
+        "scenarios": [
+          {
+            "name": "Shout loudly at Ann",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ann"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the shouted greeting for Ann reads \"HELLO, ANN!\""
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Greeting\n\n  Scenario: Shout loudly at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n",
+      "plain_text": {
+        "text": "Feature: Greeting\n\nScenario: Shout loudly at Ann (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the shouted greeting for Ann reads \"HELLO, ANN!\" (new)\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the name \"Ann\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the shouted greeting for Ann reads \"HELLO, ANN!\"",
+            "new": true
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-11-06T12:43:06.001Z"
+      },
+      "untestable_note": {
+        "note": "These checks were sent back and rewritten because tests could not be written for them.",
+        "reasons": [
+          "attempt 1: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.",
+          "attempt 2: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.",
+          "attempt 3: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.",
+          "attempt 4: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+        ]
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Greeting",
+      "scenarios": [
+        {
+          "name": "Shout loudly at Ann",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the name {string}",
+              "args": [
+                "Ann"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the shouted greeting for Ann reads \"HELLO, ANN!\""
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Greeting\n\n  Scenario: Shout loudly at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n",
+    "plain_text": {
+      "text": "Feature: Greeting\n\nScenario: Shout loudly at Ann (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the shouted greeting for Ann reads \"HELLO, ANN!\" (new)\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the name \"Ann\"",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "the shouted greeting for Ann reads \"HELLO, ANN!\"",
+          "new": true
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-dry-run-7FlawI/test-home/worktrees/03825d5f-7836-458c-8896-ad72dbcaf141",
+    "branch": "ken-code/03825d5f-7836-458c-8896-ad72dbcaf141",
+    "base_commit": "27903668d7d446e7f4603802519a4daefc5a6d46"
+  },
+  "frozen_checks": {
+    "at": "2026-11-06T12:43:09.386Z",
+    "files": [
+      {
+        "path": "features/greet.feature",
+        "sha256": "df641d89f288c4ac67d0ae96f7e5a2f8cf0cb2764a336df0a1b0d68e634df095"
+      },
+      {
+        "path": "features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature",
+        "sha256": "cd4a61b16d564e4a969f453d84ce3a4cf484ec84bfae30f818251cdfb7a1c707"
+      },
+      {
+        "path": "features/steps/greet.steps.ts",
+        "sha256": "7906d5cd9173f7017247b34b65d6ea74c34d393b9b30d17e316be0d52cf325b1"
+      },
+      {
+        "path": "features/steps/shouted.steps.ts",
+        "sha256": "6f992642f9e492420de3346cd204b65470525034f4e72919de9a6180239cbf1f"
+      }
+    ],
+    "commit": "a64bf5c7fa8c49a11cfb07bb71068924ae50bc93"
+  },
+  "protected_tests": [
+    {
+      "path": "src/loud.test.ts",
+      "sha256": "b38a0b86b35bc52113f7a6dff9737a438b0b5f7490412380205dca61a822b9c0"
+    }
+  ],
+  "plan": {
+    "at": "2026-11-06T12:43:09.464Z",
+    "tasks": [
+      {
+        "goal": "shout the greeting",
+        "files": [
+          "src/greet.ts"
+        ],
+        "test_file": "src/loud.test.ts",
+        "unit_test_command": "bun test src/loud.test.ts",
+        "scenarios": [
+          "Shout loudly at Ann"
+        ]
+      }
+    ]
+  },
+  "earlier_plans": [],
+  "queued_at": "2026-11-06T12:43:06.001Z",
+  "stage": null,
+  "current_task": 0,
+  "checks": [
+    {
+      "at": "2026-11-06T12:43:10.018Z",
+      "task": 0,
+      "check": "red",
+      "command": "bunx biome lint src/loud.test.ts",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:10.018Z",
+      "task": 0,
+      "check": "red",
+      "command": "bun test src/loud.test.ts",
+      "exit_status": 1,
+      "output": "bun test v1.4.0 (1381054db)\n\nsrc/loud.test.ts:\n1 | import { expect, test } from \"bun:test\";\n2 | import { greet } from \"./greet.ts\";\n3 | \n4 | test(\"loud\", () => {\n5 |   expect((greet as (n: string, l?: boolean) => string)(\"Ann\", true)).toBe(\"HELLO, ANN!\");\n                                                                         ^\nerror: expect(received).toBe(expected)\n\nExpected: \"HELLO, ANN!\"\nReceived: \"Hello, Ann!\"\n\n      at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/e2e-dry-run-7FlawI/test-home/worktrees/03825d5f-7836-458c-8896-ad72dbcaf141/src/loud.test.ts:5:70)\n(fail) loud [0.19ms]\n\n 0 pass\n 1 fail\n 1 expect() calls\nRan 1 test across 1 file. [7.00ms]"
+    },
+    {
+      "at": "2026-11-06T12:43:10.472Z",
+      "task": 0,
+      "check": "lint",
+      "command": "bun run lint",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:10.536Z",
+      "task": 0,
+      "check": "typecheck",
+      "command": "bun run typecheck",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:10.933Z",
+      "task": 0,
+      "check": "unit",
+      "command": "bun test src/loud.test.ts",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:10.947Z",
+      "task": 0,
+      "check": "scenarios",
+      "command": "bun run scenarios --name ^Shout loudly at Ann$",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:11.123Z",
+      "task": 0,
+      "check": "guard",
+      "command": "file guard",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:11.235Z",
+      "task": null,
+      "check": "final_unit",
+      "command": "bun test",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-06T12:43:11.248Z",
+      "task": null,
+      "check": "final_scenarios",
+      "command": "bun run scenarios",
+      "exit_status": 0,
+      "output": ""
+    }
+  ],
+  "sign_off": {
+    "at": "2026-11-06T12:43:11.513Z",
+    "base_commit": "27903668d7d446e7f4603802519a4daefc5a6d46",
+    "head_commit": "05415e15f94857e21ab2f08c28e3720720f3c17d",
+    "branch": "ken-code/03825d5f-7836-458c-8896-ad72dbcaf141",
+    "files": [
+      {
+        "path": "features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature",
+        "added": 6,
+        "removed": 0,
+        "sha256": "cd4a61b16d564e4a969f453d84ce3a4cf484ec84bfae30f818251cdfb7a1c707",
+        "diff": "diff --git a/features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature b/features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature\nnew file mode 100644\nindex 0000000..4602ebd\n--- /dev/null\n+++ b/features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature\n@@ -0,0 +1,6 @@\n+Feature: Greeting\n+\n+  Scenario: Shout loudly at Ann\n+    Given the name \"Ann\"\n+    When I greet them\n+    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n"
+      },
+      {
+        "path": "features/steps/shouted.steps.ts",
+        "added": 7,
+        "removed": 0,
+        "sha256": "6f992642f9e492420de3346cd204b65470525034f4e72919de9a6180239cbf1f",
+        "diff": "diff --git a/features/steps/shouted.steps.ts b/features/steps/shouted.steps.ts\nnew file mode 100644\nindex 0000000..58b86a6\n--- /dev/null\n+++ b/features/steps/shouted.steps.ts\n@@ -0,0 +1,7 @@\n+import { greet } from \"../../src/greet.ts\";\n+import assert from \"node:assert/strict\";\n+import { Then } from \"@cucumber/cucumber\";\n+const loud = greet as (name: string, loud?: boolean) => string;\n+Then(\"the shouted greeting for Ann reads {string}\", (expected: string) => {\n+\tassert.equal(loud(\"Ann\", true), expected);\n+});\n"
+      },
+      {
+        "path": "src/greet.ts",
+        "added": 2,
+        "removed": 2,
+        "sha256": "3b0a09bd5f0afdcb02bd0e3c37a6d006fc9fd3f22613c297737c5854e22b678f",
+        "diff": "diff --git a/src/greet.ts b/src/greet.ts\nindex b370dea..d88d300 100644\n--- a/src/greet.ts\n+++ b/src/greet.ts\n@@ -1,3 +1,3 @@\n-export function greet(name: string): string {\n-  return `Hello, ${name}!`;\n+export function greet(name: string, loud = false): string {\n+  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n }\n"
+      },
+      {
+        "path": "src/loud.test.ts",
+        "added": 6,
+        "removed": 0,
+        "sha256": "b38a0b86b35bc52113f7a6dff9737a438b0b5f7490412380205dca61a822b9c0",
+        "diff": "diff --git a/src/loud.test.ts b/src/loud.test.ts\nnew file mode 100644\nindex 0000000..6b1bac5\n--- /dev/null\n+++ b/src/loud.test.ts\n@@ -0,0 +1,6 @@\n+import { expect, test } from \"bun:test\";\n+import { greet } from \"./greet.ts\";\n+\n+test(\"loud\", () => {\n+  expect((greet as (n: string, l?: boolean) => string)(\"Ann\", true)).toBe(\"HELLO, ANN!\");\n+});\n"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "kind": "approve",
+      "at": "2026-11-06T12:43:11.704Z"
+    }
+  ],
+  "package_requests": [],
+  "library_step_requests": [],
+  "library_step_refusals": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": null,
+  "model_calls": [
+    {
+      "at": "2026-11-06T12:43:05.645Z",
+      "step": "questions",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You help plan a coding job. Ask at most 3 multiple-choice questions, and only if they are genuinely needed to understand the request; otherwise ask none. Each question has 2 to 4 options and exactly one option marked \"suggested\": true. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-front-end-screen\nLanguage: typescript\n\nThe owner's request:\nMake greet() able to shout\n\nThis job is one job of a larger feature. The feature's handoff note (the owner's answers so far and what earlier jobs built):\nFeature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which style?\nA: First choice\n\nApproved job list:\n1. Job 1 - next\n\nThis is the feature's first job.\n\nDo not ask again, or propose checks that contradict, anything the feature's answers above already settle."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "questions": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "suggested": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "suggested"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "options"
+                ]
+              }
+            }
+          },
+          "required": [
+            "questions"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\"questions\":[]}",
+      "reply_chars": 16,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:05.648Z",
+      "step": "proposal",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code. Never write a scenario that needs a server started and left running, a browser opened or driven, the network, or a person looking at something. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-front-end-screen\nLanguage: typescript\n\nThe owner's request:\nMake greet() able to shout\n\nThis job is one job of a larger feature. The feature's handoff note (the owner's answers so far and what earlier jobs built):\nFeature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which style?\nA: First choice\n\nApproved job list:\n1. Job 1 - next\n\nThis is the feature's first job.\n\nDo not ask again, or propose checks that contradict, anything the feature's answers above already settle.\n\nThese are the steps of the feature's checks. Any of them that is not in the step library may be used as a new step (marked as a new step), so this job can make the feature's checks runnable:\nthe name {string}\nI greet them\nthe loud greeting number 1 reads \"HELLO, ANN!\"\n\nThese are this job's feature checks. They are already included in your proposal exactly as approved, each labelled \"new\", so do not write them again. Reply only with any other scenarios of your own (an empty list is fine), and no more than the proposal's limit of 3 scenarios in total leaves room for:\nFeature: Feature checks\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\"feature\":\"Greeting\",\"scenarios\":[{\"name\":\"Plain hello\",\"label\":\"new\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ann\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"new_step\":\"the quiet greeting reads nothing\"}]}]}",
+      "reply_chars": 231,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:05.649Z",
+      "step": "scenario_review",
+      "model": "fake-review:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "fake-review:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has; (7) a scenario cannot be proven by a test run on its own inside the project: Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code. Never write a scenario that needs a server started and left running, a browser opened or driven, the network, or a person looking at something. For a fail under (7), name the scenario, say in the reason which step needs it, and set \"untestable\": true on that reason. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. A step marked \"(new)\" may not use the words of an existing library step, so never suggest wording for a new step that matches a library step; suggest a different wording instead. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong, \"untestable\": true (optional, only for a fail under (7))}]}. A fail needs at least one reason; a pass needs none."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-front-end-screen\nLanguage: typescript\n\nThe owner's request:\nMake greet() able to shout\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: Greeting\n\nScenario: Shout at Ann (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the loud greeting number 1 reads \"HELLO, ANN!\" (new)\n\nScenario: Plain hello (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the quiet greeting reads nothing (new)\n\n\nThe project's existing step library:\n- \"the name {string}\"\n- \"I greet them\"\n- \"the greeting is {string}\""
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "untestable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "scenario",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "verdict",
+            "reasons"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 2048,
+          "temperature": 0,
+          "seed": 78
+        },
+        "think": false
+      },
+      "reply": "{\"verdict\":\"pass\",\"reasons\":[]}",
+      "reply_chars": 31,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:05.789Z",
+      "step": "step_definitions",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "invalid",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. Reply with JSON only: {\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}. If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with {\"replace_library_step\":{\"step\":\"<the step sentence as written in the scenarios>\",\"reason\":\"<plain words>\",\"code\":\"<the complete new definition code for that step>\"}} to ask the owner to replace it; at most 2 such requests per job; otherwise do not redefine library steps."
+          },
+          {
+            "role": "user",
+            "content": "Language: typescript\n\nThe approved feature (features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature):\nFeature: Greeting\n\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\n  Scenario: Plain hello\n    Given the name \"Ann\"\n    When I greet them\n    Then the quiet greeting reads nothing\n\n\nThe approved steps, each marked new (needs a definition) or already defined in the project's step library:\n- [already defined - do not define again] Given the name \"Ann\"\n- [already defined - do not define again] When I greet them\n- [new] Then the loud greeting number 1 reads \"HELLO, ANN!\"\n- [new] Then the quiet greeting reads nothing\n\nPattern to follow (an existing step file of this project; import from the same module with the same names and case as its import line, keeping only the names your file uses, and write step functions the same way; do not change this file):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n\n\nTake your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): import { Given, Then, When } from \"@cucumber/cucumber\";\n\nThe code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no @keeps_working tag) must fail on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is rejected, and so is a Then step that fails with an error that is not an assertion). A scenario tagged @keeps_working describes behaviour the project already has: it must PASS now, every step of it, so its step definitions must use the existing code as it is today.\n\nThe typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that does not exist yet, and on a call that does not match a function's current signature. So do not import the new code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable (await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result (or the error) in a variable; the Then step only asserts on what was kept. Reset that variable before each scenario (a Before hook), so each When reads only what its own scenario set (its own Given steps), never a value left over from an earlier scenario. Only the import of the new code and the call to it go inside the try: an error from the step file itself must not be caught and kept for the Then. Example for a new function farewell in src/farewell.ts (use your job's own module, function and steps):\n```typescript\nimport assert from \"node:assert/strict\";\nimport { Before, Then, When } from \"@cucumber/cucumber\";\n\nlet result: unknown;\n\nBefore(() => {\n  result = undefined; // every scenario starts with nothing kept\n});\n\nWhen(\"I say farewell to {string}\", async (name: string) => {\n  const modulePath: string = \"../../src/farewell.ts\";\n  try {\n    const mod = await import(modulePath);\n    result = mod.farewell(name);\n  } catch (error) {\n    result = error; // only the new code's error is kept for the Then step\n  }\n});\n\nThen(\"the farewell is {string}\", (expected: string) => {\n  assert.equal(result, expected);\n});\n```"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "replace_library_step": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "reason",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{}",
+      "reply_chars": 2,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.790Z",
+      "step": "step_definitions",
+      "model": "job-model:test",
+      "duration_ms": 0,
+      "outcome": "invalid",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. Reply with JSON only: {\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}. If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with {\"replace_library_step\":{\"step\":\"<the step sentence as written in the scenarios>\",\"reason\":\"<plain words>\",\"code\":\"<the complete new definition code for that step>\"}} to ask the owner to replace it; at most 2 such requests per job; otherwise do not redefine library steps."
+          },
+          {
+            "role": "user",
+            "content": "Language: typescript\n\nThe approved feature (features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature):\nFeature: Greeting\n\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\n  Scenario: Plain hello\n    Given the name \"Ann\"\n    When I greet them\n    Then the quiet greeting reads nothing\n\n\nThe approved steps, each marked new (needs a definition) or already defined in the project's step library:\n- [already defined - do not define again] Given the name \"Ann\"\n- [already defined - do not define again] When I greet them\n- [new] Then the loud greeting number 1 reads \"HELLO, ANN!\"\n- [new] Then the quiet greeting reads nothing\n\nPattern to follow (an existing step file of this project; import from the same module with the same names and case as its import line, keeping only the names your file uses, and write step functions the same way; do not change this file):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n\n\nTake your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): import { Given, Then, When } from \"@cucumber/cucumber\";\n\nThe code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no @keeps_working tag) must fail on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is rejected, and so is a Then step that fails with an error that is not an assertion). A scenario tagged @keeps_working describes behaviour the project already has: it must PASS now, every step of it, so its step definitions must use the existing code as it is today.\n\nThe typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that does not exist yet, and on a call that does not match a function's current signature. So do not import the new code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable (await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result (or the error) in a variable; the Then step only asserts on what was kept. Reset that variable before each scenario (a Before hook), so each When reads only what its own scenario set (its own Given steps), never a value left over from an earlier scenario. Only the import of the new code and the call to it go inside the try: an error from the step file itself must not be caught and kept for the Then. Example for a new function farewell in src/farewell.ts (use your job's own module, function and steps):\n```typescript\nimport assert from \"node:assert/strict\";\nimport { Before, Then, When } from \"@cucumber/cucumber\";\n\nlet result: unknown;\n\nBefore(() => {\n  result = undefined; // every scenario starts with nothing kept\n});\n\nWhen(\"I say farewell to {string}\", async (name: string) => {\n  const modulePath: string = \"../../src/farewell.ts\";\n  try {\n    const mod = await import(modulePath);\n    result = mod.farewell(name);\n  } catch (error) {\n    result = error; // only the new code's error is kept for the Then step\n  }\n});\n\nThen(\"the farewell is {string}\", (expected: string) => {\n  assert.equal(result, expected);\n});\n```"
+          },
+          {
+            "role": "assistant",
+            "content": "{}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous attempt was rejected. What went wrong:\nThe reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "replace_library_step": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "reason",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{}",
+      "reply_chars": 2,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.792Z",
+      "step": "step_definitions",
+      "model": "job-model:test",
+      "duration_ms": 0,
+      "outcome": "invalid",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. Reply with JSON only: {\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}. If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with {\"replace_library_step\":{\"step\":\"<the step sentence as written in the scenarios>\",\"reason\":\"<plain words>\",\"code\":\"<the complete new definition code for that step>\"}} to ask the owner to replace it; at most 2 such requests per job; otherwise do not redefine library steps."
+          },
+          {
+            "role": "user",
+            "content": "Language: typescript\n\nThe approved feature (features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature):\nFeature: Greeting\n\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\n  Scenario: Plain hello\n    Given the name \"Ann\"\n    When I greet them\n    Then the quiet greeting reads nothing\n\n\nThe approved steps, each marked new (needs a definition) or already defined in the project's step library:\n- [already defined - do not define again] Given the name \"Ann\"\n- [already defined - do not define again] When I greet them\n- [new] Then the loud greeting number 1 reads \"HELLO, ANN!\"\n- [new] Then the quiet greeting reads nothing\n\nPattern to follow (an existing step file of this project; import from the same module with the same names and case as its import line, keeping only the names your file uses, and write step functions the same way; do not change this file):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n\n\nTake your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): import { Given, Then, When } from \"@cucumber/cucumber\";\n\nThe code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no @keeps_working tag) must fail on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is rejected, and so is a Then step that fails with an error that is not an assertion). A scenario tagged @keeps_working describes behaviour the project already has: it must PASS now, every step of it, so its step definitions must use the existing code as it is today.\n\nThe typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that does not exist yet, and on a call that does not match a function's current signature. So do not import the new code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable (await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result (or the error) in a variable; the Then step only asserts on what was kept. Reset that variable before each scenario (a Before hook), so each When reads only what its own scenario set (its own Given steps), never a value left over from an earlier scenario. Only the import of the new code and the call to it go inside the try: an error from the step file itself must not be caught and kept for the Then. Example for a new function farewell in src/farewell.ts (use your job's own module, function and steps):\n```typescript\nimport assert from \"node:assert/strict\";\nimport { Before, Then, When } from \"@cucumber/cucumber\";\n\nlet result: unknown;\n\nBefore(() => {\n  result = undefined; // every scenario starts with nothing kept\n});\n\nWhen(\"I say farewell to {string}\", async (name: string) => {\n  const modulePath: string = \"../../src/farewell.ts\";\n  try {\n    const mod = await import(modulePath);\n    result = mod.farewell(name);\n  } catch (error) {\n    result = error; // only the new code's error is kept for the Then step\n  }\n});\n\nThen(\"the farewell is {string}\", (expected: string) => {\n  assert.equal(result, expected);\n});\n```"
+          },
+          {
+            "role": "assistant",
+            "content": "{}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous attempt was rejected. What went wrong:\nThe reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "replace_library_step": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "reason",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{}",
+      "reply_chars": 2,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.794Z",
+      "step": "step_definitions",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "invalid",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. Reply with JSON only: {\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}. If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with {\"replace_library_step\":{\"step\":\"<the step sentence as written in the scenarios>\",\"reason\":\"<plain words>\",\"code\":\"<the complete new definition code for that step>\"}} to ask the owner to replace it; at most 2 such requests per job; otherwise do not redefine library steps."
+          },
+          {
+            "role": "user",
+            "content": "Language: typescript\n\nThe approved feature (features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature):\nFeature: Greeting\n\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\n  Scenario: Plain hello\n    Given the name \"Ann\"\n    When I greet them\n    Then the quiet greeting reads nothing\n\n\nThe approved steps, each marked new (needs a definition) or already defined in the project's step library:\n- [already defined - do not define again] Given the name \"Ann\"\n- [already defined - do not define again] When I greet them\n- [new] Then the loud greeting number 1 reads \"HELLO, ANN!\"\n- [new] Then the quiet greeting reads nothing\n\nPattern to follow (an existing step file of this project; import from the same module with the same names and case as its import line, keeping only the names your file uses, and write step functions the same way; do not change this file):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n\n\nTake your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): import { Given, Then, When } from \"@cucumber/cucumber\";\n\nThe code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no @keeps_working tag) must fail on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is rejected, and so is a Then step that fails with an error that is not an assertion). A scenario tagged @keeps_working describes behaviour the project already has: it must PASS now, every step of it, so its step definitions must use the existing code as it is today.\n\nThe typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that does not exist yet, and on a call that does not match a function's current signature. So do not import the new code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable (await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result (or the error) in a variable; the Then step only asserts on what was kept. Reset that variable before each scenario (a Before hook), so each When reads only what its own scenario set (its own Given steps), never a value left over from an earlier scenario. Only the import of the new code and the call to it go inside the try: an error from the step file itself must not be caught and kept for the Then. Example for a new function farewell in src/farewell.ts (use your job's own module, function and steps):\n```typescript\nimport assert from \"node:assert/strict\";\nimport { Before, Then, When } from \"@cucumber/cucumber\";\n\nlet result: unknown;\n\nBefore(() => {\n  result = undefined; // every scenario starts with nothing kept\n});\n\nWhen(\"I say farewell to {string}\", async (name: string) => {\n  const modulePath: string = \"../../src/farewell.ts\";\n  try {\n    const mod = await import(modulePath);\n    result = mod.farewell(name);\n  } catch (error) {\n    result = error; // only the new code's error is kept for the Then step\n  }\n});\n\nThen(\"the farewell is {string}\", (expected: string) => {\n  assert.equal(result, expected);\n});\n```"
+          },
+          {
+            "role": "assistant",
+            "content": "{}"
+          },
+          {
+            "role": "user",
+            "content": "Your previous attempt was rejected. What went wrong:\nThe reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\n\nFix it and answer again."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "replace_library_step": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "reason",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{}",
+      "reply_chars": 2,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.996Z",
+      "step": "proposal",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the behaviour the job asks for. A new step looks like this, as one entry in a steps list: {\"new_step\": \"farewell returns \\\"Goodbye, Ken!\\\"\"}. new_step is a step in a scenario's steps list (given, when or then), never an Examples column name. A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; for example write I call farewell with \"Ken\", not I call farewell. A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write I say farewell to \"Ken\", not I call farewell(\"Ken\"). If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: write a new When step that carries that detail instead. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). Do not use parameter names such as \"name\", \"expected\" or \"value\". Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code. Never write a scenario that needs a server started and left running, a browser opened or driven, the network, or a person looking at something. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-front-end-screen\nLanguage: typescript\n\nThe owner's request:\nMake greet() able to shout\n\nThis job is one job of a larger feature. The feature's handoff note (the owner's answers so far and what earlier jobs built):\nFeature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which style?\nA: First choice\n\nApproved job list:\n1. Job 1 - next\n\nThis is the feature's first job.\n\nDo not ask again, or propose checks that contradict, anything the feature's answers above already settle.\n\nThese are the steps of the feature's checks. Any of them that is not in the step library may be used as a new step (marked as a new step), so this job can make the feature's checks runnable:\nthe name {string}\nI greet them\nthe loud greeting number 1 reads \"HELLO, ANN!\"\n\nProposal 1 was approved, but its checks were sent back because tests could not be written for them. The attempts failed like this:\n- attempt 1: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\n- attempt 2: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\n- attempt 3: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\n- attempt 4: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.\nRewrite the checks so that a test can prove each one.\n\nThe feature checks for this job are below. For this rewrite only they may be changed or replaced. The first 1 scenario of your answer must be the rewritten version of them, in this order.\nFeature: Feature checks\n  Scenario: Shout at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the loud greeting number 1 reads \"HELLO, ANN!\"\n\nExisting library step phrases (use a phrase exactly, with exactly this many values in args):\n- \"the name {string}\" - takes 1 value (args: 1 string)\n- \"I greet them\" - takes no values (args: [])\n- \"the greeting is {string}\" - takes 1 value (args: 1 string)"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "phrase": {
+                              "type": "string",
+                              "enum": [
+                                "the name {string}",
+                                "I greet them",
+                                "the greeting is {string}"
+                              ]
+                            },
+                            "args": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "phrase",
+                            "args"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "new_step": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "new_step"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1
+                  },
+                  "examples": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\"feature\":\"Greeting\",\"scenarios\":[{\"name\":\"Shout loudly at Ann\",\"label\":\"new\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ann\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"new_step\":\"the shouted greeting for Ann reads \\\"HELLO, ANN!\\\"\"}]}]}",
+      "reply_chars": 257,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:05.997Z",
+      "step": "scenario_review",
+      "model": "fake-review:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "request": {
+        "model": "fake-review:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has; (7) a scenario cannot be proven by a test run on its own inside the project: Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code. Never write a scenario that needs a server started and left running, a browser opened or driven, the network, or a person looking at something. For a fail under (7), name the scenario, say in the reason which step needs it, and set \"untestable\": true on that reason. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. A step marked \"(new)\" may not use the words of an existing library step, so never suggest wording for a new step that matches a library step; suggest a different wording instead. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong, \"untestable\": true (optional, only for a fail under (7))}]}. A fail needs at least one reason; a pass needs none."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-front-end-screen\nLanguage: typescript\n\nThe owner's request:\nMake greet() able to shout\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: Greeting\n\nScenario: Shout loudly at Ann (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the shouted greeting for Ann reads \"HELLO, ANN!\" (new)\n\n\nThe project's existing step library:\n- \"the name {string}\"\n- \"I greet them\"\n- \"the greeting is {string}\""
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "untestable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "scenario",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "verdict",
+            "reasons"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 2048,
+          "temperature": 0,
+          "seed": 78
+        },
+        "think": false
+      },
+      "reply": "{\"verdict\":\"pass\",\"reasons\":[]}",
+      "reply_chars": 31,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:06.103Z",
+      "step": "step_definitions",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. Reply with JSON only: {\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}. If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with {\"replace_library_step\":{\"step\":\"<the step sentence as written in the scenarios>\",\"reason\":\"<plain words>\",\"code\":\"<the complete new definition code for that step>\"}} to ask the owner to replace it; at most 2 such requests per job; otherwise do not redefine library steps."
+          },
+          {
+            "role": "user",
+            "content": "Language: typescript\n\nThe approved feature (features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature):\nFeature: Greeting\n\n  Scenario: Shout loudly at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n\n\nThe approved steps, each marked new (needs a definition) or already defined in the project's step library:\n- [already defined - do not define again] Given the name \"Ann\"\n- [already defined - do not define again] When I greet them\n- [new] Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n\nPattern to follow (an existing step file of this project; import from the same module with the same names and case as its import line, keeping only the names your file uses, and write step functions the same way; do not change this file):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n\n\nTake your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): import { Given, Then, When } from \"@cucumber/cucumber\";\n\nThe code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no @keeps_working tag) must fail on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is rejected, and so is a Then step that fails with an error that is not an assertion). A scenario tagged @keeps_working describes behaviour the project already has: it must PASS now, every step of it, so its step definitions must use the existing code as it is today.\n\nThe typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that does not exist yet, and on a call that does not match a function's current signature. So do not import the new code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable (await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result (or the error) in a variable; the Then step only asserts on what was kept. Reset that variable before each scenario (a Before hook), so each When reads only what its own scenario set (its own Given steps), never a value left over from an earlier scenario. Only the import of the new code and the call to it go inside the try: an error from the step file itself must not be caught and kept for the Then. Example for a new function farewell in src/farewell.ts (use your job's own module, function and steps):\n```typescript\nimport assert from \"node:assert/strict\";\nimport { Before, Then, When } from \"@cucumber/cucumber\";\n\nlet result: unknown;\n\nBefore(() => {\n  result = undefined; // every scenario starts with nothing kept\n});\n\nWhen(\"I say farewell to {string}\", async (name: string) => {\n  const modulePath: string = \"../../src/farewell.ts\";\n  try {\n    const mod = await import(modulePath);\n    result = mod.farewell(name);\n  } catch (error) {\n    result = error; // only the new code's error is kept for the Then step\n  }\n});\n\nThen(\"the farewell is {string}\", (expected: string) => {\n  assert.equal(result, expected);\n});\n```"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "replace_library_step": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "reason",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\"files\":[{\"path\":\"features/steps/shouted.steps.ts\",\"content\":\"import { greet } from \\\"../../src/greet.ts\\\";\\nimport assert from \\\"node:assert/strict\\\";\\nimport { Then } from \\\"@cucumber/cucumber\\\";\\nconst loud = greet as (name: string, loud?: boolean) => string;\\nThen(\\\"the shouted greeting for Ann reads {string}\\\", (expected: string) => {\\n  assert.equal(loud(\\\"Ann\\\", true), expected);\\n});\\n\"}]}",
+      "reply_chars": 401,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:08.422Z",
+      "step": "step_definition_review",
+      "model": "fake-review:latest",
+      "duration_ms": 35,
+      "outcome": "ok",
+      "request": {
+        "model": "fake-review:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change); (4) a new step definition defines again a step that the existing step-definition files already define. The existing step-definition files, when shown, are the step library's code: they are already in the project and are not under review. Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-front-end-screen\nLanguage: typescript\n\nThe owner's request:\nMake greet() able to shout\n\nThe approved feature (features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature):\nFeature: Greeting\n\n  Scenario: Shout loudly at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n\n\nThe project's existing step-definition files (already in the project, as they were before this job; the step library's code, not under review):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n\n\nThe new step definitions to review (these are the files under review):\n--- features/steps/shouted.steps.ts\nimport { greet } from \"../../src/greet.ts\";\nimport assert from \"node:assert/strict\";\nimport { Then } from \"@cucumber/cucumber\";\nconst loud = greet as (name: string, loud?: boolean) => string;\nThen(\"the shouted greeting for Ann reads {string}\", (expected: string) => {\n\tassert.equal(loud(\"Ann\", true), expected);\n});\n\n\nProject files the step definitions import (read-only, for reference):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "step",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "verdict",
+            "reasons"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 2048,
+          "temperature": 0,
+          "seed": 78
+        },
+        "think": false
+      },
+      "reply": "{\"verdict\":\"pass\",\"reasons\":[]}",
+      "reply_chars": 31,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 0,
+      "prompt_eval_count": 1436,
+      "prompt_eval_duration": 1436000000,
+      "eval_count": 20,
+      "eval_duration": 400000000
+    },
+    {
+      "at": "2026-11-06T12:43:09.464Z",
+      "step": "plan",
+      "model": "job-model:test",
+      "duration_ms": 2,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, no .., new files allowed), the command that runs its unit tests, and the names of the approved scenarios it delivers. Every approved scenario must be named by at least one task, using its exact name. The unit test command must start with one of these allowed commands (a test file or flags may follow): bun test, bun run test. The unit test command's test file must already exist in the project or be one of that task's own files. A new test goes in the same task as the code it tests, never in a later task on its own. Each task names its unit test file in test_file. The task's unit test command must run that test file. The test file does not count toward the 2 files. A task that changes only config, settings, style or documentation files gives test_file as \"\". Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The owner's request:\nMake greet() able to shout\n\nThe approved scenarios (the feature file):\nFeature: Greeting\n\n  Scenario: Shout loudly at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n\n\nEvery approved scenario, with its label:\n- \"Shout loudly at Ann\" (new)\nEach one, the \"keeps working\" scenarios included, must be listed under at least one task, using its exact name.\n\nThe files in the project:\n.gitignore\nREADME.md\nbiome.json\nbun.lock\ncucumber.json\nfeatures/greet.feature\nfeatures/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature\nfeatures/steps/greet.steps.ts\nfeatures/steps/shouted.steps.ts\npackage.json\nsrc/greet.test.ts\nsrc/greet.ts\ntsconfig.json"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "tasks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "goal": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2
+                  },
+                  "unit_test_command": {
+                    "type": "string"
+                  },
+                  "scenarios": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "test_file": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "goal",
+                  "files",
+                  "unit_test_command",
+                  "scenarios",
+                  "test_file"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\"tasks\":[{\"goal\":\"shout the greeting\",\"files\":[\"src/greet.ts\"],\"test_file\":\"src/loud.test.ts\",\"unit_test_command\":\"bun test src/loud.test.ts\",\"scenarios\":[\"Shout loudly at Ann\"]}]}",
+      "reply_chars": 181,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:09.925Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/loud.test.ts\nScenarios: Shout loudly at Ann\nWrite or extend only the task's test file src/loud.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected.\nEdit form: src/loud.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/loud.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\"action\":\"edit\",\"path\":\"src/loud.test.ts\",\"content\":\"import { expect, test } from \\\"bun:test\\\";\\nimport { greet } from \\\"./greet.ts\\\";\\n\\ntest(\\\"loud\\\", () => {\\n  expect((greet as (n: string, l?: boolean) => string)(\\\"Ann\\\", true)).toBe(\\\"HELLO, ANN!\\\");\\n});\\n\"}",
+      "reply_chars": 265,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:09.928Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/loud.test.ts\nScenarios: Shout loudly at Ann\nWrite or extend only the task's test file src/loud.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected.\nEdit form: src/loud.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/loud.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\":\"edit\",\"path\":\"src/loud.test.ts\",\"content\":\"import { expect, test } from \\\"bun:test\\\";\\nimport { greet } from \\\"./greet.ts\\\";\\n\\ntest(\\\"loud\\\", () => {\\n  expect((greet as (n: string, l?: boolean) => string)(\\\"Ann\\\", true)).toBe(\\\"HELLO, ANN!\\\");\\n});\\n\"}"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/loud.test.ts (whole file).\nThe lint check of src/loud.test.ts passed.\nThe typecheck check of src/loud.test.ts passed."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\"action\":\"finish\",\"summary\":\"done\"}",
+      "reply_chars": 36,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:10.469Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/loud.test.ts\nScenarios: Shout loudly at Ann\nWrite or extend only the task's test file src/loud.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected.\nEdit form: src/loud.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/loud.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\":\"edit\",\"path\":\"src/loud.test.ts\",\"content\":\"import { expect, test } from \\\"bun:test\\\";\\nimport { greet } from \\\"./greet.ts\\\";\\n\\ntest(\\\"loud\\\", () => {\\n  expect((greet as (n: string, l?: boolean) => string)(\\\"Ann\\\", true)).toBe(\\\"HELLO, ANN!\\\");\\n});\\n\"}"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/loud.test.ts (whole file).\nThe lint check of src/loud.test.ts passed.\nThe typecheck check of src/loud.test.ts passed."
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\":\"finish\",\"summary\":\"done\"}"
+          },
+          {
+            "role": "user",
+            "content": "The red stage passed: src/loud.test.ts fails because the code is not written yet. It is now protected.\nThis is the green stage. The test file src/loud.test.ts was written in the red stage and is protected: you may not change it. Make the test pass by changing only the task's files.\nFiles you may change: src/greet.ts\nEdit form per file:\nsrc/greet.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe protected test file (read-only):\n--- src/loud.test.ts\nimport { expect, test } from \"bun:test\";\nimport { greet } from \"./greet.ts\";\n\ntest(\"loud\", () => {\n  expect((greet as (n: string, l?: boolean) => string)(\"Ann\", true)).toBe(\"HELLO, ANN!\");\n});\n\n\nThe task's files:\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\"action\":\"edit\",\"path\":\"src/greet.ts\",\"content\":\"export function greet(name: string, loud = false): string {\\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\\n}\\n\"}",
+      "reply_chars": 186,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:10.471Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: shout the greeting\nUnit tests: bun test src/loud.test.ts\nScenarios: Shout loudly at Ann\nWrite or extend only the task's test file src/loud.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected.\nEdit form: src/loud.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/loud.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\":\"edit\",\"path\":\"src/loud.test.ts\",\"content\":\"import { expect, test } from \\\"bun:test\\\";\\nimport { greet } from \\\"./greet.ts\\\";\\n\\ntest(\\\"loud\\\", () => {\\n  expect((greet as (n: string, l?: boolean) => string)(\\\"Ann\\\", true)).toBe(\\\"HELLO, ANN!\\\");\\n});\\n\"}"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/loud.test.ts (whole file).\nThe lint check of src/loud.test.ts passed.\nThe typecheck check of src/loud.test.ts passed."
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\":\"finish\",\"summary\":\"done\"}"
+          },
+          {
+            "role": "user",
+            "content": "The red stage passed: src/loud.test.ts fails because the code is not written yet. It is now protected.\nThis is the green stage. The test file src/loud.test.ts was written in the red stage and is protected: you may not change it. Make the test pass by changing only the task's files.\nFiles you may change: src/greet.ts\nEdit form per file:\nsrc/greet.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe protected test file (read-only):\n--- src/loud.test.ts\nimport { expect, test } from \"bun:test\";\nimport { greet } from \"./greet.ts\";\n\ntest(\"loud\", () => {\n  expect((greet as (n: string, l?: boolean) => string)(\"Ann\", true)).toBe(\"HELLO, ANN!\");\n});\n\n\nThe task's files:\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n"
+          },
+          {
+            "role": "assistant",
+            "content": "{\"action\":\"edit\",\"path\":\"src/greet.ts\",\"content\":\"export function greet(name: string, loud = false): string {\\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\\n}\\n\"}"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/greet.ts (whole file).\nThe lint check of src/greet.ts passed.\nThe typecheck check of src/greet.ts passed."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\"action\":\"finish\",\"summary\":\"done\"}",
+      "reply_chars": 36,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-06T12:43:11.217Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the refactor stage. Goal of the task: shout the greeting\nThe task's checks pass and the work is committed. Make one short tidy-up of the task's files only, with no change in behaviour, then finish. If nothing needs tidying, finish at once. The test file src/loud.test.ts is protected: you may not change it. A tidy-up that fails the checks is thrown away.\nFiles you may change: src/greet.ts\nEdit form per file:\nsrc/greet.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe task's files:\n--- src/greet.ts\nexport function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\"action\":\"finish\",\"summary\":\"done\"}",
+      "reply_chars": 36,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-11-06T12:43:05.643Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-11-06T12:43:05.643Z",
+      "kind": "request_rewritten"
+    },
+    {
+      "at": "2026-11-06T12:43:05.645Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-11-06T12:43:05.650Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-11-06T12:43:05.648Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-11-06T12:43:05.687Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-11-06T12:43:05.782Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/03825d5f-7836-458c-8896-ad72dbcaf141 at 27903668d7d446e7f4603802519a4daefc5a6d46"
+    },
+    {
+      "at": "2026-11-06T12:43:05.785Z",
+      "kind": "feature_written",
+      "detail": "features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature"
+    },
+    {
+      "at": "2026-11-06T12:43:05.789Z",
+      "kind": "step_definitions_rejected",
+      "detail": "attempt 1: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.790Z",
+      "kind": "step_definitions_rejected",
+      "detail": "attempt 2: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.792Z",
+      "kind": "step_definitions_rejected",
+      "detail": "attempt 3: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.794Z",
+      "kind": "step_definitions_rejected",
+      "detail": "attempt 4: The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.794Z",
+      "kind": "checks_sent_back_untestable",
+      "detail": "The checks were sent back to be rewritten because tests could not be written for them: attempt 1: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.; attempt 2: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.; attempt 3: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}.; attempt 4: reply rejected - The reply must be JSON with 1 to 5 files: {\"files\":[{\"path\",\"content\"}]}."
+    },
+    {
+      "at": "2026-11-06T12:43:05.998Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-11-06T12:43:05.996Z",
+      "kind": "proposed",
+      "detail": "proposal 2"
+    },
+    {
+      "at": "2026-11-06T12:43:06.001Z",
+      "kind": "approved",
+      "detail": "proposal 2; queued"
+    },
+    {
+      "at": "2026-11-06T12:43:06.001Z",
+      "kind": "feature_checks_rewritten",
+      "detail": "the feature checks were replaced by the approved rewrite in proposal 2"
+    },
+    {
+      "at": "2026-11-06T12:43:06.098Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/03825d5f-7836-458c-8896-ad72dbcaf141 at 27903668d7d446e7f4603802519a4daefc5a6d46"
+    },
+    {
+      "at": "2026-11-06T12:43:06.099Z",
+      "kind": "feature_written",
+      "detail": "features/job-03825d5f-7836-458c-8896-ad72dbcaf141.feature"
+    },
+    {
+      "at": "2026-11-06T12:43:08.383Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 1: passed; safe fixes changed features/steps/shouted.steps.ts"
+    },
+    {
+      "at": "2026-11-06T12:43:08.425Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 1: review: passed"
+    },
+    {
+      "at": "2026-11-06T12:43:09.386Z",
+      "kind": "red_gate",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-11-06T12:43:09.386Z",
+      "kind": "checks_frozen",
+      "detail": "4 file(s)"
+    },
+    {
+      "at": "2026-11-06T12:43:09.464Z",
+      "kind": "plan_accepted",
+      "detail": "1 task(s)"
+    },
+    {
+      "at": "2026-11-06T12:43:10.019Z",
+      "kind": "red_passed",
+      "detail": "task 1: src/loud.test.ts fails as expected"
+    },
+    {
+      "at": "2026-11-06T12:43:11.213Z",
+      "kind": "task_committed",
+      "detail": "task 1: 05415e1"
+    },
+    {
+      "at": "2026-11-06T12:43:11.214Z",
+      "kind": "task_checked",
+      "detail": "task 1"
+    },
+    {
+      "at": "2026-11-06T12:43:11.233Z",
+      "kind": "refactor_unchanged",
+      "detail": "task 1"
+    },
+    {
+      "at": "2026-11-06T12:43:11.234Z",
+      "kind": "tasks_checked",
+      "detail": "1 task(s)"
+    },
+    {
+      "at": "2026-11-06T12:43:11.513Z",
+      "kind": "ready_for_sign_off",
+      "detail": "1 task(s)"
+    },
+    {
+      "at": "2026-11-06T12:43:11.704Z",
+      "kind": "approved",
+      "detail": "branch ken-code/03825d5f-7836-458c-8896-ad72dbcaf141 kept as it is"
+    }
+  ],
+  "task_rule": "red_green",
+  "feature": {
+    "id": "859e8fac-5891-4997-840e-b2ab2122a739",
+    "index": 1,
+    "total": 1,
+    "branch": "ken-code/feature-859e8fac-5891-4997-840e-b2ab2122a739"
+  },
+  "feature_check_steps": [
+    "the name {string}",
+    "I greet them",
+    "the loud greeting number 1 reads \"HELLO, ANN!\""
+  ],
+  "feature_checks": [
+    {
+      "name": "Shout loudly at Ann",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the name {string}",
+          "args": [
+            "Ann"
+          ]
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I greet them",
+          "args": []
+        }
+      ],
+      "then": [
+        {
+          "new_step": "the shouted greeting for Ann reads \"HELLO, ANN!\""
+        }
+      ]
+    }
+  ],
+  "planned_request": "Do the change number 1",
+  "request_rewrite": {
+    "outcome": "rewritten"
+  },
+  "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which style?\nA: First choice\n\nApproved job list:\n1. Job 1 - next\n\nThis is the feature's first job.",
+  "locked_check_send_backs": [],
+  "setup_ms": 3759,
+  "task_stages": [
+    {
+      "at": "2026-11-06T12:43:10.019Z",
+      "task": 0,
+      "attempt": 1,
+      "stage": "red",
+      "result": "passed",
+      "detail": "src/loud.test.ts fails as expected"
+    },
+    {
+      "at": "2026-11-06T12:43:11.214Z",
+      "task": 0,
+      "attempt": 1,
+      "stage": "green",
+      "result": "passed",
+      "detail": "05415e1"
+    },
+    {
+      "at": "2026-11-06T12:43:11.233Z",
+      "task": 0,
+      "attempt": 1,
+      "stage": "refactor",
+      "result": "unchanged",
+      "detail": "task 1"
+    }
+  ],
+  "actions": {
+    "send_back": false,
+    "throw_away": false,
+    "delete": false,
+    "stop": false,
+    "resume": false
+  },
+  "work_started": true
+}

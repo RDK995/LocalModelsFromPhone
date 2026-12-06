@@ -1,0 +1,206 @@
+TASK: M34-T6 — Correct two defects the live smoke exposed: prompt sizes and the decision schema (M34-AC1, M34-AC2)
+
+REPOSITORY: /Users/ryankenny/Projects/CodingHarnessv2
+COMMIT: d7e8f72 M34: continuation 1 handoff - T3/T4 accepted, live smoke run 1 recorded, T6 correction packet
+VERIFIER: M34-T6-verifier
+DATE: 2026-10-07
+
+=== COMMAND 1: PACKET VALIDATION TEST ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/timing-study.test.ts && bun run typecheck
+Exit Status: 0
+Output:
+ 29 pass
+ 0 fail
+ 1216 expect() calls
+Ran 29 tests across 1 file. [201.00ms]
+$ tsc --noEmit
+
+=== COMMAND 2: FULL TEST SUITE ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck
+Exit Status: 0
+Output:
+ 550 pass
+ 0 fail
+ 4963 expect() calls
+Ran 550 tests across 40 files. [20.31s]
+$ tsc --noEmit
+
+=== FILES CHANGED ===
+server/scripts/fake-ollama.ts
+server/scripts/timing-study.test.ts
+server/scripts/timing-study.ts
+All files are in the Files Allowed To Change list.
+
+=== SCHEMA VERIFICATION ===
+
+DECISION_SCHEMA structure (timing-study.ts lines 236-244):
+- anyOf: array of 5 objects (read_file, search, edit, run_check, finish)
+- Each action object created by actionSchema() with:
+  - type: "object"
+  - properties with "action" field restricted via enum to one value
+  - required array including "action" and per-action fields
+  - additionalProperties: false
+
+classifyDecision implementation (timing-study.ts lines 291-293):
+- Calls classifyDetail which uses schemaErrors(DECISION_SCHEMA, parsed) at line 286
+- Uses the SAME DECISION_SCHEMA object for validation
+- One source of truth: the schema sent in format is the schema used by classifyDecision
+
+REQUIRED_FIELDS status:
+- Grep search for "REQUIRED_FIELDS" in timing-study.ts: NO OUTPUT
+- Confirmation: REQUIRED_FIELDS has been deleted as required
+
+=== CLI EXIT BEHAVIOR ON SIZE WARNINGS ===
+
+From timing-study.ts line 681:
+    process.exit(summary.errors.length ? 1 : 0);
+
+Size warnings are added to summary.errors at:
+- Line 450: calibration failure warning
+- Line 467: size_ratio outside tolerance warning
+
+Confirmation: A size warning alone makes the CLI exit non-zero (exit 1).
+
+=== FAKE OLLAMA TOKENIZER ===
+
+From fake-ollama.ts lines 37-44:
+    export function countTokens(text: string): number {
+      let n = 0;
+      for (const m of text.matchAll(/[A-Za-z]+|\d|[^\sA-Za-z\d]/g)) {
+        n += /^[A-Za-z]/.test(m[0]) ? Math.ceil(m[0].length / 3) : 1;
+      }
+      return n;
+    }
+
+Content-sensitive tokenization:
+- Letter runs: ceil(len/3)
+- Single digits: 1
+- Other non-space characters: 1
+- NOT chars/4, so it will miss a chars/4 sizing estimate
+
+Test verification (timing-study.test.ts line 61-87):
+- Test "calibrated sizes land within 15% of the targets under a content-sensitive tokenizer; chars/4 would miss"
+- Verifies each cold/warm call is within 15% of target (line 68)
+- Verifies each cache prefix is within 15% of target (line 75)
+- Verifies 8 large prompts: chars/4 estimate misses all targets by >15% (lines 76-82)
+- Confirms cold and warm prompts differ (line 84)
+- Confirms no errors (line 85)
+
+=== FILLER FUNCTION ===
+
+From timing-study.ts lines 306-313:
+    export function filler(seed: string, lines: number, offset = 0): string {
+      let out = `// ${seed}\n`;
+      for (let i = 0; i < lines; i++) {
+        const n = String(offset + i).padStart(6, "0");
+        out += `function f${n}(a, b) { return a * ${n} + b; }\n`;
+      }
+      return out;
+    }
+
+Seed-independent token density:
+- Seed appears only in header comment line
+- Body lines have fixed shape with padded numbers
+- Token density depends only on line count and offset, not on seed
+- Cold and warm prompts differ by design (different offsets/seeds)
+
+=== CALIBRATION MECHANISM ===
+
+From timing-study.ts lines 434-454:
+- Two-point calibration with CALIBRATION_LINES = [100, 300] (line 42)
+- Calls chat() for each size with `num_predict: 1` (line 438)
+- Computes tokens_per_line as slope between two sizes (lines 442-443)
+- Falls back with warning if slope <= 0 (line 450)
+- Every prompt is sized using this calibration (line 459)
+
+Size tolerance check (lines 463-470):
+- SIZE_TOLERANCE = 0.15 (line 41)
+- If size_ratio is outside ±15% of target, adds warning to errors
+- Measurement continues (not fatal)
+
+=== TEST SUITE ANALYSIS ===
+
+Tests that verify acceptance criteria:
+
+M34-AC1 (prompts of roughly 4K, 16K, 32K tokens):
+- timing-study.test.ts line 61-87: "calibrated sizes land within 15% of the targets"
+  - Expects targets [4096, 16384, 32768]
+  - Verifies each cold/warm call within 15% (line 68)
+  - Verifies cache first call within 15% (line 75)
+  - Verifies no errors (line 85)
+
+M34-AC2 (100 decisions, classified valid/invalid/empty/thinking_leaked):
+- timing-study.test.ts line 265-300: "100 decisions with a format schema, each reply counted in the right bucket"
+  - Verifies 100 chats (line 280)
+  - Verifies format is DECISION_SCHEMA (line 282)
+  - Verifies think=false (line 283)
+  - Verifies think=false in stream of 100 calls
+  - Verifies decision buckets: valid 50, invalid 20, empty 10, thinking_leaked 20 (line 292)
+  - Verifies total equals 100 (line 293)
+  - Verifies per_call has 100 entries (line 294)
+  - Verifies no errors (line 299)
+
+Schema validation verification:
+- timing-study.test.ts line 210-237: "classifyDecision - valid for each action shape"
+  - Tests each action: read_file, search, edit, run_check, finish
+  - Tests invalid cases: unparseable, unknown action, missing field, wrong type
+  - Tests additionalProperties false (line 225-226)
+  - Tests empty content (line 228-229)
+  - Tests thinking leak detection (line 231-237)
+
+- timing-study.test.ts line 241-261: "DECISION_SCHEMA structure"
+  - Verifies 5 anyOf alternatives
+  - Verifies each action has correct required fields
+  - Verifies additionalProperties: false (line 258)
+  - Verifies field types (line 260)
+
+Seed-independent filler verification:
+- timing-study.test.ts line 61-87: "Confirms cold and warm prompts differ" (line 84)
+  - 8 large prompts all unique (different seeds/offsets)
+  - Sizing is consistent across different seeds
+
+=== TEST WEAKENING CHECK ===
+
+Assertions about bucket counts:
+- Line 292: expect([d.valid, d.invalid, d.empty, d.thinking_leaked]).toEqual([50, 20, 10, 20])
+- UNCHANGED
+
+Assertions about totals:
+- Line 293: expect(d.valid + d.invalid + d.empty + d.thinking_leaked).toBe(100)
+- Line 294: expect(d.per_call.length).toBe(100)
+- UNCHANGED
+
+Assertions about think===false:
+- Line 283: expect(c.body.think).toBe(false)
+- Line 364: expect(c.body.think).toBe(false)
+- UNCHANGED
+
+Assertions about model tag:
+- Line 141: expect(r.body.model).toBe(MODEL)
+- UNCHANGED
+
+Assertions about raw files:
+- Line 146-148: Expects files.length === fake.requests.length, files match pattern
+- Line 297: raw.length === 100 for decisions
+- UNCHANGED
+
+=== CONCLUSION ===
+
+All validation requirements met:
+✓ Tests pass: 29 pass (timing-study.test.ts), 550 pass (full suite), typecheck succeeds
+✓ Files changed only from allowed list
+✓ No test assertions weakened
+✓ DECISION_SCHEMA is anyOf of 5 per-action objects with additionalProperties:false
+✓ classifyDecision validates against DECISION_SCHEMA (same object, one source of truth)
+✓ REQUIRED_FIELDS deleted
+✓ Fake Ollama has content-sensitive tokenizer (NOT chars/4)
+✓ Filler function is seed-independent for token density
+✓ Two-point calibration implemented (100/300 lines)
+✓ Size tolerance ±15% with warnings in errors, not fatal
+✓ CLI exits 1 when summary.errors is non-empty
+✓ Calibrated sizes verified within ±15% of 4096/16384/32768
+✓ Chars/4 would miss targets by >15% (verified in test)
+✓ Cache prefix target verified
+✓ 100 decisions test verifies schema compliance and classification
+✓ All acceptance criteria have supporting tests
+

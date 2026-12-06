@@ -1,0 +1,27 @@
+{
+  "id": "plan-accept-2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2",
+  "gate": "plan-accept",
+  "kind": "split",
+  "run_id": "2026-11-10T07-48-47-032Z-7j7v7s",
+  "job_id": "346442f3-fae7-43da-b27e-e4324d3f6180",
+  "task": null,
+  "attempt": 2,
+  "saved": {
+    "outcome": "ok",
+    "at": "2026-11-10T08:04:07.933Z"
+  },
+  "replay": "plan_accept",
+  "input": {
+    "plan_reply_fixture": "2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2",
+    "note": "the saved model reply and accept context, referenced from the FR179 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T07-48-47-032Z-7j7v7s/diagnosis.md",
+    "quote": "The second split was accepted but is broken"
+  }
+}

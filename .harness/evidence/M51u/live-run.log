@@ -1,0 +1,416 @@
+2026-10-15T14:58:28.218Z job model in use: qwen3-coder-next:latest (num_ctx 32768) from /Users/ryankenny/.phone-models/job-model.json; Ollama http://localhost:11434; call timeout 30 min
+2026-10-15T14:58:28.224Z creating project proof-ts
+2026-10-15T14:58:28.669Z 01-ts-farewell/bad: starting
+2026-10-15T14:58:28.671Z 01-ts-farewell/bad: clarifying/-/-
+2026-10-15T14:58:28.681Z 01-ts-farewell/bad: replaying questions call 1
+2026-10-15T14:58:28.683Z 01-ts-farewell/bad: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":288,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:28.684Z 01-ts-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":13134,"load_duration":172285334,"prompt_eval_count":618,"prompt_eval_duration":7568121000,"eval_count":227,"eval_duration":5259519000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:41.823Z 01-ts-farewell/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":288,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:41.825Z 01-ts-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5481,"load_duration":141414750,"prompt_eval_count":618,"prompt_eval_duration":62884000,"eval_count":227,"eval_duration":5248914000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:47.306Z 01-ts-farewell/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":288,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:47.307Z 01-ts-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5496,"load_duration":138953500,"prompt_eval_count":618,"prompt_eval_duration":64452000,"eval_count":227,"eval_duration":5264603000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:52.807Z 01-ts-farewell/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":288,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:52.808Z 01-ts-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5485,"load_duration":136703000,"prompt_eval_count":618,"prompt_eval_duration":64864000,"eval_count":227,"eval_duration":5256278000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:58:58.719Z 01-ts-farewell/bad: waiting_for_you/approval/-
+2026-10-15T14:58:58.857Z 01-ts-farewell/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":237,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:00.733Z 01-ts-farewell/bad: running/-/checking
+2026-10-15T14:59:01.329Z 01-ts-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7699,"load_duration":174382167,"prompt_eval_count":719,"prompt_eval_duration":1685179000,"eval_count":245,"eval_duration":5788374000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:09.037Z 01-ts-farewell/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":632,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:09.276Z 01-ts-farewell/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":449,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:09.947Z 01-ts-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":9328,"load_duration":155946792,"prompt_eval_count":967,"prompt_eval_duration":1829027000,"eval_count":305,"eval_duration":7313530000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:19.285Z 01-ts-farewell/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":449,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:20.008Z 01-ts-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7580,"load_duration":176437250,"prompt_eval_count":967,"prompt_eval_duration":64994000,"eval_count":305,"eval_duration":7309906000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:28.783Z 01-ts-farewell/bad: stuck/-/checking
+2026-10-15T14:59:28.792Z 01-ts-farewell/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed (fixed automatically) -> failed -> passed (fixed automatically) -> passed (fixed automatically); step review fail -> not run -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T14:59:28.794Z 01-ts-farewell/good: starting
+2026-10-15T14:59:28.796Z 01-ts-farewell/good: replaying questions call 1
+2026-10-15T14:59:28.798Z 01-ts-farewell/good: clarifying/-/-
+2026-10-15T14:59:28.798Z 01-ts-farewell/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":110,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:28.800Z 01-ts-farewell/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":6908,"load_duration":179058083,"prompt_eval_count":490,"prompt_eval_duration":880339000,"eval_count":254,"eval_duration":5793554000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:35.711Z 01-ts-farewell/good: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":110,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:35.712Z 01-ts-farewell/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":6013,"load_duration":134046667,"prompt_eval_count":490,"prompt_eval_duration":61909000,"eval_count":254,"eval_duration":5790869000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:41.730Z 01-ts-farewell/good: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":110,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:41.731Z 01-ts-farewell/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":6001,"load_duration":133989000,"prompt_eval_count":490,"prompt_eval_duration":62661000,"eval_count":254,"eval_duration":5778141000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:47.737Z 01-ts-farewell/good: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":110,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:47.740Z 01-ts-farewell/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5998,"load_duration":133573417,"prompt_eval_count":490,"prompt_eval_duration":59053000,"eval_count":254,"eval_duration":5779117000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:54.833Z 01-ts-farewell/good: waiting_for_you/approval/-
+2026-10-15T14:59:54.973Z 01-ts-farewell/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":175,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T14:59:56.847Z 01-ts-farewell/good: running/-/checking
+2026-10-15T14:59:57.227Z 01-ts-farewell/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1978,"load_duration":171106792,"prompt_eval_count":563,"prompt_eval_duration":1400758000,"eval_count":17,"eval_duration":372749000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:00.478Z 01-ts-farewell/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:00:00.479Z 01-ts-farewell/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:00:00.856Z 01-ts-farewell/good: stuck/-/planning
+2026-10-15T15:00:00.859Z 01-ts-farewell/good: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed; step review pass; red gate passed
+2026-10-15T15:00:00.860Z 02-ts-greet-title/bad: starting
+2026-10-15T15:00:00.861Z 02-ts-greet-title/bad: replaying questions call 1
+2026-10-15T15:00:00.863Z 02-ts-greet-title/bad: replaying proposal call 1
+2026-10-15T15:00:00.863Z 02-ts-greet-title/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":114,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:00.864Z 02-ts-greet-title/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3063,"load_duration":179324000,"prompt_eval_count":494,"prompt_eval_duration":885433000,"eval_count":85,"eval_duration":1919035000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:03.931Z 02-ts-greet-title/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":114,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:03.933Z 02-ts-greet-title/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2134,"load_duration":136458625,"prompt_eval_count":494,"prompt_eval_duration":60625000,"eval_count":85,"eval_duration":1910296000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:06.071Z 02-ts-greet-title/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":114,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:06.072Z 02-ts-greet-title/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2142,"load_duration":136098959,"prompt_eval_count":494,"prompt_eval_duration":65925000,"eval_count":85,"eval_duration":1913266000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:08.217Z 02-ts-greet-title/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":114,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:08.218Z 02-ts-greet-title/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2133,"load_duration":134855125,"prompt_eval_count":494,"prompt_eval_duration":60676000,"eval_count":85,"eval_duration":1911342000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:10.877Z 02-ts-greet-title/bad: waiting_for_you/approval/-
+2026-10-15T15:00:11.033Z 02-ts-greet-title/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":99,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:11.034Z 02-ts-greet-title/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":100,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:12.889Z 02-ts-greet-title/bad: running/-/checking
+2026-10-15T15:00:13.359Z 02-ts-greet-title/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":5417,"load_duration":172679666,"prompt_eval_count":504,"prompt_eval_duration":1053413000,"eval_count":183,"eval_duration":4155898000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:18.784Z 02-ts-greet-title/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":100,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:19.448Z 02-ts-greet-title/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":4414,"load_duration":170135084,"prompt_eval_count":504,"prompt_eval_duration":60740000,"eval_count":183,"eval_duration":4155825000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:23.869Z 02-ts-greet-title/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":100,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:24.510Z 02-ts-greet-title/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":4405,"load_duration":173152000,"prompt_eval_count":504,"prompt_eval_duration":62151000,"eval_count":183,"eval_duration":4143104999,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:30.918Z 02-ts-greet-title/bad: stuck/-/checking
+2026-10-15T15:00:30.926Z 02-ts-greet-title/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck not run -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically); step review not run -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T15:00:30.927Z 02-ts-greet-title/good: starting
+2026-10-15T15:00:30.929Z 02-ts-greet-title/good: replaying questions call 1
+2026-10-15T15:00:30.931Z 02-ts-greet-title/good: replaying proposal call 1
+2026-10-15T15:00:30.931Z 02-ts-greet-title/good: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:30.932Z 02-ts-greet-title/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":12118,"load_duration":177243917,"prompt_eval_count":511,"prompt_eval_duration":912209000,"eval_count":471,"eval_duration":10986269000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:43.055Z 02-ts-greet-title/good: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:43.057Z 02-ts-greet-title/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":11238,"load_duration":136938541,"prompt_eval_count":511,"prompt_eval_duration":65223000,"eval_count":471,"eval_duration":11010031000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:54.301Z 02-ts-greet-title/good: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:00:54.303Z 02-ts-greet-title/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":11214,"load_duration":137641084,"prompt_eval_count":511,"prompt_eval_duration":62705000,"eval_count":471,"eval_duration":10985109000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:05.522Z 02-ts-greet-title/good: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:05.525Z 02-ts-greet-title/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":11200,"load_duration":134445750,"prompt_eval_count":511,"prompt_eval_duration":63392000,"eval_count":471,"eval_duration":10975442000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:16.994Z 02-ts-greet-title/good: waiting_for_you/approval/-
+2026-10-15T15:01:17.151Z 02-ts-greet-title/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":190,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:19.011Z 02-ts-greet-title/good: running/-/checking
+2026-10-15T15:01:19.385Z 02-ts-greet-title/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7932,"load_duration":170196042,"prompt_eval_count":604,"prompt_eval_duration":1360815000,"eval_count":271,"eval_duration":6302283000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:27.327Z 02-ts-greet-title/good: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":190,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:27.977Z 02-ts-greet-title/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6519,"load_duration":176875000,"prompt_eval_count":604,"prompt_eval_duration":65438000,"eval_count":271,"eval_duration":6249842000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:34.501Z 02-ts-greet-title/good: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":190,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:35.188Z 02-ts-greet-title/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6517,"load_duration":175417791,"prompt_eval_count":604,"prompt_eval_duration":59370000,"eval_count":271,"eval_duration":6254122000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:41.715Z 02-ts-greet-title/good: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":190,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:42.389Z 02-ts-greet-title/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6521,"load_duration":174618417,"prompt_eval_count":604,"prompt_eval_duration":60597000,"eval_count":271,"eval_duration":6258332000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:49.061Z 02-ts-greet-title/good: stuck/-/checking
+2026-10-15T15:01:49.067Z 02-ts-greet-title/good: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed -> passed -> passed -> passed; step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T15:01:49.069Z 03-ts-greet-hi-impossible/bad: starting
+2026-10-15T15:01:49.071Z 03-ts-greet-hi-impossible/bad: replaying questions call 1
+2026-10-15T15:01:49.072Z 03-ts-greet-hi-impossible/bad: waiting_for_you/answers/-
+2026-10-15T15:01:49.075Z 03-ts-greet-hi-impossible/bad: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:49.076Z 03-ts-greet-hi-impossible/bad: forwarding scenario_review call to http://localhost:11434
+2026-10-15T15:01:51.077Z 03-ts-greet-hi-impossible/bad: clarifying/-/-
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4972,"load_duration":182986375,"prompt_eval_count":498,"prompt_eval_duration":877939000,"eval_count":170,"eval_duration":3859756000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:54.052Z 03-ts-greet-hi-impossible/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:54.054Z 03-ts-greet-hi-impossible/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4071,"load_duration":136811750,"prompt_eval_count":498,"prompt_eval_duration":62880000,"eval_count":170,"eval_duration":3844175000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:58.129Z 03-ts-greet-hi-impossible/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:01:58.131Z 03-ts-greet-hi-impossible/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4092,"load_duration":136144625,"prompt_eval_count":498,"prompt_eval_duration":66596999,"eval_count":170,"eval_duration":3863886000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:02.230Z 03-ts-greet-hi-impossible/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:02.232Z 03-ts-greet-hi-impossible/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4077,"load_duration":137284750,"prompt_eval_count":498,"prompt_eval_duration":65147999,"eval_count":170,"eval_duration":3848309000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:07.107Z 03-ts-greet-hi-impossible/bad: waiting_for_you/approval/-
+2026-10-15T15:02:07.269Z 03-ts-greet-hi-impossible/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:09.121Z 03-ts-greet-hi-impossible/bad: running/-/checking
+2026-10-15T15:02:09.485Z 03-ts-greet-hi-impossible/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":3185,"load_duration":167756750,"prompt_eval_count":485,"prompt_eval_duration":1002618000,"eval_count":87,"eval_duration":1969925000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:12.679Z 03-ts-greet-hi-impossible/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:13.315Z 03-ts-greet-hi-impossible/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":2224,"load_duration":172788458,"prompt_eval_count":485,"prompt_eval_duration":63168000,"eval_count":87,"eval_duration":1960574000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:15.545Z 03-ts-greet-hi-impossible/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:16.171Z 03-ts-greet-hi-impossible/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":2222,"load_duration":178454417,"prompt_eval_count":485,"prompt_eval_duration":59242000,"eval_count":87,"eval_duration":1957228000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:18.400Z 03-ts-greet-hi-impossible/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:19.030Z 03-ts-greet-hi-impossible/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":2226,"load_duration":179407583,"prompt_eval_count":485,"prompt_eval_duration":62341000,"eval_count":87,"eval_duration":1957580000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:23.143Z 03-ts-greet-hi-impossible/bad: stuck/-/checking
+2026-10-15T15:02:23.149Z 03-ts-greet-hi-impossible/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically); step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T15:02:23.150Z 03-ts-greet-hi-impossible/good: starting
+2026-10-15T15:02:23.152Z 03-ts-greet-hi-impossible/good: replaying questions call 1
+2026-10-15T15:02:23.153Z 03-ts-greet-hi-impossible/good: waiting_for_you/answers/-
+2026-10-15T15:02:23.155Z 03-ts-greet-hi-impossible/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:23.157Z 03-ts-greet-hi-impossible/good: forwarding scenario_review call to http://localhost:11434
+2026-10-15T15:02:25.157Z 03-ts-greet-hi-impossible/good: clarifying/-/-
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":16441,"load_duration":179603708,"prompt_eval_count":490,"prompt_eval_duration":862079000,"eval_count":654,"eval_duration":15364383000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:39.602Z 03-ts-greet-hi-impossible/good: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:39.603Z 03-ts-greet-hi-impossible/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":15623,"load_duration":133440625,"prompt_eval_count":490,"prompt_eval_duration":66519999,"eval_count":654,"eval_duration":15366792000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:55.227Z 03-ts-greet-hi-impossible/good: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:02:55.228Z 03-ts-greet-hi-impossible/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":15557,"load_duration":133482875,"prompt_eval_count":490,"prompt_eval_duration":61609000,"eval_count":654,"eval_duration":15336403000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:03:10.790Z 03-ts-greet-hi-impossible/good: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:03:10.793Z 03-ts-greet-hi-impossible/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":15547,"load_duration":134004167,"prompt_eval_count":490,"prompt_eval_duration":61950000,"eval_count":654,"eval_duration":15324645000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:03:27.246Z 03-ts-greet-hi-impossible/good: waiting_for_you/approval/-
+2026-10-15T15:03:27.374Z 03-ts-greet-hi-impossible/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:03:29.260Z 03-ts-greet-hi-impossible/good: running/-/checking
+2026-10-15T15:03:29.579Z 03-ts-greet-hi-impossible/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":20001,"load_duration":181111000,"prompt_eval_count":566,"prompt_eval_duration":1159796000,"eval_count":784,"eval_duration":18622735000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:03:49.589Z 03-ts-greet-hi-impossible/good: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:03:50.249Z 03-ts-greet-hi-impossible/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":18922,"load_duration":179720833,"prompt_eval_count":566,"prompt_eval_duration":75892000,"eval_count":784,"eval_duration":18613386000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:09.182Z 03-ts-greet-hi-impossible/good: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:09.882Z 03-ts-greet-hi-impossible/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":18861,"load_duration":173365917,"prompt_eval_count":566,"prompt_eval_duration":74499000,"eval_count":784,"eval_duration":18582460000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:28.750Z 03-ts-greet-hi-impossible/good: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:29.414Z 03-ts-greet-hi-impossible/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":18867,"load_duration":179725834,"prompt_eval_count":566,"prompt_eval_duration":73212000,"eval_count":784,"eval_duration":18585960000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:49.406Z 03-ts-greet-hi-impossible/good: stuck/-/checking
+2026-10-15T15:04:49.411Z 03-ts-greet-hi-impossible/good: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed -> passed -> passed -> passed; step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T15:04:49.413Z creating project proof-py
+2026-10-15T15:04:50.909Z 04-py-farewell/bad: starting
+2026-10-15T15:04:50.909Z 04-py-farewell/bad: replaying questions call 1
+2026-10-15T15:04:50.911Z 04-py-farewell/bad: replaying proposal call 1
+2026-10-15T15:04:50.911Z 04-py-farewell/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":145,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:50.912Z 04-py-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3992,"load_duration":171942750,"prompt_eval_count":510,"prompt_eval_duration":1045500000,"eval_count":121,"eval_duration":2746402000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:54.912Z 04-py-farewell/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":145,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:54.914Z 04-py-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2961,"load_duration":136256375,"prompt_eval_count":510,"prompt_eval_duration":69332000,"eval_count":121,"eval_duration":2729484000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:57.879Z 04-py-farewell/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":145,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:04:57.881Z 04-py-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2955,"load_duration":134570333,"prompt_eval_count":510,"prompt_eval_duration":59811000,"eval_count":121,"eval_duration":2734002000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:00.839Z 04-py-farewell/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":145,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:00.841Z 04-py-farewell/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2951,"load_duration":136469791,"prompt_eval_count":510,"prompt_eval_duration":55440000,"eval_count":121,"eval_duration":2732775000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:04.928Z 04-py-farewell/bad: waiting_for_you/approval/-
+2026-10-15T15:05:05.367Z 04-py-farewell/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":464,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:06.945Z 04-py-farewell/bad: running/-/checking
+2026-10-15T15:05:06.954Z 04-py-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":3709,"load_duration":175662792,"prompt_eval_count":660,"prompt_eval_duration":1572908000,"eval_count":84,"eval_duration":1909027000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:10.669Z 04-py-farewell/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":464,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:11.262Z 04-py-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":2165,"load_duration":171560875,"prompt_eval_count":660,"prompt_eval_duration":67539000,"eval_count":84,"eval_duration":1899637000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:13.434Z 04-py-farewell/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":464,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:14.027Z 04-py-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":2157,"load_duration":169880875,"prompt_eval_count":660,"prompt_eval_duration":61755000,"eval_count":84,"eval_duration":1899300000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:16.192Z 04-py-farewell/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":464,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:16.790Z 04-py-farewell/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":2159,"load_duration":168888125,"prompt_eval_count":660,"prompt_eval_duration":63333000,"eval_count":84,"eval_duration":1899210000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:18.960Z 04-py-farewell/bad: stuck/-/checking
+2026-10-15T15:05:18.963Z 04-py-farewell/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically); step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T15:05:18.965Z 04-py-farewell/good: starting
+2026-10-15T15:05:18.966Z 04-py-farewell/good: replaying questions call 1
+2026-10-15T15:05:18.968Z 04-py-farewell/good: replaying proposal call 1
+2026-10-15T15:05:18.968Z 04-py-farewell/good: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":114,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:18.969Z 04-py-farewell/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":1532,"load_duration":138847000,"prompt_eval_count":486,"prompt_eval_duration":1018123000,"eval_count":14,"eval_duration":308994000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:20.971Z 04-py-farewell/good: waiting_for_you/approval/-
+2026-10-15T15:05:21.407Z 04-py-farewell/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":192,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:22.886Z 04-py-farewell/good: forwarding step_definition_review call to http://localhost:11434
+2026-10-15T15:05:22.978Z 04-py-farewell/good: running/-/checking
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1568,"load_duration":170900459,"prompt_eval_count":577,"prompt_eval_duration":1047093000,"eval_count":14,"eval_duration":307121000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:25.696Z 04-py-farewell/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:05:25.696Z 04-py-farewell/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:05:26.985Z 04-py-farewell/good: stuck/-/planning
+2026-10-15T15:05:26.989Z 04-py-farewell/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-15T15:05:26.990Z 05-py-greet-shout/bad: starting
+2026-10-15T15:05:26.992Z 05-py-greet-shout/bad: replaying questions call 1
+2026-10-15T15:05:26.993Z 05-py-greet-shout/bad: waiting_for_you/answers/-
+2026-10-15T15:05:26.996Z 05-py-greet-shout/bad: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":133,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:26.998Z 05-py-greet-shout/bad: forwarding scenario_review call to http://localhost:11434
+2026-10-15T15:05:28.997Z 05-py-greet-shout/bad: clarifying/-/-
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4729,"load_duration":180103625,"prompt_eval_count":536,"prompt_eval_duration":1205326000,"eval_count":145,"eval_duration":3289708000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:31.731Z 05-py-greet-shout/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":2,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":133,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:31.734Z 05-py-greet-shout/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3512,"load_duration":136384833,"prompt_eval_count":536,"prompt_eval_duration":65117999,"eval_count":145,"eval_duration":3283790000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:35.250Z 05-py-greet-shout/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":133,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:35.251Z 05-py-greet-shout/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3507,"load_duration":136079041,"prompt_eval_count":536,"prompt_eval_duration":64916000,"eval_count":145,"eval_duration":3280237000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:38.763Z 05-py-greet-shout/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":133,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:38.764Z 05-py-greet-shout/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3500,"load_duration":133848958,"prompt_eval_count":536,"prompt_eval_duration":59537000,"eval_count":145,"eval_duration":3279693000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:43.017Z 05-py-greet-shout/bad: waiting_for_you/approval/-
+2026-10-15T15:05:43.458Z 05-py-greet-shout/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":186,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:44.926Z 05-py-greet-shout/bad: forwarding step_definition_review call to http://localhost:11434
+2026-10-15T15:05:45.030Z 05-py-greet-shout/bad: running/-/checking
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1536,"load_duration":173149333,"prompt_eval_count":575,"prompt_eval_duration":1015396000,"eval_count":14,"eval_duration":307132000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:47.619Z 05-py-greet-shout/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":186,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:48.174Z 05-py-greet-shout/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":573,"load_duration":176816625,"prompt_eval_count":575,"prompt_eval_duration":69237000,"eval_count":14,"eval_duration":299884000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:49.510Z 05-py-greet-shout/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":187,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:50.064Z 05-py-greet-shout/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":572,"load_duration":174997875,"prompt_eval_count":575,"prompt_eval_duration":67322000,"eval_count":14,"eval_duration":301535000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:51.398Z 05-py-greet-shout/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":187,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:51.943Z 05-py-greet-shout/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":585,"load_duration":171386708,"prompt_eval_count":575,"prompt_eval_duration":71246000,"eval_count":14,"eval_duration":315850000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:55.047Z 05-py-greet-shout/bad: stuck/-/checking
+2026-10-15T15:05:55.051Z 05-py-greet-shout/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically); step review pass -> pass -> pass -> pass; red gate failed -> failed -> failed -> failed
+2026-10-15T15:05:55.053Z 05-py-greet-shout/good: starting
+2026-10-15T15:05:55.055Z 05-py-greet-shout/good: replaying questions call 1
+2026-10-15T15:05:55.056Z 05-py-greet-shout/good: waiting_for_you/answers/-
+2026-10-15T15:05:55.058Z 05-py-greet-shout/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":127,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:55.059Z 05-py-greet-shout/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":1575,"load_duration":179092208,"prompt_eval_count":527,"prompt_eval_duration":1034275000,"eval_count":14,"eval_duration":306153000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:57.061Z 05-py-greet-shout/good: waiting_for_you/approval/-
+2026-10-15T15:05:57.504Z 05-py-greet-shout/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":139,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:05:58.934Z 05-py-greet-shout/good: forwarding step_definition_review call to http://localhost:11434
+2026-10-15T15:05:59.076Z 05-py-greet-shout/good: running/-/checking
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1535,"load_duration":170971458,"prompt_eval_count":570,"prompt_eval_duration":1002754000,"eval_count":14,"eval_duration":308362000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:01.697Z 05-py-greet-shout/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:06:01.698Z 05-py-greet-shout/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:06:03.083Z 05-py-greet-shout/good: stuck/-/planning
+2026-10-15T15:06:03.086Z 05-py-greet-shout/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-15T15:06:03.088Z 06-py-greet-default/bad: starting
+2026-10-15T15:06:03.089Z 06-py-greet-default/bad: replaying questions call 1
+2026-10-15T15:06:03.091Z 06-py-greet-default/bad: replaying proposal call 1
+2026-10-15T15:06:03.091Z 06-py-greet-default/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":137,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:03.093Z 06-py-greet-default/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3117,"load_duration":189012459,"prompt_eval_count":506,"prompt_eval_duration":1001876000,"eval_count":80,"eval_duration":1868408000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:06.215Z 06-py-greet-default/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":137,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:06.215Z 06-py-greet-default/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2079,"load_duration":134532500,"prompt_eval_count":506,"prompt_eval_duration":59451000,"eval_count":80,"eval_duration":1858731000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:08.298Z 06-py-greet-default/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":137,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:08.299Z 06-py-greet-default/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2067,"load_duration":134161709,"prompt_eval_count":506,"prompt_eval_duration":59312000,"eval_count":80,"eval_duration":1847451000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:10.370Z 06-py-greet-default/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":137,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:10.371Z 06-py-greet-default/bad: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":2073,"load_duration":133731958,"prompt_eval_count":506,"prompt_eval_duration":64870999,"eval_count":80,"eval_duration":1848734000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:13.106Z 06-py-greet-default/bad: waiting_for_you/approval/-
+2026-10-15T15:06:13.555Z 06-py-greet-default/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":425,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:15.017Z 06-py-greet-default/bad: forwarding step_definition_review call to http://localhost:11434
+2026-10-15T15:06:15.120Z 06-py-greet-default/bad: running/-/checking
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7975,"load_duration":173025583,"prompt_eval_count":781,"prompt_eval_duration":1576585000,"eval_count":259,"eval_duration":6178721000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:23.000Z 06-py-greet-default/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":392,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:23.587Z 06-py-greet-default/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7969,"load_duration":167669291,"prompt_eval_count":728,"prompt_eval_duration":1058733999,"eval_count":282,"eval_duration":6686508000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:31.563Z 06-py-greet-default/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":593,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:32.160Z 06-py-greet-default/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6710,"load_duration":174806125,"prompt_eval_count":901,"prompt_eval_duration":1582917000,"eval_count":201,"eval_duration":4793451000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:38.878Z 06-py-greet-default/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":593,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:39.535Z 06-py-greet-default/bad: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":5057,"load_duration":172661584,"prompt_eval_count":901,"prompt_eval_duration":65179000,"eval_count":201,"eval_duration":4790451000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:45.167Z 06-py-greet-default/bad: stuck/-/checking
+2026-10-15T15:06:45.173Z 06-py-greet-default/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically); step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-15T15:06:45.175Z 06-py-greet-default/good: starting
+2026-10-15T15:06:45.177Z 06-py-greet-default/good: replaying questions call 1
+2026-10-15T15:06:45.179Z 06-py-greet-default/good: replaying proposal call 1
+2026-10-15T15:06:45.179Z 06-py-greet-default/good: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":128,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:45.181Z 06-py-greet-default/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4290,"load_duration":180868167,"prompt_eval_count":489,"prompt_eval_duration":986130000,"eval_count":134,"eval_duration":3046309000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:49.475Z 06-py-greet-default/good: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":128,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:49.476Z 06-py-greet-default/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3243,"load_duration":134920584,"prompt_eval_count":489,"prompt_eval_duration":61058000,"eval_count":134,"eval_duration":3019586000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:52.723Z 06-py-greet-default/good: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":128,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:52.724Z 06-py-greet-default/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3262,"load_duration":135552208,"prompt_eval_count":489,"prompt_eval_duration":62590000,"eval_count":134,"eval_duration":3037913000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:55.992Z 06-py-greet-default/good: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":128,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:06:55.994Z 06-py-greet-default/good: forwarding scenario_review call to http://localhost:11434
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":3253,"load_duration":136586959,"prompt_eval_count":489,"prompt_eval_duration":60829000,"eval_count":134,"eval_duration":3029664000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:07:01.204Z 06-py-greet-default/good: waiting_for_you/approval/-
+2026-10-15T15:07:01.778Z 06-py-greet-default/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":176,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:07:03.223Z 06-py-greet-default/good: running/-/checking
+2026-10-15T15:07:03.272Z 06-py-greet-default/good: forwarding step_definition_review call to http://localhost:11434
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1409,"load_duration":168378667,"prompt_eval_count":565,"prompt_eval_duration":856884000,"eval_count":14,"eval_duration":299649000,"thinking_chars":0,"outcome":"ok"}
+2026-10-15T15:07:05.955Z 06-py-greet-default/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:07:05.956Z 06-py-greet-default/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:07:07.232Z 06-py-greet-default/good: stuck/-/planning
+2026-10-15T15:07:07.238Z 06-py-greet-default/good: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed; step review pass; red gate passed
+done: 12 job run(s) written to ../.harness/evidence/M51u
+EXIT=0

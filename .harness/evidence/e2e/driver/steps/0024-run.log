@@ -1,0 +1,2 @@
+fresh run: Run 2026-11-11T19-07-04-960Z-rr9vcm cannot be resumed (the checkpoint has no worktree for job 7963075c-6fc9-41e0-9812-f990f9f59556), so a fresh run is done.
+FAIL e2e-front-end-screen (feature 903f9e5f-b484-47fc-85f0-9c757d05b6f1): job 27d00832-cbfc-4153-80ee-da9fa70b62c2 is waiting for task_question, which the runner does not answer

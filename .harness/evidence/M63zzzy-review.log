@@ -1,0 +1,10 @@
+bun test v1.4.0 (1381054db)
+
+ 129 pass
+ 0 fail
+ 172 expect() calls
+Ran 129 tests across 4 files. [22.00ms]
+src/http/jobsOutOfTaskFault.test.ts
+src/jobs/redContent.test.ts
+src/jobs/redTestShape.test.ts
+src/jobs/redTestShapeDotSlash.test.ts

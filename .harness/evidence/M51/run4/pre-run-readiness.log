@@ -1,0 +1,19 @@
+== 1a
+ls: .harness/evidence/M51/run4/live-run.log: No such file or directory
+== 1b
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD f7608cb307d99a9c989a4501fa8196fcc133ac60 descends from 5f73b8d
+OK started-after-head: process start 1791868734 > HEAD commit time 1791868723
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+exit 0
+== restart head
+OK commit: HEAD f7608cb307d99a9c989a4501fa8196fcc133ac60 descends from 5f73b8d
+OK started-after-head: process start 1791868734 > HEAD commit time 1791868723
+HEAD f7608cb307d99a9c989a4501fa8196fcc133ac60
+Counter({'stuck': 15, 'thrown_away': 3})
+driver started: Tue 13 Oct 2026 06:19:37 BST ; bash pid 24134

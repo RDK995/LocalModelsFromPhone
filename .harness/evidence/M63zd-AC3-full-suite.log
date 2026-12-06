@@ -1,0 +1,14 @@
+HEAD: 68a08fcddb1d9de5c762b1fe41ca974c19de23be
+## bun run typecheck
+$ tsc --noEmit
+typecheck EXIT=0
+## bun test
+bun test v1.4.0 (1381054db)
+
+ 1602 pass
+ 0 fail
+ 18068 expect() calls
+Ran 1602 tests across 151 files. [2.95s]
+bun test EXIT=0
+## failing test names
+none

@@ -1,0 +1,15 @@
+error: Cannot find module './checkMenu' from '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/checkMenu.test.ts'
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [11.00ms]
+----
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 248 expect() calls
+Ran 11 tests across 1 file. [7.22s]

@@ -1,0 +1,13 @@
+Session hard rules (no exceptions; apply to you):
+- Never push. Never commit, merge, switch branches. Do not commit at all: the orchestrator commits. Branch m63zzzzx-check-never-failed is checked out.
+- Never restart com.harness.server (no launchctl); only GET requests to 127.0.0.1:7789. 127.0.0.1:7799 is a test server.
+- Never run git stash, git reset --hard, git checkout -- <path>, git restore, git clean. The tree has others' uncommitted changes (.harness/evidence/e2e/..., reports/, research_notes/, untracked server/fixtures/..., server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts) — leave them alone.
+- No shell polling loops (no while/until, no sleep-and-check). Run commands once in the foreground with a timeout; never background test runs.
+- Never copy tokens into any file, log or message.
+- Tests: only the focused tests named in Tests plus `cd server && bun run typecheck`. No full suite. At most ~8 test files per bun test call.
+- Keep existing tests' assertions unchanged: no changed or removed expect line in any existing test file. If the fix seems to need one changed, stop and return BLOCKED naming file:line and the received value.
+- Edits to made-up model answers in existing tests (fixtures, scripted replies) with assertions unchanged are OK (owner's class-level OK); list each in your return.
+- Do not change any prompt text, the review text shown to the reviewer, or any JSON schema.
+- Never commit on, merge into or switch to main/master.
+- Do not change server/scripts/e2e-runner.ts (the runner).
+- Always also run `cd server && bun test src/jobs/planReplay.test.ts` and `cd server && bun test src/jobs/redReplay.test.ts` before returning PASS.

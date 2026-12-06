@@ -1,0 +1,155 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/featurePlanHarnessOwnWork.test.ts:
+16 | describe("(a) the diagnosed run's job list", () => {
+17 |   it("keeps jobs 1 and 2 and drops jobs 3 and 4 with their reasons", () => {
+18 |     const r = validateFeaturePlan(fixture, undefined, "typescript");
+19 |     expect(r.ok).toBe(true);
+20 |     if (!r.ok || r.plan.too_big) throw new Error("not ok");
+21 |     expect(r.plan.jobs.map((j) => j.title)).toEqual(["Create the screen UI", "Implement success message logic"]);
+                                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -3,2 +3,4 @@
+    "Implement success message logic",
++   "Define E2E test scenario",
++   "Implement E2E test steps",
+  ]
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:21:45)
+(fail) (a) the diagnosed run's job list > keeps jobs 1 and 2 and drops jobs 3 and 4 with their reasons [0.75ms]
+34 | });
+35 | 
+36 | describe("(b) a job asking for a test file by path is kept", () => {
+37 |   it("does not drop it", () => {
+38 |     const r = validateFeaturePlan(plan(job("Add src/App.ts", "Create src/App.ts"), job("Add unit tests", "Write src/App.test.ts for the App", [1])));
+39 |     expect(r.ok).toBe(true);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:39:18)
+(fail) (b) a job asking for a test file by path is kept > does not drop it [0.22ms]
+48 |     const r = validateFeaturePlan(
+49 |       plan(job("A", "Add src/a.ts"), job("B", "Write the Gherkin scenarios", [1]), job("C", "Add step definitions", [2]), job("D", "Add src/d.ts", [3, 1])),
+50 |     );
+51 |     expect(r.ok).toBe(true);
+52 |     if (!r.ok || r.plan.too_big) throw new Error("not ok");
+53 |     expect(r.plan.jobs.map((j) => j.title)).toEqual(["A", "D"]);
+                                                 ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,4 @@
+    "A",
++   "B",
++   "C",
+    "D",
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:53:45)
+(fail) (c) builds_on is re-pointed through dropped jobs > D builds on A only, once [0.10ms]
+55 |     expect(r.dropped!.map((d) => d.job)).toEqual([2, 3]);
+56 |   });
+57 |   it("renumbers what built on a kept job after a dropped one", () => {
+58 |     const r = validateFeaturePlan(plan(job("A", "Add src/a.ts"), job("B", "Add a .feature file", [1]), job("C", "Add src/c.ts", [1]), job("D", "Add src/d.ts", [3, 2])));
+59 |     if (!r.ok || r.plan.too_big) throw new Error("not ok");
+60 |     expect(r.plan.jobs.map((j) => j.builds_on)).toEqual([[], [1], [1, 2]]);
+                                                     ^
+error: expect(received).toEqual(expected)
+
+@@ -7,3 +7,6 @@
+      1,
++   ],
++   [
+      2,
++     3,
+    ],
+
+- Expected  - 0
++ Received  + 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:60:49)
+(fail) (c) builds_on is re-pointed through dropped jobs > renumbers what built on a kept job after a dropped one [0.08ms]
+62 | });
+63 | 
+64 | describe("(d) a plan where every job matches", () => {
+65 |   it("is turned down with the reason", () => {
+66 |     const r = validateFeaturePlan(plan(job("Cucumber scenarios", "Write them"), job("Steps", "Write step definitions", [1])));
+67 |     expect(r.ok).toBe(false);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:67:18)
+(fail) (d) a plan where every job matches > is turned down with the reason [0.06ms]
+79 |       3,
+80 |       "typescript",
+81 |     );
+82 |     expect(r.ok).toBe(true);
+83 |     if (!r.ok) throw new Error("not ok");
+84 |     expect(r.jobs.map((j) => j.title)).toEqual(["New A", "New C"]);
+                                            ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,3 @@
+    "New A",
++   "Feature file",
+    "New C",
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:84:40)
+(fail) (e) re-plan > drops only matching new jobs and renumbers from the first new job [0.17ms]
+89 |     const r = validateFeatureReplan({ jobs: [job("New A", "Add src/a.ts", [1])] }, 3);
+90 |     expect(r).toEqual({ ok: true, jobs: [job("New A", "Add src/a.ts", [1])] });
+91 |   });
+92 |   it("is turned down when every new job matches", () => {
+93 |     const r = validateFeatureReplan({ jobs: [job("Steps", "Add step definitions", [1])] }, 3);
+94 |     expect(r.ok).toBe(false);
+                      ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:94:18)
+(fail) (e) re-plan > is turned down when every new job matches [0.05ms]
+110 | 
+111 | describe("(g) Python", () => {
+112 |   it("names the Python menu's checks folder", () => {
+113 |     const r = validateFeaturePlan(plan(job("Add a.py", "Add src/a.py"), job("Gherkin", "Write gherkin scenarios", [1])), undefined, "python");
+114 |     expect(r.ok).toBe(true);
+115 |     if (r.ok) expect(r.dropped![0]!.reason).toContain("in features/");
+                             ^
+TypeError: undefined is not an object (evaluating 'r.dropped[0]')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:115:24)
+(fail) (g) Python > names the Python menu's checks folder [0.09ms]
+142 |         calls.push({ system: messages[0]!.content, user: messages[messages.length - 1]!.content });
+143 |         return replies.shift() ?? "{}";
+144 |       },
+145 |     } as unknown as Parameters<typeof runFeaturePlan>[0];
+146 |     await runFeaturePlan(deps, created.id);
+147 |     expect(calls.length).toBe(2);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 7
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:147:26)
+(fail) (h) runFeaturePlan goes on at once with the shortened list > records one turned_down entry and makes no second plan call [12.71ms]
+
+ 3 pass
+ 9 fail
+ 19 expect() calls
+Ran 12 tests across 1 file. [124.00ms]

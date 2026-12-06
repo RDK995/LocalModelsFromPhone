@@ -1,0 +1,12 @@
+commit: 81e32ac605529f98d5a853f853366cbed6e63955
+command: cd server && bun test src/http/featureChecksRun.test.ts src/jobs/featureChecks.test.ts && bunx tsc --noEmit -p . ; grep -n 'featureChecks: true' server/src/index.ts
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 73 expect() calls
+Ran 8 tests across 2 files. [22.10s]
+test+tsc exit: 0
+--- grep ---
+151:      featureChecks: true,
+grep exit: 0

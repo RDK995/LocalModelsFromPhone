@@ -1,0 +1,129 @@
+{
+  "id": "2026-11-09T01-27-32-233Z-1oypql__80e9e0f0__split-1",
+  "run_id": "2026-11-09T01-27-32-233Z-1oypql",
+  "job_id": "80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf",
+  "step": "split",
+  "at": "2026-11-09T01:48:28.139Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create the index.html file at the project root containing a #root div and a script tag pointing to /src/main.tsx.\",\n      \"files\": [\n        \"index.html\"\n      ],\n      \"unit_test_command\": \"bun test kit-placeholder.test.ts\",\n      \"scenarios\": [\n        \"index.html has a root div and a module script pointing to src/main.tsx\"\n      ],\n      \"test_file\": \"kit-placeholder.test.ts\"\n    },\n    {\n      \"goal\": \"Create src/main.tsx that imports React and ReactDOM/client and renders the text 'hello' into the #root element.\",\n      \"files\": [\n        \"src/main.tsx\"\n      ],\n      \"unit_test_command\": \"bun test kit-placeholder.test.ts\",\n      \"scenarios\": [\n        \"src/main.tsx mounts a hello placeholder via ReactDOM\"\n      ],\n      \"test_file\": \"kit-placeholder.test.ts\"\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [
+      "bun test",
+      "bun run test"
+    ],
+    "approved_scenarios": [
+      {
+        "name": "index.html has a root div and a module script pointing to src/main.tsx",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "index.html"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "id=\"root\""
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "index.html",
+              "src/main.tsx"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "src/main.tsx mounts a hello placeholder via ReactDOM",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "ReactDOM"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "hello"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "index.html has a root div and a module script pointing to src/main.tsx",
+      "src/main.tsx mounts a hello placeholder via ReactDOM"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-80e9e0f0-66ba-4cca-b9af-db0fd1b86bcf.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create index.html with root div and script tag, and src/main.tsx to render 'hello' into #root using React and ReactDOM.",
+      "files": [
+        "index.html",
+        "src/main.tsx"
+      ],
+      "unit_test_command": "bun test kit-placeholder.test.ts",
+      "scenarios": [
+        "index.html has a root div and a module script pointing to src/main.tsx",
+        "src/main.tsx mounts a hello placeholder via ReactDOM"
+      ],
+      "test_file": "kit-placeholder.test.ts"
+    }
+  },
+  "missing": [
+    "tsconfig.json content"
+  ]
+}

@@ -1,0 +1,23 @@
+VERIFIER LOG M63zzzzab-T1 (read-only; live runner NOT re-run per operator instruction)
+Commit: 6833d50d2134ce1b73a9fa7da1cb0c92d0cf1851 (HEAD, unchanged)
+
+[1] curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:7799/  -> 401 (before-check and after-check)
+[2] grep -n "Resumed from|Code commit|Result|Where it stopped|reason" <run>/report.md
+    4: - Code commit: 6833d50d2134ce1b73a9fa7da1cb0c92d0cf1851
+    5: - Resumed from: 2026-11-10T10-31-13-818Z-9hursh at job 1 task 2
+    6: - Result: FAIL
+    7: - Where it stopped: while the jobs were running, with the feature in state "running"
+    8: - The server's reason: job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 is waiting for task_question, which the runner does not answer
+[3] grep -n "fresh run:" <run>/runner.log -> no match (exit 1); grep -rln "fresh run" <run> -> no match (exit 1)
+[4] runner.log last line: 2026-11-10T20:36:09.686Z the run failed: job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 is waiting for task_question, which the runner does not answer
+[5] job record ~/.phone-models-test/jobs/f88d18c6-0c28-44e5-afc5-f54f56f00ab9.json: state=waiting_for_you waiting_for=task_question current_task=1 stage=working; 50 events; rewound_for_resume at index 29 (20:33:22.312Z)
+    events after rewind (21, indices 29-49): post-rewind main.tsx matches = 0; "not one of this task" / "points outside the project" matches = 0; kinds containing "red" = 1 (index 31, 20:34:15.371Z red_passed "task 2: vite.config.test.ts fails as expected")
+    main.tsx matches in all events = 4, all before index 29
+    task_question field text contains main.tsx (in two option strings; not an event, not a turn-down)
+[6] worktree ~/.phone-models-test/worktrees/f88d18c6-0c28-44e5-afc5-f54f56f00ab9: HEAD 32bdf6e772c970fa57329593b0bf90cb6b405673; git log --oneline -5: 32bdf6e / 42a6331 / 695c8a5
+[7] moved-aside 2026-11-10T20-33-22-312Z-e2e-front-end-screen: no run.json (features, jobs, projects, projects.json-entry.json, worktrees present)
+    moved-aside 2026-11-10T16-54-39-492Z-e2e-front-end-screen/run.json: {"run_id":"2026-11-10T10-31-13-818Z-9hursh","feature_ids":["58f011b2-9463-4589-886e-2f095dce6a3e"],"job_ids":["f88d18c6-0c28-44e5-afc5-f54f56f00ab9"],"moved_at":"2026-11-10T16:54:39.492Z"}
+[8] git -C repo status --porcelain -- server/ (with exclusions): empty; git diff --stat 6833d50d -- server/: empty (no code change)
+[9] Exit status of the live run: not observed by verifier (not re-run). Run's own log records "the run failed".
+[10] previewResume/liveRunId: NOT re-called (live state changed after the run); worker's Before values were checked against T1-resume.md text only.
+Result (verifier): FAIL under verifier contract (non-zero run exit reported by worker; run log records failure). Packet facts otherwise match.

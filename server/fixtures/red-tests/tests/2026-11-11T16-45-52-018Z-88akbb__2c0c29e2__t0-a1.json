@@ -1,0 +1,38 @@
+{
+  "id": "2026-11-11T16-45-52-018Z-88akbb__2c0c29e2__t0-a1",
+  "run_id": "2026-11-11T16-45-52-018Z-88akbb",
+  "job_id": "2c0c29e2-088e-4754-b8af-09f3ac7cd2da",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-11T17:07:34.161Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, it } from \"bun:test\";\n\n// The App component is expected to render a header with the text \"Hello, world!\".\n// This test will fail until src/App.tsx is implemented.\n\ndescribe(\"App\", () => {\n  it(\"renders a header\", () => {\n    // Dynamically import App so the test fails clearly if App.tsx doesn't exist yet\n    const { default: App } = require(\"../src/App.tsx\");\n    const html = App();\n    expect(html).toContain(\"<h1\");\n    expect(html).toContain(\"Hello, world!\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "features/steps/header.steps.ts",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-2c0c29e2-088e-4754-b8af-09f3ac7cd2da.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

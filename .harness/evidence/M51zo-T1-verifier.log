@@ -1,0 +1,12 @@
+commit: 50d177d8bf1947029af02d96f9360366b49d2ac3
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck && cd ../server && bun run typecheck
+Mon 19 Oct 2026 07:57:50 BST
+bun test v1.4.0 (1381054db)
+
+ 995 pass
+ 0 fail
+ 15214 expect() calls
+Ran 995 tests across 63 files. [2.83s]
+$ tsc --noEmit
+$ tsc --noEmit
+exit status: 0

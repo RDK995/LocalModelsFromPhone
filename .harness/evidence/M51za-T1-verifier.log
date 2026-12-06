@@ -1,0 +1,21 @@
+VERIFIER LOG M51za-T1
+HEAD: e3b82c8
+Date: Sat 17 Oct 2026 12:26:33 BST
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/scenarios.test.ts src/http/jobsProposalRules.test.ts src/http/jobsProposals.test.ts && bun run typecheck
+----- OUTPUT -----
+bun test v1.4.0 (1381054db)
+
+src/http/jobsProposals.test.ts:
+
+src/http/jobsProposalRules.test.ts:
+
+ 67 pass
+ 0 fail
+ 246 expect() calls
+Ran 67 tests across 3 files. [2.78s]
+$ tsc --noEmit
+src/jobs/jobs.ts(1140,27): error TS2304: Cannot find name 'unmatchedNewSteps'.
+src/jobs/jobs.ts(1145,67): error TS7006: Parameter 'u' implicitly has an 'any' type.
+src/jobs/jobs.ts(1146,114): error TS7006: Parameter 'c' implicitly has an 'any' type.
+----- EXIT -----
+EXIT STATUS OF COMMAND: 2 (second identical run; bun test all pass, bun run typecheck exited non-zero)

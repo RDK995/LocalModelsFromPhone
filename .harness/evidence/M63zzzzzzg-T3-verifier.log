@@ -1,0 +1,36 @@
+Commit: aca9ccc368beb475acf6dc80810798dddffb05af
+Date: 2026-11-16T19:42:09Z
+=== GROUP 1 ===
+Command: cd server && bun test scripts/e2e-driver-replay.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-max-rounds.test.ts scripts/e2e-driver-recheck.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-replay.test.ts:
+2026-11-16T19:42:11.387Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-replay-step-RkGyZl/repo/.harness/evidence/e2e/run-table.md'
+
+ 146 pass
+ 0 fail
+ 613 expect() calls
+Ran 146 tests across 5 files. [39.27s]
+Exit Status: 0
+
+=== GROUP 2 ===
+Command: cd server && bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-recheck.test.ts scripts/e2e-round-log-standing-ok.test.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-run-table.test.ts scripts/e2e-driver-helped.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 157 pass
+ 0 fail
+ 737 expect() calls
+Ran 157 tests across 6 files. [1287.00ms]
+$ tsc --noEmit
+Exit Status: 0
+
+=== VERIFIER CHECKS (static, run after the two groups) ===
+Changed files (git diff --name-only aca9ccc3, excluding .harness): the 4 allowed files only.
+  server/scripts/e2e-driver.ts, server/scripts/e2e-round-log.ts, server/scripts/e2e-round-log.test.ts, server/scripts/e2e-driver-replay.test.ts
+Untracked, outside .harness, not task-made: server/src/jobs/orkerTurn.ts (empty, mtime 2026-11-10), server/scripts/e2e-runner-package.test.ts (2026-11-07), server/fixtures/* (earlier runs), reports/*, research_notes/*.
+server/src: git diff --stat 048fd919 -- server/src is empty (no change).
+Removed lines in the two test files (aca9ccc3..working tree): only the two import lines; expect lines removed = 0.
+Added skip/only/todo markers in test files: none.
+New tests referencing e2e-replay.ts, port 7789, listen/Bun.serve: none.
+Known-good folders present: .harness/e2e/known-good/e2e-front-end-screen, e2e-list-screen, e2e-word-count.
+core planFix call (e2e-driver-core.ts:383) passes no replay, so planFix was left alone as the packet requires.

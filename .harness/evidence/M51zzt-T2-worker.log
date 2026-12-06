@@ -1,0 +1,22 @@
+commit 1811a7d05b411ec8d013bd9bb6af0ee0cc3d4640
+src/http/jobsStepTraps.test.ts:
+
+ 31 pass
+ 0 fail
+ 148 expect() calls
+Ran 31 tests across 3 files. [44.63s]
+src/http/jobsRedGateLabels.test.ts:
+
+src/http/jobsStepFileChecks.test.ts:
+
+ 31 pass
+ 0 fail
+ 274 expect() calls
+Ran 31 tests across 4 files. [110.46s]
+src/http/jobsStepDefinitionReviewPython.test.ts:
+
+ 36 pass
+ 1 fail
+ 372 expect() calls
+Ran 37 tests across 3 files. [127.13s]
+FAIL (existing, not edited): src/http/jobsStepDefinitionReview.test.ts 'M51x-AC3: a project with no existing step-definition files still gets its review...' -> trap (4) on its bareSteps fixture (let greeting changed by Given/When, no Before). Other groups pass; typecheck clean.

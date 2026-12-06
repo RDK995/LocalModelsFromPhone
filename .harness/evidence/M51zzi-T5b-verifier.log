@@ -1,0 +1,38 @@
+commit: 6014253441a50f56259426276b9b7cf49d0a8132
+date_utc: 2026-10-22T06:54:45Z
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try2 && grep -q "^JUDGED" readiness.log && test -s driver.pid && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+2026-10-22T06:53:34.849Z 01-ts-farewell: job 7a7fbfdf-80ea-4b21-8c13-6a05a6bbf903 asked for
+8190 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try2 > ../.harness/evidence/M51zzi/try2/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzi/try2/live-run.exit
+8192 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try2
+exit_status: 0
+--- launchctl ---
+	state = running
+	runs = 18
+	pid = 7644
+		state = active
+		state = active
+--- git outside .harness ---
+--- files ---
+total 17656
+drwxr-xr-x  11 ryankenny  staff      352 22 Oct 07:54 .
+drwxr-xr-x   4 ryankenny  staff      128 22 Oct 07:50 ..
+-rw-r--r--   1 ryankenny  staff        5 22 Oct 07:54 driver.pid
+-rw-r--r--   1 ryankenny  staff  9009039 22 Oct 07:50 jobs-before.json
+-rw-r--r--   1 ryankenny  staff      518 22 Oct 07:54 launch.log
+-rw-r--r--   1 ryankenny  staff      211 22 Oct 07:53 live-run.log
+-rw-r--r--   1 ryankenny  staff     1464 22 Oct 07:50 pre-restart.log
+-rw-r--r--   1 ryankenny  staff        2 22 Oct 07:50 readiness.exit
+-rw-r--r--   1 ryankenny  staff     2078 22 Oct 07:54 readiness.log
+drwxr-xr-x   2 ryankenny  staff       64 22 Oct 07:53 records
+-rw-r--r--   1 ryankenny  staff      190 22 Oct 07:50 restart.log
+--- driver.pid ---
+8192
+--- readiness JUDGED ---
+JUDGED 2026-10-22T06:54:19Z: started-after-head FAIL is a race only. git diff --name-only b63a3ec HEAD: .harness/archive/M51zzk.md .harness/evidence/M51zzi/try2/jobs-before.json .harness/evidence/M51zzi/try2/pre-restart.log .harness/evidence/M51zzi/try2/readiness.exit .harness/evidence/M51zzi/try2/readiness.log .harness/evidence/M51zzi/try2/restart.log .harness/milestones.md .harness/state.json .harness/tasks/M51zzi-T5b.md ; git diff --name-only 364c741 HEAD -- . ':!.harness': [] (empty) => server code identical to HEAD; owner OK 'Start the jobs now (Recommended)' commit 6014253
+--- live-run asked for ---
+2:2026-10-22T06:53:34.849Z 01-ts-farewell: job 7a7fbfdf-80ea-4b21-8c13-6a05a6bbf903 asked for
+--- ps ---
+  PID COMMAND
+ 7644 /opt/homebrew/bin/bun src/index.ts
+ 8190 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try2 > ../.harness/evidence/M51zzi/try2/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzi/try2/live-run.exit
+ 8192 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try2

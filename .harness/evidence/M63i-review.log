@@ -1,0 +1,55 @@
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 241 expect() calls
+Ran 24 tests across 4 files. [43.99s]
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+src/http/featureRetrySkip.test.ts:
+135 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+136 |   const deadline = Date.now() + 60000;
+137 |   for (;;) {
+138 |     const v = (await (await get(path)).json()) as any;
+139 |     if (ok(v)) return v;
+140 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature model's question did not fit the expected form 3 times: the reply has no true or false "enough". undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:140:42)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip is refused when a later job builds on the paused one, and the feature stays paused [60023.65ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:178:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:306:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip goes on to the next job when nothing builds on the paused one [4.03ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:178:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:326:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skipping the last job makes the feature done [1.61ms]
+
+ 23 pass
+ 3 fail
+ 265 expect() calls
+Ran 26 tests across 4 files. [158.96s]

@@ -1,0 +1,11 @@
+commit: 5579bdc340b8b55ade4de16ebe8cf6c8c6d31e94
+command: bun test src/api/jobRefusalReason.test.ts src/api/errorMessages.test.ts src/ui/jobDelete.test.ts
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+---
+bun test v1.4.0 (1381054db)
+
+ 63 pass
+ 0 fail
+ 103 expect() calls
+Ran 63 tests across 3 files. [12.00ms]
+exit=0

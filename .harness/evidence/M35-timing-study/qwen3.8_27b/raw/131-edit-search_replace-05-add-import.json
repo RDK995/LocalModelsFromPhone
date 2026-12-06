@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-05-add-import",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Import `join` from \"node:path\" at the top and use it in `configPath` instead of string concatenation.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nconst BASE = \"/etc/app\";\n\nexport function configPath(name: string): string {\n  return BASE + \"/\" + name + \".json\";\n}\n\nexport function logPath(name: string): string {\n  return BASE + \"/logs/\" + name + \".log\";\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.8:27b",
+    "created_at": "2026-10-08T08:25:08.18239Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nconst BASE = \"/etc/app\";\n\nexport function configPath(name: string): string {\n  return BASE + \"/\" + name + \".json\";\n}\n=======\nimport { join } from \"node:path\";\n\nconst BASE = \"/etc/app\";\n\nexport function configPath(name: string): string {\n  return join(BASE, name + \".json\");\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5917057083,
+    "load_duration": 184304708,
+    "prompt_eval_count": 148,
+    "prompt_eval_duration": 1436902000,
+    "eval_count": 83,
+    "eval_duration": 4274750000
+  },
+  "status": 200,
+  "wall_ms": 5918,
+  "started_at": "2026-10-08T08:25:02.264Z"
+}

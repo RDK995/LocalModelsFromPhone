@@ -1,0 +1,24 @@
+M63zzzzy-T5 verifier log
+commit: 2e7608df355cf74826c49a0d406084c1e9da4d06
+Thu 12 Nov 2026 22:48:57 UTC
+
+== cmd1: cd server && bun test src/jobs/gateCorpus.test.ts   EXIT=0
+  "already-done: 3 cases, 3 right, 0 wrong"
+  "red: 67 cases, 64 right, 1 wrong (1 known-wrong), 2 context incomplete, 170 excluded"
+  "red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete"
+  " 74 pass" / " 0 fail" / " 144 expect() calls" / "Ran 74 tests across 1 file."
+== cmd2: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts   EXIT=0
+  "accepted 40 of 180, 135 context incomplete"
+  "red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete"
+  " 16 pass" / " 0 fail" / " 37 expect() calls" / "Ran 16 tests across 2 files."
+== cmd3: cd server && bun run typecheck   EXIT=0
+  "$ tsc --noEmit" (no errors)
+== cmd4: bun fixtures/gate-corpus/collect.ts (regen, cd server)   EXIT=0 ; "67 cases, 170 excluded"
+  sha256 of every file under server/fixtures/gate-corpus before vs after regen: identical (no further diff)
+== check: faso38 quote in .harness/evidence/e2e/2026-11-09T17-29-38-313Z-faso38/diagnosis.md line 13 (whitespace-normalised): QUOTE FOUND
+== check: no removed expect() line in server/src/jobs/gateCorpus.test.ts (only removed line: the mismatch() early-return)
+== fail demo: context-incomplete.json temporarily reduced to 7ucvha only; cmd: cd server && bun test src/jobs/gateCorpus.test.ts  DEMO_EXIT=1
+  "wrong": "replayed "context incomplete" and is not listed in context-incomplete.json"
+  "(fail) FR221: gate decision corpus > case red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1 replays to its right answer"
+  " 73 pass" / " 1 fail"
+  restored from /tmp/t5verify/context-incomplete.orig.json: cmp identical, sha256 a6bbedc2884a694a297a72166c55fab0f43a5e764305221e8a934c87125af78a

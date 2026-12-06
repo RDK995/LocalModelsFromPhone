@@ -1,0 +1,11 @@
+commit: 13c60c071fd46206f0b3362c764a18f5c5722ccd
+command: cd mobile && bun test src/ui/jobDelete.test.ts src/api/clientJobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/api/client.ts src/ui/jobDelete.ts src/ui/confirmAlert.ts src/ui/jobDelete.test.ts src/api/clientJobDelete.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 24 pass
+ 0 fail
+ 72 expect() calls
+Ran 24 tests across 2 files. [11.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

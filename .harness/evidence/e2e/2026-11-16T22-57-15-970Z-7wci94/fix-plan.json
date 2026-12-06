@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzi",
+  "phone_update": "When the reviewer warns about a check, the server will now keep the real warning instead of throwing it away along with a remark about needing a browser. A new fixed rule will also refuse any check that deletes an item and then still expects it on the screen. And when an agreed check fails in exactly the same way twice, the job will stop with a plain reason instead of asking for help that cannot fix it. This should stop the list screen test getting stuck on a delete check that can never pass.",
+  "resume_ok": false,
+  "resume_reason": "fault is in scenarios, before the resume point",
+  "fault_stage": "scenarios"
+}

@@ -628,3 +628,123 @@ Milestone: M22
 Material: no
 Change: `shared/` (until now message formats only) gains a small pure module, `shared/readability.ts` (`classifyPage`, `isBotChallenge`, `BOT_CHALLENGE_MARKERS` incl. "client challenge", `UNREADABLE_MIN_WORDS = 40`), imported by both the server (C6 via `server/src/generations/passages.ts`, C12 `read_page`) and the search service (C13 `/v1/read`, which no longer stores unreadable pages in its FR39 page cache). The FR43 markers and test moved there from passages.ts, which re-exports them.
 Why: FR47 needs the same "is this page readable?" rule in two programs; one copy in the folder both already import means they cannot disagree, whereas having only C13 judge pages would let a stale search service silently re-admit bot-check pages. Logic placement only; no component boundary, technology or responsibility change.
+
+### D-M25-1 — Coding-model list read from a Mac-side config file; flags reported on `GET /v1/state` by the HTTP layer; app mode stored by C3
+
+Milestone: M25 (implementation 2026-10-05)
+Material: no
+Change: FR50's configured coding list is the JSON file `~/.phone-models/coding-models.json`
+(`{"models": [...], "suggested": "..."}`; path overridable with `PHONE_MODELS_CODING_MODELS_FILE`),
+read once at startup by the server entry point (`server/src/codingModels.ts`, `server/src/index.ts`)
+and passed to `createServer`. A missing file means the built-in default (`qwen3-coder:30b` suggested,
+`devstral:24b`); an invalid file stops the server from starting with a clear error. I5's state
+response gains optional per-model `coding` and `coding_suggested` (`shared/api.ts`), added by C4's
+`GET /v1/state` handler to C5's `state()` result, as D-M18-1 did for `deep_research_model`; C5's
+`state()` contract is unchanged. C3 gains the persisted app mode (`mobile/src/store/appMode.ts`,
+key `app_mode`), and C1 the mode control and the coding-mode model list.
+Why: the coding list is server configuration, not model state; additive fields only; no component
+boundary, technology or responsibility ownership changes. A config change takes effect on the
+server's next restart (a Mac-side edit, no app change).
+
+### D-M34-1 — Timing-study script calls Ollama directly; forgiving applier as a standalone server module
+
+Milestone: M34 (implementation 2026-10-07)
+Material: no
+Change: The FR62 timing study is a Mac-only script, `server/scripts/timing-study.ts` (with the
+test-only `server/scripts/fake-ollama.ts` and the stored edits under
+`server/scripts/timing-study-edits/`), in the C9 Mac-ops-tooling role, following the M21
+`server/scripts/ac29-live-run.ts` precedent. It calls C11's HTTP API (`/api/chat` non-streamed
+with `format`, `/api/generate` load/unload, `/api/ps`, `/api/show`) directly rather than through
+C7, because it needs raw, unwrapped responses as evidence and fields C7 does not expose; C7 is
+unchanged. It loads and unloads models outside C5's one-model-resident bookkeeping and restores
+the previously resident model (with its previous context length) when it finishes. FR68's
+forgiving search/replace applier is a pure, dependency-free module at
+`server/src/edits/forgivingApplier.ts`, importable by the server and by the study.
+Why: a study tool is not part of the running server; reusing C7 would hide the raw figures the
+study must record. The applier's home is provisional: which component owns the job pipeline (and
+so the applier) is the material placement question deferred to M36, not decided here. No existing
+component boundary, technology choice or responsibility ownership changes.
+
+### D-M36-1 — New server component C16 (jobs and projects) owns listed projects, starter kits and the job lifecycle
+
+Milestone: M36 (implementation 2026-10-08)
+Material: yes — agreed by the owner 2026-10-08 (Decisions, "Jobs get their own server component", answer "Its own separate part (Recommended)")
+Change: C16 — Jobs and projects, location `server/src/jobs/` (Bun, inside the existing server process and its bearer token, per Constraints). Responsibility: the listed-projects registry read from `~/.phone-models/projects.json` (override `PHONE_MODELS_PROJECTS_FILE`; `projects_root` field, default `~/Projects/ken-code`) and its per-entry checks (FR63); creating a project from a starter kit (FR64; kits are fixed templates under `kits/<language>/` at the repository root, copied verbatim, then `bun install`, `git init` and a first commit — no model takes part); and, in later milestones, job worktrees, running approved commands and the job lifecycle (FR65-FR77). It reuses the existing model connection (C7) rather than living inside chat (C6). C4 exposes its routes from a separate file, `server/src/http/projectRoutes.ts` (`GET /v1/projects`, `POST /v1/projects`), appended in `createServer`, so `buildRoutes`' seven chat routes are unchanged. Depends on: C7 (later milestones), C11 (later milestones). Realises: FR63-FR77 (FR63, FR64 from M36). FR68's forgiving applier (`server/src/edits/forgivingApplier.ts`, D-M34-1) belongs to C16; it is not moved in M36.
+Why: a job is not a reply (unlike deep research, D-M15-1), so placing it in C6 would make chat own a long-running, file-writing lifecycle; the owner chose a separate part. Resolves the placement question D-M34-1 deferred to M36.
+
+### D-M37-1 — Python kit install is re-run after the project folder is moved into place
+
+Milestone: M37 (implementation 2026-10-08)
+Material: no — inside C16's create step; no boundary, technology or ownership change
+Change: D-M36-1 describes create as copy kit, `bun install`, `git init`, first commit. For `python` the install step is `uv sync` (kit at `kits/python/`, tools installed once by `ops/scripts/install-python-kit-tools.sh`); because a uv virtual environment's scripts embed the absolute staging path, the staging `.venv` is removed before the rename and `uv sync` is run again in `<projects root>/<name>`. `uv.lock` is in the first commit, as `bun.lock` is for TypeScript.
+Why: without the re-sync, `uv run pytest` fails with exit 126 in the moved folder.
+
+### D-M49-1 — Phone job screens poll the job routes; `GET /v1/jobs` reports the queue mode
+
+Milestone: M49 (implementation 2026-10-10)
+Material: no — inside C1/C2 on the phone and an additive response field on an existing C4/C16 route; no boundary, technology or ownership change
+Change: FR74's "updates live while open" is realised by C1/C2 re-reading `GET /v1/jobs/{id}` (and `GET /v1/jobs` on the list) on a short interval while the screen is focused, and by reading from the server on every open; nothing is stored on the phone (C3 untouched for jobs). No job event stream is added. `GET /v1/jobs` returns `{ jobs, queue_mode }` (queue_mode `"start_at_once" | "run_on_my_word"`, previously only in the `POST /v1/jobs/run-queue` reply) so the phone can offer "Run queue" without side effects. The job wire shapes the phone reads are declared in `shared/api.ts`.
+Why: the server has no job stream (only generation events use SSE); polling a plain GET reuses the existing client transport, and the Mac stays the source of truth.
+
+### D-M53-1 — Whole features (FR100-FR108) realised inside C16, routes from a separate C4 file
+
+Milestone: M53 (implementation 2026-10-26)
+Material: no — inside existing components; no new component, boundary, technology or ownership change
+Change: Requirement Coverage additions FR100-FR108 -> C16 (server, feature lifecycle and store) and C4 (routes), with C1/C2 for the phone milestones (M61-M63). A feature is kept by a feature store in C16, `server/src/jobs/featureStore.ts`, one JSON file per feature in `~/.phone-models/features` (override `PHONE_MODELS_FEATURES_DIR`; in tests `JobsOptions.featuresDir`, default the `features` folder beside the jobs folder), beside the job store. C4 exposes the feature routes from a separate file, `server/src/http/featureRoutes.ts` (`POST /v1/features`, `GET /v1/features`, `GET /v1/features/{id}` from M53), appended in `createServer` as `projectRoutes.ts`/`jobRoutes.ts` are; wire shapes are declared in `shared/api.ts` (as D-M49-1 did for jobs). The "feature underway" hold (FR100) is one C16 check used by both `POST /v1/jobs` and `POST /v1/features`. Until planning (FR103) gives a feature its title, the title is a stand-in: the description's first non-empty line, whitespace collapsed, cut to at most 60 characters (at a word boundary where possible) with "…" when shortened.
+Why: FR100-FR108 were added after this architecture was agreed. A feature is a sequence of jobs on one project (D-M36-1 placed jobs and projects in C16), and like a job it is not a reply, so it does not belong in C6. No new component, boundary or technology (still Bun, Ollama, the existing server process and bearer token).
+
+### D-M54-1 — Feature questions (FR102) in C16, reusing FR82's review-model path
+
+Milestone: M54 (implementation 2026-10-27)
+Material: no — inside existing components; no new component, boundary, technology or ownership change
+Change: The feature question loop lives in C16 (`server/src/jobs/featureQuestions.ts`), with the server-made code map and scenario-name list in C16 (`server/src/jobs/codeMap.ts`, `buildCodeMap`, `listScenarioNames`, capped at `CODE_MAP_MAX_CHARS` 12000). Each feature-model call goes through `JobService.featureModelChat`, which reuses the existing FR82 review-model swap and FR41 log path to C7 unchanged. C4's `featureRoutes.ts` gains `POST /v1/features/{id}/answers` and `POST /v1/features/{id}/enough`; the feature record gains `questions` and `pause_reason` (wire shapes in `shared/api.ts`). The loop only runs when `JobsOptions.featureQuestions` is true (set in `server/src/index.ts`), so M53 behaviour and tests are unchanged without it.
+Why: FR102 is part of the feature lifecycle C16 already owns (D-M53-1); the model swap is the review-model path FR82 already defined, so no ownership moves.
+
+### D-M55-1 — Feature plan and approval (FR103, FR104 branch) in C16, routes in C4's featureRoutes.ts
+
+Milestone: M55 (implementation 2026-10-27)
+Material: no — inside existing components; no new component, boundary, technology or ownership change
+Change: The planning call lives in C16 (`server/src/jobs/featurePlan.ts`: schema, `validateFeaturePlan`, `runFeaturePlan`), reusing FR66's `proposalSchema`/`checkProposal`/`renderFeature` from `scenarios.ts` for the feature checks and `JobService.featureModelChat` (now with an optional FR41 step, "feature_plan") for the call to C7. The feature record gains `plan`, `plan_rejections`, `branch` and `base_commit` (wire shapes in `shared/api.ts`). C4's `featureRoutes.ts` gains `POST /v1/features/{id}/plan/approve` and `POST /v1/features/{id}/plan/reject`. The feature branch is made by `createFeatureBranch` in C16's `worktree.ts` (only `git rev-parse HEAD` and `git branch` in the project folder). Planning only runs when `JobsOptions.featurePlanning` is true (set in `server/src/index.ts`), so M54 behaviour and tests are unchanged without it. On approval the feature is `running`; its jobs are M57.
+Why: FR103/FR104 continue the feature lifecycle C16 owns (D-M53-1, D-M54-1); the git helper sits beside the job worktree helpers C16 already owns.
+
+### D-M56-1 — Feature-model calls share JobService's one-at-a-time slot; restart repeats a cut-off call
+
+Milestone: M56 (implementation 2026-10-27)
+Material: no — inside existing components (C16 JobService and feature routes in C4); no new component, boundary, technology or ownership change
+Change: The FR73 slot stays owned by C16's `JobService` (`server/src/jobs/jobs.ts`). `featureModelChat` now takes the slot: feature calls run one at a time in arrival order (`featureSlotTail` promise chain), wait (poll, `TaskLimits.featureWaitPollMs`, default 500 ms) while a job is running or about to start, and are counted in `featureCallsPending`. `isRunning()` (the FR73 predicate C4 already uses) is also true while a feature call is active, so FR73's existing refusals and message cover it. The job scheduler's `starting` hold includes pending feature calls, and the slot's release kicks it. Resuming a job, or an owner answer that would put a waiting job (package, library step, task question) back into running, is refused with 409 `feature_call_running` ("The Mac is busy with a feature's model call — try again when it finishes.") while a feature call is waiting or active — a case that could not arise before features. The feature record gains `waiting_for_mac` (wire shape in `shared/api.ts`), set through an optional `onWait` callback on the feature-model call. On startup `buildFeatureRoutes` clears stale `waiting_for_mac` and repeats the call of any feature left in `asking` or `planning` (FR108); job recovery (FR75) is unchanged.
+Why: FR101 says feature calls take the same slot as a running job; keeping the slot in the component that already owns it avoids a second arbiter.
+
+
+### D-M57-1 — Feature jobs (FR104) are ordinary C16 jobs made by `featureJobs.ts`; the feature reacts to FR72's approval through a sign-off listener
+
+Milestone: M57 (implementation 2026-10-27)
+Material: no — inside existing components (C16 job engine and feature code, C4 feature routes); no new component, boundary, technology or ownership change
+Change: Feature jobs are made by `startFeatureJob` in `server/src/jobs/featureJobs.ts` (C16) and carry a `feature` link (feature id, index, total) on the job record (`jobStore.ts`); their worktree and branch `ken-code/<job id>` start from the feature branch's latest commit instead of the project's HEAD (FR68 amended for feature jobs). Making jobs from a feature is gated by `JobsOptions.featureJobs` (off by default) so the M55 plan-approval path and its tests are unchanged unless it is on. `JobService` gains `onSignOffApproved(listener)`, awaited at the end of `approveSignOff` only for a job with a `feature` link, after the job is saved as approved; a throwing listener never changes the approval. `buildFeatureRoutes` (C4) registers `onFeatureJobApproved`, which fast-forwards `ken-code/feature-<id>` with the new `fastForwardBranch` helper in `worktree.ts` (`git rev-parse`, `git merge-base --is-ancestor`, `git update-ref <ref> <new> <old>` only — no checkout, merge or push), then makes the next job at once, pauses the feature with the reason when the fast-forward is not possible, or marks it `done` with `done_at` (new optional field on the feature record and `FeatureView` in `shared/api.ts`).
+Why: FR104 says feature jobs are ordinary jobs and the feature moves on when the owner approves one; a listener keeps jobs unaware of features (the milestone's seam check) and the gate keeps single jobs exactly as before.
+
+### D-M58-1 — FR105's handoff note and request rewrite live in C16 (`featureHandoff.ts`, `featureRewrite.ts`); the next feature job is made in the background behind `JobsOptions.featureRewrite`
+
+Milestone: M58 (implementation 2026-10-27)
+Material: no — inside existing components (C16 feature and job code, C4 feature routes, C7 call path through `featureModelChat`); no new component, boundary, technology or ownership change
+Change: `buildHandoffNote` (`server/src/jobs/featureHandoff.ts`) builds the note read-only from git (`rev-parse`, `diff --numstat`, `diff -U0` between each approved job's base commit and its kept branch) and from the feature/job records (description, answers, plan job titles and states, approved scenario names, last job's ending) — never from `model_calls`, proposals or plans — capped at 8000 characters by shortening the earliest approved jobs first; it reuses the code map's `declaredNames` (now exported). `featureRewrite.ts` gives the feature model (FR101 slot, new step `feature_rewrite`) the note, the code map of the feature branch (built on a temporary detached worktree made and always removed by the new `withBranchCheckout` in `worktree.ts`) and the planned request, with up to 3 attempts, falling back to the planned request without pausing the feature. The job is created with `planned_request`, `request_rewrite` and `handoff_note` on its first save (new optional fields on the job record and job view); its questions and scenario-proposal prompts carry the note through `handoffPromptBlock` only when `handoff_note` is set. With `JobsOptions.featureRewrite` on (production), plan approval and a feature job's sign-off approval answer at once and the next job is made in the background; with it off, M57's synchronous path is unchanged.
+Why: FR105 needs a long model call just before each feature job; doing it in the background keeps the plan-approve and sign-off HTTP answers quick, and the gate keeps M57's tests and single jobs exactly as before.
+
+### D-M63zh-1 — FR133's latest-try view is derived on the phone (C1/C2); C16 adds an additive `stopped_reason` on a feature's job entry
+
+Milestone: M63zh (implementation 2026-11-04)
+Material: no — inside C1/C2 on the phone and an additive optional field on an existing C16 record and its C4 wire shape; no boundary, technology or ownership change
+Change: When a feature job ends stuck, not agreed or thrown away, `onFeatureJobEnded` (`server/src/jobs/featureJobs.ts`) also writes `stopped_reason` (plain words, `stoppedWords`) on that try's `jobs` entry, beside `outcome` and `ended_at`; entries are never removed or rewritten otherwise (FR108). The phone derives the latest try of each plan job from the entries' `index ?? position + 1` (`featureJobRows`, `earlierTryOf` in `mobile/src/ui/featurePlan.ts`), takes live state from `GET /v1/jobs`, takes "when it ran" from `job_requests[].at`, and the job screen reads `GET /v1/features/{id}` for its feature to decide whether it is an earlier try. No new route.
+Why: the latest-try link is derivable on the phone from data the feature record already holds; only the reason a try stopped was not on the feature record, and reading every earlier job separately would cost one request per try.
+
+### D-M63zi-1 — FR134's test server is Mac-side test tooling in `server/scripts/` (C9 role), running an unchanged second copy of C4/C16 on its own loopback port and test-only home
+
+Milestone: M63zi (implementation 2026-11-06)
+Material: no — no new component, boundary, technology or ownership change; the production server code (`server/src/`) is unchanged and the test copy is C4/C16 as built, configured only through the environment variables `server/src/index.ts` already reads
+Change: `server/scripts/test-server.ts` (start/stop/restart/status) launches a second copy of the server from the current branch's code on its own port (not 7789), bound to 127.0.0.1 only, with its own token, jobs, features and worktrees folders, projects list and projects folder under the test-only home `~/.phone-models-test/`, reading (never writing) the real Ollama address, job model and coding/feature/review model settings. It is not a LaunchAgent and is not exposed on the tailnet (not reachable from the phone). `server/scripts/test-server-live-check.ts` proves isolation live, sending the owner's server (com.harness.server) GET requests only. FR134 is added to Requirement Coverage by this record: FR134 -> C9 (launcher, as Mac ops tooling) running C4 and C16 unchanged.
+Why: FR134 needs an isolated server the automatic loop can start, stop and restart without the owner's OK; the existing environment variables make it a launcher rather than a code change, so it sits with the Mac-side tooling and needs no new component.
+
+### D-M63zs-1 — FR141's unattended loop driver is Mac-side test tooling in `server/scripts/` (C9 role); its sessions run without prompts inside stated limits, and its alerts go to the owner's phone through ntfy
+Milestone: M63zs (implementation and review cycle 1, 2026-11-07)
+Material: yes — agreed by the owner 2026-11-07: FR141 (a fully automated loop, background on the Mac, each judgement step a fresh Claude session allowed to edit, run commands and commit without prompts; `.harness/requirements.md` FR141) and the alert channel decision recorded in `.harness/e2e/driver-alert.md` section 4 ("ntfy phone app (owner decision 2026-11-07)")
+Change: The driver (`server/scripts/e2e-driver.ts`, `e2e-driver-core.ts`, `e2e-driver-sessions.ts`) lives in `server/scripts` in the C9 role beside the D-M63zi-1 test server; it starts headless `claude` sessions with `--permission-mode bypassPermissions`, limited by `SESSION_DENY_RULES` and the prompt rules in `e2e-driver-sessions.ts`, within those text rules' stated limits; sessions never push, never commit on or merge into `main`, never restart the real server (com.harness.server, 127.0.0.1:7789) and send it GET only; the driver refuses to run a step on `main`. Alerts (`server/scripts/e2e-alert.ts`) go by HTTPS POST to an ntfy server, with the server and topic read at send time only from `~/.config/harness-e2e/alert.json` (outside the repo). FR141 is added to Requirement Coverage by this record: FR141 -> C9.
+Why: FR141 needs the loop to run with no one at the keyboard and to reach the owner's phone; the driver is Mac-side tooling around the existing runner and test server, so it needs no new component, but the unattended sessions are a new trust boundary and ntfy a new outbound service, which a later reader needs on record.

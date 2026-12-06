@@ -1,0 +1,6 @@
+commit: fcc20b97575efcfff076102967e300f4cd41132f
+command: test -s .harness/evidence/M51/run9/live-run.exit && cat .harness/evidence/M51/run9/live-run.exit; python3 -c "...print results.json jobs tuples..."
+0
+exit1=0
+[('01-ts-farewell', 'ready_for_sign_off', 337.5, 18, 'ken-code/8f2b48e3-0de3-4a57-93ed-71958db6b986'), ('02-ts-greet-title', 'ready_for_sign_off', 361.6, 20, 'ken-code/6d886436-b7b5-4357-960c-6b53715ce726'), ('03-ts-greet-hi-impossible', 'stuck', 649, 18, 'ken-code/b3e73bf8-c7b2-409d-b537-dd4db4bc64b2'), ('04-py-farewell', 'ready_for_sign_off', 234.9, 19, 'ken-code/630727e6-5b52-457a-9e8d-397ac33e76fd'), ('05-py-greet-shout', 'ready_for_sign_off', 385.5, 19, 'ken-code/3c84402b-b74a-408f-9b5e-8bc6265e1535'), ('06-py-greet-default', 'stuck', 86.3, 6, None)]
+exit2=0

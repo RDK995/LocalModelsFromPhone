@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-11T08-06-04-160Z-dv17lz__7b19b353__t2-a1",
+  "run_id": "2026-11-11T08-06-04-160Z-dv17lz",
+  "job_id": "7b19b353-f33b-4413-985c-dd331e6da994",
+  "task": 2,
+  "attempt": 1,
+  "at": "2026-11-11T08:21:57.736Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { test, expect } from \"bun:test\";\nimport { readFileSync } from \"fs\";\nimport { join } from \"path\";\n\nconst root = import.meta.dir;\n\n// Ensure the HTML entry point exists\ntest(\"index.html should exist\", () => {\n  const htmlPath = join(root, \"../index.html\");\n  expect(() => readFileSync(htmlPath, \"utf-8\")).not.toThrow();\n});\n\n// Ensure the main TypeScript bootstrap file exists\ntest(\"src/main.tsx should exist\", () => {\n  const mainPath = join(root, \"../src/main.tsx\");\n  expect(() => readFileSync(mainPath, \"utf-8\")).not.toThrow();\n});\n\n// Ensure CSS entry point exists\ntest(\"index.css should exist\", () => {\n  const cssPath = join(root, \"../index.css\");\n  expect(() => readFileSync(cssPath, \"utf-8\")).not.toThrow();\n});\n\n// Check that index.html references the main script\ntest(\"index.html must reference src/main.tsx\", () => {\n  const htmlPath = join(root, \"../index.html\");\n  const content = readFileSync(htmlPath, \"utf-8\");\n  expect(content).toContain(\"src/main.tsx\");\n});\n\n// Check that main.tsx is a valid TSX file (basic check)\ntest(\"src/main.tsx must contain React rendering logic\", () => {\n  const mainPath = join(root, \"../src/main.tsx\");\n  const content = readFileSync(mainPath, \"utf-8\");\n  // Must import React/ReactDOM and render to DOM\n  expect(content).toMatch(/import.*ReactDOM/);\n  expect(content).toMatch(/render\\(/);\n});\n\n// Check that tsconfig includes the necessary source directories\ntest(\"tsconfig.json should include src\", () => {\n  const tsConfigPath = join(root, \"../tsconfig.json\");\n  const content = readFileSync(tsConfigPath, \"utf-8\");\n  expect(content).toContain('\"src/**/*\"');\n});\n",
+  "task_files": [
+    "index.html",
+    "src/main.tsx",
+    "index.css",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "vite.config.ts": 2,
+    "src/index.css": 4
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-7b19b353-f33b-4413-985c-dd331e6da994.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

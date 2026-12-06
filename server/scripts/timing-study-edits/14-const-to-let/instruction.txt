@@ -1,0 +1,1 @@
+Change `total` from `const` to `let` and add `total += tax;` after it is declared.

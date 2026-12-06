@@ -1,0 +1,192 @@
+diff --git a/server/src/jobs/jobs.ts b/server/src/jobs/jobs.ts
+index a8eea1f2..d0e5476a 100644
+--- a/server/src/jobs/jobs.ts
++++ b/server/src/jobs/jobs.ts
+@@ -667,6 +667,8 @@ interface RunContext {
+   unclearedBlocks: Map<PlannedTask, { decision: BlockDecision; check: string; output: string }>;
+   /** FR243 (3): the known repairs already tried (task, file, repair), so each runs at most once per task per file. */
+   repairsTried: Set<string>;
++  /** FR249 (2): the paths where a task's red test was locked over an earlier task's protected test (the same file). */
++  sharedLockedTests: Set<string>;
+   /** FR239 (3): the tasks whose locked red test already went back to red once for type errors of its own. */
+   typecheckGoBacks: Set<PlannedTask>;
+   /** FR240 (2): the tasks whose green typecheck failure for a missing browser type already got its one server-side look at tsconfig.json. */
+@@ -2991,7 +2993,7 @@ export class JobService {
+     };
+     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
+     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
+-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), unclearedBlocks: new Map(), repairsTried: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
++    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map(), offLimitsSeen: new Set(), unclearedBlocks: new Map(), repairsTried: new Set(), sharedLockedTests: new Set(), splitParents: new Map(), clashMemory: new Map(), tree: 0, scenarioClashes: new Set(), isolationMemory: new Map(), redGoBacks: new Set(), passedAtOnceTurnDowns: new Set(), forcedRedTests: new Set(), typecheckGoBacks: new Set(), domSafetyNets: new Set(), restorePackages: false, restoreOnResume: from !== undefined, allowedInstallFiles: new Map() };
+     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
+     if (!plan) return;
+     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
+@@ -3975,7 +3977,18 @@ export class JobService {
+     const serverFiles = [...new Set(["bunfig.toml", DOM_TEST_PRELOAD_FILE, JEST_DOM_PRELOAD_FILE, JEST_DOM_TYPES_FILE, ...(opts.serverFiles ?? [])])];
+     const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
+     const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
+-    return { worktree, output, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree), protectedTests: (job.protected_tests ?? []).map((t) => t.path), scenarioTexts: scenarioTextsOf(job.approved_scenarios?.plain_text.steps ?? []) };
++    const lockedRedBase = await this.lockedRedBase(job, ctx, opts.lockedRedTest);
++    return { worktree, output, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree), protectedTests: (job.protected_tests ?? []).map((t) => t.path), scenarioTexts: scenarioTextsOf(job.approved_scenarios?.plain_text.steps ?? []), ...(lockedRedBase === undefined ? {} : { lockedRedBase }) };
++  }
++
++  /**
++   * FR249 (2): when the locked red test was locked over an earlier task's protected test at the same path, the earlier content: the
++   * file as last committed (the task's red test is committed only with the task). Undefined otherwise.
++   */
++  private async lockedRedBase(job: Job, ctx: RunContext, lockedRedTest: string | undefined): Promise<string | undefined> {
++    if (!job.worktree || lockedRedTest === undefined || !ctx.sharedLockedTests.has(lockedRedTest)) return undefined;
++    const head = await git(job.worktree.path, ["show", `HEAD:${lockedRedTest}`]);
++    return head.code === 0 ? head.out : undefined;
+   }
+ 
+   /**
+@@ -3989,11 +4002,14 @@ export class JobService {
+     try {
+       const task = job.plan.tasks[index];
+       const opts = { lockedRedTest: ctx.redTests.get(task)?.path };
+-      const decision = this.offLimitsBlock(job, ctx, index, failure.check, failure.output, opts);
++      // FR249 (2): a red test locked over an earlier task's protected test is not skipped; its failures count at the attempt's end
++      const shared = opts.lockedRedTest !== undefined && ctx.sharedLockedTests.has(opts.lockedRedTest);
++      let decision = this.offLimitsBlock(job, ctx, index, failure.check, failure.output, opts);
++      if (!decision?.blocked && shared) decision = this.offLimitsBlock(job, ctx, index, failure.check, failure.output, { ...opts, attemptEnd: true });
+       if (!decision?.blocked) return null;
+       const rctx = await this.repairContext(job, ctx, index, failure.output, opts);
+       for (const file of decision.files) {
+-        if (file === opts.lockedRedTest || !repair.applies(file, decision, rctx)) continue;
++        if ((file === opts.lockedRedTest && !shared) || !repair.applies(file, decision, rctx)) continue;
+         const source = readFileSync(join(job.worktree.path, file), "utf-8");
+         const first = fixableTextFailures(file, decision, rctx, source)?.[0];
+         if (!first) continue;
+@@ -4036,7 +4052,9 @@ export class JobService {
+    */
+   private keepProtectedFileInStep(job: Job, ctx: RunContext, file: string, lockedRedTest?: string, redBefore?: Map<{ path: string; content: Buffer }, Buffer>): void {
+     const worktree = job.worktree!.path;
+-    if (!(job.protected_tests ?? []).some((t) => t.path === file) || file === lockedRedTest || !existsSync(join(worktree, file))) return;
++    // FR249 (2): the same-file case (the locked red test was locked over an earlier task's protected test) is kept in step too
++    const sharedFile = file === lockedRedTest && ctx.sharedLockedTests.has(file);
++    if (!(job.protected_tests ?? []).some((t) => t.path === file) || (file === lockedRedTest && !sharedFile) || !existsSync(join(worktree, file))) return;
+     job.protected_tests = lockRedTest(job.protected_tests, file, sha256Of(join(worktree, file)));
+     for (const red of ctx.redTests.values()) {
+       if (red.path !== file) continue;
+@@ -4511,6 +4529,8 @@ export class JobService {
+           redTest = { path: testFile, content: readFileSync(full) };
+           this.carryClashMemory(ctx, task, redTest, sha256Of(full), task.files);
+           ctx.redTests.set(task, redTest);
++          // FR249 (2): the red test is locked over an earlier task's protected test at the same path
++          if ((job.protected_tests ?? []).some((t) => t.path === testFile)) ctx.sharedLockedTests.add(testFile);
+           job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(full));
+           // FR233 (1): a partly-done red is not a passed-at-once turn-down, so no forced red follows it
+           if (!red.partlyDone && ctx.passedAtOnceTurnDowns.has(task)) ctx.forcedRedTests.add(task);
+@@ -5575,10 +5595,11 @@ export class JobService {
+     check: string,
+     decision: BlockDecision | null,
+     output: string,
+-    opts: { lockedRedTest?: string; serverFiles?: readonly string[]; redStage?: boolean },
++    opts: { lockedRedTest?: string; serverFiles?: readonly string[]; redStage?: boolean; attemptEnd?: boolean },
+     rerun: () => Promise<R>
+   ): Promise<{ result: R; lockedTestContent?: string } | null> {
+     if (!decision?.blocked || !job.plan || !job.worktree) return null;
++    const lockedRedBase = opts.redStage ? undefined : await this.lockedRedBase(job, ctx, opts.lockedRedTest);
+     const worktree = job.worktree.path;
+     const task = taskIndex === null ? undefined : job.plan.tasks[taskIndex];
+     const who = taskIndex === null ? "the job" : `task ${taskIndex + 1}`;
+@@ -5608,8 +5629,9 @@ export class JobService {
+       }
+       // the index entries of those files go back to the pre-repair commit (one path at a time: an unknown path fails on its own)
+       if (preHead) for (const path of snapshots.keys()) await git(worktree, ["reset", "-q", preHead, "--", path]);
+-      if (stored && storedBefore !== undefined) stored.content = storedBefore;
++      // the stored red test goes back last: in the FR249 (2) same-file case redBefore saw it only after the repair had changed it
+       for (const [red, content] of redBefore) red.content = content;
++      if (stored && storedBefore !== undefined) stored.content = storedBefore;
+       job.protected_tests = protectedBefore;
+       this.save(job);
+       return null;
+@@ -5620,7 +5642,7 @@ export class JobService {
+         if (ctx.repairsTried.has(key)) continue;
+         const status = await git(worktree, ["status", "--porcelain", "--untracked-files=all"]);
+         const changedFiles = status.code === 0 ? status.out.split("\n").filter((l) => l.length > 3).map((l) => l.slice(3).trim()) : [];
+-        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree), protectedTests: (job.protected_tests ?? []).map((t) => t.path), scenarioTexts: scenarioTextsOf(job.approved_scenarios?.plain_text.steps ?? []) };
++        const rctx = { worktree, output: currentOutput, lockedRedTest: opts.lockedRedTest, serverFiles, changedFiles, taskFiles: task ? this.taskFiles(job, task) : [], screenKit: hasScreenKit(worktree), protectedTests: (job.protected_tests ?? []).map((t) => t.path), scenarioTexts: scenarioTextsOf(job.approved_scenarios?.plain_text.steps ?? []), ...(lockedRedBase === undefined ? {} : { lockedRedBase }) };
+         if (!repair.applies(file, current, rctx)) continue;
+         ctx.repairsTried.add(key);
+         const event = (outcome: string) => {
+diff --git a/server/src/jobs/knownRepairs.ts b/server/src/jobs/knownRepairs.ts
+index 3995ab4e..fd885d78 100644
+--- a/server/src/jobs/knownRepairs.ts
++++ b/server/src/jobs/knownRepairs.ts
+@@ -27,6 +27,11 @@ export interface RepairContext {
+   protectedTests?: readonly string[];
+   /** FR247 (2): the texts the job's approved scenarios require on the page (scenarioTextsOf). */
+   scenarioTexts?: readonly string[];
++  /**
++   * FR249 (2): when the locked red test was locked over an earlier task's protected test at the same path, that earlier (committed)
++   * content. Only its test blocks may be widened in the locked red test; without it the locked red test is never widened.
++   */
++  lockedRedBase?: string;
+ }
+ 
+ export type RepairRun =
+@@ -98,15 +103,43 @@ function textFailuresIn(output: string, file: string): TextFailure[] | null {
+   return found.length > 0 && found.length === failed ? found : null;
+ }
+ 
++/**
++ * FR249 (2): the line ranges (1-based, inclusive) of the test blocks of `source` that are byte-for-byte a test block of the earlier
++ * content `base` (blocks found with testStartLines: a block runs from its start line to the next start, trailing blank lines left out).
++ */
++export function earlierBlockRanges(source: string, base: string): Array<[number, number]> {
++  const blocksOf = (text: string): string[][] => {
++    const lines = text.split("\n");
++    const starts = testStartLines(text);
++    return starts.map((s, i) => {
++      const block = lines.slice(s - 1, i + 1 < starts.length ? starts[i + 1] - 1 : lines.length);
++      const last = block.findLastIndex((l) => l.trim() !== "");
++      return block.slice(0, Math.max(last + 1, 1));
++    });
++  };
++  const earlier = blocksOf(base);
++  const lines = source.split("\n");
++  const ranges: Array<[number, number]> = [];
++  for (const s of testStartLines(source)) {
++    const match = earlier.find((block) => block.every((text, i) => lines[s - 1 + i] === text));
++    if (match) ranges.push([s, s + match.length - 1]);
++  }
++  return ranges;
++}
++
+ /** The container-text failures of `file` this repair may fix, or null. */
+ export function fixableTextFailures(file: string, decision: BlockDecision, ctx: RepairContext, source: string): TextFailure[] | null {
+   if (!ctx.protectedTests?.includes(file) || !ctx.scenarioTexts?.length) return null;
++  // FR249 (2): in the task's own locked red test only an earlier task's test block may be widened, so every failure must be in one
++  const earlier = file === ctx.lockedRedTest ? (ctx.lockedRedBase === undefined ? null : earlierBlockRanges(source, ctx.lockedRedBase)) : undefined;
++  if (earlier === null) return null;
+   const mine = decision.pointers.filter((p) => p.file === file);
+   if (mine.length === 0 || mine.some((p) => p.kind !== "assertion")) return null;
+   const failures = textFailuresIn(ctx.output, file);
+   if (failures === null) return null;
+   const changes = widenContainerText(source).changes;
+   for (const f of failures) {
++    if (earlier && !earlier.some(([from, to]) => from <= f.line && f.line <= to)) return null;
+     if (!changes.some((c) => c.line <= f.line && f.line <= c.endLine)) return null;
+     if (!f.received.includes(f.expected)) return null;
+     const extra = f.received.replace(f.expected, "").trim();
+@@ -178,12 +211,17 @@ export const KNOWN_REPAIRS: readonly KnownRepair[] = [
+       const starts = testStartLines(source);
+       const blockOf = (line: number): number => starts.filter((s) => s <= line).pop() ?? 0;
+       const failing = new Set(failures.map((f) => blockOf(f.line)));
+-      const wanted = widened.changes.filter((c) => failing.has(blockOf(c.line)));
++      // FR249 (2): in the task's own locked red test, only checks inside an earlier task's test block; its own tests stay byte-for-byte
++      const shared = file === ctx.lockedRedTest;
++      const earlier = shared && ctx.lockedRedBase !== undefined ? earlierBlockRanges(source, ctx.lockedRedBase) : [];
++      const inEarlier = (c: { line: number; endLine: number }): boolean => earlier.some(([from, to]) => from <= c.line && c.endLine <= to);
++      const wanted = widened.changes.filter((c) => failing.has(blockOf(c.line)) && (!shared || inEarlier(c)));
+       const out = was.map((text, i) => (wanted.some((c) => c.line <= i + 1 && i + 1 <= c.endLine) ? now[i] : text));
+       const rewritten = out.join("\n");
+       if (rewritten === source) return { outcome: "unchanged" };
+       writeFileSync(path, rewritten);
+-      return { outcome: "changed", commit: [file] };
++      // the locked red test is not committed here (its own new tests are committed with the task); its stored content follows it
++      return shared ? { outcome: "changed", lockedTestContent: rewritten } : { outcome: "changed", commit: [file] };
+     },
+   },
+ ];

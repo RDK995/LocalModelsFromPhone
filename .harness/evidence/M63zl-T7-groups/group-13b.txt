@@ -1,0 +1,8 @@
+./src/jobs/featureQuestions.test.ts
+./src/jobs/featureReplan.test.ts
+./src/jobs/featureRetry.test.ts
+./src/jobs/featureSlot.test.ts
+./src/jobs/featureStoppedWords.test.ts
+./src/jobs/featureStore.test.ts
+./src/jobs/greetingKitsFixture.test.ts
+./src/jobs/jobActions.test.ts

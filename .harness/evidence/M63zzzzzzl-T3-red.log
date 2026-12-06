@@ -1,0 +1,43 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsTaskQuestionOptions.test.ts:
+169 |   }, 240000);
+170 | 
+171 |   it("(a) a turn-limit option is not stored, the other one is", async () => {
+172 |     const L = serverWith("a", limits);
+173 |     const { waiting } = await waitingJob(L, ["Increase the turn limit to 20 and retry", "Try a different approach"]);
+174 |     expect(waiting.task_question.options).not.toContain("Increase the turn limit to 20 and retry");
+                                                    ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "Increase the turn limit to 20 and retry"
+Received: [ "Increase the turn limit to 20 and retry", "Try a different approach", "Stop the job" ]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsTaskQuestionOptions.test.ts:174:47)
+(fail) a stored task question holds only options the server can carry out (FR249 (3)) > (a) a turn-limit option is not stored, the other one is [3527.28ms]
+176 |   }, 240000);
+177 | 
+178 |   it("(b) a reply of only such options stores the fixed options", async () => {
+179 |     const L = serverWith("b", limits);
+180 |     const { waiting } = await waitingJob(L, ["Increase the turn limit to 20 and retry", "Allow more attempts"]);
+181 |     expect(waiting.task_question.options).toEqual(FALLBACK_TASK_OPTIONS);
+                                                ^
+error: expect(received).toEqual(expected)
+
+@@ -1,3 +1,4 @@
+  [
+-   "Try once more",
++   "Increase the turn limit to 20 and retry",
++   "Allow more attempts",
+    "Stop the job",
+
+- Expected  - 1
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsTaskQuestionOptions.test.ts:181:43)
+(fail) a stored task question holds only options the server can carry out (FR249 (3)) > (b) a reply of only such options stores the fixed options [3309.99ms]
+
+ 6 pass
+ 2 fail
+ 29 expect() calls
+Ran 8 tests across 1 file. [14.97s]

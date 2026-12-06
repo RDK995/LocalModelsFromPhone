@@ -1,0 +1,122 @@
+== step a: manifest
+http=200
+curl_exit=0
+createdAt= 2026-10-25T07:02:06.282Z
+launchAsset.url= http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+exit=0
+== step b: fetch launchAsset url (GET)
+http=200 size=4045514
+curl_exit=0
+loadProjectsWithToken count=4
+\.listProjects()\.then count=0
+Pick a project first count=1
+jobs-filter-all count=2
+== context around loadProjectsWithToken (first 3 hits)
+ugrep: error: error at position 99
+en(?:[^\n\x80-\xbf][\x80-\xbf]*){0,200}
+          exceeds complexity limits___/
+
+
+
+== poller.start occurrences near loadProjectsWithToken (count)
+ugrep: error: error at position 99
+en(?:[^\n\x80-\xbf][\x80-\xbf]*){0,400}
+          exceeds complexity limits___/
+
+
+0
+== fixed-string counts (python)
+loadProjectsWithToken count=4
+.listProjects().then count=0
+Pick a project first count=1
+jobs-filter-all count=2
+== context around first 3 loadProjectsWithToken hits (-300/+200 chars)
+-- hit 1 at char 3934999; 'poller.start' within +/-600 chars: False
+e,
+    get: function () {
+      return JOB_STATE_LABELS;
+    }
+  });
+  Object.defineProperty(exports, "STAGE_LABELS", {
+    enumerable: true,
+    get: function () {
+      return STAGE_LABELS;
+    }
+  });
+  exports.toJobRows = toJobRows;
+  exports.readyProjectChoices = readyProjectChoices;
+  exports.loadProjectsWithToken = loadProjectsWithToken;
+  Object.defineProperty(exports, "NEW_JOB_NO_PROJECT_MESSAGE", {
+    enumerable: true,
+    get: function () {
+      return NEW_JOB_NO_PROJECT_MESSAGE;
+  
+-- hit 2 at char 3935023; 'poller.start' within +/-600 chars: False
+{
+      return JOB_STATE_LABELS;
+    }
+  });
+  Object.defineProperty(exports, "STAGE_LABELS", {
+    enumerable: true,
+    get: function () {
+      return STAGE_LABELS;
+    }
+  });
+  exports.toJobRows = toJobRows;
+  exports.readyProjectChoices = readyProjectChoices;
+  exports.loadProjectsWithToken = loadProjectsWithToken;
+  Object.defineProperty(exports, "NEW_JOB_NO_PROJECT_MESSAGE", {
+    enumerable: true,
+    get: function () {
+      return NEW_JOB_NO_PROJECT_MESSAGE;
+    }
+  });
+  Object.defin
+-- hit 3 at char 3939280; 'poller.start' within +/-600 chars: False
+- new job ----
+
+  function readyProjectChoices(projects) {
+    return projects.filter(p => p.state === "ready").map(p => p.name);
+  }
+
+  /**
+   * FR89, FR90: the project list is asked for only after the phone's token is
+   * set on the client (the Mac answers 401 without it).
+   */
+  async function loadProjectsWithToken(client, getToken) {
+    try {
+      var token = await getToken();
+      if (token) client.setToken(token);
+      var projects = await client.listProjects();
+      return {
+      
+== step c follow-up: re-fetch bundle (GET) to scratch to show the call site
+http=200 size=4045514
+curl_exit=0
+== call-site hits: loadProjectsWithToken( occurrences (not definition/export)
+== poller.start hits: count 2
+scratch_removed=0
+== all loadProjectsWithToken occurrences beyond the export/definition (call sites)
+-- call site at char 3957068; 'poller.start' within +/-600 chars: True
+de(r.value.queue_mode);
+            setLoadError(null);
+          } else {
+            setLoadError(r.message);
+          }
+        }
+      });
+      poller.start();
+      // A failed load leaves projects as they are; the job list's own error line reports an unreachable Mac.
+      (0, _uiJobsScreen.loadProjectsWithToken)(client, _apiSecureStoreToken.getToken).then(r => {
+        if (active && r.ok) setProjects(r.projects);
+      });
+      return () => {
+        active = false;
+        poller.sto
+== poller.start occurrences (char positions): [3906271, 3956918]
+scratch_removed=0
+== step d: fix commit time vs manifest createdAt
+36ac1fecb665bc583c482ab4ed6a62346662f236 2026-10-25T07:01:46Z
+manifest_createdAt=2026-10-25T07:02:06.282Z
+== scratch bundle files left:
+0

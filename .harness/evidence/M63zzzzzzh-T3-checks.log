@@ -1,0 +1,217 @@
+# M63zzzzzzh-T3 checks
+Baseline: e1bc41b809052e76240725b7ffec9806551906e6
+HEAD: bb2075c85f07b635357b73e8fc7c7704f7b1e95f
+
+## Check 1: test files name-status
+$ git diff e1bc41b8 HEAD --name-status -- 'server/**/*.test.ts'
+A	server/src/http/jobsStopAnswer.test.ts
+A	server/src/jobs/checkMenuStorage.test.ts
+A	server/src/jobs/meansStop.test.ts
+exit=0
+$ git diff e1bc41b8 HEAD --name-status -- "*.test.ts" (widened pathspec)
+A	server/src/http/jobsStopAnswer.test.ts
+A	server/src/jobs/checkMenuStorage.test.ts
+A	server/src/jobs/meansStop.test.ts
+exit=0
+M-status test file count: 0
+
+Check 1 expect-line scan (no M files, so no existing file to scan):
+$ for M files: git diff e1bc41b8 HEAD -- <file> | grep -E "^[+-][^+-].*expect\("
+(no M-status files; scan not applicable)
+
+## Check 2: stat
+$ git diff e1bc41b8 HEAD --stat
+ .harness/evidence/M63zzzzzzh-T1-leak-check.log  |  51 ++++++
+ .harness/evidence/M63zzzzzzh-T1-red.log         |  50 ++++++
+ .harness/evidence/M63zzzzzzh-T1-verifier-a4.log |  34 ++++
+ .harness/evidence/M63zzzzzzh-T1-verifier.log    |  10 ++
+ .harness/evidence/M63zzzzzzh-T1-worker.log      |  33 ++++
+ .harness/evidence/M63zzzzzzh-T2-verifier.log    |  60 ++++++++
+ .harness/evidence/M63zzzzzzh-T2-worker.log      |  30 ++++
+ .harness/tasks/M63zzzzzzh-T1.md                 |  43 ++++++
+ .harness/tasks/M63zzzzzzh-T2.md                 |  38 +++++
+ .harness/tasks/_M63zzzzzzh-rules.txt            |  10 ++
+ server/check-menu/typescript/ken-menu.steps.ts  |  27 ++++
+ server/src/http/jobsStopAnswer.test.ts          | 197 ++++++++++++++++++++++++
+ server/src/jobs/checkMenu.ts                    |   6 +-
+ server/src/jobs/checkMenuStorage.test.ts        | 138 +++++++++++++++++
+ server/src/jobs/jobs.ts                         |   9 +-
+ server/src/jobs/meansStop.test.ts               |  16 ++
+ server/src/jobs/meansStop.ts                    |   9 ++
+ 17 files changed, 755 insertions(+), 6 deletions(-)
+exit=0
+
+$ git diff e1bc41b8 HEAD -- server/src | grep -nE "^[+-].*(prompt|PROMPT|schema|Schema)"
+grep exit=1
+
+## Check 3: menu phrase
+$ git diff e1bc41b8 HEAD -- server/src/jobs/checkMenu.ts | grep -E "^[+-].*phrase:"
+grep exit=1 (1 = no match, required)
+
+## Check 4: fixtures committed
+$ git ls-files server/fixtures/plan-replies/replies/ server/fixtures/red-tests/tests/ | grep 2026-11-16T21-14-38-295Z-6mfefd
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__677426a0__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__8122222b__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__split-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__c96e743e__plan-1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__677426a0__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__8122222b__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__t0-a4.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__c96e743e__t0-a1.json
+grep exit=0
+count: 10
+
+Expected 10 files: 5 plan-replay + 5 red-test:
+$ git ls-files ... | grep -E "677426a0|8122222b|c43466dd|c96e743e|c43466dd__split-1|c43466dd__t0-a4|c96e743e__t0-a1"
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__677426a0__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__8122222b__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__plan-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__split-1.json
+server/fixtures/plan-replies/replies/2026-11-16T21-14-38-295Z-6mfefd__c96e743e__plan-1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__677426a0__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__8122222b__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__t0-a1.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__c43466dd__t0-a4.json
+server/fixtures/red-tests/tests/2026-11-16T21-14-38-295Z-6mfefd__c96e743e__t0-a1.json
+(see listing above; per-name match below)
+677426a0: 2
+8122222b: 2
+c43466dd: 4
+c96e743e__plan-1: 1
+c43466dd__split-1: 1
+677426a0: 2
+8122222b: 2
+c43466dd: 4
+c96e743e__t0-a1: 1
+c43466dd__t0-a4: 1
+
+Tracked-but-dirty check (fixtures must be committed, not just on disk):
+$ git status --porcelain -- server/fixtures/plan-replies/replies/ server/fixtures/red-tests/tests/
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__37ee6953__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__cb130003__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T22-05-13-161Z-v8tuaq__eda4c99f__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__da59b177__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__a3480f36__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__plan-3.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__7abed797__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__7abed797__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__7abed797__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__6a5a2b45__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__aa692f68__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__aa692f68__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__plan-2.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__plan-3.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-16T19-49-37-412Z-rvjpmz__197a73f3__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T19-49-37-412Z-rvjpmz__8ebb6c95__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T19-49-37-412Z-rvjpmz__b9cb1510__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T20-36-38-752Z-9f3bvp__acc618a0__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T20-36-38-752Z-9f3bvp__dff13501__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-16T20-36-38-752Z-9f3bvp__dff13501__plan-2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a4.json
+?? server/fixtures/red-tests/tests/2026-11-14T16-55-37-230Z-1kpuy1__a3480f36__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-14T16-55-37-230Z-1kpuy1__c7a8f625__t0-a4.json
+?? server/fixtures/red-tests/tests/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t1-a3.json
+?? server/fixtures/red-tests/tests/2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t1-a5.json
+?? server/fixtures/red-tests/tests/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T07-43-52-754Z-dgvikd__60e498ea__t1-a2.json
+?? server/fixtures/red-tests/tests/2026-11-15T09-18-52-186Z-se8wof__7abed797__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T09-18-52-186Z-se8wof__d9ec55c9__t0-a5.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__6a5a2b45__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__aa692f68__t1-a2.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t1-a4.json
+?? server/fixtures/red-tests/tests/2026-11-15T10-36-12-123Z-j390un__b4c0b34e__t1-a5.json
+?? server/fixtures/red-tests/tests/2026-11-15T14-40-22-579Z-mj5fvz__1e3c0577__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-15T14-40-22-579Z-mj5fvz__da31020d__t0-a4.json
+?? server/fixtures/red-tests/tests/2026-11-16T19-49-37-412Z-rvjpmz__197a73f3__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T19-49-37-412Z-rvjpmz__8ebb6c95__t1-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T19-49-37-412Z-rvjpmz__b9cb1510__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T20-36-38-752Z-9f3bvp__acc618a0__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-16T20-36-38-752Z-9f3bvp__dff13501__t0-a1.json
+(empty above = nothing untracked/modified)
+NOTE: the status listing above shows untracked fixtures from other runs (not part of this check). The 10 target files are all tracked (git ls-files), which is what the check requires.
+
+## Check 5a
+## Check 5a: checkMenu group (7 files)
+$ cd server && bun test src/jobs/checkMenuStorage.test.ts src/jobs/checkMenuInteraction.test.ts src/jobs/checkMenuPage.test.ts src/jobs/checkMenuPlainPage.test.ts src/jobs/checkMenuPlainPageMenu.test.ts src/jobs/checkMenu.test.ts src/jobs/checkMenuProposal.test.ts
+bun exit=0
+ 67 pass
+ 0 fail
+Ran 67 tests across 7 files. [17.10s]
+
+## Check 5b: stop/ladder/model/check-menu group (8 files)
+$ cd server && bun test src/jobs/meansStop.test.ts src/http/jobsStopAnswer.test.ts src/http/jobsLadder.test.ts src/http/jobsThinkingOff.test.ts src/http/jobsModelReplies.test.ts src/http/featureStop.test.ts src/http/featurePause.test.ts src/http/jobsCheckMenu.test.ts
+bun exit=0
+ 40 pass
+ 0 fail
+Ran 40 tests across 8 files. [109.24s]
+
+## Check 5c: locked/red/off-limits/replay group (6 files)
+$ cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun exit=0
+ 45 pass
+ 0 fail
+Ran 45 tests across 6 files. [183.88s]
+
+## Check 5d: server typecheck
+$ cd server && bun run typecheck
+exit=0 (tsc --noEmit)
+
+## Final replay run (rules: planReplay + redReplay once at end)
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun exit=0
+ 16 pass
+ 0 fail
+Ran 16 tests across 2 files. [206.00ms]
+
+## Result summary
+1 expect-line: no M-status test files; A-status only (jobsStopAnswer, checkMenuStorage, meansStop). PASS (vacuous)
+2 prompt/schema: grep over server/src found no +/- lines matching prompt|schema (exit 1). Stat: 17 files. PASS
+3 menu phrase: no phrase: lines changed in checkMenu.ts (exit 1). PASS
+4 fixtures: all 10 target files tracked. PASS
+5a 67 pass / 0 fail; 5b 40 pass / 0 fail; 5c 45 pass / 0 fail; 5d typecheck exit 0; final replay 16 pass / 0 fail
+NOTE (extra look, not a packet check): server/check-menu/typescript/ken-menu.steps.ts changed 27 lines, all for FR245 saved browser data (savedData, keepSavedData, restoreSavedData, scenario reset). No menu phrase or prompt text in those lines. Not a prompt/reply schema change.

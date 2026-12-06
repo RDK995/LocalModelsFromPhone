@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The second job stopped partway through and waited for an answer the test never gives. An earlier step had already added the input box and button, so when the next step wrote an honest test it passed at once, and the app wrongly said that meant the test was useless. The model then wrote a test that can never pass, and the app locked it in, so every later try failed. The fix is for the app to notice when a step's work is already done and move on, and to reject tests that can never pass."
+}

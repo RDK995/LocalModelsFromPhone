@@ -1,0 +1,62 @@
+M63zzzzzzbb-T3 validation evidence
+Baseline: 7d5b890dc0736137a3bd360f382df61af46595d7
+Commit at run time: 829aeb232f42702c6f428b08a90b82d045c43cd2
+Run: foreground, each command once, no source or test edits.
+
+=== Command 1: expect-line check (existing test files from Baseline) ===
+$ git diff --name-status 7d5b890dc0736137a3bd360f382df61af46595d7 HEAD -- 'server/**/*.test.ts' 'server/**/*.test.tsx'
+A	server/src/http/jobsScreenKitFallback.test.ts
+A	server/src/http/jobsScreenKitPackages.test.ts
+A	server/src/jobs/screenKitPackages.test.ts
+exit=0
+
+M files (existed at Baseline): NONE. No per-file expect-line diff was needed.
+Result: PASS (no M test file, so no expect() line changed).
+
+=== Command 2: route and unit group 2 ===
+$ cd server && bun test src/http/jobsScreenKitFallback.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsTsconfigDom.test.ts src/http/jobsTsconfigDomSafetyNet.test.ts src/http/jobsDomTestPreload.test.ts src/jobs/reactTsconfig.test.ts src/jobs/domTestPreload.test.ts
+ 73 pass
+ 0 fail
+ 315 expect() calls
+Ran 73 tests across 7 files. [100.33s]
+exit=0
+
+=== Command 3: package and screen kit group 3 ===
+$ cd server && bun test src/http/jobsScreenKitPackages.test.ts src/jobs/screenKitPackages.test.ts src/http/jobsPackages.test.ts src/http/jobsReactPairInstall.test.ts src/jobs/importedPackages.test.ts src/jobs/packageInstall.test.ts src/http/featureScreenKit.test.ts src/jobs/screenKit.test.ts
+ 61 pass
+ 0 fail
+ 376 expect() calls
+Ran 61 tests across 8 files. [61.48s]
+exit=0
+
+=== Command 4: plan replay and gate corpus group 4 ===
+$ cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/gateCorpus.test.ts src/http/featurePlan.test.ts
+src/jobs/planReplay.test.ts:
+accepted 40 of 222, 177 context incomplete
+src/jobs/redReplay.test.ts:
+red tests: good accepted 52 of 56, fake turned down 5 of 5, unlabelled accepted 59 of 86, 5 context incomplete
+ 184 pass
+ 0 fail
+ 450 expect() calls
+Ran 184 tests across 4 files. [2.04s]
+exit=0
+
+(Gate corpus per-category output is in the full run output; summary counts shown above. Gate corpus lines: feature-plan 5 right/0 wrong; checks 2 right/0 wrong; checks-fixup 2 right/0 wrong; scenario-proposal 11 right/0 wrong; review-verdict 3 right/0 wrong; red 65 right/1 wrong (known-wrong)/2 context incomplete; plan-accept 42 right/0 wrong/20 context incomplete; already-done 3 right/0 wrong.)
+
+=== Command 5: server typecheck ===
+$ cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+=== Command 6: kits diff since Baseline ===
+$ git diff --stat 7d5b890dc0736137a3bd360f382df61af46595d7 HEAD -- kits/
+(empty output)
+exit=0
+
+=== Summary ===
+Command 1 exit 0, no M test files: PASS
+Command 2 exit 0, 73 pass / 0 fail
+Command 3 exit 0, 61 pass / 0 fail
+Command 4 exit 0, 184 pass / 0 fail
+Command 5 exit 0, typecheck clean
+Command 6 exit 0, kits diff empty

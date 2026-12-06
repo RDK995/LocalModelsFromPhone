@@ -1,0 +1,68 @@
+# M51zzd-T2 verifier log
+HEAD: 5eca8161bb5f3184959ba9a5ddc4a64cb9642c73
+Branch: m51zzd-unpassable-step-params
+Date: Wed 21 Oct 2026 10:24:54 BST
+
+## git status --porcelain (non-.harness paths)
+(end; empty = no changes outside .harness/)
+git diff HEAD --stat -- server mobile:
+(end)
+
+## 1. Server typecheck
+Command: cd server && bun run typecheck; echo EXIT=$?
+$ tsc --noEmit
+EXIT=0
+
+## 2. Focused subset (AC4)
+Command: cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test $(ls src/http/jobsRedGate*.test.ts src/http/jobsStepDefinitionReview*.test.ts src/jobs/redGate*.test.ts) src/jobs/scenarios.test.ts scripts/m51-live-jobs.test.ts scripts/review-bench.test.ts src/http/jobsStepParameterReplay01.test.ts src/jobs/stepParameters.test.ts src/jobs/stepDefinitions.test.ts; echo EXIT=$?
+src/http/jobsRedGate.test.ts
+src/http/jobsRedGateLabels.test.ts
+src/http/jobsRedGatePython.test.ts
+src/http/jobsStepDefinitionReview.test.ts
+src/http/jobsStepDefinitionReviewPython.test.ts
+src/jobs/redGate.test.ts
+src/jobs/redGatePython.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/review-bench.test.ts:
+
+scripts/m51-live-jobs.test.ts:
+
+src/http/jobsRedGate.test.ts:
+
+src/http/jobsRedGateLabels.test.ts:
+
+src/http/jobsStepParameterReplay01.test.ts:
+
+src/http/jobsStepDefinitionReview.test.ts:
+
+src/http/jobsRedGatePython.test.ts:
+
+src/http/jobsStepDefinitionReviewPython.test.ts:
+
+ 229 pass
+ 0 fail
+ 1355 expect() calls
+Ran 229 tests across 13 files. [357.84s]
+EXIT=0
+
+## 3. Server file list audit
+Independent list files:      129; worker server-suite-files.txt:      129; normalised diff: IDENTICAL
+Group headers (52 header lines in group logs) all inside list: yes
+## 4. Group sums: 153+159+55+59+48+43+59+59+69+41+44+43+82+143+146+190+35 = 1428 (all EXIT=0, 0 fail)
+## 5. Mobile
+ 1028 pass
+ 0 fail
+Ran 1028 tests across 65 files. [2.87s]
+EXIT=0
+## 6. Two files added since M51zzb (re-run, exit captured)
+Command: cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test src/http/jobsStepParameterReplay01.test.ts src/jobs/stepParameters.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsStepParameterReplay01.test.ts:
+
+ 10 pass
+ 0 fail
+ 56 expect() calls
+Ran 10 tests across 2 files. [7.48s]
+EXIT=0

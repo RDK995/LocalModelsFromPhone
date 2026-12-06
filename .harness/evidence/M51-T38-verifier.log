@@ -1,0 +1,6 @@
+90853df
+7
+exit 0
+?? .harness/evidence/M51-T38-verifier.log
+?? .harness/evidence/M51/run7-diagnosis/a-step-definitions.md
+scratch repro /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/563ff0a7-fd9a-49ab-a031-a67a70961ea6/scratchpad/v.aKT9: 01 attempt4 exit=1 ReferenceError: name is not defined; 02 attempt4 exit=1 'Hello, Ada!' vs 'Hello, Dr Ada!'

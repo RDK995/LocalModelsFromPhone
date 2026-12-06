@@ -1,0 +1,12 @@
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 70 expect() calls
+Ran 14 tests across 2 files. [68.00ms]
+BUN_EXIT=0
+--- grep checked out now
+262:- Diagnose and plan-fix sessions commit only on the branch that is checked out now.
+--- grep driver itself
+249:- the driver itself hits an unexpected error (alert: "unexpected problem in the driver itself"). The round log gets its end
+COMMIT 22004319ac3a7326c6ad52d8c4a5347af862be13

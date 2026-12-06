@@ -1,0 +1,326 @@
+{
+  "id": "859e8fac-5891-4997-840e-b2ab2122a739",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Shout option",
+  "state": "done",
+  "created_at": "2026-11-06T12:43:05.381Z",
+  "updated_at": "2026-11-06T12:43:11.769Z",
+  "model_calls": [
+    {
+      "at": "2026-11-06T12:43:05.390Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 460,
+        "prompt_eval_duration": 460000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-06T12:43:05.439Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 66,
+        "prompt_eval_duration": 66000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-06T12:43:05.493Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 577,
+        "prompt_eval_duration": 577000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-06T12:43:05.497Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 659,
+        "prompt_eval_duration": 659000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-06T12:43:05.643Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 0,
+        "load_duration": 0,
+        "prompt_eval_count": 358,
+        "prompt_eval_duration": 358000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which style?",
+      "options": [
+        {
+          "label": "First choice",
+          "suggested": false
+        },
+        {
+          "label": "Second choice",
+          "suggested": true
+        }
+      ],
+      "round": 1,
+      "answer": "First choice"
+    },
+    {
+      "question": "Anything else?",
+      "options": [
+        {
+          "label": "First choice",
+          "suggested": false
+        },
+        {
+          "label": "Second choice",
+          "suggested": true
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-06T12:43:05.390Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 460,
+        "prompt_eval_duration": 460000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-06T12:43:05.436Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-06T12:43:05.439Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 66,
+        "prompt_eval_duration": 66000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-06T12:43:05.488Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-06T12:43:05.493Z",
+    "title": "Shout option",
+    "jobs": [
+      {
+        "title": "Job 1",
+        "request": "Do the change number 1",
+        "builds_on": []
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Shout at Ann",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the name {string}",
+              "args": [
+                "Ann"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the loud greeting number 1 reads \"HELLO, ANN!\""
+            }
+          ]
+        },
+        "job": 1
+      }
+    ],
+    "feature_title": "Shout option"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Shout option",
+    "jobs": [
+      {
+        "title": "Job 1",
+        "request": "Do the change number 1",
+        "builds_on": []
+      }
+    ],
+    "checks": {
+      "feature": "Shout option",
+      "scenarios": [
+        {
+          "name": "Shout loudly at Ann",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the name {string}",
+              "args": [
+                "Ann"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the shouted greeting for Ann reads \"HELLO, ANN!\""
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Shout option\n\n  Scenario: Shout loudly at Ann\n    Given the name \"Ann\"\n    When I greet them\n    Then the shouted greeting for Ann reads \"HELLO, ANN!\"\n",
+    "checks_text": "Feature: Shout option\n\nScenario: Shout loudly at Ann (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the shouted greeting for Ann reads \"HELLO, ANN!\" (new)\n",
+    "check_jobs": [
+      1
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-06T12:43:05.499Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Job 1",
+          "request": "Do the change number 1",
+          "builds_on": []
+        }
+      ],
+      "answer": {
+        "feature": "Shout option",
+        "scenarios": [
+          {
+            "name": "Shout at Ann",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ann"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the loud greeting number 1 reads \"HELLO, ANN!\""
+              }
+            ],
+            "job": 1
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-859e8fac-5891-4997-840e-b2ab2122a739",
+  "base_commit": "27903668d7d446e7f4603802519a4daefc5a6d46",
+  "plan_approved_at": "2026-11-06T12:43:05.580Z",
+  "progress": "job 1 of 1",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "03825d5f-7836-458c-8896-ad72dbcaf141",
+      "title": "Job 1",
+      "outcome": "approved",
+      "ended_at": "2026-11-06T12:43:11.706Z"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "03825d5f-7836-458c-8896-ad72dbcaf141",
+      "planned_request": "Do the change number 1",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which style?\nA: First choice\n\nApproved job list:\n1. Job 1 - next\n\nThis is the feature's first job.",
+      "rewritten_request": "Make greet() able to shout",
+      "at": "2026-11-06T12:43:05.644Z"
+    }
+  ],
+  "done_at": "2026-11-06T12:43:11.769Z"
+}

@@ -1,0 +1,75 @@
+M63zzzzzza-C3 baseline check (cycle 1 review finding F3)
+
+Method: from server/, one foreground `bun test <file>` per file (separate process per file).
+HEAD checked out in the main checkout: a0130cac6712f0f1d74f99e2ac23ad9fb5df8985
+Baseline: e168c1f2997c341935cd2f460cddee7f3a25cbeb, in a temp detached worktree
+(/tmp/m63za-base-c3-e168c1f2, bun install exit 0, worktree removed afterwards with `git worktree remove --force`).
+No source or test file was edited. Raw outputs: /tmp/m63za-c3-head-{1,2,3}.txt and /tmp/m63za-c3-base-{1,2,3}.txt.
+
+Files checked:
+1. scripts/e2e-driver-practice.test.ts (named in the review F3 and the packet Tests line)
+2. src/jobs/redTaskFileImport.test.ts (named in the review F3 and the packet Tests line)
+3. src/http/jobsRedScenariosClash.test.ts (added: its failure in the reviewer's FAIL group traces to this file, line 219)
+
+------------------------------------------------------------
+File 1: scripts/e2e-driver-practice.test.ts
+Command: cd server && bun test scripts/e2e-driver-practice.test.ts
+
+HEAD (a0130cac):
+  exit=1; Ran 7 tests across 1 file; 1 pass, 6 fail, 48 expect() calls
+  failing tests:
+   - driver practice script > runs the five scenarios to their expected outcomes and files the evidence
+   - driver practice script > ends each scenario the planned way with the planned order of steps
+   - driver practice script > sends exactly one alert in each scenario, to the alerts file
+   - driver practice script > sends the problem update, then the fix update, then the end alert in the full scenario, and notes both as sent in the round log
+   - driver practice script > notes both updates as not sent when the sender fails, and the loop still carries on to its end
+   - driver practice script > started the driver in the background, kept the Mac awake, used a fresh process per judgement step, and never named 7789
+
+Baseline (e168c1f2):
+  exit=1; Ran 7 tests across 1 file; 1 pass, 6 fail, 48 expect() calls
+  failing tests: identical six names as at HEAD
+
+Verdict: same at Baseline (pre-existing)
+
+------------------------------------------------------------
+File 2: src/jobs/redTaskFileImport.test.ts
+Command: cd server && bun test src/jobs/redTaskFileImport.test.ts
+
+HEAD (a0130cac):
+  exit=1; Ran 15 tests across 1 file; 8 pass, 7 fail, 24 expect() calls
+  failing tests:
+   - task file import corrected first (FR212 (1)) > rewrites kit-typescript to ./index
+   - task file import corrected first (FR212 (1)) > rewrites @kit-typescript to ./index
+   - task file import corrected first (FR212 (1)) > rewrites ../index to ./index
+   - task file import corrected first (FR212 (1)) > rewrites a deeper relative path to the task file's folder
+   - no task file rewrite when not certain (FR212 (1)) > does nothing when two task code files share the base name
+   - no task file rewrite when not certain (FR212 (1)) > does nothing when the specifier names an existing file
+   - no task file rewrite when not certain (FR212 (1)) > does nothing for the package name without the package-name input
+
+Baseline (e168c1f2):
+  exit=1; Ran 15 tests across 1 file; 8 pass, 7 fail, 24 expect() calls
+  failing tests: identical seven names as at HEAD
+
+Verdict: same at Baseline (pre-existing)
+
+------------------------------------------------------------
+File 3: src/http/jobsRedScenariosClash.test.ts
+Command: cd server && bun test src/http/jobsRedScenariosClash.test.ts
+
+HEAD (a0130cac):
+  exit=1; Ran 4 tests across 1 file; 1 pass, 3 fail, 23 expect() calls
+  failing tests:
+   - a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): unit fails with the scenarios passing, then unit passes with the scenarios failing: one clash, the test goes back to red
+   - a red test and the frozen scenarios that clash (FR200 (2)) > AC199 (c): scenarios fail with the unit passing, then unit fails with the scenarios passing: one clash
+   - a red test and the frozen scenarios that clash (FR200 (2)) > a second clash in the same task takes today's path: no second clash event
+
+Baseline (e168c1f2):
+  exit=1; Ran 4 tests across 1 file; 1 pass, 3 fail, 23 expect() calls
+  failing tests: identical three names as at HEAD
+
+Verdict: same at Baseline (pre-existing)
+
+------------------------------------------------------------
+Summary
+All three files fail the same way in isolation at HEAD and at Baseline e168c1f2, so none of them is a HEAD-only regression and none passes in isolation only.
+Not covered by this log: the other failing groups in the review (e.g. src/http/jobsRedScenariosClashWorkerRuns, the FR197 (5) checkRed test, the FR232 A3 split test, jobsDelete, e2e-runner-busy). Their exact failing files were not identified from the review log.

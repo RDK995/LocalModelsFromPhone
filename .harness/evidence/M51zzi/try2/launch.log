@@ -1,0 +1,3 @@
+launch_utc=2026-10-22T06:53:34Z
+driver pids: bash 8190, bun 8192; first job 7a7fbfdf-80ea-4b21-8c13-6a05a6bbf903
+GET state=clarifying waiting_for=None events=4 last={'at': '2026-10-22T06:54:14.448Z', 'kind': 'scenario_review', 'detail': 'review 1: failed\nkeeps_working: The label is wrong. The scenario tests the new `farewell` function, which is behaviour added by this job. It does not test existing project behaviour (like the greeting steps in the library), so it should be labelled "new", not "keeps working".'}

@@ -1,0 +1,33 @@
+{
+  "started_at": "2026-10-19T06:21:48.032Z",
+  "pass": {
+    "possible": 1,
+    "ready": 1,
+    "rate": 1
+  },
+  "jobs": [
+    {
+      "job": "02-ts-greet-title",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 323.3,
+      "model_calls": 14,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 3,
+        "scenario_review": 1,
+        "step_definitions": 3,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 4
+      },
+      "branch": "ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814",
+      "job_id": "bb70efff-cdb6-4f32-9eaf-804dd90de814",
+      "error": null,
+      "met_expectation": true
+    }
+  ]
+}

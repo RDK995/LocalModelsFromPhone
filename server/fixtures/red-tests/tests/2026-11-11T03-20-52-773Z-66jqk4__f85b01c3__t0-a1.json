@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-11T03-20-52-773Z-66jqk4__f85b01c3__t0-a1",
+  "run_id": "2026-11-11T03-20-52-773Z-66jqk4",
+  "job_id": "f85b01c3-71fd-48cc-873d-64d24a85639e",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-11T03:35:06.124Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { test, expect } from \"bun:test\";\nimport { render, screen, fireEvent } from \"@testing-library/react\";\n\n// We need to import the App component, but since it doesn't exist yet,\n// this test will fail at parse/import time initially.\n// Once src/App.tsx exists, the tests below will validate its behavior.\n\ndescribe(\"App component\", () => {\n  test(\"renders Welcome header, text input, and submit button\", async () => {\n    const { default: App } = await import(\"./App\");\n    render(<App />);\n\n    expect(screen.getByRole(\"heading\", { level: 1, name: /welcome/i })).toBeInTheDocument();\n    expect(screen.getByLabelText(/input/i)).toBeInTheDocument();\n    expect(screen.getByRole(\"button\", { name: /submit/i })).toBeInTheDocument();\n  });\n\n  test(\"initial render shows input with empty value\", async () => {\n    const { default: App } = await import(\"./App\");\n    render(<App />);\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    expect(input.value).toBe(\"\");\n  });\n\n  test(\"submit button logs input value to console\", async () => {\n    const { default: App } = await import(\"./App\");\n    const mockLog = jest.spyOn(console, \"log\").mockImplementation();\n    render(<App />);\n\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    fireEvent.change(input, { target: { value: \"Hello World\" } });\n    fireEvent.click(screen.getByRole(\"button\", { name: /submit/i }));\n\n    expect(mockLog).toHaveBeenCalledWith(\"Hello World\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "console.log",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-f85b01c3-71fd-48cc-873d-64d24a85639e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

@@ -1,0 +1,15 @@
+commit: 86aa82ca473a851065499efbf09600dd99b723df
+command: cd server && bun test scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-core.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-08T20:10:56.564Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-EIWbKb/repo/.harness/evidence/e2e/run-table.md'
+2026-11-08T20:10:56.945Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-iUNsHW/repo/.harness/evidence/e2e/run-table.md'
+2026-11-08T20:10:57.343Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-0d7Ypt/repo/.harness/evidence/e2e/run-table.md'
+
+ 118 pass
+ 0 fail
+ 498 expect() calls
+Ran 118 tests across 3 files. [36.48s]
+$ tsc --noEmit
+exit status: 0

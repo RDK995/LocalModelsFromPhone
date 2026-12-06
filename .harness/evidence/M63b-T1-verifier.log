@@ -1,0 +1,9 @@
+COMMIT: 3ae9c3e2cc09f8d594d923a0b924c913d5ac5ae3
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobsTabs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 30 expect() calls
+Ran 13 tests across 1 file. [7.00ms]
+EXIT STATUS: 0

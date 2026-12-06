@@ -1,0 +1,8 @@
+commit 5d7de16aaa8289441dd97c8587ced5ab00d1647e
+cmd: packet Tests command
+exit 0
+?? .harness/evidence/M51zzi-T4-worker.log
+?? .harness/evidence/M51zzi/try1/.watch-seen.json
+?? .harness/evidence/M51zzi/try1/diagnosis-snapshots/
+?? .harness/evidence/M51zzi/try1/diagnosis.md
+exit 0

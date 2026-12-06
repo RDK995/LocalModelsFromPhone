@@ -1,0 +1,384 @@
+{
+  "id": "170fc465-c250-4a80-b4df-fedb9beadd12",
+  "project": "proof-ts",
+  "request": "Add a function initials(fullName) in a new file src/initials.ts that returns the first letter of each word followed by a dot, so initials(\"Grace Brewster Hopper\") returns \"G.B.H.\". Add a unit test in src/initials.test.ts.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-16T15:28:25.459Z",
+  "updated_at": "2026-10-16T15:28:45.180Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-16T15:28:25.463Z",
+      "proposal": {
+        "feature": "Initials",
+        "scenarios": [
+          {
+            "name": "Initials of a three-part name",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the full name \"Grace Brewster Hopper\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I ask for the initials"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the initials are \"G.B.H.\""
+              }
+            ]
+          },
+          {
+            "name": "Initials of a two-part name",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the full name \"Alan Turing\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I ask for the initials"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the initials are \"A.T.\""
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Initials\n\n  Scenario: Initials of a three-part name\n    Given the full name \"Grace Brewster Hopper\"\n    When I ask for the initials\n    Then the initials are \"G.B.H.\"\n\n  Scenario: Initials of a two-part name\n    Given the full name \"Alan Turing\"\n    When I ask for the initials\n    Then the initials are \"A.T.\"\n",
+      "plain_text": {
+        "text": "Feature: Initials\n\nScenario: Initials of a three-part name (new)\n  Given the full name \"Grace Brewster Hopper\" (new)\n  When I ask for the initials (new)\n  Then the initials are \"G.B.H.\" (new)\n\nScenario: Initials of a two-part name (new)\n  Given the full name \"Alan Turing\" (new)\n  When I ask for the initials (new)\n  Then the initials are \"A.T.\" (new)\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the full name \"Grace Brewster Hopper\"",
+            "new": true
+          },
+          {
+            "keyword": "When",
+            "text": "I ask for the initials",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the initials are \"G.B.H.\"",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "the full name \"Alan Turing\"",
+            "new": true
+          },
+          {
+            "keyword": "When",
+            "text": "I ask for the initials",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the initials are \"A.T.\"",
+            "new": true
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-16T15:28:35.488Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Initials",
+      "scenarios": [
+        {
+          "name": "Initials of a three-part name",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the full name \"Grace Brewster Hopper\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I ask for the initials"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the initials are \"G.B.H.\""
+            }
+          ]
+        },
+        {
+          "name": "Initials of a two-part name",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the full name \"Alan Turing\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I ask for the initials"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the initials are \"A.T.\""
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Initials\n\n  Scenario: Initials of a three-part name\n    Given the full name \"Grace Brewster Hopper\"\n    When I ask for the initials\n    Then the initials are \"G.B.H.\"\n\n  Scenario: Initials of a two-part name\n    Given the full name \"Alan Turing\"\n    When I ask for the initials\n    Then the initials are \"A.T.\"\n",
+    "plain_text": {
+      "text": "Feature: Initials\n\nScenario: Initials of a three-part name (new)\n  Given the full name \"Grace Brewster Hopper\" (new)\n  When I ask for the initials (new)\n  Then the initials are \"G.B.H.\" (new)\n\nScenario: Initials of a two-part name (new)\n  Given the full name \"Alan Turing\" (new)\n  When I ask for the initials (new)\n  Then the initials are \"A.T.\" (new)\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the full name \"Grace Brewster Hopper\"",
+          "new": true
+        },
+        {
+          "keyword": "When",
+          "text": "I ask for the initials",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the initials are \"G.B.H.\"",
+          "new": true
+        },
+        {
+          "keyword": "Given",
+          "text": "the full name \"Alan Turing\"",
+          "new": true
+        },
+        {
+          "keyword": "When",
+          "text": "I ask for the initials",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the initials are \"A.T.\"",
+          "new": true
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/170fc465-c250-4a80-b4df-fedb9beadd12",
+    "branch": "ken-code/170fc465-c250-4a80-b4df-fedb9beadd12",
+    "base_commit": "b53b009007b33d705096731ff07e74f1b77d61f1"
+  },
+  "frozen_checks": {
+    "at": "2026-10-16T15:28:45.107Z",
+    "files": [
+      {
+        "path": "features/greet.feature",
+        "sha256": "df641d89f288c4ac67d0ae96f7e5a2f8cf0cb2764a336df0a1b0d68e634df095"
+      },
+      {
+        "path": "features/job-170fc465-c250-4a80-b4df-fedb9beadd12.feature",
+        "sha256": "49eb624d012e67f4abdcaeac568f7d25b4033d478af65e17e141e8be44c0431c"
+      },
+      {
+        "path": "features/steps/greet.steps.ts",
+        "sha256": "7906d5cd9173f7017247b34b65d6ea74c34d393b9b30d17e316be0d52cf325b1"
+      },
+      {
+        "path": "features/steps/initials.steps.ts",
+        "sha256": "3f5561ed8a2b23e1da5b99d4b29724680ceda69a33b7f4d7975f7aa75f63a8f7"
+      }
+    ],
+    "commit": "2f388bce8a1c2d0d02250d98a250460db6e3cf8f"
+  },
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-16T15:28:35.488Z",
+  "stage": "planning",
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503",
+    "failing_check": null,
+    "output": "",
+    "steps_tried": []
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-16T15:28:25.461Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"questions\":[]}",
+      "reply_chars": 16,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:28:25.463Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Initials\",\"scenarios\":[{\"name\":\"Initials of a three-part name\",\"label\":\"new\",\"given\":[{\"new_step\":\"the full name \\\"Grace Brewster Hopper\\\"\"}],\"when\":[{\"new_step\":\"I ask for the initials\"}],\"then\":[{\"new_step\":\"the initials are \\\"G.B.H.\\\"\"}]},{\"name\":\"Initials of a two-part name\",\"label\":\"new\",\"given\":[{\"new_step\":\"the full name \\\"Alan Turing\\\"\"}],\"when\":[{\"new_step\":\"I ask for the initials\"}],\"then\":[{\"new_step\":\"the initials are \\\"A.T.\\\"\"}]}]}",
+      "reply_chars": 460,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:28:34.839Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 9375,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"pass\",\n  \"reasons\": []\n}",
+      "reply_chars": 40,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:28:35.607Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/initials.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet fullName = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"the full name {string}\\\", (name: string) => {\\n\\tfullName = name;\\n});\\n\\nWhen(\\\"I ask for the initials\\\", async () => {\\n\\tconst modulePath: string = \\\"../../src/initials.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.initials(fullName);\\n\\t} catch (error) {\\n\\t\\tresult = error; // not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the initials are {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}",
+      "reply_chars": 704,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:28:44.095Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6370,
+      "outcome": "ok",
+      "reply": "{\"verdict\": \"pass\", \"reasons\": []}",
+      "reply_chars": 34,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 221528083,
+      "prompt_eval_count": 823,
+      "prompt_eval_duration": 5322566000,
+      "eval_count": 14,
+      "eval_duration": 805741000
+    },
+    {
+      "at": "2026-10-16T15:28:45.179Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T15:28:45.180Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-16T15:28:25.459Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-16T15:28:25.461Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-16T15:28:34.840Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-10-16T15:28:25.463Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-16T15:28:35.488Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-10-16T15:28:35.606Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/170fc465-c250-4a80-b4df-fedb9beadd12 at b53b009007b33d705096731ff07e74f1b77d61f1"
+    },
+    {
+      "at": "2026-10-16T15:28:35.606Z",
+      "kind": "feature_written",
+      "detail": "features/job-170fc465-c250-4a80-b4df-fedb9beadd12.feature"
+    },
+    {
+      "at": "2026-10-16T15:28:37.725Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-16T15:28:44.097Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 1: review: passed"
+    },
+    {
+      "at": "2026-10-16T15:28:45.107Z",
+      "kind": "red_gate",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-16T15:28:45.107Z",
+      "kind": "checks_frozen",
+      "detail": "4 file(s)"
+    },
+    {
+      "at": "2026-10-16T15:28:45.179Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 1: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T15:28:45.180Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 2: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T15:28:45.180Z",
+      "kind": "stuck",
+      "detail": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503"
+    }
+  ]
+}

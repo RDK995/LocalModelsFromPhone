@@ -1,0 +1,10 @@
+COMMIT: 3a4791dec739a5ff0e61236abd8c1a2211963513
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/checkBox.test.ts src/app-routing/checkBox.structure.test.ts src/ui/stepKeywords.test.ts src/app-routing/stepKeywords.structure.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 71 expect() calls
+Ran 26 tests across 4 files. [12.00ms]
+$ tsc --noEmit
+EXIT_STATUS: 0

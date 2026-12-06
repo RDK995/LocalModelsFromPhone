@@ -1,0 +1,6 @@
+2026-11-15T14:40:22.810Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-15T15:09:00.631Z job 1e3c0577-9537-4880-8b96-bcdc9354a841 asked for package npm react@18.3.1 (React is needed to render and test the App component in src/App.tsx); the runner allowed it
+2026-11-15T15:09:08.911Z job 1e3c0577-9537-4880-8b96-bcdc9354a841 asked for package npm react-dom@18.3.1 (react-dom/server is needed to render the App component to static HTML for testing); the runner allowed it
+2026-11-15T15:10:01.508Z job 1e3c0577-9537-4880-8b96-bcdc9354a841 asked for package npm @types/react@18.3.12 (TypeScript type definitions for React needed to type-check JSX and the React module); the runner allowed it
+2026-11-15T15:10:32.003Z job 1e3c0577-9537-4880-8b96-bcdc9354a841 asked for package npm @types/react-dom@18.3.1 (TypeScript needs type declarations for react-dom/server used in the test file); the runner allowed it
+2026-11-15T15:20:21.429Z job da31020d-8522-4acb-bdd2-454e2f18b9d6 asked for package npm @happy-dom/global-registrator@20.12.0 (already a devDependency; ensuring install); the runner allowed it

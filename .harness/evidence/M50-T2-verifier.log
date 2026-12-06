@@ -1,0 +1,25 @@
+commit: 73452df5a92cdc8795e2ac76e2d214ae37d2f69f
+command: cd mobile && bun test && bun run typecheck
+date: Sat 10 Oct 2026 17:55:00 UTC
+bun test v1.4.0 (1381054db)
+
+ 972 pass
+ 0 fail
+ 15135 expect() calls
+Ran 972 tests across 63 files. [2.78s]
+$ tsc --noEmit
+EXIT_STATUS=0
+
+=== verifier checks (appended) ===
+git status --porcelain (excluding nothing):
+ M mobile/src/ui/jobsScreen.test.ts
+ M mobile/src/ui/jobsScreen.ts
+?? .harness/evidence/M50-T2-verifier.log
+?? .harness/evidence/M50-T2-worker.log
+git diff HEAD --name-only:
+mobile/src/ui/jobsScreen.test.ts
+mobile/src/ui/jobsScreen.ts
+removed test lines:
+-import type { JobState, JobView, Project } from "@shared/api";
+skip/only markers: none
+non-test callers of throwAwayJob: client.ts definition only; jobsScreen.ts confirmThrowAway is the sole caller

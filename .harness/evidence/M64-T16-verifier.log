@@ -1,0 +1,68 @@
+== VERIFIER RUN 2026-10-30T06:46:49Z (verifier for M64-T16, read-only) ==
+Current commit: efa88005 2026-10-30T06:43:38Z
+--- Command 1 (Tests line 1, server and bundle-host launchctl) ---
+launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='; launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	state = running
+	runs = 31
+	pid = 76503
+		state = active
+		state = active
+exit_server=0
+	runs = 2
+	pid = 39863
+exit_bundle_grep=0
+--- Command 2 (Tests line 2, newest server/shared commit) ---
+git -C /Users/ryankenny/Projects/CodingHarnessv2 log -1 --format='%h %cI' -- server shared
+21f59c1f 2026-10-29T23:01:15Z
+exit=0
+--- Command 3 (Tests line 3, a32f6a77 /live status) ---
+200
+exit=0
+--- Command 4 (Tests line 4, a32f6a77 state fields) ---
+{
+  "state": "paused",
+  "pause_step": "checks_fixup",
+  "pause_choices": [
+    "try_again",
+    "carry_on",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}
+exit=0
+--- Command 5 (Tests line 5, Verdict/Sample code grep) ---
+57:- No greeting/sample code; only kit placeholders. Sample code: NONE
+90:Verdict: READY
+exit=0
+--- Command 6 (bundle GET + marker recount, verifier-run) ---
+curl -s --max-time 180 -o <tmp> <manifest launchAsset.url>
+bundle_http=200 bytes=4191648
+exit=0
+marker [feature-progress-popup] count=1
+marker [feature-state-button] count=1
+marker [Writing the missing checks failed] count=1
+marker [Tap to hide its jobs] count=1
+marker [Try again (suggested)] count=1
+marker [Carry on without it] count=1
+marker [Open feature ›] count=1
+marker [featureJobChecks] count=4
+marker [Check your answers] count=2
+marker [Tap to show its] count=2
+--- Command 7 (test-frontend-4 read-only git) ---
+git -C .../test-frontend-4 log --oneline -5 | branch -a | status --porcelain | ls-files
+be1982d Initial commit from the TypeScript starter kit
+* main
+status=[]
+--- Command 8 (tailscale) ---
+100.107.223.61  iphone-15-pro      ryandkenny1@  iOS    -                          
+--- Summary of verifier spot checks (all GET or read-only) ---
+server pid 76503 runs 31, lstart Fri 30 Oct 06:42:44 2026 (UTC); newest server/shared 21f59c1f 2026-10-29T23:01:15Z
+routes 200: /v1/state /v1/features /v1/jobs /v1/projects a32f6a77 a32f6a77/commentary 4327e359
+cmp jobs-T16-before/after IDENTICAL; cmp features-T16-before/after IDENTICAL; token grep 0 in all six captures
+a32f6a77 record: state paused, pause_step checks_fixup, no job_list key, checks_fixup.jobs 4, missing [1,2,3,4]
+4327e359 still paused (pause_reason 'The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.')
+approved jobs before: d87a1ed7 (2026-10-26), 763cdd49 (2026-10-25); 94f7e227 state waiting_for_you
+test-frontend-4: log be1982d only, branch main only, status clean, ls-files kit placeholders, Sample code: NONE
+iphone-15-pro 100.107.223.61 (line shown above), bundle pid 39863 runs 2
+ollama loaded: qwen3.8:27b (record only)
+Result: PASS

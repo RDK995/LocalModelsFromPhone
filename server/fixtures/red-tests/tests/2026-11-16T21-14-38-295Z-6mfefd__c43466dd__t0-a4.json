@@ -1,0 +1,47 @@
+{
+  "id": "2026-11-16T21-14-38-295Z-6mfefd__c43466dd__t0-a4",
+  "run_id": "2026-11-16T21-14-38-295Z-6mfefd",
+  "job_id": "c43466dd-a9b2-4cff-8459-813c7460f0a6",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-16T22:10:26.685Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": null,
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 2,
+    "App.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-677426a0-c3de-4db6-81bc-e9165c9f7a2d.feature",
+    "features/job-8122222b-60dc-42a2-ba68-b8473bb79be6.feature",
+    "features/job-c43466dd-a9b2-4cff-8459-813c7460f0a6.feature",
+    "features/job-c96e743e-2feb-40c7-a173-98230c05ed22.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "test text not recoverable"
+  ]
+}

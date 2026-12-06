@@ -1,0 +1,1645 @@
+{
+  "id": "8c543f10-44fa-407b-b3af-7316f7182e7d",
+  "project": "e2e-word-count",
+  "request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+  "state": "approved",
+  "waiting_for": null,
+  "created_at": "2026-11-16T18:35:51.657Z",
+  "updated_at": "2026-11-16T18:35:57.487Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-11-16T18:35:51.664Z",
+      "proposal": {
+        "feature": "Word count",
+        "scenarios": [
+          {
+            "name": "Count the words in a short sentence",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I call the function {string} in {string} with {string}",
+                "args": [
+                  "countWords",
+                  "src/wordCount.ts",
+                  "the quick brown fox"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the result is {string}",
+                "args": [
+                  "4"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Count words split by several spaces",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I call the function {string} in {string} with {string}",
+                "args": [
+                  "countWords",
+                  "src/wordCount.ts",
+                  "  one   two   three  "
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the result is {string}",
+                "args": [
+                  "3"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Word count\n\n  Scenario: Count the words in a short sentence\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n    Then the result is \"4\"\n\n  Scenario: Count words split by several spaces\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n    Then the result is \"3\"\n",
+      "plain_text": {
+        "text": "Feature: Word count\n\nScenario: Count the words in a short sentence (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n  Then the result is \"4\"\n\nScenario: Count words split by several spaces (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n  Then the result is \"3\"\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the project folder has a package.json",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the result is \"4\"",
+            "new": false
+          },
+          {
+            "keyword": "Given",
+            "text": "the project folder has a package.json",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the result is \"3\"",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-11-16T18:35:51.705Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Word count",
+      "scenarios": [
+        {
+          "name": "Count the words in a short sentence",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "countWords",
+                "src/wordCount.ts",
+                "the quick brown fox"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "4"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Count words split by several spaces",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I call the function {string} in {string} with {string}",
+              "args": [
+                "countWords",
+                "src/wordCount.ts",
+                "  one   two   three  "
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the result is {string}",
+              "args": [
+                "3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Word count\n\n  Scenario: Count the words in a short sentence\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n    Then the result is \"4\"\n\n  Scenario: Count words split by several spaces\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n    Then the result is \"3\"\n",
+    "plain_text": {
+      "text": "Feature: Word count\n\nScenario: Count the words in a short sentence (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n  Then the result is \"4\"\n\nScenario: Count words split by several spaces (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n  Then the result is \"3\"\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the project folder has a package.json",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "the result is \"4\"",
+          "new": false
+        },
+        {
+          "keyword": "Given",
+          "text": "the project folder has a package.json",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "the result is \"3\"",
+          "new": false
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/tmp/e2e-replay-9Qx7CW/test-home/worktrees/8c543f10-44fa-407b-b3af-7316f7182e7d",
+    "branch": "ken-code/8c543f10-44fa-407b-b3af-7316f7182e7d",
+    "base_commit": "c0ce308646045aae395bdbb5920033e4ec21d824"
+  },
+  "frozen_checks": {
+    "at": "2026-11-16T18:35:53.149Z",
+    "files": [
+      {
+        "path": "features/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature",
+        "sha256": "5990aebfd35bc62f41000eab26da13d9c7d8f5095cfe26794ede138af37f67f4"
+      },
+      {
+        "path": "features/steps/ken-menu.steps.ts",
+        "sha256": "5abb979f6900ce302d0d6aee50b5b037fb4fe5872f6501126b87fad56fb53721"
+      }
+    ],
+    "commit": "ee09361de56f45c56aa5944ab436d7519123129c"
+  },
+  "protected_tests": [
+    {
+      "path": "src/wordCount.test.ts",
+      "sha256": "dd29e4e0b3bb18e2f538790d0d05f2c8ad0895bc2a15bbe2027b92a458f288f9"
+    }
+  ],
+  "plan": {
+    "at": "2026-11-16T18:35:53.233Z",
+    "tasks": [
+      {
+        "goal": "Count the words in a text with countWords in src/wordCount.ts",
+        "files": [
+          "src/wordCount.ts",
+          "package.json",
+          "src/wordCount.test.ts"
+        ],
+        "test_file": "src/wordCount.test.ts",
+        "unit_test_command": "bun test src/wordCount.test.ts",
+        "scenarios": [
+          "Count the words in a short sentence",
+          "Count words split by several spaces"
+        ]
+      }
+    ]
+  },
+  "earlier_plans": [],
+  "queued_at": "2026-11-16T18:35:51.705Z",
+  "stage": null,
+  "current_task": 0,
+  "checks": [
+    {
+      "at": "2026-11-16T18:35:55.652Z",
+      "task": 0,
+      "check": "red",
+      "command": "bunx biome lint src/wordCount.test.ts",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:55.652Z",
+      "task": 0,
+      "check": "red",
+      "command": "bunx tsc --noEmit",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:55.652Z",
+      "task": 0,
+      "check": "red",
+      "command": "bun test src/wordCount.test.ts",
+      "exit_status": 1,
+      "output": "bun test v1.4.0 (1381054db)\n\nsrc/wordCount.test.ts:\n\n# Unhandled error between tests\n-------------------------------\nerror: Cannot find module './wordCount.ts' from '/private/tmp/e2e-replay-9Qx7CW/test-home/worktrees/8c543f10-44fa-407b-b3af-7316f7182e7d/src/wordCount.test.ts'\n-------------------------------\n\n 0 pass\n 1 fail\n 1 error\nRan 1 test across 1 file. [5.00ms]"
+    },
+    {
+      "at": "2026-11-16T18:35:56.190Z",
+      "task": 0,
+      "check": "lint",
+      "command": "bun run lint",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:56.269Z",
+      "task": 0,
+      "check": "typecheck",
+      "command": "bun run typecheck",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:56.734Z",
+      "task": 0,
+      "check": "unit",
+      "command": "bun test src/wordCount.test.ts",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:56.749Z",
+      "task": 0,
+      "check": "scenarios",
+      "command": "bun run scenarios --name ^Count the words in a short sentence$ --name ^Count words split by several spaces$",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:56.922Z",
+      "task": 0,
+      "check": "guard",
+      "command": "file guard",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:57.037Z",
+      "task": null,
+      "check": "final_unit",
+      "command": "bun test",
+      "exit_status": 0,
+      "output": ""
+    },
+    {
+      "at": "2026-11-16T18:35:57.048Z",
+      "task": null,
+      "check": "final_scenarios",
+      "command": "bun run scenarios",
+      "exit_status": 0,
+      "output": ""
+    }
+  ],
+  "sign_off": {
+    "at": "2026-11-16T18:35:57.311Z",
+    "base_commit": "c0ce308646045aae395bdbb5920033e4ec21d824",
+    "head_commit": "3736adcaee7a360f737339020e8a690e501c9edc",
+    "branch": "ken-code/8c543f10-44fa-407b-b3af-7316f7182e7d",
+    "files": [
+      {
+        "path": "features/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature",
+        "added": 11,
+        "removed": 0,
+        "sha256": "5990aebfd35bc62f41000eab26da13d9c7d8f5095cfe26794ede138af37f67f4",
+        "diff": "diff --git a/features/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature b/features/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature\nnew file mode 100644\nindex 0000000..e560a5e\n--- /dev/null\n+++ b/features/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature\n@@ -0,0 +1,11 @@\n+Feature: Word count\n+\n+  Scenario: Count the words in a short sentence\n+    Given the project folder has a package.json\n+    When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n+    Then the result is \"4\"\n+\n+  Scenario: Count words split by several spaces\n+    Given the project folder has a package.json\n+    When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n+    Then the result is \"3\"\n"
+      },
+      {
+        "path": "features/steps/ken-menu.steps.ts",
+        "added": 696,
+        "removed": 0,
+        "sha256": "5abb979f6900ce302d0d6aee50b5b037fb4fe5872f6501126b87fad56fb53721",
+        "diff": "diff --git a/features/steps/ken-menu.steps.ts b/features/steps/ken-menu.steps.ts\nnew file mode 100644\nindex 0000000..2708171\n--- /dev/null\n+++ b/features/steps/ken-menu.steps.ts\n@@ -0,0 +1,696 @@\n+/**\n+ * FR163: the server's fixed check menu for TypeScript projects. One step definition per menu phrase (server/src/jobs/checkMenu.ts).\n+ * Copied into a job's working copy as features/steps/ken-menu.steps.ts. Imports only node: modules and @cucumber/cucumber (react, react-dom and happy-dom are loaded from the project folder at run time); every path\n+ * comes from process.cwd(); no temp folder, no install, no network. A When never throws: it records what happened and a later Then\n+ * reports it through node:assert.\n+ */\n+import assert from \"node:assert/strict\";\n+import { spawnSync } from \"node:child_process\";\n+import { existsSync, readdirSync, readFileSync, statSync } from \"node:fs\";\n+import { createRequire } from \"node:module\";\n+import { dirname, isAbsolute, join, relative, resolve } from \"node:path\";\n+import { pathToFileURL } from \"node:url\";\n+import { AfterAll, AfterStep, Before, Given, Then, When } from \"@cucumber/cucumber\";\n+\n+const step = { timeout: 120000 };\n+\n+type Manifest = { dependencies?: Record<string, string>; devDependencies?: Record<string, string>; scripts?: Record<string, string> };\n+type Recorded<T> = { value: T } | { error: string };\n+type CallRecord = { value: unknown } | { error: string } | { thrown: string };\n+type ActFunction = (callback: () => unknown) => Promise<void>;\n+type SimEventTarget = { dispatchEvent: (event: unknown) => boolean };\n+type SimElement = { value?: string; click: () => void; dispatchEvent: (event: unknown) => boolean; textContent: string | null };\n+type SimDocument = { head: { innerHTML: string }; body: { innerHTML: string; appendChild: (child: unknown) => unknown }; createElement: (tag: string) => unknown; querySelector: (selector: string) => SimElement | null; querySelectorAll: (selector: string) => ArrayLike<SimElement> };\n+type SimWindow = Record<string, new (type: string, init?: Record<string, unknown>) => unknown> & { document: SimDocument };\n+/** The simulated browser page of one scenario: the registered globals, React's act, and the mounted root. */\n+type SimulatedPage = { act: ActFunction; root: { render: (element: unknown) => void; unmount: () => void } | undefined; unregister: () => Promise<void> };\n+type CommandRun = { command: string; status: number | null; stdout: string; stderr: string; error: string };\n+\n+let manifest: Recorded<Manifest> | undefined;\n+let files: Recorded<string[]> | undefined;\n+let ran: CommandRun | undefined;\n+let page: Recorded<string> | undefined;\n+let call: CallRecord | undefined;\n+let sim: SimulatedPage | undefined;\n+\n+Before(async () => {\n+  await closeSimulatedPage(); // the previous scenario's simulated page (FR166), if any, is removed before this one starts\n+  page = undefined;\n+  call = undefined;\n+  manifest = undefined;\n+  files = undefined;\n+  ran = undefined;\n+});\n+\n+const here = (path: string): string => join(process.cwd(), path);\n+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));\n+\n+function readManifest(): Recorded<Manifest> {\n+  try {\n+    const parsed: unknown = JSON.parse(readFileSync(here(\"package.json\"), \"utf8\"));\n+    if (typeof parsed !== \"object\" || parsed === null || Array.isArray(parsed)) return { error: \"package.json is not a JSON object\" };\n+    return { value: parsed as Manifest };\n+  } catch (error) {\n+    return { error: messageOf(error) };\n+  }\n+}\n+\n+function manifestNow(stepText: string): Manifest {\n+  manifest = manifest ?? readManifest();\n+  assert.ok(\"value\" in manifest, `${stepText}: package.json could not be read (${\"error\" in manifest ? manifest.error : \"\"})`);\n+  return manifest.value;\n+}\n+\n+/** The text of a regular file in the project folder. A missing path or a directory fails the step through node:assert, not through a read error. */\n+function fileTextNow(stepText: string, path: string): string {\n+  assert.ok(existsSync(here(path)), `${stepText}: found no such file`);\n+  assert.ok(statSync(here(path)).isFile(), `${stepText}: \"${path}\" is a directory, not a file`);\n+  return readFileSync(here(path), \"utf8\");\n+}\n+\n+function commandNow(stepText: string): CommandRun {\n+  assert.ok(ran !== undefined, `${stepText}: no project command was run before this step`);\n+  return ran;\n+}\n+\n+const describeRun = (run: CommandRun): string =>\n+  `command \"${run.command}\" ${run.error !== \"\" ? `did not run (${run.error})` : `exited with ${run.status}`}; stdout: ${JSON.stringify(run.stdout.slice(0, 500))}; stderr: ${JSON.stringify(run.stderr.slice(0, 500))}`;\n+\n+Given(\"the project folder has a package.json\", step, () => {\n+  assert.ok(existsSync(here(\"package.json\")), \"the project folder has a package.json: found no package.json in the project folder\");\n+});\n+\n+When(\"I read the project's package.json\", step, () => {\n+  manifest = readManifest();\n+});\n+\n+When(\"I look at the project files\", step, () => {\n+  try {\n+    files = { value: readdirSync(process.cwd(), { recursive: true, encoding: \"utf8\" }).filter((f) => !/^(node_modules|\\.git)(\\/|$)/.test(f)) };\n+  } catch (error) {\n+    files = { error: messageOf(error) };\n+  }\n+});\n+\n+When(\"I run the project command {string}\", step, (command: string) => {\n+  const [program, ...args] = command.trim().split(/ +/);\n+  if (!program) {\n+    ran = { command, status: null, stdout: \"\", stderr: \"\", error: \"the command is empty\" };\n+    return;\n+  }\n+  const result = spawnSync(program, args, { cwd: process.cwd(), timeout: 120000, encoding: \"utf8\" });\n+  ran = {\n+    command,\n+    status: result.status,\n+    stdout: result.stdout ?? \"\",\n+    stderr: result.stderr ?? \"\",\n+    error: result.error ? messageOf(result.error) : \"\",\n+  };\n+});\n+\n+Then(\"the file {string} exists\", step, (path: string) => {\n+  assert.ok(existsSync(here(path)), `the file \"${path}\" exists: found no such file in the project folder`);\n+});\n+\n+Then(\"the file {string} does not exist\", step, (path: string) => {\n+  assert.ok(!existsSync(here(path)), `the file \"${path}\" does not exist: found it in the project folder`);\n+});\n+\n+Then(\"the file {string} contains {string}\", step, (path: string, text: string) => {\n+  const content = fileTextNow(`the file \"${path}\" contains \"${text}\"`, path);\n+  assert.ok(content.includes(text), `the file \"${path}\" contains \"${text}\": the file does not contain it (first 300 characters: ${JSON.stringify(content.slice(0, 300))})`);\n+});\n+\n+Then(\"the file {string} does not contain {string}\", step, (path: string, text: string) => {\n+  const content = fileTextNow(`the file \"${path}\" does not contain \"${text}\"`, path);\n+  assert.ok(!content.includes(text), `the file \"${path}\" does not contain \"${text}\": the file contains it`);\n+});\n+\n+Then(\"package.json lists the package {string}\", step, (name: string) => {\n+  const m = manifestNow(`package.json lists the package \"${name}\"`);\n+  const listed = [...Object.keys(m.dependencies ?? {}), ...Object.keys(m.devDependencies ?? {})];\n+  assert.ok(listed.includes(name), `package.json lists the package \"${name}\": found these packages: ${listed.join(\", \") || \"none\"}`);\n+});\n+\n+Then(\"the package {string} is installed\", step, (name: string) => {\n+  assert.ok(\n+    existsSync(here(join(\"node_modules\", name, \"package.json\"))),\n+    `the package \"${name}\" is installed: found no node_modules/${name}/package.json`,\n+  );\n+});\n+\n+Then(\"package.json has the script {string}\", step, (script: string) => {\n+  const m = manifestNow(`package.json has the script \"${script}\"`);\n+  const names = Object.keys(m.scripts ?? {});\n+  assert.ok(names.includes(script), `package.json has the script \"${script}\": found these scripts: ${names.join(\", \") || \"none\"}`);\n+});\n+\n+Then(\"the command succeeded\", step, () => {\n+  const run = commandNow(\"the command succeeded\");\n+  assert.ok(run.error === \"\" && run.status === 0, `the command succeeded: ${describeRun(run)}`);\n+});\n+\n+Then(\"the command failed\", step, () => {\n+  const run = commandNow(\"the command failed\");\n+  assert.ok(run.error === \"\" && run.status !== null && run.status !== 0, `the command failed: ${describeRun(run)}`);\n+});\n+\n+Then(\"the command output contains {string}\", step, (text: string) => {\n+  const run = commandNow(`the command output contains \"${text}\"`);\n+  assert.ok(\n+    run.stdout.includes(text) || run.stderr.includes(text),\n+    `the command output contains \"${text}\": ${describeRun(run)}`,\n+  );\n+});\n+\n+// ---------------------------------------------------------------- pages (FR165): render a component, or read a page file\n+\n+type ModuleLike = Record<string, unknown>;\n+type RenderFunctions = { createElement: (component: unknown) => unknown; renderToStaticMarkup: (element: unknown) => string };\n+\n+/** Registers a no-op loader for style files so a component that imports \"./App.css\" can be drawn. Harmless when the runtime already handles them. */\n+function ignoreStyleImports(): void {\n+  const runtime = (globalThis as { Bun?: { plugin?: (plugin: unknown) => void } }).Bun;\n+  if (runtime?.plugin === undefined) return;\n+  try {\n+    runtime.plugin({\n+      name: \"ken-menu-ignore-styles\",\n+      setup(build: { onLoad: (filter: { filter: RegExp }, callback: () => unknown) => void }) {\n+        build.onLoad({ filter: /\\.(css|scss|sass|less)$/ }, () => ({ contents: \"export default {};\", loader: \"js\" }));\n+      },\n+    });\n+  } catch {\n+    // the runtime refused a plugin; a style import will then be reported by the render itself\n+  }\n+}\n+\n+async function loadFromProject(specifier: string): Promise<ModuleLike> {\n+  const resolved = createRequire(here(\"package.json\")).resolve(specifier);\n+  return (await import(pathToFileURL(resolved).href)) as ModuleLike;\n+}\n+\n+async function renderComponent(path: string, exportName: string): Promise<Recorded<string>> {\n+  try {\n+    if (!existsSync(here(path))) return { error: `Cannot find module \"${path}\" (no such file in the project folder)` };\n+    if (!statSync(here(path)).isFile()) return { error: `\"${path}\" is a directory, not a file` };\n+    let functions: RenderFunctions;\n+    try {\n+      const react = await loadFromProject(\"react\");\n+      const server = await loadFromProject(\"react-dom/server\");\n+      const createElement = (react.createElement ?? (react.default as ModuleLike | undefined)?.createElement) as RenderFunctions[\"createElement\"] | undefined;\n+      const renderToStaticMarkup = (server.renderToStaticMarkup ?? (server.default as ModuleLike | undefined)?.renderToStaticMarkup) as\n+        | RenderFunctions[\"renderToStaticMarkup\"]\n+        | undefined;\n+      if (typeof createElement !== \"function\" || typeof renderToStaticMarkup !== \"function\") return { error: \"react or react-dom is not usable in the project folder\" };\n+      functions = { createElement, renderToStaticMarkup };\n+    } catch (error) {\n+      return { error: `react and react-dom are not installed in the project folder (${messageOf(error)})` };\n+    }\n+    ignoreStyleImports();\n+    const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;\n+    const component = loaded[exportName];\n+    if (typeof component !== \"function\") return { error: `\"${path}\" has no ${exportName === \"default\" ? \"default export\" : `export named \"${exportName}\"`} that is a component function` };\n+    return { value: functions.renderToStaticMarkup(functions.createElement(component)) };\n+  } catch (error) {\n+    return { error: messageOf(error) };\n+  }\n+}\n+\n+function readPage(path: string): Recorded<string> {\n+  try {\n+    if (!existsSync(here(path))) return { error: `no such file \"${path}\" in the project folder` };\n+    if (!statSync(here(path)).isFile()) return { error: `\"${path}\" is a directory, not a file` };\n+    return { value: readFileSync(here(path), \"utf8\") };\n+  } catch (error) {\n+    return { error: messageOf(error) };\n+  }\n+}\n+\n+function pageNow(stepText: string): string {\n+  assert.ok(page !== undefined, `${stepText}: no component was rendered and no page was read before this step`);\n+  if (\"error\" in page) {\n+    assert.fail(`${stepText}: ${page.error.includes(\"react\") ? \"the component could not be rendered\" : \"the page could not be read or rendered\"} (${page.error})`);\n+  }\n+  return page.value;\n+}\n+\n+const ENTITIES: Record<string, string> = { \"&amp;\": \"&\", \"&quot;\": '\"', \"&#39;\": \"'\", \"&#x27;\": \"'\", \"&lt;\": \"<\", \"&gt;\": \">\" };\n+const decode = (s: string): string => s.replace(/&(?:amp|quot|lt|gt|#39|#x27);/g, (e) => ENTITIES[e] ?? e);\n+const textOf = (html: string): string => decode(html.replace(/<[^>]*>/g, \" \")).replace(/\\s+/g, \" \").trim();\n+const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n+\n+type Element = { attributes: string; inner: string };\n+\n+/** Every element with this tag: its opening-tag attribute text and the markup between the tags (empty for void or unclosed tags). */\n+function elementsOf(html: string, tag: string): Element[] {\n+  const found: Element[] = [];\n+  const open = new RegExp(`<${escapeRegex(tag)}(?=[\\\\s/>])((?:\"[^\"]*\"|'[^']*'|[^>\"'])*)>`, \"gi\");\n+  const close = new RegExp(`</${escapeRegex(tag)}\\\\s*>`, \"i\");\n+  for (const m of html.matchAll(open)) {\n+    const rest = html.slice((m.index ?? 0) + m[0].length);\n+    const end = close.exec(rest);\n+    found.push({ attributes: m[1] ?? \"\", inner: m[0].endsWith(\"/>\") || end === null ? \"\" : rest.slice(0, end.index) });\n+  }\n+  return found;\n+}\n+\n+function attributesOf(text: string): Map<string, string> {\n+  const result = new Map<string, string>();\n+  for (const m of text.matchAll(/([^\\s\"'<>/=]+)(?:\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'=<>`]+)))?/g)) {\n+    const name = (m[1] ?? \"\").toLowerCase();\n+    if (!result.has(name)) result.set(name, decode(m[2] ?? m[3] ?? m[4] ?? \"\"));\n+  }\n+  return result;\n+}\n+\n+When(\"I render the component in {string}\", step, async (path: string) => {\n+  page = await renderComponent(path, \"default\");\n+});\n+\n+When(\"I render the component {string} in {string}\", step, async (name: string, path: string) => {\n+  page = await renderComponent(path, name);\n+});\n+\n+When(\"I read the page {string}\", step, (path: string) => {\n+  page = readPage(path);\n+});\n+\n+Then(\"the page has an element {string}\", step, (tag: string) => {\n+  const html = pageNow(`the page has an element \"${tag}\"`);\n+  assert.ok(elementsOf(html, tag).length > 0, `the page has an element \"${tag}\": the page has no such element (first 300 characters: ${JSON.stringify(html.slice(0, 300))})`);\n+});\n+\n+Then(\"the page has an element {string} with the text {string}\", step, (tag: string, text: string) => {\n+  const stepText = `the page has an element \"${tag}\" with the text \"${text}\"`;\n+  const html = pageNow(stepText);\n+  const elements = elementsOf(html, tag);\n+  assert.ok(elements.length > 0, `${stepText}: the page has no \"${tag}\" element`);\n+  assert.ok(\n+    elements.some((e) => textOf(e.inner).includes(text)),\n+    `${stepText}: no \"${tag}\" element has this text (found: ${JSON.stringify(elements.map((e) => textOf(e.inner).slice(0, 100)))})`,\n+  );\n+});\n+\n+// FR187 (1): must stay identical to the list in server/src/jobs/checkMenu.ts (FR187).\n+const BOOLEAN_ATTRIBUTES: readonly string[] = [\"allowfullscreen\", \"async\", \"autofocus\", \"autoplay\", \"checked\", \"controls\", \"default\", \"defer\", \"disabled\", \"formnovalidate\", \"hidden\", \"inert\", \"ismap\", \"itemscope\", \"loop\", \"multiple\", \"muted\", \"nomodule\", \"novalidate\", \"open\", \"playsinline\", \"readonly\", \"required\", \"reversed\", \"selected\"];\n+\n+Then(\"the page has an element {string} with the attribute {string} set to {string}\", step, (tag: string, attribute: string, text: string) => {\n+  const stepText = `the page has an element \"${tag}\" with the attribute \"${attribute}\" set to \"${text}\"`;\n+  const html = pageNow(stepText);\n+  const elements = elementsOf(html, tag);\n+  assert.ok(elements.length > 0, `${stepText}: the page has no \"${tag}\" element`);\n+  const name = attribute.toLowerCase();\n+  const values = elements.map((e) => attributesOf(e.attributes).get(name));\n+  if (BOOLEAN_ATTRIBUTES.includes(name)) {\n+    const word = text.toLowerCase();\n+    if (word === \"false\") {\n+      assert.ok(values.every((v) => v === undefined), `${stepText}: a \"${tag}\" element has it (found: ${JSON.stringify(values)})`);\n+      return;\n+    }\n+    if (word === \"true\" || word === \"\" || word === name) {\n+      assert.ok(values.some((v) => v !== undefined), `${stepText}: no \"${tag}\" element has it (found: ${JSON.stringify(values)})`);\n+      return;\n+    }\n+  }\n+  if (name === \"class\") {\n+    // FR235 (1): the class names are compared as a set, so their order, repeats and extra spaces do not matter.\n+    const classNames = (value: string): Set<string> => new Set(value.split(/\\s+/).filter((n) => n !== \"\"));\n+    const expected = classNames(text);\n+    const sets = values.map((v) => (v === undefined ? undefined : classNames(v)));\n+    assert.ok(\n+      sets.some((s) => s !== undefined && s.size === expected.size && [...expected].every((n) => s.has(n))),\n+      `${stepText}: no \"${tag}\" element has it (found: ${JSON.stringify(values)})`,\n+    );\n+    return;\n+  }\n+  assert.ok(values.some((v) => v === text), `${stepText}: no \"${tag}\" element has it (found: ${JSON.stringify(values)})`);\n+});\n+\n+Then(\"the page contains the text {string}\", step, (text: string) => {\n+  const stepText = `the page contains the text \"${text}\"`;\n+  const pageText = textOf(pageNow(stepText));\n+  assert.ok(pageText.includes(text), `${stepText}: the page text does not contain it (first 300 characters: ${JSON.stringify(pageText.slice(0, 300))})`);\n+});\n+\n+// ---------------------------------------------------------------- JSON files and function calls (FR165)\n+\n+/** The parsed JSON of a file. A missing file, a directory, or text that is not plain JSON fails the step by assertion. */\n+function jsonNow(stepText: string, path: string): unknown {\n+  const text = fileTextNow(stepText, path);\n+  try {\n+    return JSON.parse(text);\n+  } catch (error) {\n+    return assert.fail(`${stepText}: \"${path}\" is not plain JSON, so it cannot be checked (${messageOf(error)})`);\n+  }\n+}\n+\n+/** The value at a dotted key path; found is false when any step along the path is missing. */\n+function valueAt(root: unknown, keyPath: string): { found: boolean; value?: unknown } {\n+  let current = root;\n+  for (const key of keyPath.split(\".\")) {\n+    if (typeof current !== \"object\" || current === null || !Object.prototype.hasOwnProperty.call(current, key)) return { found: false };\n+    current = (current as Record<string, unknown>)[key];\n+  }\n+  return { found: true, value: current };\n+}\n+\n+const asText = (value: unknown): string => (typeof value === \"string\" ? value : value === undefined ? \"undefined\" : (JSON.stringify(value) ?? String(value)));\n+\n+function jsonValueNow(stepText: string, path: string, keyPath: string): unknown {\n+  const found = valueAt(jsonNow(stepText, path), keyPath);\n+  assert.ok(found.found, `${stepText}: \"${path}\" has no value at \"${keyPath}\"`);\n+  return found.value;\n+}\n+\n+async function callFunction(name: string, path: string, args: string[]): Promise<CallRecord> {\n+  try {\n+    if (!existsSync(here(path))) return { error: `no such file \"${path}\" in the project folder` };\n+    if (!statSync(here(path)).isFile()) return { error: `\"${path}\" is a directory, not a file` };\n+    const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;\n+    if (!Object.prototype.hasOwnProperty.call(loaded, name)) return { error: `\"${path}\" has no such export \"${name}\"` };\n+    const fn = loaded[name];\n+    if (typeof fn !== \"function\") return { error: `the export \"${name}\" of \"${path}\" is not a function` };\n+    try {\n+      return { value: await (fn as (...a: string[]) => unknown)(...args) };\n+    } catch (thrown) {\n+      return { thrown: messageOf(thrown) };\n+    }\n+  } catch (error) {\n+    return { error: messageOf(error) };\n+  }\n+}\n+\n+/** The recorded result of the call; fails by assertion when nothing was called, the call could not be made, or the call threw. */\n+function resultNow(stepText: string): unknown {\n+  assert.ok(call !== undefined, `${stepText}: no function was called before this step`);\n+  if (\"error\" in call) assert.fail(`${stepText}: the function could not be called (${call.error})`);\n+  if (\"thrown\" in call) assert.fail(`${stepText}: the call threw an error (${call.thrown})`);\n+  return call.value;\n+}\n+\n+Then(\"the JSON file {string} has the key {string}\", step, (path: string, keyPath: string) => {\n+  const stepText = `the JSON file \"${path}\" has the key \"${keyPath}\"`;\n+  assert.ok(valueAt(jsonNow(stepText, path), keyPath).found, `${stepText}: \"${path}\" has no value at \"${keyPath}\"`);\n+});\n+\n+Then(\"the JSON file {string} has {string} set to {string}\", step, (path: string, keyPath: string, text: string) => {\n+  const stepText = `the JSON file \"${path}\" has \"${keyPath}\" set to \"${text}\"`;\n+  const value = jsonValueNow(stepText, path, keyPath);\n+  assert.ok(asText(value) === text, `${stepText}: the value there is ${JSON.stringify(asText(value).slice(0, 300))}`);\n+});\n+\n+Then(\"the JSON file {string} has {string} including {string}\", step, (path: string, keyPath: string, text: string) => {\n+  const stepText = `the JSON file \"${path}\" has \"${keyPath}\" including \"${text}\"`;\n+  const value = jsonValueNow(stepText, path, keyPath);\n+  assert.ok(Array.isArray(value), `${stepText}: the value there is not a list (${JSON.stringify(asText(value).slice(0, 300))})`);\n+  assert.ok(value.some((item) => asText(item) === text), `${stepText}: the list does not hold it (found: ${JSON.stringify(value.map(asText)).slice(0, 300)})`);\n+});\n+\n+When(\"I call the function {string} in {string} with {string}\", step, async (name: string, path: string, text: string) => {\n+  call = await callFunction(name, path, [text]);\n+});\n+\n+When(\"I call the function {string} in {string} with no arguments\", step, async (name: string, path: string) => {\n+  call = await callFunction(name, path, []);\n+});\n+\n+Then(\"the result is {string}\", step, (text: string) => {\n+  const stepText = `the result is \"${text}\"`;\n+  const result = asText(resultNow(stepText));\n+  assert.ok(result === text, `${stepText}: the result is ${JSON.stringify(result.slice(0, 300))}`);\n+});\n+\n+Then(\"the result contains {string}\", step, (text: string) => {\n+  const stepText = `the result contains \"${text}\"`;\n+  const result = asText(resultNow(stepText));\n+  assert.ok(result.includes(text), `${stepText}: the result does not contain it (the result is ${JSON.stringify(result.slice(0, 300))})`);\n+});\n+\n+Then(\"the call failed with a message containing {string}\", step, (text: string) => {\n+  const stepText = `the call failed with a message containing \"${text}\"`;\n+  assert.ok(call !== undefined, `${stepText}: no function was called before this step`);\n+  if (\"error\" in call) assert.fail(`${stepText}: the function could not be called (${call.error})`);\n+  assert.ok(\"thrown\" in call, `${stepText}: the call succeeded and did not fail`);\n+  const message = call.thrown;\n+  assert.ok(message.includes(text), `${stepText}: the error message is ${JSON.stringify(message.slice(0, 300))}`);\n+});\n+\n+// ---------------------------------------------------------------- a simulated browser page (FR166): open, type, click\n+\n+const nameOf = (stepText: string, error: unknown): string => `${stepText}: ${messageOf(error)}`;\n+\n+/** Takes the simulated page down after a scenario (or before a new one opens): unmounts the root inside act, then removes the globals. */\n+async function closeSimulatedPage(): Promise<void> {\n+  const open = sim;\n+  sim = undefined;\n+  if (open === undefined) return;\n+  try {\n+    const root = open.root;\n+    if (root !== undefined) await open.act(() => root.unmount());\n+  } catch {\n+    // the component failed while unmounting; the page is removed all the same\n+  } finally {\n+    await open.unregister();\n+  }\n+}\n+\n+// An After hook would count as a step in the run summary, so the page is removed by an AfterStep (which runs inside a step) once the\n+// scenario's last step has run or a step did not pass (the rest are skipped). Before and AfterAll catch anything left (e.g. an undefined step).\n+AfterStep(async ({ pickle, pickleStep, result }) => {\n+  if (pickle.steps[pickle.steps.length - 1]?.id === pickleStep.id || String(result?.status) !== \"PASSED\") await closeSimulatedPage();\n+});\n+\n+AfterAll(async () => {\n+  await closeSimulatedPage();\n+});\n+\n+const windowNow = (): SimWindow => (globalThis as unknown as { window: SimWindow }).window;\n+\n+/** Loads a package the way the project's own files do (this file sits inside the project), so React is the one copy the component uses. */\n+async function loadAsProjectFile(specifier: string): Promise<ModuleLike> {\n+  return (await import(specifier)) as ModuleLike;\n+}\n+\n+/** Registers the project's happy-dom as the simulated page and records it in sim. Returns the page, or a plain error when happy-dom is missing or unusable. */\n+async function registerSimulatedPage(stepText: string): Promise<Recorded<SimulatedPage>> {\n+  let registered: { register: () => void; unregister: () => Promise<void> } | undefined;\n+  try {\n+    const registrator = await loadAsProjectFile(\"@happy-dom/global-registrator\");\n+    registered = (registrator.GlobalRegistrator ?? (registrator.default as ModuleLike | undefined)?.GlobalRegistrator) as typeof registered;\n+  } catch (error) {\n+    return { error: `${stepText}: happy-dom is not installed in the project folder (${messageOf(error)})` };\n+  }\n+  if (registered === undefined) return { error: `${stepText}: happy-dom is not usable in the project folder` };\n+  const globalRegistrator = registered;\n+  // the page must exist before react-dom loads: it looks for a browser when it starts\n+  globalRegistrator.register();\n+  sim = { act: async (callback) => callback() as unknown as void, root: undefined, unregister: () => globalRegistrator.unregister() };\n+  return { value: sim };\n+}\n+\n+/** Opens a component in a fresh simulated page with the project's own React; records the page markup or the error. */\n+async function openComponent(stepText: string, path: string, exportName: string): Promise<void> {\n+  await closeSimulatedPage();\n+  try {\n+    if (!existsSync(here(path))) {\n+      page = { error: nameOf(stepText, new Error(`Cannot find module \"${path}\" (no such file in the project folder)`)) };\n+      return;\n+    }\n+    if (!statSync(here(path)).isFile()) {\n+      page = { error: `${stepText}: \"${path}\" is a directory, not a file` };\n+      return;\n+    }\n+    const registeredPage = await registerSimulatedPage(stepText);\n+    if (\"error\" in registeredPage) {\n+      page = { error: registeredPage.error };\n+      return;\n+    }\n+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;\n+    let react: ModuleLike;\n+    let client: ModuleLike;\n+    try {\n+      react = await loadAsProjectFile(\"react\");\n+      client = await loadAsProjectFile(\"react-dom/client\");\n+    } catch (error) {\n+      page = { error: `${stepText}: react and react-dom are not installed in the project folder (${messageOf(error)})` };\n+      return;\n+    }\n+    const reactApi = (react.default as ModuleLike | undefined) ?? react;\n+    const act = (react.act ?? reactApi.act) as ActFunction | undefined;\n+    const createElement = (react.createElement ?? reactApi.createElement) as ((component: unknown) => unknown) | undefined;\n+    const createRoot = (client.createRoot ?? (client.default as ModuleLike | undefined)?.createRoot) as ((container: unknown) => NonNullable<SimulatedPage[\"root\"]>) | undefined;\n+    if (typeof act !== \"function\" || typeof createElement !== \"function\" || typeof createRoot !== \"function\") {\n+      page = { error: `${stepText}: react or react-dom is not usable in the project folder` };\n+      return;\n+    }\n+    registeredPage.value.act = act;\n+    ignoreStyleImports();\n+    const loaded = (await import(pathToFileURL(here(path)).href)) as ModuleLike;\n+    const component = loaded[exportName];\n+    if (typeof component !== \"function\") {\n+      page = { error: `${stepText}: \"${path}\" has no ${exportName === \"default\" ? \"default export\" : `export named \"${exportName}\"`} that is a component function` };\n+      return;\n+    }\n+    const container = windowNow().document.createElement(\"div\");\n+    windowNow().document.body.appendChild(container);\n+    const root = createRoot(container);\n+    registeredPage.value.root = root;\n+    await act(() => root.render(createElement(component)));\n+    page = { value: windowNow().document.body.innerHTML };\n+  } catch (error) {\n+    page = { error: nameOf(stepText, error) };\n+  }\n+}\n+\n+let pageRuns = 0;\n+\n+/** Opens a plain HTML file in a fresh simulated page: head and body go in without running scripts, then each module script runs in order. Records the page markup or the error. */\n+async function openPage(stepText: string, path: string): Promise<void> {\n+  await closeSimulatedPage();\n+  try {\n+    if (!existsSync(here(path))) {\n+      page = { error: nameOf(stepText, new Error(`no such file \"${path}\" in the project folder`)) };\n+      return;\n+    }\n+    if (!statSync(here(path)).isFile()) {\n+      page = { error: `${stepText}: \"${path}\" is a directory, not a file` };\n+      return;\n+    }\n+    const html = readFileSync(here(path), \"utf8\");\n+    const registeredPage = await registerSimulatedPage(stepText);\n+    if (\"error\" in registeredPage) {\n+      page = { error: registeredPage.error };\n+      return;\n+    }\n+    const modules: string[] = [];\n+    const markup = html.replace(/<script\\b((?:\"[^\"]*\"|'[^']*'|[^>\"'])*)>[\\s\\S]*?<\\/script\\s*>/gi, (_whole, attributes: string) => {\n+      const found = attributesOf(attributes);\n+      const src = found.get(\"src\");\n+      if (found.get(\"type\")?.toLowerCase() === \"module\" && src !== undefined) modules.push(src);\n+      return \"\";\n+    });\n+    const headMarkup = /<head\\b[^>]*>([\\s\\S]*?)<\\/head\\s*>/i.exec(markup)?.[1] ?? \"\";\n+    const bodyMarkup = /<body\\b[^>]*>([\\s\\S]*?)(?:<\\/body\\s*>|$)/i.exec(markup)?.[1] ?? markup.replace(/<head\\b[\\s\\S]*?<\\/head\\s*>/i, \"\").replace(/<\\/?(?:html|body)\\b[^>]*>|<!doctype[^>]*>/gi, \"\");\n+    const document = windowNow().document;\n+    document.head.innerHTML = headMarkup;\n+    document.body.innerHTML = bodyMarkup;\n+    ignoreStyleImports();\n+    for (const src of modules) {\n+      const resolved = src.startsWith(\"/\") ? resolve(process.cwd(), `.${src.split(/[?#]/)[0]}`) : resolve(dirname(here(path)), src.split(/[?#]/)[0] ?? \"\");\n+      const inside = relative(process.cwd(), resolved);\n+      if (inside === \"\" || inside.startsWith(\"..\") || isAbsolute(inside)) {\n+        page = { error: `${stepText}: the script \"${src}\" is outside the project folder` };\n+        return;\n+      }\n+      if (!existsSync(resolved) || !statSync(resolved).isFile()) {\n+        page = { error: `${stepText}: the script \"${src}\" was not found (no such file in the project folder)` };\n+        return;\n+      }\n+      pageRuns += 1;\n+      await import(`${resolved}?ken-run=${pageRuns}`); // a fresh query string on the path runs the script again in every scenario (the runtime reuses a file: URL with a query)\n+    }\n+    const eventWindow = (globalThis as unknown as { window: SimEventTarget & Record<string, new (type: string) => unknown> }).window;\n+    (document as unknown as SimEventTarget).dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)(\"DOMContentLoaded\"));\n+    eventWindow.dispatchEvent(new (eventWindow.Event as new (type: string) => unknown)(\"load\"));\n+    page = { value: document.body.innerHTML };\n+  } catch (error) {\n+    page = { error: nameOf(stepText, error) };\n+  }\n+}\n+\n+/** Runs an interaction on the first element a selector finds, inside act, and refreshes the recorded page markup. Records, never throws. */\n+async function interact(stepText: string, find: (document: SimDocument) => SimElement | string, act: (element: SimElement, window: SimWindow) => void): Promise<void> {\n+  if (page !== undefined && \"error\" in page) return; // the open already failed; keep that error\n+  if (sim === undefined) {\n+    page = { error: `${stepText}: nothing was opened before this step (open a component first)` };\n+    return;\n+  }\n+  try {\n+    const document = windowNow().document;\n+    const found = find(document);\n+    if (typeof found === \"string\") {\n+      page = { error: `${stepText}: ${found}` };\n+      return;\n+    }\n+    await sim.act(() => act(found, windowNow()));\n+    page = { value: document.body.innerHTML };\n+  } catch (error) {\n+    page = { error: nameOf(stepText, error) };\n+  }\n+}\n+\n+const bySelector =\n+  (selector: string) =>\n+  (document: SimDocument): SimElement | string => {\n+    let found: SimElement | null;\n+    try {\n+      found = document.querySelector(selector);\n+    } catch (error) {\n+      return `\"${selector}\" is not a selector that parses (${messageOf(error)})`;\n+    }\n+    return found ?? `the page has no element matching \"${selector}\"`;\n+  };\n+\n+When(\"I open the component in {string}\", step, async (path: string) => {\n+  await openComponent(`I open the component in \"${path}\"`, path, \"default\");\n+});\n+\n+When(\"I open the component {string} in {string}\", step, async (name: string, path: string) => {\n+  await openComponent(`I open the component \"${name}\" in \"${path}\"`, path, name);\n+});\n+\n+When(\"I open the page {string}\", step, async (path: string) => {\n+  await openPage(`I open the page \"${path}\"`, path);\n+});\n+\n+When(\"I type {string} into {string}\", step, async (text: string, selector: string) => {\n+  await interact(`I type \"${text}\" into \"${selector}\"`, bySelector(selector), (element, window) => {\n+    const owner = window[element instanceof (window.HTMLTextAreaElement as unknown as new () => object) ? \"HTMLTextAreaElement\" : \"HTMLInputElement\"] as unknown as { prototype: object };\n+    const setter = Object.getOwnPropertyDescriptor(owner.prototype, \"value\")?.set;\n+    if (setter === undefined) throw new Error(\"the page has no native value setter for this element\");\n+    setter.call(element, text);\n+    element.dispatchEvent(new window.Event(\"input\", { bubbles: true }));\n+    element.dispatchEvent(new window.Event(\"change\", { bubbles: true }));\n+  });\n+});\n+\n+When(\"I click {string}\", step, async (selector: string) => {\n+  await interact(`I click \"${selector}\"`, bySelector(selector), (element) => element.click());\n+});\n+\n+When(\"I click the button with the text {string}\", step, async (text: string) => {\n+  await interact(\n+    `I click the button with the text \"${text}\"`,\n+    (document) => Array.from(document.querySelectorAll(\"button, input[type=submit]\")).find((b) => (b.textContent ?? \"\").includes(text) || (b.value ?? \"\").includes(text)) ?? `the page has no button with the text \"${text}\"`,\n+    (element) => element.click(),\n+  );\n+});\n+\n+Then(\"the field {string} has the value {string}\", step, (selector: string, text: string) => {\n+  const stepText = `the field \"${selector}\" has the value \"${text}\"`;\n+  assert.ok(sim !== undefined || (page !== undefined && \"error\" in page), `${stepText}: nothing was opened before this step`);\n+  if (page !== undefined && \"error\" in page) assert.fail(`${stepText}: the page could not be opened or used (${page.error})`);\n+  let field: SimElement | null;\n+  try {\n+    field = windowNow().document.querySelector(selector);\n+  } catch (error) {\n+    return assert.fail(`${stepText}: the selector cannot be used (${messageOf(error)})`);\n+  }\n+  assert.ok(field !== null, `${stepText}: the page has no element matching \"${selector}\"`);\n+  assert.ok(field.value === text, `${stepText}: the field holds ${JSON.stringify(String(field.value).slice(0, 300))}`);\n+});\n+\n+Then(\"the element {string} has the text {string}\", step, (selector: string, text: string) => {\n+  const stepText = `the element \"${selector}\" has the text \"${text}\"`;\n+  assert.ok(sim !== undefined || (page !== undefined && \"error\" in page), `${stepText}: nothing was opened before this step`);\n+  if (page !== undefined && \"error\" in page) assert.fail(`${stepText}: the page could not be opened or used (${page.error})`);\n+  let element: SimElement | null;\n+  try {\n+    element = windowNow().document.querySelector(selector);\n+  } catch (error) {\n+    return assert.fail(`${stepText}: the selector cannot be used (${messageOf(error)})`);\n+  }\n+  assert.ok(element !== null, `${stepText}: the page has no element matching \"${selector}\"`);\n+  const held = (element.textContent ?? \"\").replace(/\\s+/g, \" \").trim();\n+  assert.ok(held.includes(text.replace(/\\s+/g, \" \").trim()), `${stepText}: the element holds ${JSON.stringify(held.slice(0, 300))}`);\n+});\n"
+      },
+      {
+        "path": "src/wordCount.test.ts",
+        "added": 19,
+        "removed": 0,
+        "sha256": "dd29e4e0b3bb18e2f538790d0d05f2c8ad0895bc2a15bbe2027b92a458f288f9",
+        "diff": "diff --git a/src/wordCount.test.ts b/src/wordCount.test.ts\nnew file mode 100644\nindex 0000000..6f614a8\n--- /dev/null\n+++ b/src/wordCount.test.ts\n@@ -0,0 +1,19 @@\n+import { expect, test } from \"bun:test\";\n+import { countWords } from \"./wordCount.ts\";\n+\n+test(\"counts the words in a short sentence\", () => {\n+  expect(countWords(\"the quick brown fox\")).toBe(4);\n+});\n+\n+test(\"words split by several spaces, tabs and new lines\", () => {\n+  expect(countWords(\"one  two\\nthree\\tfour\")).toBe(4);\n+});\n+\n+test(\"leading and trailing spaces do not add words\", () => {\n+  expect(countWords(\"  hello world  \")).toBe(2);\n+});\n+\n+test(\"an empty or blank text has no words\", () => {\n+  expect(countWords(\"\")).toBe(0);\n+  expect(countWords(\"   \\n\\t \")).toBe(0);\n+});\n"
+      },
+      {
+        "path": "src/wordCount.ts",
+        "added": 5,
+        "removed": 0,
+        "sha256": "72731dd6cc3b41ead865d6585eafcd82a2407b3ab09e9e635b46ffa7a654b0ca",
+        "diff": "diff --git a/src/wordCount.ts b/src/wordCount.ts\nnew file mode 100644\nindex 0000000..2e75ff3\n--- /dev/null\n+++ b/src/wordCount.ts\n@@ -0,0 +1,5 @@\n+/** How many words the text has: a word is any run of characters that are not white space. */\n+export function countWords(text: string): number {\n+  const words = text.trim().split(/\\s+/);\n+  return words[0] === \"\" ? 0 : words.length;\n+}\n"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "kind": "approve",
+      "at": "2026-11-16T18:35:57.487Z"
+    }
+  ],
+  "package_requests": [],
+  "library_step_requests": [],
+  "library_step_refusals": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": null,
+  "model_calls": [
+    {
+      "at": "2026-11-16T18:35:51.659Z",
+      "step": "questions",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You help plan a coding job. Ask at most 3 multiple-choice questions, and only if they are genuinely needed to understand the request; otherwise ask none. Each question has 2 to 4 options and exactly one option marked \"suggested\": true. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-word-count\nLanguage: typescript\n\nThe owner's request:\nAdd src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.\n\nThis job is one job of a larger feature. The feature's handoff note (the owner's answers so far and what earlier jobs built):\nFeature description:\nA small word-count tool with no screen: it counts the words in a text given to it, with tests\n\nQ: What counts as a word?\nA: Any run of characters between spaces or line breaks\n\nApproved job list:\n1. Count the words in a text - next\n\nThis is the feature's first job.\n\nDo not ask again, or propose checks that contradict, anything the feature's answers above already settle."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "questions": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "suggested": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "suggested"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "text",
+                  "options"
+                ]
+              }
+            }
+          },
+          "required": [
+            "questions"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"questions\": []\n}\n",
+      "reply_chars": 22,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:51.664Z",
+      "step": "proposal",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Every step must be one of the steps of the check menu (or one of the project's library steps) listed in the request, given as {\"phrase\": the phrase exactly as listed, \"args\": one value for each {string} in it, in order}. There are no new steps: do not use new_step, do not invent a phrase, and do not write a Scenario Outline or an Examples table; give each scenario its own values. Put each step in the group of its keyword (Given, When or Then). Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every value with concrete values taken from the owner's request and answers (a real file path, text, package, script or command), never parameter names such as \"name\" or \"value\". If something the job should do cannot be checked with any menu step, leave it out and name it in the optional \"not_checked\" list (at most 5 short texts). Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code. Never write a scenario that needs a server started and left running, a browser opened or driven, the network, or a person looking at something. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-word-count\nLanguage: typescript\n\nThe owner's request:\nAdd src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.\n\nThis job is one job of a larger feature. The feature's handoff note (the owner's answers so far and what earlier jobs built):\nFeature description:\nA small word-count tool with no screen: it counts the words in a text given to it, with tests\n\nQ: What counts as a word?\nA: Any run of characters between spaces or line breaks\n\nApproved job list:\n1. Count the words in a text - next\n\nThis is the feature's first job.\n\nDo not ask again, or propose checks that contradict, anything the feature's answers above already settle.\n\nThese are this job's feature checks. They are already included in your proposal exactly as approved, each labelled \"new\", so do not write them again. Reply only with any other scenarios of your own (an empty list is fine), and no more than the proposal's limit of 3 scenarios in total leaves room for:\nFeature: Feature checks\n  Scenario: Count the words in a short sentence\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n    Then the result is \"4\"\n  Scenario: Count words split by several spaces\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n    Then the result is \"3\"\n\nThe check menu (the only steps a scenario may use, with each {string} filled in; there are no new steps, no Scenario Outline and no Examples table):\n1. Given \"the project folder has a package.json\" - takes no values (args: []). The project has a package.json file at its top level. Example: Given the project folder has a package.json\n2. When \"I read the project's package.json\" - takes no values (args: []). Reads package.json so later steps can check its packages and scripts. Example: When I read the project's package.json\n3. When \"I look at the project files\" - takes no values (args: []). Looks at the files in the project folder so later steps can check them. Example: When I look at the project files\n4. When \"I run the project command {string}\" - takes 1 value (args: 1 string). Runs one of the project's own commands (no shell) and records how it ended and what it printed. Example: When I run the project command \"bun run typecheck\"\n5. Then \"the file {string} exists\" - takes 1 value (args: 1 string). The file is in the project folder. Example: Then the file \"src/App.tsx\" exists\n6. Then \"the file {string} does not exist\" - takes 1 value (args: 1 string). The file is not in the project folder. Example: Then the file \"src/old.ts\" does not exist\n7. Then \"the file {string} contains {string}\" - takes 2 values (args: 2 strings). The file's text includes the given text. Example: Then the file \"src/App.tsx\" contains \"export default\"\n8. Then \"the file {string} does not contain {string}\" - takes 2 values (args: 2 strings). The file's text does not include the given text. Example: Then the file \"src/App.tsx\" does not contain \"TODO\"\n9. Then \"package.json lists the package {string}\" - takes 1 value (args: 1 string). The package is listed under dependencies or devDependencies in package.json. Example: Then package.json lists the package \"react\"\n10. Then \"the package {string} is installed\" - takes 1 value (args: 1 string). The package's folder is in node_modules (node_modules/<name>/package.json exists). Example: Then the package \"react\" is installed\n11. Then \"package.json has the script {string}\" - takes 1 value (args: 1 string). package.json has a script with this name. Example: Then package.json has the script \"build\"\n12. Then \"the command succeeded\" - takes no values (args: []). The command that was run ended with exit status 0. Example: Then the command succeeded\n13. Then \"the command failed\" - takes no values (args: []). The command that was run ended with an exit status that is not 0. Example: Then the command failed\n14. Then \"the command output contains {string}\" - takes 1 value (args: 1 string). The command's output (standard output or error output) includes the given text. Example: Then the command output contains \"0 errors\"\n15. When \"I render the component in {string}\" - takes 1 value (args: 1 string). Draws the component that the file exports by default, with the project's own React, and keeps the markup it produces. Example: When I render the component in \"src/App.tsx\"\n16. When \"I render the component {string} in {string}\" - takes 2 values (args: 2 strings). Draws the named component exported by the file, with the project's own React, and keeps the markup it produces. Example: When I render the component \"Greeting\" in \"src/Greeting.tsx\"\n17. When \"I read the page {string}\" - takes 1 value (args: 1 string). Reads a page file (such as index.html) so later steps can check the elements in it. Example: When I read the page \"index.html\"\n18. Then \"the page has an element {string}\" - takes 1 value (args: 1 string). The rendered or read page has at least one element with this tag. Example: Then the page has an element \"header\"\n19. Then \"the page has an element {string} with the text {string}\" - takes 2 values (args: 2 strings). Some element with this tag has the given text inside it (tags removed, spaces collapsed). Example: Then the page has an element \"h1\" with the text \"Welcome\"\n20. Then \"the page has an element {string} with the attribute {string} set to {string}\" - takes 3 values (args: 3 strings). Some element with this tag has the attribute set to exactly this value. For a yes-or-no (boolean) attribute such as \"disabled\" or \"checked\", use \"true\" to mean some element with this tag has it and \"false\" to mean none has it. For \"class\", the same class names in any order count. Example: Then the page has an element \"input\" with the attribute \"type\" set to \"text\"\n21. Then \"the page contains the text {string}\" - takes 1 value (args: 1 string). The text of the whole page (tags removed, spaces collapsed) includes the given text. Example: Then the page contains the text \"Hello\"\n22. Then \"the JSON file {string} has the key {string}\" - takes 2 values (args: 2 strings). The JSON file (plain JSON, no comments) has a value at this dotted key path, such as compilerOptions.jsx. Example: Then the JSON file \"package.json\" has the key \"scripts.build\"\n23. Then \"the JSON file {string} has {string} set to {string}\" - takes 3 values (args: 3 strings). The value at this dotted key path in the JSON file, written as text (strings as they are, other values as JSON), equals the given text. Example: Then the JSON file \"tsconfig.json\" has \"compilerOptions.jsx\" set to \"react-jsx\"\n24. Then \"the JSON file {string} has {string} including {string}\" - takes 3 values (args: 3 strings). The value at this dotted key path in the JSON file is a list that holds an item equal to the given text. Example: Then the JSON file \"tsconfig.json\" has \"compilerOptions.lib\" including \"DOM\"\n25. When \"I call the function {string} in {string} with {string}\" - takes 3 values (args: 3 strings). Calls the named exported function of the file with this one text argument (waiting for it if it is async) and records what it returned or threw. Example: When I call the function \"slugify\" in \"src/slugify.ts\" with \"Hello World\"\n26. When \"I call the function {string} in {string} with no arguments\" - takes 2 values (args: 2 strings). Calls the named exported function of the file with no arguments (waiting for it if it is async) and records what it returned or threw. Example: When I call the function \"loadItems\" in \"src/items.ts\" with no arguments\n27. Then \"the result is {string}\" - takes 1 value (args: 1 string). What the function returned, written as text (strings as they are, other values as JSON), equals the given text. Example: Then the result is \"hello-world\"\n28. Then \"the result contains {string}\" - takes 1 value (args: 1 string). What the function returned, written as text, includes the given text. Example: Then the result contains \"world\"\n29. Then \"the call failed with a message containing {string}\" - takes 1 value (args: 1 string). The function threw an error (or its promise was rejected) and the error message includes the given text. Example: Then the call failed with a message containing \"empty name\"\n30. When \"I open the component in {string}\" - takes 1 value (args: 1 string). Opens the component that the file exports by default in a simulated browser page, with the project's own React, so later steps can type and click in it. Example: When I open the component in \"src/App.tsx\"\n31. When \"I open the component {string} in {string}\" - takes 2 values (args: 2 strings). Opens the named component exported by the file in a simulated browser page, with the project's own React, so later steps can type and click in it. Example: When I open the component \"Form\" in \"src/Form.tsx\"\n32. When \"I open the page {string}\" - takes 1 value (args: 1 string). Opens the HTML file in the simulated browser page and runs only its <script type=\"module\" src> files (inline scripts and non-module scripts are not run), so later steps can look at it, type and click in it. Example: When I open the page \"src/index.html\"\n33. When \"I type {string} into {string}\" - takes 2 values (args: 2 strings). Types the text into the first field on the opened page that matches the selector, the way a person would (the page reacts to it). Example: When I type \"Ada\" into \"input[type=text]\"\n34. When \"I click {string}\" - takes 1 value (args: 1 string). Clicks the first element on the opened page that matches the selector; clicking a submit button submits its form. Example: When I click \"button[type=submit]\"\n35. When \"I click the button with the text {string}\" - takes 1 value (args: 1 string). Clicks the first button (or submit input) on the opened page whose text or value includes the given text. Example: When I click the button with the text \"Submit\"\n36. Then \"the field {string} has the value {string}\" - takes 2 values (args: 2 strings). The first field on the opened page that matches the selector currently holds exactly the given value. Example: Then the field \"input[type=text]\" has the value \"Ada\"\n37. Then \"the element {string} has the text {string}\" - takes 2 values (args: 2 strings). On the opened simulated page, the first element the selector matches has the given text inside it (spaces collapsed). Example: Then the element \"p#result\" has the text \"Ada\""
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "feature": {
+              "type": "string"
+            },
+            "scenarios": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "keeps_working"
+                    ]
+                  },
+                  "given": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "phrase": {
+                          "type": "string",
+                          "enum": [
+                            "the project folder has a package.json",
+                            "I read the project's package.json",
+                            "I look at the project files",
+                            "I run the project command {string}",
+                            "the file {string} exists",
+                            "the file {string} does not exist",
+                            "the file {string} contains {string}",
+                            "the file {string} does not contain {string}",
+                            "package.json lists the package {string}",
+                            "the package {string} is installed",
+                            "package.json has the script {string}",
+                            "the command succeeded",
+                            "the command failed",
+                            "the command output contains {string}",
+                            "I render the component in {string}",
+                            "I render the component {string} in {string}",
+                            "I read the page {string}",
+                            "the page has an element {string}",
+                            "the page has an element {string} with the text {string}",
+                            "the page has an element {string} with the attribute {string} set to {string}",
+                            "the page contains the text {string}",
+                            "the JSON file {string} has the key {string}",
+                            "the JSON file {string} has {string} set to {string}",
+                            "the JSON file {string} has {string} including {string}",
+                            "I call the function {string} in {string} with {string}",
+                            "I call the function {string} in {string} with no arguments",
+                            "the result is {string}",
+                            "the result contains {string}",
+                            "the call failed with a message containing {string}",
+                            "I open the component in {string}",
+                            "I open the component {string} in {string}",
+                            "I open the page {string}",
+                            "I type {string} into {string}",
+                            "I click {string}",
+                            "I click the button with the text {string}",
+                            "the field {string} has the value {string}",
+                            "the element {string} has the text {string}"
+                          ]
+                        },
+                        "args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^\\n\\r]*$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "phrase",
+                        "args"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "phrase": {
+                          "type": "string",
+                          "enum": [
+                            "the project folder has a package.json",
+                            "I read the project's package.json",
+                            "I look at the project files",
+                            "I run the project command {string}",
+                            "the file {string} exists",
+                            "the file {string} does not exist",
+                            "the file {string} contains {string}",
+                            "the file {string} does not contain {string}",
+                            "package.json lists the package {string}",
+                            "the package {string} is installed",
+                            "package.json has the script {string}",
+                            "the command succeeded",
+                            "the command failed",
+                            "the command output contains {string}",
+                            "I render the component in {string}",
+                            "I render the component {string} in {string}",
+                            "I read the page {string}",
+                            "the page has an element {string}",
+                            "the page has an element {string} with the text {string}",
+                            "the page has an element {string} with the attribute {string} set to {string}",
+                            "the page contains the text {string}",
+                            "the JSON file {string} has the key {string}",
+                            "the JSON file {string} has {string} set to {string}",
+                            "the JSON file {string} has {string} including {string}",
+                            "I call the function {string} in {string} with {string}",
+                            "I call the function {string} in {string} with no arguments",
+                            "the result is {string}",
+                            "the result contains {string}",
+                            "the call failed with a message containing {string}",
+                            "I open the component in {string}",
+                            "I open the component {string} in {string}",
+                            "I open the page {string}",
+                            "I type {string} into {string}",
+                            "I click {string}",
+                            "I click the button with the text {string}",
+                            "the field {string} has the value {string}",
+                            "the element {string} has the text {string}"
+                          ]
+                        },
+                        "args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^\\n\\r]*$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "phrase",
+                        "args"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "then": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "phrase": {
+                          "type": "string",
+                          "enum": [
+                            "the project folder has a package.json",
+                            "I read the project's package.json",
+                            "I look at the project files",
+                            "I run the project command {string}",
+                            "the file {string} exists",
+                            "the file {string} does not exist",
+                            "the file {string} contains {string}",
+                            "the file {string} does not contain {string}",
+                            "package.json lists the package {string}",
+                            "the package {string} is installed",
+                            "package.json has the script {string}",
+                            "the command succeeded",
+                            "the command failed",
+                            "the command output contains {string}",
+                            "I render the component in {string}",
+                            "I render the component {string} in {string}",
+                            "I read the page {string}",
+                            "the page has an element {string}",
+                            "the page has an element {string} with the text {string}",
+                            "the page has an element {string} with the attribute {string} set to {string}",
+                            "the page contains the text {string}",
+                            "the JSON file {string} has the key {string}",
+                            "the JSON file {string} has {string} set to {string}",
+                            "the JSON file {string} has {string} including {string}",
+                            "I call the function {string} in {string} with {string}",
+                            "I call the function {string} in {string} with no arguments",
+                            "the result is {string}",
+                            "the result contains {string}",
+                            "the call failed with a message containing {string}",
+                            "I open the component in {string}",
+                            "I open the component {string} in {string}",
+                            "I open the page {string}",
+                            "I type {string} into {string}",
+                            "I click {string}",
+                            "I click the button with the text {string}",
+                            "the field {string} has the value {string}",
+                            "the element {string} has the text {string}"
+                          ]
+                        },
+                        "args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^\\n\\r]*$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "phrase",
+                        "args"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "given",
+                  "when",
+                  "then"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "not_checked": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "feature",
+            "scenarios"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"feature\": \"Word count\",\n  \"scenarios\": [\n    {\n      \"name\": \"Count the words in a short sentence\",\n      \"label\": \"new\",\n      \"given\": [\n        {\n          \"phrase\": \"the project folder has a package.json\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I call the function {string} in {string} with {string}\",\n          \"args\": [\n            \"countWords\",\n            \"src/wordCount.ts\",\n            \"the quick brown fox\"\n          ]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the result is {string}\",\n          \"args\": [\n            \"4\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Count words split by several spaces\",\n      \"label\": \"new\",\n      \"given\": [\n        {\n          \"phrase\": \"the project folder has a package.json\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I call the function {string} in {string} with {string}\",\n          \"args\": [\n            \"countWords\",\n            \"src/wordCount.ts\",\n            \"  one   two   three  \"\n          ]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the result is {string}\",\n          \"args\": [\n            \"3\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"not_checked\": []\n}\n",
+      "reply_chars": 1276,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:51.666Z",
+      "step": "scenario_review",
+      "model": "fake-review:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "fake-review:latest",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has; (7) a scenario cannot be proven by a test run on its own inside the project: Each scenario must be provable by a test run on its own inside the project: by reading the project's files, by running the project's own commands (for example its build or typecheck script) or by calling its code. Never write a scenario that needs a server started and left running, a browser opened or driven, the network, or a person looking at something. For a fail under (7), name the scenario, say in the reason which step needs it, and set \"untestable\": true on that reason. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. A step marked \"(new)\" may not use the words of an existing library step, so never suggest wording for a new step that matches a library step; suggest a different wording instead. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong, \"untestable\": true (optional, only for a fail under (7))}]}. A fail needs at least one reason; a pass needs none."
+          },
+          {
+            "role": "user",
+            "content": "Project: e2e-word-count\nLanguage: typescript\n\nThe owner's request:\nAdd src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: Word count\n\nScenario: Count the words in a short sentence (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n  Then the result is \"4\"\n\nScenario: Count words split by several spaces (new)\n  Given the project folder has a package.json\n  When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n  Then the result is \"3\"\n\n\nThe project's existing step library is empty.\n\nThese checks can use only the menu steps listed below (the server's fixed check menu, with every quoted value filled in) and the project's library steps, so judge whether they check what the job builds, not how the steps are written:\n- Given \"the project folder has a package.json\"\n- When \"I read the project's package.json\"\n- When \"I look at the project files\"\n- When \"I run the project command {string}\"\n- Then \"the file {string} exists\"\n- Then \"the file {string} does not exist\"\n- Then \"the file {string} contains {string}\"\n- Then \"the file {string} does not contain {string}\"\n- Then \"package.json lists the package {string}\"\n- Then \"the package {string} is installed\"\n- Then \"package.json has the script {string}\"\n- Then \"the command succeeded\"\n- Then \"the command failed\"\n- Then \"the command output contains {string}\"\n- When \"I render the component in {string}\"\n- When \"I render the component {string} in {string}\"\n- When \"I read the page {string}\"\n- Then \"the page has an element {string}\"\n- Then \"the page has an element {string} with the text {string}\"\n- Then \"the page has an element {string} with the attribute {string} set to {string}\"\n- Then \"the page contains the text {string}\"\n- Then \"the JSON file {string} has the key {string}\"\n- Then \"the JSON file {string} has {string} set to {string}\"\n- Then \"the JSON file {string} has {string} including {string}\"\n- When \"I call the function {string} in {string} with {string}\"\n- When \"I call the function {string} in {string} with no arguments\"\n- Then \"the result is {string}\"\n- Then \"the result contains {string}\"\n- Then \"the call failed with a message containing {string}\"\n- When \"I open the component in {string}\"\n- When \"I open the component {string} in {string}\"\n- When \"I open the page {string}\"\n- When \"I type {string} into {string}\"\n- When \"I click {string}\"\n- When \"I click the button with the text {string}\"\n- Then \"the field {string} has the value {string}\"\n- Then \"the element {string} has the text {string}\""
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "scenario": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "untestable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "scenario",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "verdict",
+            "reasons"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 2048,
+          "temperature": 0,
+          "seed": 78
+        },
+        "think": false
+      },
+      "reply": "{\n  \"verdict\": \"pass\",\n  \"reasons\": []\n}\n",
+      "reply_chars": 41,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:53.233Z",
+      "step": "plan",
+      "model": "job-model:test",
+      "duration_ms": 4,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, no .., new files allowed) and the names of the approved scenarios it delivers. Every approved scenario must be named by at least one task, using its exact name. A new test goes in the same task as the code it tests, never in a later task on its own. Reply with JSON only."
+          },
+          {
+            "role": "user",
+            "content": "The owner's request:\nAdd src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.\n\nThe approved scenarios (the feature file):\nFeature: Word count\n\n  Scenario: Count the words in a short sentence\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \"the quick brown fox\"\n    Then the result is \"4\"\n\n  Scenario: Count words split by several spaces\n    Given the project folder has a package.json\n    When I call the function \"countWords\" in \"src/wordCount.ts\" with \" one two three \"\n    Then the result is \"3\"\n\n\nEvery approved scenario, with its label:\n- \"Count the words in a short sentence\" (new)\n- \"Count words split by several spaces\" (new)\nEach one, the \"keeps working\" scenarios included, must be listed under at least one task, using its exact name.\n\nThe files in the project:\n.gitignore\nREADME.md\nbiome.json\nbun.lock\ncucumber.json\nfeatures/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature\nfeatures/steps/.gitkeep\nfeatures/steps/ken-menu.steps.ts\nkit-placeholder.test.ts\npackage.json\nsrc/.gitkeep\ntsconfig.json"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "tasks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "goal": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2
+                  },
+                  "scenarios": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "goal",
+                  "files",
+                  "scenarios"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "num_ctx": 32768
+        },
+        "think": false
+      },
+      "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Count the words in a text with countWords in src/wordCount.ts\",\n      \"files\": [\n        \"src/wordCount.ts\"\n      ],\n      \"test_file\": \"src/wordCount.test.ts\",\n      \"unit_test_command\": \"bun test src/wordCount.test.ts\",\n      \"scenarios\": [\n        \"Count the words in a short sentence\",\n        \"Count words split by several spaces\"\n      ]\n    }\n  ]\n}\n",
+      "reply_chars": 392,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:55.044Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: Count the words in a text with countWords in src/wordCount.ts\nUnit tests: bun test src/wordCount.test.ts\nScenarios: Count the words in a short sentence; Count words split by several spaces\nWrite or extend only the task's test file src/wordCount.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/wordCount.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/wordCount.ts\n(new file, does not exist yet)\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\n(new file, does not exist yet)"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\n  \"action\": \"edit\",\n  \"path\": \"src/wordCount.test.ts\",\n  \"content\": \"import { expect, test } from \\\"bun:test\\\";\\nimport { countWords } from \\\"./wordCount.ts\\\";\\n\\ntest(\\\"counts the words in a short sentence\\\", () => {\\n  expect(countWords(\\\"the quick brown fox\\\")).toBe(4);\\n});\\n\\ntest(\\\"words split by several spaces, tabs and new lines\\\", () => {\\n  expect(countWords(\\\"one  two\\\\nthree\\\\tfour\\\")).toBe(4);\\n});\\n\\ntest(\\\"leading and trailing spaces do not add words\\\", () => {\\n  expect(countWords(\\\"  hello world  \\\")).toBe(2);\\n});\\n\\ntest(\\\"an empty or blank text has no words\\\", () => {\\n  expect(countWords(\\\"\\\")).toBe(0);\\n  expect(countWords(\\\"   \\\\n\\\\t \\\")).toBe(0);\\n});\\n\"\n}\n",
+      "reply_chars": 691,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:55.046Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: Count the words in a text with countWords in src/wordCount.ts\nUnit tests: bun test src/wordCount.test.ts\nScenarios: Count the words in a short sentence; Count words split by several spaces\nWrite or extend only the task's test file src/wordCount.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/wordCount.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/wordCount.ts\n(new file, does not exist yet)\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\n(new file, does not exist yet)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/wordCount.test.ts\",\n  \"content\": \"import { expect, test } from \\\"bun:test\\\";\\nimport { countWords } from \\\"./wordCount.ts\\\";\\n\\ntest(\\\"counts the words in a short sentence\\\", () => {\\n  expect(countWords(\\\"the quick brown fox\\\")).toBe(4);\\n});\\n\\ntest(\\\"words split by several spaces, tabs and new lines\\\", () => {\\n  expect(countWords(\\\"one  two\\\\nthree\\\\tfour\\\")).toBe(4);\\n});\\n\\ntest(\\\"leading and trailing spaces do not add words\\\", () => {\\n  expect(countWords(\\\"  hello world  \\\")).toBe(2);\\n});\\n\\ntest(\\\"an empty or blank text has no words\\\", () => {\\n  expect(countWords(\\\"\\\")).toBe(0);\\n  expect(countWords(\\\"   \\\\n\\\\t \\\")).toBe(0);\\n});\\n\"\n}\n"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/wordCount.test.ts (whole file).\nThe lint check of src/wordCount.test.ts passed.\nThe typecheck check of src/wordCount.test.ts found only what the red check handles: \"./wordCount.ts\" is src/wordCount.ts, the code the green stage writes, so keep the import."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\n  \"action\": \"finish\",\n  \"summary\": \"Wrote the failing unit tests for countWords in src/wordCount.test.ts.\"\n}\n",
+      "reply_chars": 111,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:56.186Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: Count the words in a text with countWords in src/wordCount.ts\nUnit tests: bun test src/wordCount.test.ts\nScenarios: Count the words in a short sentence; Count words split by several spaces\nWrite or extend only the task's test file src/wordCount.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/wordCount.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/wordCount.ts\n(new file, does not exist yet)\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\n(new file, does not exist yet)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/wordCount.test.ts\",\n  \"content\": \"import { expect, test } from \\\"bun:test\\\";\\nimport { countWords } from \\\"./wordCount.ts\\\";\\n\\ntest(\\\"counts the words in a short sentence\\\", () => {\\n  expect(countWords(\\\"the quick brown fox\\\")).toBe(4);\\n});\\n\\ntest(\\\"words split by several spaces, tabs and new lines\\\", () => {\\n  expect(countWords(\\\"one  two\\\\nthree\\\\tfour\\\")).toBe(4);\\n});\\n\\ntest(\\\"leading and trailing spaces do not add words\\\", () => {\\n  expect(countWords(\\\"  hello world  \\\")).toBe(2);\\n});\\n\\ntest(\\\"an empty or blank text has no words\\\", () => {\\n  expect(countWords(\\\"\\\")).toBe(0);\\n  expect(countWords(\\\"   \\\\n\\\\t \\\")).toBe(0);\\n});\\n\"\n}\n"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/wordCount.test.ts (whole file).\nThe lint check of src/wordCount.test.ts passed.\nThe typecheck check of src/wordCount.test.ts found only what the red check handles: \"./wordCount.ts\" is src/wordCount.ts, the code the green stage writes, so keep the import."
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"action\": \"finish\",\n  \"summary\": \"Wrote the failing unit tests for countWords in src/wordCount.test.ts.\"\n}\n"
+          },
+          {
+            "role": "user",
+            "content": "The red stage passed: src/wordCount.test.ts fails because the code is not written yet. It is now protected.\nThis is the green stage. The test file src/wordCount.test.ts was written in the red stage and is protected: you may not change it. Make the test pass by changing only this job's files.\nFiles you may change (this job's files): src/wordCount.ts, package.json, src/wordCount.test.ts\nEdit form per file:\nsrc/wordCount.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\npackage.json: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\nsrc/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe protected test file (read-only):\n--- src/wordCount.test.ts\nimport { expect, test } from \"bun:test\";\nimport { countWords } from \"./wordCount.ts\";\n\ntest(\"counts the words in a short sentence\", () => {\n  expect(countWords(\"the quick brown fox\")).toBe(4);\n});\n\ntest(\"words split by several spaces, tabs and new lines\", () => {\n  expect(countWords(\"one  two\\nthree\\tfour\")).toBe(4);\n});\n\ntest(\"leading and trailing spaces do not add words\", () => {\n  expect(countWords(\"  hello world  \")).toBe(2);\n});\n\ntest(\"an empty or blank text has no words\", () => {\n  expect(countWords(\"\")).toBe(0);\n  expect(countWords(\"   \\n\\t \")).toBe(0);\n});\n\n\nThe task's files:\n--- src/wordCount.ts\n(new file, does not exist yet)\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\n(new file, does not exist yet)"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\n  \"action\": \"edit\",\n  \"path\": \"src/wordCount.ts\",\n  \"content\": \"/** How many words the text has: a word is any run of characters that are not white space. */\\nexport function countWords(text: string): number {\\n  const words = text.trim().split(/\\\\s+/);\\n  return words[0] === \\\"\\\" ? 0 : words.length;\\n}\\n\"\n}\n",
+      "reply_chars": 312,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:56.189Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of the task's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the red stage. Goal: Count the words in a text with countWords in src/wordCount.ts\nUnit tests: bun test src/wordCount.test.ts\nScenarios: Count the words in a short sentence; Count words split by several spaces\nWrite or extend only the task's test file src/wordCount.test.ts. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected. When your test fails because the code is missing, send finish.\nEdit form: src/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe test file:\n--- src/wordCount.test.ts\n(new file, does not exist yet)\n\nThe task's files (read-only now, you change them in the green stage):\n--- src/wordCount.ts\n(new file, does not exist yet)\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\n(new file, does not exist yet)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/wordCount.test.ts\",\n  \"content\": \"import { expect, test } from \\\"bun:test\\\";\\nimport { countWords } from \\\"./wordCount.ts\\\";\\n\\ntest(\\\"counts the words in a short sentence\\\", () => {\\n  expect(countWords(\\\"the quick brown fox\\\")).toBe(4);\\n});\\n\\ntest(\\\"words split by several spaces, tabs and new lines\\\", () => {\\n  expect(countWords(\\\"one  two\\\\nthree\\\\tfour\\\")).toBe(4);\\n});\\n\\ntest(\\\"leading and trailing spaces do not add words\\\", () => {\\n  expect(countWords(\\\"  hello world  \\\")).toBe(2);\\n});\\n\\ntest(\\\"an empty or blank text has no words\\\", () => {\\n  expect(countWords(\\\"\\\")).toBe(0);\\n  expect(countWords(\\\"   \\\\n\\\\t \\\")).toBe(0);\\n});\\n\"\n}\n"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/wordCount.test.ts (whole file).\nThe lint check of src/wordCount.test.ts passed.\nThe typecheck check of src/wordCount.test.ts found only what the red check handles: \"./wordCount.ts\" is src/wordCount.ts, the code the green stage writes, so keep the import."
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"action\": \"finish\",\n  \"summary\": \"Wrote the failing unit tests for countWords in src/wordCount.test.ts.\"\n}\n"
+          },
+          {
+            "role": "user",
+            "content": "The red stage passed: src/wordCount.test.ts fails because the code is not written yet. It is now protected.\nThis is the green stage. The test file src/wordCount.test.ts was written in the red stage and is protected: you may not change it. Make the test pass by changing only this job's files.\nFiles you may change (this job's files): src/wordCount.ts, package.json, src/wordCount.test.ts\nEdit form per file:\nsrc/wordCount.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\npackage.json: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\nsrc/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe protected test file (read-only):\n--- src/wordCount.test.ts\nimport { expect, test } from \"bun:test\";\nimport { countWords } from \"./wordCount.ts\";\n\ntest(\"counts the words in a short sentence\", () => {\n  expect(countWords(\"the quick brown fox\")).toBe(4);\n});\n\ntest(\"words split by several spaces, tabs and new lines\", () => {\n  expect(countWords(\"one  two\\nthree\\tfour\")).toBe(4);\n});\n\ntest(\"leading and trailing spaces do not add words\", () => {\n  expect(countWords(\"  hello world  \")).toBe(2);\n});\n\ntest(\"an empty or blank text has no words\", () => {\n  expect(countWords(\"\")).toBe(0);\n  expect(countWords(\"   \\n\\t \")).toBe(0);\n});\n\n\nThe task's files:\n--- src/wordCount.ts\n(new file, does not exist yet)\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\n(new file, does not exist yet)"
+          },
+          {
+            "role": "assistant",
+            "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/wordCount.ts\",\n  \"content\": \"/** How many words the text has: a word is any run of characters that are not white space. */\\nexport function countWords(text: string): number {\\n  const words = text.trim().split(/\\\\s+/);\\n  return words[0] === \\\"\\\" ? 0 : words.length;\\n}\\n\"\n}\n"
+          },
+          {
+            "role": "user",
+            "content": "Edit applied to src/wordCount.ts (whole file).\nThe lint check of src/wordCount.ts passed.\nThe typecheck check of src/wordCount.ts passed."
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\n  \"action\": \"finish\",\n  \"summary\": \"Added countWords in src/wordCount.ts; it trims the text and splits on runs of white space, so a blank text has 0 words.\"\n}\n",
+      "reply_chars": 161,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-11-16T18:35:57.019Z",
+      "step": "worker",
+      "model": "job-model:test",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "request": {
+        "model": "job-model:test",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You change code in a project, one action per turn. Reply with JSON only, exactly one action: {\"action\":\"read\",\"path\",\"start_line\",\"end_line\"} shows those lines of a file; {\"action\":\"search\",\"query\",\"path\"?} finds a text in the project (or only in `path`); {\"action\":\"edit\",\"path\",\"search\",\"replace\"} replaces the text `search` in one of this job's files with `replace` (copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); {\"action\":\"edit\",\"path\",\"content\"} writes the whole new file text, and is the only edit form for a new or short file or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; {\"action\":\"check\",\"check\":\"lint\"|\"typecheck\"|\"unit\"|\"scenarios\"} runs that one check and shows the result; {\"action\":\"check\",\"command\"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; only the project's own commands and its language's tools are allowed, git and network commands are refused; {\"action\":\"add_package\",\"registry\":\"npm\"|\"pypi\",\"package\",\"version\",\"reason\"} asks the owner to add one dependency at one exact version (npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; {\"action\":\"finish\",\"summary\"} says the task is done; the checks decide whether it is. Paths are relative to the project folder."
+          },
+          {
+            "role": "user",
+            "content": "This is the refactor stage. Goal of the task: Count the words in a text with countWords in src/wordCount.ts\nThe task's checks pass and the work is committed. Make one short tidy-up of the task's files only, with no change in behaviour, then finish. If nothing needs tidying, finish at once. The test file src/wordCount.test.ts is protected: you may not change it. A tidy-up that fails the checks is thrown away.\nFiles you may change: src/wordCount.ts, package.json, src/wordCount.test.ts\nEdit form per file:\nsrc/wordCount.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\npackage.json: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\nsrc/wordCount.test.ts: send the whole file as {\"action\":\"edit\",\"path\",\"content\"}\n\nThe task's files:\n--- src/wordCount.ts\n/** How many words the text has: a word is any run of characters that are not white space. */\nexport function countWords(text: string): number {\n  const words = text.trim().split(/\\s+/);\n  return words[0] === \"\" ? 0 : words.length;\n}\n\n\n--- package.json\n{\n  \"name\": \"kit-typescript\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"bun test\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"biome lint --no-errors-on-unmatched src features\",\n    \"scenarios\": \"bun --bun cucumber-js\"\n  },\n  \"devDependencies\": {\n    \"@biomejs/biome\": \"2.5.15\",\n    \"@cucumber/cucumber\": \"13.3.0\",\n    \"@types/bun\": \"1.4.2\",\n    \"typescript\": \"5.9.3\"\n  }\n}\n\n\n--- src/wordCount.test.ts\nimport { expect, test } from \"bun:test\";\nimport { countWords } from \"./wordCount.ts\";\n\ntest(\"counts the words in a short sentence\", () => {\n  expect(countWords(\"the quick brown fox\")).toBe(4);\n});\n\ntest(\"words split by several spaces, tabs and new lines\", () => {\n  expect(countWords(\"one  two\\nthree\\tfour\")).toBe(4);\n});\n\ntest(\"leading and trailing spaces do not add words\", () => {\n  expect(countWords(\"  hello world  \")).toBe(2);\n});\n\ntest(\"an empty or blank text has no words\", () => {\n  expect(countWords(\"\")).toBe(0);\n  expect(countWords(\"   \\n\\t \")).toBe(0);\n});\n"
+          }
+        ],
+        "format": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read",
+                "search",
+                "edit",
+                "check",
+                "finish",
+                "add_package"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "lint",
+                "typecheck",
+                "unit",
+                "scenarios"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "registry": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            },
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "options": {
+          "num_ctx": 32768,
+          "num_predict": 4096
+        },
+        "think": false,
+        "keep_alive": -1
+      },
+      "reply": "{\n  \"action\": \"finish\",\n  \"summary\": \"Nothing to tidy: countWords is already short and clear.\"\n}\n",
+      "reply_chars": 97,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-11-16T18:35:51.657Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-11-16T18:35:51.657Z",
+      "kind": "request_rewritten"
+    },
+    {
+      "at": "2026-11-16T18:35:51.659Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-11-16T18:35:51.666Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-11-16T18:35:51.664Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-11-16T18:35:51.705Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-11-16T18:35:51.802Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/8c543f10-44fa-407b-b3af-7316f7182e7d at c0ce308646045aae395bdbb5920033e4ec21d824"
+    },
+    {
+      "at": "2026-11-16T18:35:51.806Z",
+      "kind": "feature_written",
+      "detail": "features/job-8c543f10-44fa-407b-b3af-7316f7182e7d.feature"
+    },
+    {
+      "at": "2026-11-16T18:35:51.808Z",
+      "kind": "check_menu_written",
+      "detail": "features/steps/ken-menu.steps.ts"
+    },
+    {
+      "at": "2026-11-16T18:35:53.149Z",
+      "kind": "red_gate",
+      "detail": "menu checks: passed"
+    },
+    {
+      "at": "2026-11-16T18:35:53.149Z",
+      "kind": "checks_frozen",
+      "detail": "2 file(s); menu checks"
+    },
+    {
+      "at": "2026-11-16T18:35:53.233Z",
+      "kind": "plan_accepted",
+      "detail": "1 task(s)"
+    },
+    {
+      "at": "2026-11-16T18:35:53.233Z",
+      "kind": "plan_files_added",
+      "detail": "package.json added to task 1"
+    },
+    {
+      "at": "2026-11-16T18:35:53.233Z",
+      "kind": "plan_files_added",
+      "detail": "src/wordCount.test.ts added to task 1 (named in the job's request)"
+    },
+    {
+      "at": "2026-11-16T18:35:55.654Z",
+      "kind": "red_passed",
+      "detail": "task 1: src/wordCount.test.ts fails as expected"
+    },
+    {
+      "at": "2026-11-16T18:35:57.016Z",
+      "kind": "task_committed",
+      "detail": "task 1: 3736adc"
+    },
+    {
+      "at": "2026-11-16T18:35:57.017Z",
+      "kind": "task_checked",
+      "detail": "task 1"
+    },
+    {
+      "at": "2026-11-16T18:35:57.035Z",
+      "kind": "refactor_unchanged",
+      "detail": "task 1"
+    },
+    {
+      "at": "2026-11-16T18:35:57.036Z",
+      "kind": "tasks_checked",
+      "detail": "1 task(s)"
+    },
+    {
+      "at": "2026-11-16T18:35:57.311Z",
+      "kind": "ready_for_sign_off",
+      "detail": "1 task(s)"
+    },
+    {
+      "at": "2026-11-16T18:35:57.487Z",
+      "kind": "approved",
+      "detail": "branch ken-code/8c543f10-44fa-407b-b3af-7316f7182e7d kept as it is"
+    }
+  ],
+  "task_rule": "red_green",
+  "feature": {
+    "id": "83a34a64-2562-4f4a-9afd-7d3dcd31f620",
+    "index": 1,
+    "total": 1,
+    "branch": "ken-code/feature-83a34a64-2562-4f4a-9afd-7d3dcd31f620"
+  },
+  "feature_check_steps": [
+    "the project folder has a package.json",
+    "I call the function {string} in {string} with {string}",
+    "the result is {string}"
+  ],
+  "feature_checks": [
+    {
+      "name": "Count the words in a short sentence",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I call the function {string} in {string} with {string}",
+          "args": [
+            "countWords",
+            "src/wordCount.ts",
+            "the quick brown fox"
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the result is {string}",
+          "args": [
+            "4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Count words split by several spaces",
+      "label": "new",
+      "given": [
+        {
+          "phrase": "the project folder has a package.json",
+          "args": []
+        }
+      ],
+      "when": [
+        {
+          "phrase": "I call the function {string} in {string} with {string}",
+          "args": [
+            "countWords",
+            "src/wordCount.ts",
+            "  one   two   three  "
+          ]
+        }
+      ],
+      "then": [
+        {
+          "phrase": "the result is {string}",
+          "args": [
+            "3"
+          ]
+        }
+      ]
+    }
+  ],
+  "planned_request": "Add src/wordCount.ts exporting countWords(text: string): number, which returns how many words the text has. A word is any run of characters that are not spaces, tabs or line breaks; an empty or blank text has 0 words. Add unit tests for it in src/wordCount.test.ts.",
+  "request_rewrite": {
+    "outcome": "rewritten"
+  },
+  "handoff_note": "Feature description:\nA small word-count tool with no screen: it counts the words in a text given to it, with tests\n\nQ: What counts as a word?\nA: Any run of characters between spaces or line breaks\n\nApproved job list:\n1. Count the words in a text - next\n\nThis is the feature's first job.",
+  "locked_check_send_backs": [],
+  "setup_ms": 1512,
+  "task_stages": [
+    {
+      "at": "2026-11-16T18:35:55.654Z",
+      "task": 0,
+      "attempt": 1,
+      "stage": "red",
+      "result": "passed",
+      "detail": "src/wordCount.test.ts fails as expected"
+    },
+    {
+      "at": "2026-11-16T18:35:57.017Z",
+      "task": 0,
+      "attempt": 1,
+      "stage": "green",
+      "result": "passed",
+      "detail": "3736adc"
+    },
+    {
+      "at": "2026-11-16T18:35:57.035Z",
+      "task": 0,
+      "attempt": 1,
+      "stage": "refactor",
+      "result": "unchanged",
+      "detail": "task 1"
+    }
+  ],
+  "actions": {
+    "send_back": false,
+    "throw_away": false,
+    "delete": false,
+    "stop": false,
+    "resume": false
+  },
+  "work_started": true,
+  "waiting_to_start_because": null
+}

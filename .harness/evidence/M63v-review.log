@@ -1,0 +1,9 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureAlreadyPaused.test.ts:
+{"event":"job_model_call","step":"feature_checks","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":881,"prompt_eval_duration":881000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+
+ 145 pass
+ 0 fail
+ 1358 expect() calls
+Ran 145 tests across 25 files. [285.66s]

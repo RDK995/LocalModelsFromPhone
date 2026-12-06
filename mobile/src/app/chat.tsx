@@ -20,7 +20,7 @@
  * thinking" toggle (`thinkingToggleLabel`/`toggleExpanded`), tracked per
  * message id in `expandedKeys`.
  *
- * The header keeps its own static "Chat" title (not the conversation's
+ * The header keeps its own static mode-name title (Ken-GPT / Ken Code) (not the conversation's
  * title): this is a judgment call (M3-T2's packet leaves it open), kept to
  * minimize churn in the runtime-smoke text assertions that already look for
  * "Chat".
@@ -42,7 +42,7 @@ import {
   Switch,
   Linking,
 } from "react-native";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { MarkdownText } from "@/ui/MarkdownText";
 import { SourceList } from "@/ui/SourceList";
 import { getToken } from "@/api/secureStoreToken";
@@ -67,10 +67,21 @@ import { webSwitchDisplayValue, webSwitchState } from "@/ui/webSwitch";
 import type { WebSwitchState } from "@/ui/webSwitch";
 import { deepResearchAction } from "@/ui/deepResearch";
 import type { DeepResearchStateInput } from "@/ui/deepResearch";
-import { createConversationStore } from "@/store/conversationStore";
+import { showsDeepResearch, showsWebSwitch } from "@/ui/codingChat";
+import { codingSendGate } from "@/ui/codingSendGate";
+import { leavesChatForOtherMode } from "@/ui/modeSwitchTap";
+import { useAppMode } from "@/ui/useAppMode";
+import { useLook } from "@/ui/useLook";
+import { BrandHeaderTitle } from "@/ui/BrandHeaderTitle";
+import { HeaderMenu } from "@/ui/HeaderMenuView";
+import { contextFigureColor, contextFigureForConversation } from "@/ui/contextFigure";
+import type { Look } from "@/ui/look";
+import type { AppMode } from "@/ui/appMode";
+import { conversationMode, createConversationStore } from "@/store/conversationStore";
 import type { Conversation } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { createIconCache } from "@/store/iconCache";
+import type { StateResponse } from "@shared/api";
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -92,8 +103,15 @@ export default function ChatScreen() {
   // Latest GET /v1/state facts the "Deep research" action is gated on (M18).
   const [deepResearchState, setDeepResearchState] =
     useState<DeepResearchStateInput | null>(null);
+  // Latest GET /v1/state models and resident for the send gate (M26-T3).
+  const [sendGateState, setSendGateState] = useState<
+    Pick<StateResponse, "models" | "resident"> | null
+  >(null);
   const scrollViewRef = useRef<ScrollView>(null);
   const router = useRouter();
+  const mode = useAppMode();
+  const look = useLook();
+  const styles = lookedStyles(look, mode);
   const clientRef = useRef(createAPIClient());
   const storeRef = useRef(createConversationStore(asyncStoragePort));
   // Site logos come from the Mac only. The token is set here too, so a logo
@@ -119,8 +137,9 @@ export default function ChatScreen() {
   const clockRunning =
     !!pending &&
     !pending.blocked &&
-    !!pending.accumulator.clock &&
-    !pending.accumulator.research;
+    ((!!pending.accumulator.clock && !pending.accumulator.research) ||
+      (pending.accumulator.startedAt !== undefined &&
+        pending.accumulator.finishedAt === undefined));
   useEffect(() => {
     if (!clockRunning) return;
     return startSecondTicker(() => setClockTick((n) => n + 1));
@@ -166,11 +185,13 @@ export default function ChatScreen() {
               resident: state.resident,
               deep_research_model: state.deep_research_model,
             });
+            setSendGateState({ models: state.models, resident: state.resident });
           }
         } catch {
           if (!cancelled) {
             setWebState(webSwitchState(null, null));
             setDeepResearchState(null);
+            setSendGateState(null);
           }
         }
       };
@@ -203,13 +224,31 @@ export default function ChatScreen() {
     loadConversation();
   }, [loadConversation]);
 
-  const deepResearch = deepResearchAction(
-    webSwitchDisplayValue(conversation?.web_search, webState),
-    deepResearchState
-  );
+  // A conversation opens only in its own mode (FR51). A send already in
+  // flight is not tied to this screen, so leaving here does not stop it.
+  const belongsToOtherMode =
+    !!conversation && conversationMode(conversation) !== mode;
+  // Only while focused: a chat sitting under another screen must not navigate
+  // when the mode flips; Back from the models screen
+  // goes to the conversation list itself (FR55, modelsBack.ts).
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (leavesChatForOtherMode({ belongsToOtherMode, focused })) {
+      router.replace("/conversations");
+    }
+  }, [belongsToOtherMode, focused, router]);
+
+  const deepResearch = showsDeepResearch(conversation)
+    ? deepResearchAction(
+        webSwitchDisplayValue(conversation?.web_search, webState),
+        deepResearchState
+      )
+    : { visible: false, enabled: false, explanation: null };
+
+  const sendGate = codingSendGate(sendGateState, mode);
 
   const handleSendMessage = async (options?: { deepResearch: boolean }) => {
-    if (!inputText.trim() || isLoading || !id) {
+    if (!inputText.trim() || isLoading || !id || !sendGate.canSend) {
       return;
     }
 
@@ -226,7 +265,7 @@ export default function ChatScreen() {
       userMessageId,
       prompt,
       assistantMessageId,
-      accumulator: initialStreamAccumulator,
+      accumulator: { ...initialStreamAccumulator, startedAt: Date.now() },
       blocked: false,
     });
 
@@ -335,26 +374,17 @@ export default function ChatScreen() {
         keyboardVerticalOffset={0}
       >
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Chat</Text>
-          <View style={styles.headerLinks}>
-            <TouchableOpacity onPress={() => router.push("/conversations")}>
-              <Text style={styles.settingsButton}>Conversations</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/models")}>
-              <Text style={styles.settingsButton}>Models</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/settings")}>
-              <Text style={styles.settingsButton}>Settings</Text>
-            </TouchableOpacity>
-          </View>
+          <BrandHeaderTitle screen="chat" mode={mode} />
+          <HeaderMenu screen="chat" mode={mode} />
         </View>
 
-        {isLoadingConversation ? (
+        {isLoadingConversation || belongsToOtherMode ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#007AFF" />
+            <ActivityIndicator size="large" color={look.spinner} />
           </View>
         ) : (
           <>
+            {showsWebSwitch(conversation) && (
             <View style={styles.webSwitchContainer}>
               <View style={styles.webSwitchRow}>
                 <Text style={styles.webSwitchLabel}>Web search</Text>
@@ -370,6 +400,22 @@ export default function ChatScreen() {
                 </Text>
               )}
             </View>
+            )}
+
+            {contextFigureForConversation(conversation) !== undefined && conversation?.context && (
+              <Text
+                style={{
+                  fontSize: 12,
+                  textAlign: "right",
+                  paddingHorizontal: 16,
+                  paddingVertical: 2,
+                  fontFamily: look.fontFamily,
+                  color: contextFigureColor(conversation.context, look),
+                }}
+              >
+                {contextFigureForConversation(conversation)}
+              </Text>
+            )}
 
             <ScrollView
               ref={scrollViewRef}
@@ -406,6 +452,9 @@ export default function ChatScreen() {
                         ? item.clockLabel
                         : item.research && researchStatusLabel(item.research.status)}
                     </Text>
+                  )}
+                  {item.tokenLine && (
+                    <Text style={styles.stepText}>{item.tokenLine}</Text>
                   )}
                   {item.steps && (
                     <View style={styles.stepsContainer}>
@@ -460,10 +509,18 @@ export default function ChatScreen() {
                           onOpenSource={handleOpenSource}
                         />
                       ) : (
-                        <Text style={styles.messageText}>{item.content}</Text>
+                        <Text style={styles.userMessageText}>{item.content}</Text>
                       ))}
                     {item.errorLine && (
-                      <Text style={styles.messageText}>{item.errorLine}</Text>
+                      <Text
+                        style={
+                          item.role === "user"
+                            ? styles.userMessageText
+                            : styles.messageText
+                        }
+                      >
+                        {item.errorLine}
+                      </Text>
                     )}
                     {item.streaming && (
                       <ActivityIndicator style={styles.loadingDots} />
@@ -482,6 +539,18 @@ export default function ChatScreen() {
                 </View>
               ))}
             </ScrollView>
+
+            {sendGate.message && (
+              <View style={styles.blockedContainer}>
+                <Text style={styles.blockedText}>{sendGate.message}</Text>
+                <TouchableOpacity
+                  style={styles.loadModelButton}
+                  onPress={() => router.push("/models")}
+                >
+                  <Text style={styles.loadModelButtonText}>Coding models</Text>
+                </TouchableOpacity>
+              </View>
+            )}
 
             {blockedMessage && (
               <View style={styles.blockedContainer}>
@@ -502,7 +571,7 @@ export default function ChatScreen() {
                 value={inputText}
                 onChangeText={setInputText}
                 editable={!isLoading}
-                placeholderTextColor="#999"
+                placeholderTextColor={look.placeholder}
               />
               {isLoading ? (
                 <TouchableOpacity
@@ -530,10 +599,10 @@ export default function ChatScreen() {
                   <TouchableOpacity
                     style={[
                       styles.button,
-                      !inputText.trim() && styles.buttonDisabled,
+                      (!inputText.trim() || !sendGate.canSend) && styles.buttonDisabled,
                     ]}
                     onPress={() => handleSendMessage()}
-                    disabled={!inputText.trim()}
+                    disabled={!inputText.trim() || !sendGate.canSend}
                   >
                     <Text style={styles.buttonText}>Send</Text>
                   </TouchableOpacity>
@@ -552,10 +621,9 @@ export default function ChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const layout = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
   },
   flex: {
     flex: 1,
@@ -567,21 +635,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#000",
-  },
-  headerLinks: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  settingsButton: {
-    color: "#007AFF",
-    fontSize: 16,
-    fontWeight: "500",
   },
   loadingContainer: {
     flex: 1,
@@ -606,7 +663,6 @@ const styles = StyleSheet.create({
   },
   userMessage: {
     alignSelf: "flex-end",
-    backgroundColor: "#007AFF",
   },
   assistantMessage: {
     alignSelf: "flex-start",
@@ -615,15 +671,12 @@ const styles = StyleSheet.create({
     // took its width from other content, then sized its height for text wider
     // than it drew (the 2026-09-30 squeezed, overflowing answer).
     width: "85%",
-    backgroundColor: "#f0f0f0",
   },
   messageText: {
     fontSize: 14,
-    color: "#000",
   },
   modelLabel: {
     fontSize: 11,
-    color: "#999",
     marginTop: 2,
     marginLeft: 4,
   },
@@ -633,25 +686,20 @@ const styles = StyleSheet.create({
   thinkingToggleText: {
     fontSize: 12,
     fontWeight: "500",
-    color: "#007AFF",
   },
   thinkingContainer: {
     marginBottom: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: "#fff9e6",
     borderRadius: 8,
     borderLeftWidth: 3,
-    borderLeftColor: "#ffa500",
   },
   thinkingLabel: {
     fontSize: 12,
     fontWeight: "bold",
-    color: "#ff6b00",
   },
   thinkingText: {
     fontSize: 13,
-    color: "#333",
     marginTop: 4,
     fontStyle: "italic",
   },
@@ -659,7 +707,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   webSwitchRow: {
     flexDirection: "row",
@@ -669,11 +716,9 @@ const styles = StyleSheet.create({
   webSwitchLabel: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#000",
   },
   webSwitchExplanation: {
     fontSize: 12,
-    color: "#999",
     marginTop: 4,
   },
   stepsContainer: {
@@ -681,7 +726,6 @@ const styles = StyleSheet.create({
   },
   stepText: {
     fontSize: 12,
-    color: "#888",
     fontStyle: "italic",
     marginTop: 2,
   },
@@ -691,26 +735,21 @@ const styles = StyleSheet.create({
   blockedContainer: {
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: "#ffe6e6",
     borderTopWidth: 1,
-    borderTopColor: "#eee",
     alignItems: "center",
     gap: 8,
   },
   blockedText: {
-    color: "#ff3b30",
     fontSize: 14,
     fontWeight: "500",
     textAlign: "center",
   },
   loadModelButton: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
   loadModelButtonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 13,
   },
@@ -718,7 +757,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: "#eee",
     gap: 8,
   },
   input: {
@@ -726,38 +764,83 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "#f5f5f5",
     fontSize: 14,
-    color: "#000",
   },
   inputDisabled: {
     opacity: 0.6,
   },
   button: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",
   },
-  deepResearchButton: {
-    backgroundColor: "#5856D6",
-  },
   deepResearchExplanation: {
     fontSize: 12,
-    color: "#999",
     paddingHorizontal: 20,
     paddingBottom: 8,
-  },
-  stopButton: {
-    backgroundColor: "#ff3b30",
   },
   buttonDisabled: {
     opacity: 0.5,
   },
   buttonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 14,
   },
 });
+
+/**
+ * `layout` plus the current mode's colours and font (FR56), under the same
+ * names, so the markup reads `styles.x`. The sheet above holds layout only;
+ * every colour and font comes from `look`. Coding mode alone adds the yellow
+ * left rule on the assistant reply and the composer border (variation 3).
+ */
+function lookedStyles(look: Look, mode: AppMode) {
+  const font = { fontFamily: look.fontFamily };
+  const coding = mode === "coding";
+  return {
+    ...layout,
+    container: [layout.container, { backgroundColor: look.background }],
+    header: [layout.header, { borderBottomColor: look.divider }],
+    headerTitle: [layout.headerTitle, font, { color: look.text }],
+    userMessage: [layout.userMessage, { backgroundColor: look.userBubble }],
+    assistantMessage: [
+      layout.assistantMessage,
+      { backgroundColor: look.assistantBubble },
+      coding ? { borderLeftWidth: 3, borderLeftColor: look.warningBorder } : null,
+    ],
+    messageText: [layout.messageText, font, { color: look.text }],
+    userMessageText: [layout.messageText, font, { color: look.userBubbleText }],
+    modelLabel: [layout.modelLabel, font, { color: look.textMuted }],
+    thinkingToggleText: [layout.thinkingToggleText, font, { color: look.accent }],
+    thinkingContainer: [
+      layout.thinkingContainer,
+      { backgroundColor: look.warningBackground, borderLeftColor: look.warningBorder },
+    ],
+    thinkingLabel: [layout.thinkingLabel, font, { color: look.warningText }],
+    thinkingText: [layout.thinkingText, font, { color: look.textBody }],
+    webSwitchContainer: [layout.webSwitchContainer, { borderBottomColor: look.divider }],
+    webSwitchLabel: [layout.webSwitchLabel, font, { color: look.text }],
+    webSwitchExplanation: [layout.webSwitchExplanation, font, { color: look.textMuted }],
+    stepText: [layout.stepText, font, { color: look.textFaint }],
+    blockedContainer: [
+      layout.blockedContainer,
+      { backgroundColor: look.errorBackground, borderTopColor: look.divider },
+    ],
+    blockedText: [layout.blockedText, font, { color: look.danger }],
+    loadModelButton: [layout.loadModelButton, { backgroundColor: look.buttonPrimary }],
+    loadModelButtonText: [layout.loadModelButtonText, font, { color: look.onAccent }],
+    inputContainer: [layout.inputContainer, { borderTopColor: look.divider }],
+    input: [
+      layout.input,
+      font,
+      { backgroundColor: look.inputBackground, color: look.text },
+      coding ? { borderWidth: 1, borderColor: look.inputBorder } : null,
+    ],
+    button: [layout.button, { backgroundColor: look.buttonPrimary }],
+    deepResearchButton: { backgroundColor: look.deepResearchButton },
+    deepResearchExplanation: [layout.deepResearchExplanation, font, { color: look.textMuted }],
+    stopButton: { backgroundColor: look.dangerFill },
+    buttonText: [layout.buttonText, font, { color: look.onAccent }],
+  };
+}

@@ -379,6 +379,23 @@ function untrusted(label: string, body: string): string {
  * citations [1, 9] and ranges [1-9]/[1–9], removing scheme-less www. URLs.
  */
 export function cleanReport(report: string, readNumbers: Set<number>): string {
+  // FR264: footnote-style [^2^] / [^2] / [^1, 3^] / [^1-3^] become [2] / [1, 3] / [1-3] so the
+  // passes below treat them like the plain forms. Code (fenced or inline) is skipped; FR265: a link form [^1^](url) drops its (url).
+  // A [^n^](url) written inside code is set aside whole and put back at the end, so no later pass touches it.
+  const keptCode: string[] = [];
+  report = report
+    .split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/)
+    .map((part, i) =>
+      i % 2 === 1
+        ? part.replace(/\[\^[^\]\n]*\]\([^)\n]*\)/g, (m) => `\uE000${keptCode.push(m) - 1}\uE001`)
+        : part.replace(
+            // FR265: a link form [^1^](url) drops its (url); a "(" that is not a link target is left alone.
+            /\[\^\s*(\d+(?:\s*[-–,;]\s*\d+)*)\s*\^?\](?:\(\s*<?(?:https?:\/\/|www\.|#|\/)[^)\s]*>?\s*\)|(?!\())/gi,
+            "[$1]",
+          ),
+    )
+    .join("");
+
   // First pass: handle grouped citations [1, 9] and ranges [1-9] / [1–9]
   report = report.replace(/\[([^\]]+)\]/g, (match, content) => {
     // Check if it's a range like "1-9" or "1–9" (en-dash)
@@ -424,7 +441,8 @@ export function cleanReport(report: string, readNumbers: Set<number>): string {
     .replace(/\(\s*\)/g, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+([.,;:!?])/g, "$1")
-    .trim();
+    .trim()
+    .replace(/\uE000(\d+)\uE001/g, (_m, k) => keptCode[Number(k)]!);
 }
 
 export async function* runResearch(opts: ResearchRunOptions): AsyncGenerator<ResearchEvent, void, unknown> {

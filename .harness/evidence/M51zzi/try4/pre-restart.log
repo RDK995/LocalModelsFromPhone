@@ -1,0 +1,28 @@
+pre-check 2026-10-22T16:00:29Z
+--- git status porcelain
+?? .harness/evidence/M51zzi/try1/.watch-seen.json
+?? .harness/evidence/M51zzi/try3/.watch-seen.json
+?? .harness/evidence/M51zzi/try4/
+HEAD 2f67041a42e1d10b2c26d5bcd0fce974def9e98b commit time 2026-10-22T17:00:10+01:00
+--- pgrep m51-live-jobs
+(pgrep exit 1)
+ls: .harness/evidence/M51zzi/try4/live-run.log: No such file or directory
+--- launchd
+	runs = 19
+	pid = 48651
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+pid  start: 
+--- holdsQueue
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+--- ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-02-01T15:31:46.471137807Z","size_vram":52193153513,"context_length":32768}]}job counts 107 {'stuck': 66, 'ready_for_sign_off': 34, 'thrown_away': 7}
+pid 48651 start: Thu 22 Oct 16:04:45 2026    
+pre-check all OK (porcelain only .harness/ untracked)

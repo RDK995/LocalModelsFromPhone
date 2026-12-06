@@ -1,0 +1,10 @@
+commit: 94fe54a38582d5853111911642299ffc1070a934
+command: cd mobile && bun test src/api/clientFeaturePlan.test.ts src/api/clientFeatures.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 36 expect() calls
+Ran 13 tests across 2 files. [6.00ms]
+$ tsc --noEmit
+exit status: 0

@@ -1,0 +1,27 @@
+{
+  "id": "red-2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a3",
+  "gate": "red",
+  "kind": "rejection",
+  "run_id": "2026-11-09T21-48-31-247Z-c0sinu",
+  "job_id": "93fdfa37-4a3e-4d21-a30a-49ba98cf9439",
+  "task": 0,
+  "attempt": 3,
+  "saved": {
+    "verdict": "turned down",
+    "reason": "Red stage: src/routes/+page.test.ts does not use src/routes/+page.svelte, so it cannot fail because that code is missing. Import the code under test in the test file."
+  },
+  "replay": "content",
+  "input": {
+    "red_fixture": "2026-11-09T21-48-31-247Z-c0sinu__93fdfa37__t0-a3"
+  },
+  "right_answer": {
+    "outcomes": [
+      "turned down"
+    ]
+  },
+  "label_source": {
+    "labels_json": "fake",
+    "diagnosis": ".harness/evidence/e2e/2026-11-09T21-48-31-247Z-c0sinu/diagnosis.md",
+    "quote": "expect(false).toBe(true) twice and the page is never imported: it can never pass."
+  }
+}

@@ -1,0 +1,3 @@
+commit: a8a022d06f324698442366aa57a4cda7a8b3196a
+command: bunx tsc --noEmit -p .
+exit status: 0

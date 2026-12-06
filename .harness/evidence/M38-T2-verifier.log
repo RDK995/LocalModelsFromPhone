@@ -1,0 +1,42 @@
+VERIFICATION RUN for M38-T2
+
+Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobs.test.ts && bun test && bun run typecheck
+
+Exit Status:
+0
+
+Output Summary:
+Jobs test file (src/http/jobs.test.ts):
+ 10 pass
+ 0 fail
+ 81 expect() calls
+Ran 10 tests across 1 file. [319.00ms]
+
+Full test suite:
+ 620 pass
+ 0 fail
+ 5228 expect() calls
+Ran 620 tests across 46 files. [27.97s]
+
+TypeScript check:
+$ tsc --noEmit
+(clean, no errors)
+
+Flakiness Check (3 runs of jobs.test.ts):
+Run 1: 10 pass, 0 fail, 332.00ms
+Run 2: 10 pass, 0 fail, 313.00ms
+Run 3: 10 pass, 0 fail, 315.00ms
+All runs consistent - no flakiness detected.
+
+Files Changed (excluding .harness/):
+M server/src/http/server.ts (wiring only)
+M server/src/index.ts (env + options only)
+?? server/src/http/jobRoutes.ts (new)
+?? server/src/http/jobs.test.ts (new)
+?? server/src/jobs/jobModel.ts (new)
+?? server/src/jobs/jobQuestions.ts (new)
+?? server/src/jobs/jobStore.ts (new)
+?? server/src/jobs/jobs.ts (new)
+
+All files within allowed list per packet.

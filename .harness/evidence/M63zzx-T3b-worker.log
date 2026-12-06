@@ -1,0 +1,10 @@
+commit: b9c20a45c1d592dfaa574093c56a310a714f09ca
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 1429 expect() calls
+Ran 8 tests across 1 file. [7.45s]
+EXIT_TEST=0
+$ tsc --noEmit
+EXIT_TYPECHECK=0

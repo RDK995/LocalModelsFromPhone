@@ -1,0 +1,23 @@
+# M63zzzzzze-T3 worker log (continuation 2), HEAD 62abb12078b877f37a2167f02998c7b85e48462d
+## bun test scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 21 pass
+ 0 fail
+ 692 expect() calls
+Ran 21 tests across 3 files. [10.05s]
+exit 0
+## bun run typecheck
+$ tsc --noEmit
+exit 0
+## bun scripts/e2e-replay.ts --feature e2e-word-count (default max, TMPDIR=unset)
+PASS e2e-word-count: the feature reached done with no refusal and no scripted-model failure
+exit 0
+## Summary
+- bun test (3 files): exit 0; 21 pass, 0 fail, 692 expect() calls
+- bun run typecheck: exit 0
+- replay (default max, TMPDIR unset -> /tmp temp home): exit 0; PASS e2e-word-count
+  run folder .harness/evidence/e2e/replay-2026-11-16T18-48-33-477Z-stqo1x; durationMs 7465; port 53304
+  refusals [] ; modelFailures [] ; remaining total 0 ; runner pass, feature done (1 planned job approved)
+- 7789: grep -c 7789 in requests.jsonl/runner.log/model-requests.jsonl = 0; no real-server.jsonl written; runFeature called with baseUrl 127.0.0.1:<own port>, no realServer option (e2e-replay.ts:267)
+- Uncommitted T3 output matched backup .harness/evidence/M63zzzzzze-T3-uncommitted-backup/ (scripts.diff and known-good/ identical)

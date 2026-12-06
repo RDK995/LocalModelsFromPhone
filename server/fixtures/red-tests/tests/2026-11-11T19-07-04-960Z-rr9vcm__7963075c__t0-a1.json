@@ -1,0 +1,41 @@
+{
+  "id": "2026-11-11T19-07-04-960Z-rr9vcm__7963075c__t0-a1",
+  "run_id": "2026-11-11T19-07-04-960Z-rr9vcm",
+  "job_id": "7963075c-6fc9-41e0-9812-f990f9f59556",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-11T19:57:01.255Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\ndescribe(\"App header\", () => {\n  test(\"renders a header element with Tailwind dark background and a centered title\", async () => {\n    // Verify the App source file exists and contains the required structure.\n    const source = await Bun.file(\"src/App.tsx\").text();\n\n    // Header element exists\n    expect(source).toContain(\"<header\");\n\n    // Uses a Tailwind class for a dark background (e.g., bg-gray-900, bg-slate-900, bg-black, etc.)\n    const hasDarkBg = /bg-(gray|slate|zinc|neutral|stone)-(800|900|950)|bg-black/.test(source);\n    expect(hasDarkBg).toBe(true);\n\n    // Contains a centered title (text-center class)\n    expect(source).toContain(\"text-center\");\n  });\n});\n\ndescribe(\"App input and button\", () => {\n  test(\"renders a text input field and a submit button below the header\", async () => {\n    const source = await Bun.file(\"src/App.tsx\").text();\n\n    // Text input field exists\n    expect(source).toMatch(/<input[^>]*type=\"text\"/);\n\n    // Submit button exists\n    expect(source).toMatch(/<button[^>]*type=\"submit\"/);\n  });\n\n  test(\"input field and submit button are below the header\", async () => {\n    const source = await Bun.file(\"src/App.tsx\").text();\n\n    // Find positions\n    const headerEnd = source.indexOf(\"</header>\");\n    const inputPos = source.search(/<input[^>]*type=\"text\"/);\n    const buttonPos = source.search(/<button[^>]*type=\"submit\"/);\n\n    expect(headerEnd).toBeGreaterThan(-1);\n    expect(inputPos).toBeGreaterThan(-1);\n    expect(buttonPos).toBeGreaterThan(-1);\n\n    // Both input and button should appear after the closing header tag\n    expect(inputPos).toBeGreaterThan(headerEnd);\n    expect(buttonPos).toBeGreaterThan(headerEnd);\n  });\n\n  test(\"input and button have Tailwind CSS classes\", async () => {\n    const source = await Bun.file(\"src/App.tsx\").text();\n\n    // Extract the input tag and check it has a className with Tailwind-style classes\n    const inputMatch = source.match(/<input[^>]*>/);\n    expect(inputMatch).not.toBeNull();\n    const inputTag = inputMatch![0];\n    expect(inputTag).toMatch(/className=\"[^\"]*(border|p-|m-|rounded|w-|text-|bg-)/);\n\n    // Extract the button tag and check it has a className with Tailwind-style classes\n    const buttonMatch = source.match(/<button[^>]*>/);\n    expect(buttonMatch).not.toBeNull();\n    const buttonTag = buttonMatch![0];\n    expect(buttonTag).toMatch(/className=\"[^\"]*(bg-|p-|m-|rounded|text-|hover:|border)/);\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "src/App.test.tsx": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-7963075c-6fc9-41e0-9812-f990f9f59556.feature",
+    "features/job-8a7fb6a9-e51d-4383-8e2c-963d358b95dd.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {
+      "goal": "Show a header, a text input field and a submit button in a form in src/App.tsx",
+      "files": [
+        "src/App.tsx"
+      ],
+      "test_file": "src/App.test.tsx",
+      "unit_test_command": "bun test src/App.test.tsx",
+      "scenarios": [
+        "The screen shows a header, a text field and a submit button",
+        "Typing into the text field shows the typed text"
+      ]
+    }
+  ]
+}

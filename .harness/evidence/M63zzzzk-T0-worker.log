@@ -1,0 +1,15 @@
+# M63zzzzk-T0 worker log (archive M63zzzzi)
+Commit: ce196aff376028b1da2731b0af46d7c31a2ceed4
+## wc -l
+    4121 .harness/milestones.md
+      65 .harness/archive/M63zzzzi.md
+    4186 total
+HEAD milestones.md:     4174
+## git diff -U0 hunks (milestones.md)
+@@ -3593,54 +3593 @@ Owns: FR205. Traces to: FR205, AC204, FR118, FR199, FR201, FR181, FR137, FR150.
+## check-state (current)
+ERROR: index mismatch for M63zzzzk: state=IN_PROGRESS markdown=TODO
+exit 1
+## check-state (HEAD milestones, comparison)
+ERROR: index mismatch for M63zzzzk: state=IN_PROGRESS markdown=TODO
+exit 1

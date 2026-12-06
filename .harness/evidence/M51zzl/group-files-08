@@ -1,0 +1,8 @@
+./src/http/jobsQueue.test.ts
+./src/http/jobsQueueMode.test.ts
+./src/http/jobsRecord.test.ts
+./src/http/jobsRedGate.test.ts
+./src/http/jobsRedGateLabels.test.ts
+./src/http/jobsRedGatePython.test.ts
+./src/http/jobsRestart.test.ts
+./src/http/jobsReviewModel.test.ts

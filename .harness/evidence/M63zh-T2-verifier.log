@@ -1,0 +1,10 @@
+Commit: 069c0bc3af88d7e7e34a54049ac50396940da8aa
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/featureLatestTry.test.ts src/ui/featurePlan.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/ui/featureCardWholeTap.test.ts src/ui/featureCardOneTap.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 53 pass
+ 0 fail
+ 136 expect() calls
+Ran 53 tests across 6 files. [12.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0

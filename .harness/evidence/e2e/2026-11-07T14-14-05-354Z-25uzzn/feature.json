@@ -1,0 +1,834 @@
+{
+  "id": "6ed38d9e-e6be-49fc-860f-b8e2cd7cd80f",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Text Input Form Screen",
+  "state": "paused",
+  "created_at": "2026-11-07T14:14:06.172Z",
+  "updated_at": "2026-11-07T14:36:46.966Z",
+  "model_calls": [
+    {
+      "at": "2026-11-07T14:15:31.372Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 63219,
+        "load_duration": 190166583,
+        "prompt_eval_count": 639,
+        "prompt_eval_duration": 3074349000,
+        "eval_count": 383,
+        "eval_duration": 27429913000,
+        "thinking_chars": 1327,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T14:16:46.735Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 73864,
+        "load_duration": 231851875,
+        "prompt_eval_count": 970,
+        "prompt_eval_duration": 3701235000,
+        "eval_count": 297,
+        "eval_duration": 24192073000,
+        "thinking_chars": 1854,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T14:18:55.430Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 127852,
+        "load_duration": 229604250,
+        "prompt_eval_count": 1572,
+        "prompt_eval_duration": 8754190000,
+        "eval_count": 284,
+        "eval_duration": 26671758000,
+        "thinking_chars": 3816,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T14:21:27.789Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 152337,
+        "load_duration": 210558375,
+        "prompt_eval_count": 1684,
+        "prompt_eval_duration": 7646619000,
+        "eval_count": 960,
+        "eval_duration": 71115558000,
+        "thinking_chars": 3313,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-07T14:22:21.133Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 51201,
+        "load_duration": 224090209,
+        "prompt_eval_count": 828,
+        "prompt_eval_duration": 3375297000,
+        "eval_count": 127,
+        "eval_duration": 11814077000,
+        "thinking_chars": 1411,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which frontend framework should this screen be built with?",
+      "options": [
+        {
+          "label": "React",
+          "suggested": true
+        },
+        {
+          "label": "Vue",
+          "suggested": false
+        },
+        {
+          "label": "Svelte",
+          "suggested": false
+        },
+        {
+          "label": "Vanilla HTML + TypeScript (no framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React"
+    },
+    {
+      "question": "What should happen when the user clicks the submit button?",
+      "options": [
+        {
+          "label": "Send the text to a backend API endpoint",
+          "suggested": true
+        },
+        {
+          "label": "Display the submitted text back on the page (no backend)",
+          "suggested": false
+        },
+        {
+          "label": "Navigate to another page/route",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Send the text to a backend API endpoint"
+    },
+    {
+      "question": "How should the screen be styled?",
+      "options": [
+        {
+          "label": "Plain CSS / CSS modules",
+          "suggested": true
+        },
+        {
+          "label": "Tailwind CSS",
+          "suggested": false
+        },
+        {
+          "label": "A component library (e.g. Radix, shadcn/ui, Ant Design)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS / CSS modules"
+    },
+    {
+      "question": "Should the input field have any validation before submission (e.g. non-empty, max length, specific format)?",
+      "options": [
+        {
+          "label": "Just require non-empty text",
+          "suggested": true
+        },
+        {
+          "label": "Non-empty + max character limit",
+          "suggested": false
+        },
+        {
+          "label": "No validation, accept anything",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Just require non-empty text"
+    },
+    {
+      "question": "What should the header display?",
+      "options": [
+        {
+          "label": "A static title like 'Text Input Form'",
+          "suggested": true
+        },
+        {
+          "label": "A logo / image with a title",
+          "suggested": false
+        },
+        {
+          "label": "Dynamic content loaded from an API",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A static title like 'Text Input Form'"
+    },
+    {
+      "question": "What are the specifics of the backend API call on submit?",
+      "options": [
+        {
+          "label": "POST to a relative path like /api/submit with a JSON body { text: \"...\" }",
+          "suggested": true
+        },
+        {
+          "label": "POST to a relative path with URL-encoded form data (text=...)",
+          "suggested": false
+        },
+        {
+          "label": "The endpoint URL and format will be provided later / is configurable via env var",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "How should the screen behave while the request is in flight and if it fails?",
+      "options": [
+        {
+          "label": "Show a disabled/loading state on the button; on error show an inline error message below the input",
+          "suggested": true
+        },
+        {
+          "label": "No loading indicator; only show an alert() on error",
+          "suggested": false
+        },
+        {
+          "label": "Redirect to a dedicated error page on failure",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "After a successful submission, what should happen to the input field?",
+      "options": [
+        {
+          "label": "Clear the input so the user can type a new value immediately",
+          "suggested": true
+        },
+        {
+          "label": "Leave the submitted text in the input (no reset)",
+          "suggested": false
+        },
+        {
+          "label": "Clear the input and show a brief 'Success' confirmation message",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-07T14:15:31.376Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 63219,
+        "load_duration": 190166583,
+        "prompt_eval_count": 639,
+        "prompt_eval_duration": 3074349000,
+        "eval_count": 383,
+        "eval_duration": 27429913000,
+        "thinking_chars": 1327,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-07T14:15:32.853Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-07T14:16:46.737Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 73864,
+        "load_duration": 231851875,
+        "prompt_eval_count": 970,
+        "prompt_eval_duration": 3701235000,
+        "eval_count": 297,
+        "eval_duration": 24192073000,
+        "thinking_chars": 1854,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-07T14:16:47.559Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-07T14:18:55.435Z",
+    "title": "Text Input Form Screen",
+    "jobs": [
+      {
+        "title": "React app entry point",
+        "request": "Add the React bootstrap so the app actually renders: create src/main.tsx that mounts a <React.StrictMode> with the root element, and add an index.html that loads the bundle. The page should show 'Hello' for now so I can confirm the app boots.",
+        "builds_on": []
+      },
+      {
+        "title": "Form screen UI with header, input, and submit button",
+        "request": "Create src/App.tsx with a header that says 'Text Input Form', a text input field, and a submit button below it. Style it with a plain CSS module in src/App.module.css — centered layout, readable spacing, a bordered input, and a solid button. Wire App.tsx into main.tsx so it replaces the placeholder.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Validate non-empty text and POST to the API on submit",
+        "request": "In App.tsx, make the submit button do nothing (and show a short 'Please enter some text' message) when the input is empty. When the text is non-empty, POST the value to the backend endpoint /api/submit as a JSON body and show a brief success or error message near the button.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "App boots with a Hello placeholder",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains \"src/main.tsx\" and index.html created in job 1"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "rendering the app entry point defined in \"src/main.tsx\" inside a jsdom test environment"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the rendered document contains the visible text 'Hello'"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Bootstrap files wire React.StrictMode to the DOM root",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project contains \"src/main.tsx\" and index.html created in job 1"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "running the project typecheck command \"(bun\" run \"typecheck)\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the typecheck exits with code 0 and \"src/main.tsx\" is type-valid"
+            },
+            {
+              "new_step": "\"src/main.tsx\" contains a React.StrictMode wrapper that calls createRoot on an element with id 'root'"
+            },
+            {
+              "new_step": "index.html contains a <script type='module'> tag whose src references the bundled JS file"
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Form screen renders header, input, and submit button with CSS-module styling",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the app entry point from job 1 is in place"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "rendering the App component from \"src/App.tsx\" inside a jsdom test environment"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the rendered output contains a heading or header element whose text is exactly 'Text Input Form'"
+            },
+            {
+              "new_step": "the rendered output contains an <input> element with type 'text'"
+            },
+            {
+              "new_step": "the rendered output contains a <button> element with type 'submit'"
+            },
+            {
+              "new_step": "the file \"src/App.module.css\" exists and is imported by \"src/App.tsx\""
+            },
+            {
+              "new_step": "\"src/main.tsx\" imports and renders the App component instead of the 'Hello' placeholder"
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Empty input on submit shows validation message and does not POST",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed via globalThis.fetch"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "clicking the submit button while the text input value is the empty string ''"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the rendered output contains the text 'Please enter some text'"
+            },
+            {
+              "new_step": "the stubbed fetch function has not been called"
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "Non-empty input on submit POSTs JSON to /api/submit and shows a result message",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed to resolve a 200 response"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "typing the text 'hello world' into the text input and then clicking the submit button"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the stubbed fetch function has been called once with URL \"'/api/submit'\" and an options object whose method is 'POST'"
+            },
+            {
+              "new_step": "the body of that fetch call, when parsed as JSON, equals \"{\" 'text': 'hello world' \"}\""
+            },
+            {
+              "new_step": "the rendered output contains a success or status message element near the submit button"
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field, and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Text Input Form Screen",
+    "jobs": [
+      {
+        "title": "React app entry point",
+        "request": "Add the React bootstrap so the app actually renders: create src/main.tsx that mounts a <React.StrictMode> with the root element, and add an index.html that loads the bundle. The page should show 'Hello' for now so I can confirm the app boots.",
+        "builds_on": []
+      },
+      {
+        "title": "Form screen UI with header, input, and submit button",
+        "request": "Create src/App.tsx with a header that says 'Text Input Form', a text input field, and a submit button below it. Style it with a plain CSS module in src/App.module.css — centered layout, readable spacing, a bordered input, and a solid button. Wire App.tsx into main.tsx so it replaces the placeholder.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Validate non-empty text and POST to the API on submit",
+        "request": "In App.tsx, make the submit button do nothing (and show a short 'Please enter some text' message) when the input is empty. When the text is non-empty, POST the value to the backend endpoint /api/submit as a JSON body and show a brief success or error message near the button.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field, and a submit button",
+      "scenarios": [
+        {
+          "name": "App boots with a Hello placeholder",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "\"src/main.tsx\" exists and imports React and ReactDOM"
+            },
+            {
+              "new_step": "\"src/main.tsx\" renders a component showing Hello inside React.StrictMode"
+            },
+            {
+              "new_step": "index.html contains a div with id root and a script tag of type module pointing to the bundle"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "bun run build"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the build completes successfully"
+            },
+            {
+              "new_step": "the built output directory contains a file named main.js"
+            },
+            {
+              "new_step": "the built main.js defines a function that creates a root using ReactDOM.createRoot"
+            }
+          ]
+        },
+        {
+          "name": "TypeScript compiles src/main.tsx correctly",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the project includes a bun run typecheck script that runs tsc --noEmit"
+            },
+            {
+              "new_step": "\"src/main.tsx\" contains React.StrictMode wrapping a component that renders Hello"
+            },
+            {
+              "new_step": "\"src/main.tsx\" mounts the component to an element with id root using createRoot"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "bun run typecheck"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "typecheck exits with code 0"
+            }
+          ]
+        },
+        {
+          "name": "Form screen renders header, input, and submit button with CSS-module styling",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the app entry point from job 1 is in place"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "rendering the App component from \"src/App.tsx\" inside a jsdom test environment"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the rendered output contains a heading or header element whose text is exactly 'Text Input Form'"
+            },
+            {
+              "new_step": "the rendered output contains an <input> element with type 'text'"
+            },
+            {
+              "new_step": "the rendered output contains a <button> element with type 'submit'"
+            },
+            {
+              "new_step": "the file \"src/App.module.css\" exists and is imported by \"src/App.tsx\""
+            },
+            {
+              "new_step": "\"src/main.tsx\" imports and renders the App component instead of the 'Hello' placeholder"
+            }
+          ]
+        },
+        {
+          "name": "Empty input on submit shows validation message and does not POST",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed via globalThis.fetch"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "clicking the submit button while the text input value is the empty string ''"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the rendered output contains the text 'Please enter some text'"
+            },
+            {
+              "new_step": "the stubbed fetch function has not been called"
+            }
+          ]
+        },
+        {
+          "name": "Non-empty input on submit POSTs JSON to /api/submit and shows a result message",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed to resolve a 200 response"
+            }
+          ],
+          "when": [
+            {
+              "new_step": "typing the text 'hello world' into the text input and then clicking the submit button"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the stubbed fetch function has been called once with URL \"'/api/submit'\" and an options object whose method is 'POST'"
+            },
+            {
+              "new_step": "the body of that fetch call, when parsed as JSON, equals \"{\" 'text': 'hello world' \"}\""
+            },
+            {
+              "new_step": "the rendered output contains a success or status message element near the submit button"
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field, and a submit button\n\n  Scenario: App boots with a Hello placeholder\n    Given \"src/main.tsx\" exists and imports React and ReactDOM\n    And \"src/main.tsx\" renders a component showing Hello inside React.StrictMode\n    And index.html contains a div with id root and a script tag of type module pointing to the bundle\n    When bun run build\n    Then the build completes successfully\n    And the built output directory contains a file named main.js\n    And the built main.js defines a function that creates a root using ReactDOM.createRoot\n\n  Scenario: TypeScript compiles src/main.tsx correctly\n    Given the project includes a bun run typecheck script that runs tsc --noEmit\n    And \"src/main.tsx\" contains React.StrictMode wrapping a component that renders Hello\n    And \"src/main.tsx\" mounts the component to an element with id root using createRoot\n    When bun run typecheck\n    Then typecheck exits with code 0\n\n  Scenario: Form screen renders header, input, and submit button with CSS-module styling\n    Given the app entry point from job 1 is in place\n    When rendering the App component from \"src/App.tsx\" inside a jsdom test environment\n    Then the rendered output contains a heading or header element whose text is exactly 'Text Input Form'\n    And the rendered output contains an <input> element with type 'text'\n    And the rendered output contains a <button> element with type 'submit'\n    And the file \"src/App.module.css\" exists and is imported by \"src/App.tsx\"\n    And \"src/main.tsx\" imports and renders the App component instead of the 'Hello' placeholder\n\n  Scenario: Empty input on submit shows validation message and does not POST\n    Given the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed via globalThis.fetch\n    When clicking the submit button while the text input value is the empty string ''\n    Then the rendered output contains the text 'Please enter some text'\n    And the stubbed fetch function has not been called\n\n  Scenario: Non-empty input on submit POSTs JSON to /api/submit and shows a result message\n    Given the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed to resolve a 200 response\n    When typing the text 'hello world' into the text input and then clicking the submit button\n    Then the stubbed fetch function has been called once with URL \"'/api/submit'\" and an options object whose method is 'POST'\n    And the body of that fetch call, when parsed as JSON, equals \"{\" 'text': 'hello world' \"}\"\n    And the rendered output contains a success or status message element near the submit button\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field, and a submit button\n\nScenario: App boots with a Hello placeholder (new)\n  Given \"src/main.tsx\" exists and imports React and ReactDOM (new)\n  And \"src/main.tsx\" renders a component showing Hello inside React.StrictMode (new)\n  And index.html contains a div with id root and a script tag of type module pointing to the bundle (new)\n  When bun run build (new)\n  Then the build completes successfully (new)\n  And the built output directory contains a file named main.js (new)\n  And the built main.js defines a function that creates a root using ReactDOM.createRoot (new)\n\nScenario: TypeScript compiles src/main.tsx correctly (new)\n  Given the project includes a bun run typecheck script that runs tsc --noEmit (new)\n  And \"src/main.tsx\" contains React.StrictMode wrapping a component that renders Hello (new)\n  And \"src/main.tsx\" mounts the component to an element with id root using createRoot (new)\n  When bun run typecheck (new)\n  Then typecheck exits with code 0 (new)\n\nScenario: Form screen renders header, input, and submit button with CSS-module styling (new)\n  Given the app entry point from job 1 is in place (new)\n  When rendering the App component from \"src/App.tsx\" inside a jsdom test environment (new)\n  Then the rendered output contains a heading or header element whose text is exactly 'Text Input Form' (new)\n  And the rendered output contains an <input> element with type 'text' (new)\n  And the rendered output contains a <button> element with type 'submit' (new)\n  And the file \"src/App.module.css\" exists and is imported by \"src/App.tsx\" (new)\n  And \"src/main.tsx\" imports and renders the App component instead of the 'Hello' placeholder (new)\n\nScenario: Empty input on submit shows validation message and does not POST (new)\n  Given the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed via globalThis.fetch (new)\n  When clicking the submit button while the text input value is the empty string '' (new)\n  Then the rendered output contains the text 'Please enter some text' (new)\n  And the stubbed fetch function has not been called (new)\n\nScenario: Non-empty input on submit POSTs JSON to /api/submit and shows a result message (new)\n  Given the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed to resolve a 200 response (new)\n  When typing the text 'hello world' into the text input and then clicking the submit button (new)\n  Then the stubbed fetch function has been called once with URL \"'/api/submit'\" and an options object whose method is 'POST' (new)\n  And the body of that fetch call, when parsed as JSON, equals \"{\" 'text': 'hello world' \"}\" (new)\n  And the rendered output contains a success or status message element near the submit button (new)\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-07T14:21:27.799Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "React app entry point",
+          "request": "Add the React bootstrap so the app actually renders: create src/main.tsx that mounts a <React.StrictMode> with the root element, and add an index.html that loads the bundle. The page should show 'Hello' for now so I can confirm the app boots.",
+          "builds_on": []
+        },
+        {
+          "title": "Form screen UI with header, input, and submit button",
+          "request": "Create src/App.tsx with a header that says 'Text Input Form', a text input field, and a submit button below it. Style it with a plain CSS module in src/App.module.css — centered layout, readable spacing, a bordered input, and a solid button. Wire App.tsx into main.tsx so it replaces the placeholder.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Validate non-empty text and POST to the API on submit",
+          "request": "In App.tsx, make the submit button do nothing (and show a short 'Please enter some text' message) when the input is empty. When the text is non-empty, POST the value to the backend endpoint /api/submit as a JSON body and show a brief success or error message near the button.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field, and a submit button",
+        "scenarios": [
+          {
+            "name": "App boots with a Hello placeholder",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains src/main.tsx and index.html created in job 1"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "rendering the app entry point defined in src/main.tsx inside a jsdom test environment"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the rendered document contains the visible text 'Hello'"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Bootstrap files wire React.StrictMode to the DOM root",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the project contains src/main.tsx and index.html created in job 1"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "running the project typecheck command (bun run typecheck)"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the typecheck exits with code 0 and src/main.tsx is type-valid"
+              },
+              {
+                "new_step": "src/main.tsx contains a React.StrictMode wrapper that calls createRoot on an element with id 'root'"
+              },
+              {
+                "new_step": "index.html contains a <script type='module'> tag whose src references the bundled JS file"
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Form screen renders header, input, and submit button with CSS-module styling",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the app entry point from job 1 is in place"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "rendering the App component from src/App.tsx inside a jsdom test environment"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the rendered output contains a heading or header element whose text is exactly 'Text Input Form'"
+              },
+              {
+                "new_step": "the rendered output contains an <input> element with type 'text'"
+              },
+              {
+                "new_step": "the rendered output contains a <button> element with type 'submit'"
+              },
+              {
+                "new_step": "the file src/App.module.css exists and is imported by src/App.tsx"
+              },
+              {
+                "new_step": "src/main.tsx imports and renders the App component instead of the 'Hello' placeholder"
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Empty input on submit shows validation message and does not POST",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed via globalThis.fetch"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "clicking the submit button while the text input value is the empty string ''"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the rendered output contains the text 'Please enter some text'"
+              },
+              {
+                "new_step": "the stubbed fetch function has not been called"
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Non-empty input on submit POSTs JSON to /api/submit and shows a result message",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "the form screen from job 2 is rendered in a jsdom test environment with fetch stubbed to resolve a 200 response"
+              }
+            ],
+            "when": [
+              {
+                "new_step": "typing the text 'hello world' into the text input and then clicking the submit button"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the stubbed fetch function has been called once with URL '/api/submit' and an options object whose method is 'POST'"
+              },
+              {
+                "new_step": "the body of that fetch call, when parsed as JSON, equals { 'text': 'hello world' }"
+              },
+              {
+                "new_step": "the rendered output contains a success or status message element near the submit button"
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-6ed38d9e-e6be-49fc-860f-b8e2cd7cd80f",
+  "base_commit": "1190ba9fc7344b0efdd3987f86a7e079301b7531",
+  "plan_approved_at": "2026-11-07T14:21:29.865Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "a90c3bc7-365e-4d3c-8909-b8f785a825cc",
+      "title": "React app entry point",
+      "outcome": "stuck",
+      "ended_at": "2026-11-07T14:36:46.966Z",
+      "stopped_reason": "Stuck: The step definitions failed their checks 4 times; the last failure was the typecheck."
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "a90c3bc7-365e-4d3c-8909-b8f785a825cc",
+      "planned_request": "Add the React bootstrap so the app actually renders: create src/main.tsx that mounts a <React.StrictMode> with the root element, and add an index.html that loads the bundle. The page should show 'Hello' for now so I can confirm the app boots.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which frontend framework should this screen be built with?\nA: React\nQ: What should happen when the user clicks the submit button?\nA: Send the text to a backend API endpoint\nQ: How should the screen be styled?\nA: Plain CSS / CSS modules\nQ: Should the input field have any validation before submission (e.g. non-empty, max length, specific format)?\nA: Just require non-empty text\nQ: What should the header display?\nA: A static title like 'Text Input Form'\n\nApproved job list:\n1. React app entry point - next\n2. Form screen UI with header, input, and submit button - not made yet\n3. Validate non-empty text and POST to the API on submit - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "Set up the React entry point so the app actually boots. Right now src/ is just a .gitkeep, so create src/main.tsx that renders a <React.StrictMode> wrapping a simple component that just shows the text 'Hello', mounted to a #root element. Also add an index.html at the project root with a <div id=\"root\"> and a script tag pointing at the src/main.tsx bundle. I want to open the page in a browser and see 'Hello' so I can confirm the whole thing compiles and renders before we build the form on top of it.",
+      "at": "2026-11-07T14:22:21.140Z"
+    }
+  ],
+  "pause_reason": "Job 1 (React app entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the typecheck.",
+  "paused_job": {
+    "index": 1,
+    "job_id": "a90c3bc7-365e-4d3c-8909-b8f785a825cc",
+    "outcome": "stuck"
+  },
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}

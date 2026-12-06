@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzp",
+  "phone_update": "When a test points at the task's own new file by the wrong path, the server will now point it at that file itself, as long as only one file fits. It will also stop sending the test to an older file that just happens to share the same function. When it cannot be sure, it will tell the model the exact path to write instead of a vague hint. This should stop the word-count job getting stuck on its second step.",
+  "resume_ok": true,
+  "resume_reason": "fault in task; fix touches no earlier-stage file",
+  "fault_stage": "task"
+}

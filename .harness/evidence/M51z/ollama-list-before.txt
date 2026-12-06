@@ -1,0 +1,2 @@
+qwen3-coder-next:latest                     ca06e9e4087c    51 GB    8 days ago     
+qwen3.8:27b                                 22130167c4c2    17 GB    5 weeks ago    

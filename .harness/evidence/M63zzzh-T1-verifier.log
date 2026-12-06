@@ -1,0 +1,40 @@
+=== M63zzzh-T1 verifier log ===
+commit (HEAD): ff379d83f1935cc4a167bc1de7660b77b2676b05
+date (UTC): 2026-11-09T13:06:12Z
+
+=== Check 1: changed files under server/ (git status --porcelain) ===
+ M server/src/jobs/taskPlanPlaceholder.ts
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/jobs/taskPlanFillTestFile.test.ts
+?? server/src/jobs/taskPlanFillTestFile.ts
+
+=== Check 1b: tracked diff under server/ vs HEAD ===
+diff --git a/server/src/jobs/taskPlanPlaceholder.ts b/server/src/jobs/taskPlanPlaceholder.ts
+index 710a956e..691813df 100644
+--- a/server/src/jobs/taskPlanPlaceholder.ts
++++ b/server/src/jobs/taskPlanPlaceholder.ts
+@@ -17,7 +17,7 @@ const stripDotSlash = (path: string): string => path.replace(/^(\.\/)+/, "");
+ const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+ 
+ /** The test file name for a source file: `.test` before a JS/TS extension, else the last extension dropped and `.test.ts` added. */
+-function testNameFor(file: string): string {
++export function testNameFor(file: string): string {
+   const slash = file.lastIndexOf("/");
+   const dir = file.slice(0, slash + 1);
+   const name = file.slice(slash + 1);
+
+=== Test command 1 ===
+commit: ff379d83f1935cc4a167bc1de7660b77b2676b05
+date: 2026-11-09T13:05:43Z
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlanFillTestFile.test.ts src/jobs/taskPlan.test.ts src/jobs/taskPlanPlaceholder.test.ts src/jobs/taskGuardsTestFileExt.test.ts src/jobs/taskChecksBlankUnit.test.ts
+bun test v1.4.0 (1381054db)
+
+ 102 pass
+ 0 fail
+ 274 expect() calls
+Ran 102 tests across 5 files. [147.00ms]
+EXIT_STATUS=0
+
+=== Test command 2 ===
+$ tsc --noEmit
+EXIT_STATUS=0

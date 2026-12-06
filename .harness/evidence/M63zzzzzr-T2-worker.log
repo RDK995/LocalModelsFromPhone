@@ -1,0 +1,59 @@
+Summary:
+Continuation 2 of M63zzzzzr-T2. The FR234 (2) guard (packageListGuard in server/src/jobs/jobs.ts), server/src/jobs/importedPackages.ts and its tests, and cases (c)/(d)/(e) in jobsResumeRestorePackages.test.ts were already on disk from earlier continuations. The guard was NOT changed in this continuation, per the orchestrator's decision. G4 failed because the test fixtures put @testing-library/react (and, in one jobsJestDomTypes test, @testing-library/jest-dom) into node_modules without listing them in package.json. The guard correctly refused those commits. I confirmed this by temporarily logging the guard's refusals (the logging is removed now):
+ - 6 refusals: "The package list does not name @testing-library/react, which src/loud.test.ts imports."
+ - 1 refusal: "...@testing-library/jest-dom, which src/jest-dom.d.ts imports" (jobsJestDomTypes :178). The fake jest-dom install there wrote nothing to package.json.
+jobsFreshRetryTestSetup (c) had the same cause. I put the old fixture line back for a moment and ran the file alone under a 90 s alarm. It printed "The package list does not name @testing-library/react, which src/matcher.test.ts imports" and then hung until the alarm (exit 142). I then restored the fix: the file passes in 16 s.
+I fixed this with setup-only edits so that every package a fixture puts on disk and the test code imports is also listed, the way a real install or the starting project would list it.
+Production check: nothing reads @testing-library/react from the package list (grep in src/jobs; only listsInteractionDeps checks happy-dom and listsJestDom checks jest-dom). I did not add jest-dom to package.json before the matchers decision (setUpJestDomMatchers jobs.ts ~4908 `if (!listsJestDom(packageText))`). It is listed only by the fake jest-dom install itself, after the decision, so the path each test exercises is the same.
+
+Files Changed (this continuation; setup-only, test files):
+- server/src/http/jobsJestDomTypes.test.ts
+- server/src/http/jobsDomTestPreload.test.ts
+- server/src/http/jobsJestDomMatchers.test.ts
+- server/src/http/jobsFreshRetryTestSetup.test.ts
+(Already on disk from earlier continuations: server/src/jobs/jobs.ts, server/src/jobs/importedPackages.ts, server/src/jobs/importedPackages.test.ts, server/src/http/jobsResumeRestorePackages.test.ts)
+
+Setup-only edits to existing tests (line numbers are in the new file):
+- jobsFreshRetryTestSetup.test.ts:57 (fake happy-dom install) old: `pkg.devDependencies = { ...pkg.devDependencies, "happy-dom": "20.12.0", "@happy-dom/global-registrator": "20.12.0" };` new: same plus `"@testing-library/react": "16.3.0"`.
+- jobsDomTestPreload.test.ts:61 (addsHappyDom) old/new: same change as above (adds "@testing-library/react": "16.3.0").
+- jobsDomTestPreload.test.ts:170-176 (setup test, added lines): creates project "listed" and runs a real `bun add --dev --exact @testing-library/react@16.3.0` in it (if it fails, it throws; no expect added), then git add and commit. This follows the same file's existing "preset" real-install pattern. Reason: the worktree's frozen install is real, so the starting project needs a matching lockfile.
+- jobsDomTestPreload.test.ts:225 (test "a failed happy-dom install is recorded as not set...") old: `const job = await runJob("demo", [...]);` new: `runJob("listed", [...])`. Reason: listing react from inside the failed install made package.json change in the red stage, and the existing red-stage file rule refused it (seen as stuck: "only the test file src/loud.test.ts may change, but package.json also changed"). A real failed install changes nothing, so the starting project lists the package instead. The test still checks the same thing: a failed happy-dom install is recorded and the job carries on.
+- jobsJestDomMatchers.test.ts:56-63 old: `const stubTestingLibrary = (cwd: string) =>\n  stub(cwd, "@testing-library/react", ...);` new: a comment plus a block body that does the same stub and also writes "@testing-library/react": "16.3.0" into package.json devDependencies.
+- jobsJestDomTypes.test.ts:57-64: same stubTestingLibrary change as jobsJestDomMatchers.
+- jobsJestDomTypes.test.ts:8 old: `import { JEST_DOM_TYPES_SOURCE } from "../jobs/domTestPreload";` new: `import { JEST_DOM_PACKAGE, JEST_DOM_TYPES_SOURCE, JEST_DOM_VERSION, jestDomInstallArgv } from "../jobs/domTestPreload";`
+- jobsJestDomTypes.test.ts:85-94 (added): helper listsJestDomInstall(cwd, argv). For the jest-dom install argv it writes the jest-dom devDependency, as a real `bun add` does. It returns exit 0 with output "", as before.
+- jobsJestDomTypes.test.ts:191 (test ":178 a red test importing jest-dom gets src/jest-dom.d.ts...") old: `onInstall = (cwd, argv) => (isHappyDomInstall(argv) ? addsHappyDom(cwd) : { exit_status: 0, output: "", timed_out: false });` new: `... : listsJestDomInstall(cwd, argv));`
+- No expect line changed: `git diff be7f7563 -- <those 4 files> | grep -c "^[-+].*expect("` → 0. No removed expect lines in jobsResumeRestorePackages.test.ts vs be7f7563 (0).
+
+Tests Run (each from server/, foreground; full output collected in /tmp/val.log):
+- G1 bun test src/http/jobsResumeRestorePackages.test.ts src/http/jobsPackagesRestore.test.ts src/jobs/importedPackages.test.ts → exit 0; "17 pass / 0 fail / 78 expect() calls / Ran 17 tests across 3 files. [53.84s]"
+- G2 bun test src/http/jobsJobModel.test.ts src/http/jobsStop.test.ts src/http/jobsRestart.test.ts → exit 0; "26 pass / 0 fail / 1123 expect() calls / Ran 26 tests across 3 files. [41.06s]"
+- G3 bun test src/http/jobsLockedCheckResume.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsWorkerActions.test.ts → exit 0; "19 pass / 0 fail / 106 expect() calls / Ran 19 tests across 3 files. [79.77s]"
+- G4 bun test src/http/jobsDomTestPreload.test.ts src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsFreshRetryTestSetup.test.ts → exit 0; "20 pass / 0 fail / 125 expect() calls / Ran 20 tests across 4 files. [89.82s]"
+- G5 bun test src/http/jobsPlaywrightSpecs.test.ts src/http/jobsChecks.test.ts src/http/jobsWorktree.test.ts → exit 0; "17 pass / 0 fail / 98 expect() calls / Ran 17 tests across 3 files. [50.96s]"
+- R bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts → exit 0; "0 fail / 37 expect() calls / Ran 16 tests across 2 files. [198.00ms]"
+- TC bun run typecheck → exit 0 (tsc --noEmit, no errors)
+
+Red evidence:
+- Recorded by earlier continuations in .harness/evidence/M63zzzzzr-T2-red.log (cases (c) and (d) failing before the guard). Not re-run here.
+
+Validation Artifact:
+.harness/evidence/M63zzzzzr-T2-worker.log (this file; raw output was collected in /tmp/val.log)
+
+Current Commit:
+0142154f4c9340c183f055cb048e420acfd1d9f8 (all work uncommitted on top)
+
+Handoff Artifact:
+NONE
+
+Interpretations made:
+- jest-dom is listed only by the fake jest-dom install, never before the listsJestDom decision, so the install path these tests exercise does not change.
+- For the failed-install test, "the starting project lists it" (one of the orchestrator's options) is done with a separate real-installed project, so the other "demo" tests stay as they were.
+- Version "16.3.0" for @testing-library/react, matching the version the same file already uses in addPackage.
+
+Unresolved Issues:
+- The jobsDomTestPreload setup now does one more real registry download (@testing-library/react@16.3.0 and its peers). The session rules allow downloads.
+- An untracked file server/src/jobs/orkerTurn.ts exists. It is not mine; I left it alone.
+- A temporary debug change (console.error lines in jobs.ts, and briefly putting the old FreshRetry line back) was made and then fully removed. `grep -c DBG src/jobs/jobs.ts` → 0.
+
+Result: PASS

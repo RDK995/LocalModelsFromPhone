@@ -1,0 +1,9 @@
+commit: 58ea346f14486c3992c397bbb8341d6c15f194c7
+command: cd server && bun test src/http/jobsCoderModel.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 21 expect() calls
+Ran 3 tests across 1 file. [4.78s]
+exit status: 0

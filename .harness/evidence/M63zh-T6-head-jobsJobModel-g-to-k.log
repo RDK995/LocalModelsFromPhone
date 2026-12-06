@@ -1,0 +1,69 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsJobModel.test.ts:
+405 |     const heldId = await stuckJob();
+406 |     editRecord(heldId, (r) => (r.state = "interrupted"));
+407 |     expect((await post(`/v1/jobs/${queuedId}/approve`)).status).toBe(200); // the held job holds the queue: this one waits
+408 |     expect(((await (await get(`/v1/jobs/${queuedId}`)).json()) as any).state).toBe("queued");
+409 |     const held = (await (await get(`/v1/jobs/${heldId}`)).json()) as any;
+410 |     expect(held.worktree).not.toBeNull();
+                                    ^
+error: expect(received).not.toBeNull()
+
+Received: null
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:410:31)
+(fail) send-back and throw-away start the next job only with FR6 confirmation (M46 cycle 1) > (g) throwing away a held job that lets a queued job start needs confirm_reply; with it the reply stops and the queued job loads its model [325.75ms]
+358 | /** A job that ran to "stuck" through the API (it has a worktree and holds no queue slot). */
+359 | async function stuckJob(): Promise<string> {
+360 |   const id = await awaitingApproval();
+361 |   expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+362 |   const job = await notRunning(id);
+363 |   expect(job.state).toBe("stuck");
+                          ^
+error: expect(received).toBe(expected)
+
+Expected: "stuck"
+Received: "queued"
+
+      at stuckJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:363:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:436:26)
+(fail) send-back and throw-away start the next job only with FR6 confirmation (M46 cycle 1) > (h) throwing away a held job with nothing queued while a reply is being written needs only confirm [3.17ms]
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed queued/null, wanted waiting for a package answer [{"at":"2026-11-05T01:08:38.003Z","kind":"no_questions"},{"at":"2026-11-05T01:08:38.003Z","kind":"proposed","detail":"proposal 1"},{"at":"2026-11-05T01:08:38.005Z","kind":"approved","detail":"proposal 1; queued"}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+      at async stoppedInInstall (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:475:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:512:32)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (i) resume waiting for a stopped step held in a check: chat and model load/unload are refused until the job runs; it loads the job model first [120013.19ms]
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed queued/null, wanted waiting for a package answer [{"at":"2026-11-05T01:10:38.020Z","kind":"no_questions"},{"at":"2026-11-05T01:10:38.022Z","kind":"proposed","detail":"proposal 1"},{"at":"2026-11-05T01:10:38.026Z","kind":"approved","detail":"proposal 1; queued"}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (j) throw-away waiting for a stopped step, nothing queued at first: a reply and an approval meanwhile make it need confirm_reply after the wait [120053.76ms]
+150 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+151 |   const deadline = Date.now() + 120000;
+152 |   for (;;) {
+153 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+154 |     if (ok(job)) return job;
+155 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what} ${JSON.stringify(job.events.slice(-3))}`);
+                                               ^
+error: job stayed queued/null, wanted waiting for a package answer [{"at":"2026-11-05T01:12:38.074Z","kind":"no_questions"},{"at":"2026-11-05T01:12:38.077Z","kind":"proposed","detail":"proposal 1"},{"at":"2026-11-05T01:12:38.080Z","kind":"approved","detail":"proposal 1; queued"}]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsJobModel.test.ts:155:42)
+(fail) no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2) > (k) a job approved while a throw-away deletes the worktree, during a reply begun before it, needs confirm: the reply is never cut unconfirmed [120055.10ms]
+
+ 1 pass
+ 8 filtered out
+ 5 fail
+ 12 expect() calls
+Ran 6 tests across 1 file. [360.94s]

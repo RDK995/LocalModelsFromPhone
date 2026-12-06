@@ -1,0 +1,76 @@
+commit: 1c29d14eee2bee35d5d1a26258764ad37ac646ff
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsTurnCapFinish.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsCheckOnlyTask.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 40 pass
+ 0 fail
+ 247 expect() calls
+Ran 40 tests across 5 files. [184.65s]
+$ tsc --noEmit
+exit status: 0
+
+=== RED-FIRST CHECK (temp worktree at 1c29d14e, only new test file copied in) ===
+commit: 1c29d14eee2bee35d5d1a26258764ad37ac646ff
+command: cd /tmp/m63zzzzj-t1-red/server && bun test src/http/jobsTurnCapFinish.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsTurnCapFinish.test.ts:
+147 | 
+148 |   it("AC205 (a): green unit check passing on the last turn runs the task's checks and commits the task", async () => {
+149 |     const id = await approvedWith(goodSteps, [sourcePlan, redTestEdit, finish, fix, read, unit]);
+150 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
+151 |     expect(workerRequests().length).toBe(5);
+152 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/private/tmp/m63zzzzj-t1-red/server/src/http/jobsTurnCapFinish.test.ts:152:23)
+(fail) a passing unit check on the last allowed turn is a finish (FR206 (1)) > AC205 (a): green unit check passing on the last turn runs the task's checks and commits the task [4235.92ms]
+160 | 
+161 |   it("AC205 (b): when the task's checks fail the unchanged turn-cap failure stands, after one cap finish", async () => {
+162 |     const id = await approvedWith(bobSteps, [sourcePlan, redTestEdit, finish, fix, read, unit]);
+163 |     const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
+164 |     expect(workerRequests().length).toBe(5);
+165 |     expect(kinds(job).filter((k: string) => k === "turn_cap_finish").length).toBe(1);
+                                                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/private/tmp/m63zzzzj-t1-red/server/src/http/jobsTurnCapFinish.test.ts:165:78)
+(fail) a passing unit check on the last allowed turn is a finish (FR206 (1)) > AC205 (b): when the task's checks fail the unchanged turn-cap failure stands, after one cap finish [4177.50ms]
+
+ 3 pass
+ 2 fail
+ 15 expect() calls
+Ran 5 tests across 1 file. [17.12s]
+exit status: 1
+
+=== FILE CHECKS ===
+commit: 1c29d14eee2bee35d5d1a26258764ad37ac646ff
+command: git status --porcelain -- server/ ; git diff --name-only HEAD -- server/ ; git diff HEAD --stat -- '*.test.ts'
+ M server/src/jobs/jobs.ts
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__plan-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-1.json
+?? server/fixtures/plan-replies/replies/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-2.json
+?? server/fixtures/plan-replies/replies/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__plan-1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__t0-a3.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__49a94db8__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a1.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t0-a2.json
+?? server/fixtures/red-tests/tests/2026-11-11T08-48-27-072Z-zuagv3__9542ee89__t1-a1.json
+?? server/scripts/e2e-runner-package.test.ts
+?? server/src/http/jobsTurnCapFinish.test.ts
+?? server/src/jobs/orkerTurn.ts
+--- tracked diff names:
+server/src/jobs/jobs.ts
+--- test-file diff vs HEAD (empty = no existing test changed):
+       0
+--- deleted/renamed tracked files:
+exit status: 1

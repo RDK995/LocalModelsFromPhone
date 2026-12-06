@@ -1,0 +1,19 @@
+commit: 73aa74e40f651377d97215f865973c33aeb02720
+command: cd server && bun test src/http/jobsLockfileSync.test.ts src/http/jobsPackages.test.ts src/http/jobsProgressFields.test.ts && bun run typecheck
+started: 2026-11-09T10:17:42Z
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 147 expect() calls
+Ran 18 tests across 3 files. [72.57s]
+$ tsc --noEmit
+exit: 0
+finished: 2026-11-09T10:18:57Z
+
+--- verifier static checks (no tests run here) ---
+it-blocks per file: jobsLockfileSync.test.ts 8, jobsPackages.test.ts 8, jobsProgressFields.test.ts 2 (total 18, matches "18 pass")
+AC3 tests present: "M63zzzf-AC3 (1)", "(2)", "(3)" at jobsLockfileSync.test.ts lines 306, 319, 326
+git diff HEAD --name-only -- server: server/src/http/jobsLockfileSync.test.ts, server/src/jobs/jobStore.ts, server/src/jobs/jobs.ts
+test file diff: additions only (no removed lines in jobsLockfileSync.test.ts)
+untracked outside allowed list (not this task's per orchestrator): server/scripts/e2e-runner-package.test.ts

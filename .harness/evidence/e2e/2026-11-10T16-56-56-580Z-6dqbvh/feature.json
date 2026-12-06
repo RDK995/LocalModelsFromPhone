@@ -1,0 +1,1173 @@
+{
+  "id": "58f011b2-9463-4589-886e-2f095dce6a3e",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front-end screen with header, text input, and submit button",
+  "state": "running",
+  "created_at": "2026-11-10T10:31:14.431Z",
+  "updated_at": "2026-11-10T16:54:39.492Z",
+  "model_calls": [
+    {
+      "at": "2026-11-10T10:32:38.399Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 80410,
+        "load_duration": 192062125,
+        "prompt_eval_count": 835,
+        "prompt_eval_duration": 5079746000,
+        "eval_count": 329,
+        "eval_duration": 23060855000,
+        "thinking_chars": 2081,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T10:34:07.731Z",
+      "line": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 88767,
+        "load_duration": 238780708,
+        "prompt_eval_count": 1174,
+        "prompt_eval_duration": 6040573000,
+        "eval_count": 276,
+        "eval_duration": 22187741000,
+        "thinking_chars": 2574,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T10:35:44.443Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 94750,
+        "load_duration": 239925208,
+        "prompt_eval_count": 1220,
+        "prompt_eval_duration": 6078204000,
+        "eval_count": 324,
+        "eval_duration": 31582896000,
+        "thinking_chars": 2431,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T10:40:08.889Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 264429,
+        "load_duration": 208855666,
+        "prompt_eval_count": 4977,
+        "prompt_eval_duration": 16353715000,
+        "eval_count": 1198,
+        "eval_duration": 86800086000,
+        "thinking_chars": 6268,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-10T10:40:54.049Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 43272,
+        "load_duration": 229881167,
+        "prompt_eval_count": 796,
+        "prompt_eval_duration": 3140217000,
+        "eval_count": 101,
+        "eval_duration": 9058180000,
+        "thinking_chars": 1500,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which front-end framework should I use to build the screen?",
+      "options": [
+        {
+          "label": "React (with Bun + Vite or Bun's own bundler)",
+          "suggested": true
+        },
+        {
+          "label": "Vue 3",
+          "suggested": false
+        },
+        {
+          "label": "Svelte",
+          "suggested": false
+        },
+        {
+          "label": "Vanilla HTML/CSS/JS (no framework)",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "React (with Bun + Vite or Bun's own bundler)"
+    },
+    {
+      "question": "What should the submit button do when clicked?",
+      "options": [
+        {
+          "label": "Submit an HTML form to a server endpoint (no API framework needed yet)",
+          "suggested": true
+        },
+        {
+          "label": "Call a REST API and display the response inline",
+          "suggested": false
+        },
+        {
+          "label": "Just show a visual confirmation (e.g. alert or success message) with no network call",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Submit an HTML form to a server endpoint (no API framework needed yet)"
+    },
+    {
+      "question": "What should the header contain?",
+      "options": [
+        {
+          "label": "A static title text (e.g. 'My App')",
+          "suggested": true
+        },
+        {
+          "label": "A logo image plus a title",
+          "suggested": false
+        },
+        {
+          "label": "A full navigation bar with multiple links",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "A static title text (e.g. 'My App')"
+    },
+    {
+      "question": "What styling approach should I use?",
+      "options": [
+        {
+          "label": "Plain CSS in a single stylesheet",
+          "suggested": true
+        },
+        {
+          "label": "CSS Modules (scoped per component)",
+          "suggested": false
+        },
+        {
+          "label": "Tailwind CSS",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Plain CSS in a single stylesheet"
+    },
+    {
+      "question": "What path should the form submit to (the action URL)?",
+      "options": [
+        {
+          "label": "/submit",
+          "suggested": true
+        },
+        {
+          "label": "/api/submit",
+          "suggested": false
+        },
+        {
+          "label": "A relative path like 'form' (same origin, no leading slash)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "What should the text input field be?",
+      "options": [
+        {
+          "label": "A single-line text input named 'message' with placeholder 'Type your message…'",
+          "suggested": true
+        },
+        {
+          "label": "A multi-line textarea named 'message'",
+          "suggested": false
+        },
+        {
+          "label": "A single-line text input named 'text' with no placeholder",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    },
+    {
+      "question": "The project already has Cucumber configured (cucumber.json, features/steps). Do you want a Cucumber feature scenario for this screen?",
+      "options": [
+        {
+          "label": "Yes — add a feature file with a scenario like 'User enters text and submits'",
+          "suggested": true
+        },
+        {
+          "label": "No — just the component code, no tests yet",
+          "suggested": false
+        },
+        {
+          "label": "Yes, but only a basic smoke test (page loads, elements exist)",
+          "suggested": false
+        }
+      ],
+      "round": 2
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-10T10:32:38.401Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 80410,
+        "load_duration": 192062125,
+        "prompt_eval_count": 835,
+        "prompt_eval_duration": 5079746000,
+        "eval_count": 329,
+        "eval_duration": 23060855000,
+        "thinking_chars": 2081,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-10T10:32:38.959Z"
+    },
+    {
+      "round": 2,
+      "at": "2026-11-10T10:34:07.733Z",
+      "call": {
+        "step": "feature_question",
+        "model": "qwen3.8:27b",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 88767,
+        "load_duration": 238780708,
+        "prompt_eval_count": 1174,
+        "prompt_eval_duration": 6040573000,
+        "eval_count": 276,
+        "eval_duration": 22187741000,
+        "thinking_chars": 2574,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-10T10:34:09.666Z",
+    "by": "owner",
+    "round": 2
+  },
+  "job_list": {
+    "at": "2026-11-10T10:35:44.445Z",
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold Vite + React project",
+        "request": "Set up a Vite project for React. I need a vite.config.ts with the React plugin, an index.html that loads /src/main.tsx, and the necessary devDependencies in package.json (vite, @vitejs/plugin-react, react, react-dom, typescript). Use Bun to install.",
+        "builds_on": []
+      },
+      {
+        "title": "Create the App component with form",
+        "request": "Make a src/main.tsx that mounts a React App into #root, and a src/App.tsx that renders a <header> with the title 'My App', then a plain HTML <form> with action pointing to '/submit' containing a single text input (name='message') and a submit button labelled 'Send'. No extra libraries, just JSX.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Add the stylesheet",
+        "request": "Create a src/styles.css with a simple full-width centered layout: the header gets a bold 24px font and bottom border, the form is centered with max-width 400px, the text input is full-width with a 1px border and 8px padding, and the submit button has a blue background with white text and 8px 16px padding. Import this file in src/main.tsx so it loads on every page.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "Project dependencies are declared and installed",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react-dom"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "vite"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "@vitejs/plugin-react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "typescript"
+              ]
+            },
+            {
+              "phrase": "the package {string} is installed",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "the package {string} is installed",
+              "args": [
+                "vite"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Vite config and entry HTML are set up for React",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "vite.config.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "vite.config.ts",
+                "react"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "/src/main.tsx"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "App component renders a header and a form posting to /submit",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "header",
+                "My App"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "form",
+                "action",
+                "/submit"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "App component renders a text input named message and a Send button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "name",
+                "message"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Send"
+              ]
+            }
+          ]
+        },
+        "job": 2
+      },
+      {
+        "scenario": {
+          "name": "Stylesheet defines the header, form and input layout",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "font-weight: bold"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "font-size: 24px"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "max-width: 400px"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      },
+      {
+        "scenario": {
+          "name": "Main entry imports the stylesheet so it loads on every page",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "styles.css"
+              ]
+            }
+          ]
+        },
+        "job": 3
+      }
+    ],
+    "feature_title": "Front end screen with a header, a text input field and a submit button"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front-end screen with header, text input, and submit button",
+    "jobs": [
+      {
+        "title": "Scaffold Vite + React project",
+        "request": "Set up a Vite project for React. I need a vite.config.ts with the React plugin, an index.html that loads /src/main.tsx, and the necessary devDependencies in package.json (vite, @vitejs/plugin-react, react, react-dom, typescript). Use Bun to install.",
+        "builds_on": []
+      },
+      {
+        "title": "Create the App component with form",
+        "request": "Make a src/main.tsx that mounts a React App into #root, and a src/App.tsx that renders a <header> with the title 'My App', then a plain HTML <form> with action pointing to '/submit' containing a single text input (name='message') and a submit button labelled 'Send'. No extra libraries, just JSX.",
+        "builds_on": [
+          1
+        ]
+      },
+      {
+        "title": "Add the stylesheet",
+        "request": "Create a src/styles.css with a simple full-width centered layout: the header gets a bold 24px font and bottom border, the form is centered with max-width 400px, the text input is full-width with a 1px border and 8px padding, and the submit button has a blue background with white text and 8px 16px padding. Import this file in src/main.tsx so it loads on every page.",
+        "builds_on": [
+          2
+        ]
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen with a header, a text input field and a submit button",
+      "scenarios": [
+        {
+          "name": "Project dependencies are declared and installed",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I read the project's package.json",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "react-dom"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "vite"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "@vitejs/plugin-react"
+              ]
+            },
+            {
+              "phrase": "package.json lists the package {string}",
+              "args": [
+                "typescript"
+              ]
+            },
+            {
+              "phrase": "the package {string} is installed",
+              "args": [
+                "react"
+              ]
+            },
+            {
+              "phrase": "the package {string} is installed",
+              "args": [
+                "vite"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Vite config and entry HTML are set up for React",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "vite.config.ts"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "vite.config.ts",
+                "react"
+              ]
+            },
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "index.html"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "index.html",
+                "/src/main.tsx"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App component renders a header and a form posting to /submit",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "header",
+                "My App"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "form",
+                "action",
+                "/submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "App component renders a text input named message and a Send button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "name",
+                "message"
+              ]
+            },
+            {
+              "phrase": "the page contains the text {string}",
+              "args": [
+                "Send"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Stylesheet defines the header, form and input layout",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/styles.css"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "font-weight: bold"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "font-size: 24px"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/styles.css",
+                "max-width: 400px"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Main entry imports the stylesheet so it loads on every page",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I look at the project files",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the file {string} exists",
+              "args": [
+                "src/main.tsx"
+              ]
+            },
+            {
+              "phrase": "the file {string} contains {string}",
+              "args": [
+                "src/main.tsx",
+                "styles.css"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen with a header, a text input field and a submit button\n\n  Scenario: Project dependencies are declared and installed\n    Given the project folder has a package.json\n    When I read the project's package.json\n    Then package.json lists the package \"react\"\n    And package.json lists the package \"react-dom\"\n    And package.json lists the package \"vite\"\n    And package.json lists the package \"@vitejs/plugin-react\"\n    And package.json lists the package \"typescript\"\n    And the package \"react\" is installed\n    And the package \"vite\" is installed\n\n  Scenario: Vite config and entry HTML are set up for React\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"vite.config.ts\" exists\n    And the file \"vite.config.ts\" contains \"react\"\n    And the file \"index.html\" exists\n    And the file \"index.html\" contains \"/src/main.tsx\"\n\n  Scenario: App component renders a header and a form posting to /submit\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"header\" with the text \"My App\"\n    And the page has an element \"form\" with the attribute \"action\" set to \"/submit\"\n\n  Scenario: App component renders a text input named message and a Send button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"input\" with the attribute \"name\" set to \"message\"\n    And the page contains the text \"Send\"\n\n  Scenario: Stylesheet defines the header, form and input layout\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/styles.css\" exists\n    And the file \"src/styles.css\" contains \"font-weight: bold\"\n    And the file \"src/styles.css\" contains \"font-size: 24px\"\n    And the file \"src/styles.css\" contains \"max-width: 400px\"\n\n  Scenario: Main entry imports the stylesheet so it loads on every page\n    Given the project folder has a package.json\n    When I look at the project files\n    Then the file \"src/main.tsx\" exists\n    And the file \"src/main.tsx\" contains \"styles.css\"\n",
+    "checks_text": "Feature: Front end screen with a header, a text input field and a submit button\n\nScenario: Project dependencies are declared and installed (new)\n  Given the project folder has a package.json\n  When I read the project's package.json\n  Then package.json lists the package \"react\"\n  And package.json lists the package \"react-dom\"\n  And package.json lists the package \"vite\"\n  And package.json lists the package \"@vitejs/plugin-react\"\n  And package.json lists the package \"typescript\"\n  And the package \"react\" is installed\n  And the package \"vite\" is installed\n\nScenario: Vite config and entry HTML are set up for React (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"vite.config.ts\" exists\n  And the file \"vite.config.ts\" contains \"react\"\n  And the file \"index.html\" exists\n  And the file \"index.html\" contains \"/src/main.tsx\"\n\nScenario: App component renders a header and a form posting to /submit (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"header\" with the text \"My App\"\n  And the page has an element \"form\" with the attribute \"action\" set to \"/submit\"\n\nScenario: App component renders a text input named message and a Send button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"input\" with the attribute \"name\" set to \"message\"\n  And the page contains the text \"Send\"\n\nScenario: Stylesheet defines the header, form and input layout (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/styles.css\" exists\n  And the file \"src/styles.css\" contains \"font-weight: bold\"\n  And the file \"src/styles.css\" contains \"font-size: 24px\"\n  And the file \"src/styles.css\" contains \"max-width: 400px\"\n\nScenario: Main entry imports the stylesheet so it loads on every page (new)\n  Given the project folder has a package.json\n  When I look at the project files\n  Then the file \"src/main.tsx\" exists\n  And the file \"src/main.tsx\" contains \"styles.css\"\n",
+    "check_jobs": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-10T10:40:08.905Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Scaffold Vite + React project",
+          "request": "Set up a Vite project for React. I need a vite.config.ts with the React plugin, an index.html that loads /src/main.tsx, and the necessary devDependencies in package.json (vite, @vitejs/plugin-react, react, react-dom, typescript). Use Bun to install.",
+          "builds_on": []
+        },
+        {
+          "title": "Create the App component with form",
+          "request": "Make a src/main.tsx that mounts a React App into #root, and a src/App.tsx that renders a <header> with the title 'My App', then a plain HTML <form> with action pointing to '/submit' containing a single text input (name='message') and a submit button labelled 'Send'. No extra libraries, just JSX.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Add the stylesheet",
+          "request": "Create a src/styles.css with a simple full-width centered layout: the header gets a bold 24px font and bottom border, the form is centered with max-width 400px, the text input is full-width with a 1px border and 8px padding, and the submit button has a blue background with white text and 8px 16px padding. Import this file in src/main.tsx so it loads on every page.",
+          "builds_on": [
+            2
+          ]
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen with a header, a text input field and a submit button",
+        "scenarios": [
+          {
+            "name": "Project dependencies are declared and installed",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I read the project's package.json",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "react"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "react-dom"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "vite"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "@vitejs/plugin-react"
+                ]
+              },
+              {
+                "phrase": "package.json lists the package {string}",
+                "args": [
+                  "typescript"
+                ]
+              },
+              {
+                "phrase": "the package {string} is installed",
+                "args": [
+                  "react"
+                ]
+              },
+              {
+                "phrase": "the package {string} is installed",
+                "args": [
+                  "vite"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Vite config and entry HTML are set up for React",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "vite.config.ts"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "vite.config.ts",
+                  "react"
+                ]
+              },
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "index.html"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "index.html",
+                  "/src/main.tsx"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "App component renders a header and a form posting to /submit",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "header",
+                  "My App"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "form",
+                  "action",
+                  "/submit"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "App component renders a text input named message and a Send button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "name",
+                  "message"
+                ]
+              },
+              {
+                "phrase": "the page contains the text {string}",
+                "args": [
+                  "Send"
+                ]
+              }
+            ],
+            "job": 2
+          },
+          {
+            "name": "Stylesheet defines the header, form and input layout",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/styles.css"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/styles.css",
+                  "font-weight: bold"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/styles.css",
+                  "font-size: 24px"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/styles.css",
+                  "max-width: 400px"
+                ]
+              }
+            ],
+            "job": 3
+          },
+          {
+            "name": "Main entry imports the stylesheet so it loads on every page",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I look at the project files",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the file {string} exists",
+                "args": [
+                  "src/main.tsx"
+                ]
+              },
+              {
+                "phrase": "the file {string} contains {string}",
+                "args": [
+                  "src/main.tsx",
+                  "styles.css"
+                ]
+              }
+            ],
+            "job": 3
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "branch": "ken-code/feature-58f011b2-9463-4589-886e-2f095dce6a3e",
+  "base_commit": "695c8a5f28dd7b1bddf9f01f1cf5da67b8930fec",
+  "plan_approved_at": "2026-11-10T10:40:10.714Z",
+  "progress": "job 1 of 3",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+      "title": "Scaffold Vite + React project"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "f88d18c6-0c28-44e5-afc5-f54f56f00ab9",
+      "planned_request": "Set up a Vite project for React. I need a vite.config.ts with the React plugin, an index.html that loads /src/main.tsx, and the necessary devDependencies in package.json (vite, @vitejs/plugin-react, react, react-dom, typescript). Use Bun to install.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: Which front-end framework should I use to build the screen?\nA: React (with Bun + Vite or Bun's own bundler)\nQ: What should the submit button do when clicked?\nA: Submit an HTML form to a server endpoint (no API framework needed yet)\nQ: What should the header contain?\nA: A static title text (e.g. 'My App')\nQ: What styling approach should I use?\nA: Plain CSS in a single stylesheet\n\nApproved job list:\n1. Scaffold Vite + React project - next\n2. Create the App component with form - not made yet\n3. Add the stylesheet - not made yet\n\nThis is the feature's first job.",
+      "rewritten_request": "We already have package.json, bun.lock, and tsconfig.json in the repo, and an empty src/ folder. Add a vite.config.ts that uses @vitejs/plugin-react, create an index.html at the project root that loads /src/main.tsx, and add vite, @vitejs/plugin-react, react, react-dom, and typescript to the devDependencies in package.json (typescript might already be there — check first). Install with bun install.",
+      "at": "2026-11-10T10:40:54.056Z"
+    }
+  ]
+}

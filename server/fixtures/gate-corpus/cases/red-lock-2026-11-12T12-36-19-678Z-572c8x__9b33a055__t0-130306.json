@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-12T12-36-19-678Z-572c8x__9b33a055__t0-130306",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-12T12-36-19-678Z-572c8x",
+  "job_id": "9b33a055-ae22-4fff-990c-b8b65cfa31a3",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-12T13:03:06.680Z",
+    "detail": "task 1: src/word-count.test.ts fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "src/word-count.test.ts",
+    "sha256": "200a6e6a4aaa5b21302af705839937a3573db965c9cba76ff802bf7308b3cbd8",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "src/word-count.test.ts",
+      "sha256": "200a6e6a4aaa5b21302af705839937a3573db965c9cba76ff802bf7308b3cbd8"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T12-36-19-678Z-572c8x/diagnosis.md",
+    "quote": "so it already wrote `src/word-count.test.ts` (it is in job 1's `protected_tests`)"
+  }
+}

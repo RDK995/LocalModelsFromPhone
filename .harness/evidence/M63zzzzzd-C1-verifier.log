@@ -1,0 +1,44 @@
+== VERIFY M63zzzzzd-C1 group G7
+commit: 5a92ec6f25dad3405f18c0fadd7416bc1f890d57
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsRedIsolationClash.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsCheckOnlyTask.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 210 expect() calls
+Ran 30 tests across 8 files. [144.55s]
+exit status: 0
+
+== VERIFY M63zzzzzd-C1 group G10
+commit: 5a92ec6f25dad3405f18c0fadd7416bc1f890d57
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsRedDispute.test.ts src/jobs/redDispute.test.ts src/http/jobsRedDisputeReview.test.ts src/jobs/redDisputeVerdict.test.ts
+bun test v1.4.0 (1381054db)
+
+ 36 pass
+ 0 fail
+ 255 expect() calls
+Ran 36 tests across 4 files. [134.02s]
+exit status: 0
+
+== VERIFY M63zzzzzd-C1 group TC
+commit: 5a92ec6f25dad3405f18c0fadd7416bc1f890d57
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+== STATIC CHECKS (verifier, commit 5a92ec6f base, working tree)
+git diff 5a92ec6f --name-only -- server/ :
+  server/src/http/jobsRedDisputeReview.test.ts (allowed)
+  server/src/http/jobsRedSendBack.test.ts (allowed)
+  server/src/jobs/jobs.ts (allowed)
+jobs.ts: every changed line is inside the JSDoc block (no non-comment changed lines).
+jobsRedSendBack.test.ts: exactly one line changed (+disputeReview: false, in makeServer jobs options).
+jobsRedDisputeReview.test.ts: 21 deleted lines, 0 added. All 21 are the 14 named constants (plus their doc comments).
+  Deleted expect( occurrences: 7, all inside deleted template-string constants (OUTSIDE, MISSING, CRASHY, PASSES_AT_ONCE, USES_NO_TASK_FILE, QUIET_BAD, QUIET_GOOD).
+  Deleted test( occurrences: 7, all inside those same template strings. test( 9 -> 2, expect( 72 -> 65 in that file (HEAD vs working tree).
+  Each deleted name has 0 occurrences in the current file. 'plain' appears once at line 150 only as a word in a comment.
+  Imports all still referenced (describe, it, expect, afterAll, createHash, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, tmpdir, join, createServer, setValidToken, OllamaStateClient, createProject).
+Untracked server/ files not part of this task (pre-existing per rules file, not inspected or edited): server/src/jobs/orkerTurn.ts, server/scripts/e2e-runner-package.test.ts, server/fixtures/plan-replies/replies/*, server/fixtures/red-tests/tests/2026-11-1*.

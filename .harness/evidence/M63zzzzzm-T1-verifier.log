@@ -1,0 +1,51 @@
+commit: 422932a2c9926eae9f6640cd25a9a80142db5370 (uncommitted working tree on top)
+command: cd server && bun test scripts/e2e-driver-queue-holders.test.ts scripts/e2e-driver-leftover.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-resume-run.test.ts scripts/e2e-driver-resume.test.ts && bun test scripts/e2e-runner-queue-check.test.ts scripts/e2e-runner-leftover.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver-helped.test.ts scripts/e2e-driver-resume-loop.test.ts && bun run typecheck && bun test src/jobs/planReplay.test.ts && bun test src/jobs/redReplay.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-driver-leftover.test.ts:
+2026-11-14T15:46:15.357Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-cHhjVv/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T15:46:15.760Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-yfoLLk/repo/.harness/evidence/e2e/run-table.md'
+2026-11-14T15:46:16.167Z run table not written: ENOENT: no such file or directory, open '/tmp/e2e-driver-leftover-kk6c0P/repo/.harness/evidence/e2e/run-table.md'
+
+ 112 pass
+ 0 fail
+ 387 expect() calls
+Ran 112 tests across 5 files. [50.09s]
+bun test v1.4.0 (1381054db)
+fatal: not a git repository (or any of the parent directories): .git
+
+ 77 pass
+ 0 fail
+ 350 expect() calls
+Ran 77 tests across 5 files. [3.63s]
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [135.00ms]
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 11 pass
+ 0 fail
+ 25 expect() calls
+Ran 11 tests across 1 file. [77.00ms]
+EXIT_STATUS=0

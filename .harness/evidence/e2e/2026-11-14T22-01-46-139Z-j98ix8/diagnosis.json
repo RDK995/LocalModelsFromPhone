@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "task",
+  "fix_kind": "code",
+  "phone_update": "The front end screen run got stuck on its first job after five tries. When the work was split in two, the setup half quietly wrote the screen itself, slightly wrong (the text box was missing its type), and that was accepted. The second half then could not write a test that fails, because the screen already existed, and the system kept rejecting its tests instead of letting it fix the one remaining failing check. The fix is to let a half-built task go straight to fixing that failing check, and to stop a setup step from building a later step's file."
+}

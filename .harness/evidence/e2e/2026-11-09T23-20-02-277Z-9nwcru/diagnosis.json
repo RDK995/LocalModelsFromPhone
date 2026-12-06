@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The second job got stuck building the message box and asked a question the test run can't answer. One locked check wanted the new form exported one way, and the locked test written for it wanted it exported a different way, so whatever the worker did, one of them failed. The server never compared the two before locking them in. The fix is for the server to spot this clash automatically and correct the test's import line before locking it."
+}

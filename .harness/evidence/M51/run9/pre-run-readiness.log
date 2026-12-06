@@ -1,0 +1,18 @@
+OK launchd: state=running pid=91059
+OK process-start: Mon 19 Oct 10:56:43 2026 (epoch 1792403803)
+OK commit: HEAD 715a4f3eeddfeb46560e02402f14dfe61adbf356 descends from 5f73b8d
+FAIL started-after-head: process start 1792403803 not after HEAD commit time 1792403873
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+readiness exit 1
+diff names c6e7c65..HEAD:
+.harness/evidence/M51-T48-verifier.log
+.harness/evidence/M51/run9/readiness.exit
+.harness/evidence/M51/run9/readiness.log
+.harness/milestones.md
+.harness/state.json
+Counter({'stuck': 48, 'thrown_away': 4, 'ready_for_sign_off': 2})
+driver launched at 2026-10-19 10:58:27 BST (epoch 1792403907)

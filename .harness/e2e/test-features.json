@@ -1,0 +1,22 @@
+{
+  "features": [
+    {
+      "name": "e2e-front-end-screen",
+      "language": "typescript",
+      "request": "Front end screen with a header a text input field and a submit button",
+      "answer": "Keep it simple"
+    },
+    {
+      "name": "e2e-word-count",
+      "language": "typescript",
+      "request": "A small word-count tool with no screen: it counts the words in a text given to it, with tests",
+      "answer": "Keep it simple"
+    },
+    {
+      "name": "e2e-list-screen",
+      "language": "typescript",
+      "request": "A list screen where items can be added and removed",
+      "answer": "Keep it simple"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "label": "decision-023",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 24: Add a null check before reading the name (variant 2).\nFile src/user.ts (line 3 onward):\nfunction label(u) { return u.name.toUpperCase(); }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:05:45.46504Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/user.ts\",\n  \"start_line\": 3,\n  \"end_line\": 3,\n  \"replace\": \"function label(u) { return u && u.name ? u.name.toUpperCase() : ''; }\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1402521583,
+    "load_duration": 111187375,
+    "prompt_eval_count": 79,
+    "prompt_eval_duration": 249252000,
+    "eval_count": 59,
+    "eval_duration": 1020960000
+  },
+  "status": 200,
+  "wall_ms": 1403,
+  "started_at": "2026-10-07T21:05:44.062Z"
+}

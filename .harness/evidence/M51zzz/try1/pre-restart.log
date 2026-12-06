@@ -1,0 +1,31 @@
+# pre-check 2026-10-24T18:08:55Z
+## git status
+?? .harness/evidence/M51zzz/
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+HEAD b99eeaf3ca5e66cf9c50900284806db576d72fff 2026-10-24T19:08:41+01:00
+## pgrep
+(pgrep exit 1)
+ls: .harness/evidence/M51zzz/try1/live-run.log: No such file or directory
+## launchd
+	runs = 24
+	pid = 21594
+pid=
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+## holdsQueue
+24:const holdsQueue = (j: Job): boolean =>
+25-  j.state === "running" ||
+26-  j.state === "interrupted" ||
+27-  j.state === "stopped" ||
+28-  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+29-
+## ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-02-03T07:38:54.746072807Z","size_vram":52193153513,"context_length":32768}]}
+## counts 137 {'ready_for_sign_off': 53, 'stuck': 77, 'thrown_away': 7}
+old pid=21594 start: Sat 24 Oct 08:17:50 2026    
+pre-check result: OK (no non-.harness changes besides owner's 3 untracked; no driver; 137 jobs all terminal)

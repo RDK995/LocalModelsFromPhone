@@ -1,0 +1,8 @@
+src/http/jobsChecks.test.ts
+src/http/jobsCoderModel.test.ts
+src/http/jobsContainment.test.ts
+src/http/jobsCutOff.test.ts
+src/http/jobsFailFirst.test.ts
+src/http/jobsFailureScenarioLines.test.ts
+src/http/jobsFullerFailureOutput.test.ts
+src/http/jobsGuards.test.ts

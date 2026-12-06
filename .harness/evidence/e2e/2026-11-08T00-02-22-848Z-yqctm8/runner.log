@@ -1,0 +1,2 @@
+2026-11-08T00:02:23.131Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-08T00:26:18.157Z the run failed: job 67170a4c-9e88-453a-b675-27c974b4e49f became stuck: The step definitions failed their checks 4 times; the last failure was the step-definition review.; the feature became paused: Job 1 (Scaffold Vite + React entry point) is stuck: The step definitions failed their checks 4 times; the last failure was the step-definition review.

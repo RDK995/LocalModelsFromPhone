@@ -1,0 +1,132 @@
+# M63zzzzh-AC4 evidence log (worker T3)
+Date: 2026-11-11T08:39:31Z
+Commit: ff5a8b17f89212a18879cb1b7e2ebb9d8764a92a
+Baseline: 8c46cc8837dfc9bc542b22ed85cb23d02961918c
+
+## Step 1: git diff --name-status 8c46cc88 HEAD -- server test files
+$ git diff --name-status 8c46cc88 HEAD -- 'server/**/*.test.ts' 'server/**/*.test.tsx'
+A	server/src/jobs/planAcceptNewScenarioFiles.test.ts
+A	server/src/jobs/redClimbingAlias.test.ts
+A	server/src/jobs/redClimbingAliasReplay.test.ts
+exit=0
+
+Result step 1: PASS (3 added, 0 M/D)
+
+## Step 2: removed expect lines in existing (M/D) test files
+Existing M/D test files: none (see step 1). Removed lines containing expect: 0
+PASS
+
+## Step 3: made-up model answers
+No existing test file changed in step 1, so no made-up model answer was edited. PASS
+
+## Step 4: prompts and schemas unchanged
+$ git ls-files server | grep -i -E 'prompt|schema'
+server/src/http/featureJobHandoffPrompts.test.ts
+exit=0
+
+$ git diff --stat 8c46cc88 HEAD -- <paths above>
+exit=0
+
+Result step 4: PASS (paths checked: server/src/http/featureJobHandoffPrompts.test.ts; diff stat empty)
+
+## Step 5: fixtures unchanged
+$ git diff --stat 8c46cc88 HEAD -- server/fixtures
+exit=0
+Result step 5: PASS if empty above
+
+## Step 6: focused tests (run from server/)
+$ cd server && bun test src/jobs/redClimbingPaths.test.ts src/jobs/redPathsDetail.test.ts src/jobs/taskRedGreenClimbing.test.ts src/jobs/redContent.test.ts src/jobs/redClimbingAlias.test.ts src/jobs/redClimbingAliasReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+ 49 pass
+ 0 fail
+ 151 expect() calls
+Ran 49 tests across 6 files. [574.00ms]
+exit=0
+$ cd server && bun test src/jobs/planAccept.test.ts src/jobs/planAcceptCheckedFilesReplay.test.ts src/jobs/planAcceptKeepsWorkingOnly.test.ts src/jobs/planAcceptPathTidy.test.ts src/jobs/planAcceptProjectCommand.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/taskPlanCheckedFiles.test.ts src/jobs/taskPlanScenarioFiles.test.ts
+bun test v1.4.0 (1381054db)
+
+ 66 pass
+ 0 fail
+ 169 expect() calls
+Ran 66 tests across 8 files. [133.00ms]
+exit=0
+$ cd server && bun test src/jobs/planAcceptNewScenarioFiles.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [112.00ms]
+exit=0
+$ cd server && bun test src/jobs/planReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 122, 77 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 5 pass
+ 0 fail
+ 12 expect() calls
+Ran 5 tests across 1 file. [125.00ms]
+exit=0
+$ cd server && bun test src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 21 of 25, fake turned down 4 of 4, unlabelled accepted 35 of 48, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 15 pass
+ 0 fail
+ 46 expect() calls
+Ran 15 tests across 2 files. [90.00ms]
+exit=0
+$ cd server && bun test src/http/jobsPlanScenarioFiles.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsRedGreen.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanRedGreen.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":3,"outcome":"ok"}
+
+ 20 pass
+ 0 fail
+ 132 expect() calls
+Ran 20 tests across 3 files. [102.27s]
+exit=0
+$ cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+## Step 7: summary per step
+- Step 1 (test files changed since baseline): PASS. 3 added (A), 0 modified or deleted: server/src/jobs/planAcceptNewScenarioFiles.test.ts, server/src/jobs/redClimbingAlias.test.ts, server/src/jobs/redClimbingAliasReplay.test.ts.
+- Step 2 (removed expect lines in existing M/D test files): PASS. No M/D files, removed expect count 0.
+- Step 3 (made-up model answers edited): PASS. No existing test file changed, none edited.
+- Step 4 (prompts and schemas unchanged): PASS. Paths checked: server/src/http/featureJobHandoffPrompts.test.ts. git diff --stat empty.
+- Step 5 (server/fixtures unchanged): PASS. git diff --stat empty.
+- Step 6a (red climbing tests, 6 files): PASS. 49 pass, 0 fail, 151 expect(), exit 0.
+- Step 6b (plan accept and task plan tests, 8 files): PASS. 66 pass, 0 fail, 169 expect(), exit 0.
+- Step 6c (planAcceptNewScenarioFiles): PASS. 5 pass, 0 fail, 12 expect(), exit 0.
+- Step 6d (planReplay): PASS. 5 pass, 0 fail, 12 expect(), exit 0. Printed summary: "accepted 40 of 122, 77 context incomplete". Rejected ids listed above in the output.
+- Step 6d (redReplay + redReplayCertain): PASS. 15 pass, 0 fail, 46 expect(), exit 0. Printed summary: "red tests: good accepted 21 of 25, fake turned down 4 of 4, unlabelled accepted 35 of 48, 1 context incomplete". The test named "replays every committed red test and gets none wrong outside known-wrong.json" passed; the printed line itself does not contain the phrase "none wrong".
+- Step 6e (http plan/red-green tests, 3 files): PASS. 20 pass, 0 fail, 132 expect(), exit 0.
+- Step 6f (bun run typecheck): PASS. tsc --noEmit, exit 0.

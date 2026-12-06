@@ -1,0 +1,6 @@
+01-ts-farewell: records model_calls=11 with non-empty request and reply=11; results.json model_calls=11; match=yes
+02-ts-greet-title: records model_calls=23 with non-empty request and reply=23; results.json model_calls=23; match=yes
+03-ts-greet-hi-impossible: records model_calls=76 with non-empty request and reply=76; results.json model_calls=76; match=yes
+04-py-farewell: records model_calls=71 with non-empty request and reply=71; results.json model_calls=71; match=yes
+05-py-greet-shout: records model_calls=22 with non-empty request and reply=22; results.json model_calls=22; match=yes
+06-py-greet-default: records model_calls=6 with non-empty request and reply=6; results.json model_calls=6; match=yes

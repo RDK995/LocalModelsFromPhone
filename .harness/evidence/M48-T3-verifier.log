@@ -1,0 +1,10 @@
+commit: c6170659c2d1b138bdb1835a1f081037ff477458
+command: cd mobile && bun test && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 886 pass
+ 0 fail
+ 14515 expect() calls
+Ran 886 tests across 61 files. [2.78s]
+$ tsc --noEmit
+EXIT=0

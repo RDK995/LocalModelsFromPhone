@@ -1,0 +1,77 @@
+# M63zzzzi-T4 verifier log (independent re-run of AC5 items)
+commit: e68d10fbf381d2a897afd595899ac0928226844e
+date: 2026-11-11T10:19Z (approx; log written after run)
+verifier: independent foreground runs, each once, timeout 600000 ms
+groups 2 and 3 were NOT re-run here (already run by T3 verifier at this code); counts compared against .harness/evidence/M63zzzzi-T3-verifier.log
+
+## Item 1a
+$ cd /Users/ryankenny/Projects/CodingHarnessv2 && git diff 014c233981ac53c1ef43d1323dd0947ac458a0ff HEAD --name-status -- server
+A	server/src/http/jobsRedAlreadyDone.test.ts
+A	server/src/http/jobsRedForcedSendBack.test.ts
+M	server/src/jobs/jobs.ts
+M	server/src/jobs/redContent.ts
+M	server/src/jobs/redTestShape.ts
+A	server/src/jobs/redUnrenderedProps.test.ts
+A	server/src/jobs/redUnrenderedProps.ts
+A	server/src/jobs/redUnrenderedPropsReplay.test.ts
+M	server/src/jobs/taskRedGreen.ts
+A	server/src/jobs/unitFailingFiles.test.ts
+A	server/src/jobs/unitFailingFiles.ts
+[exit 0]
+
+## Item 1b
+$ cd /Users/ryankenny/Projects/CodingHarnessv2 && git diff 014c233981ac53c1ef43d1323dd0947ac458a0ff HEAD -- server | grep -E '^-.*expect\('
+(no output)
+[exit 1]  (grep: no match; nothing removed or changed)
+Existing test files with status M: none (the four M entries above are non-test source files)
+
+## Item 1c
+$ cd /Users/ryankenny/Projects/CodingHarnessv2 && git diff 014c233981ac53c1ef43d1323dd0947ac458a0ff HEAD --name-only | grep -Ei 'prompt|schema'
+(no output)
+[exit 1]  (grep: no match)
+
+## Item 2 (group 1)
+$ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redTestShape.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/taskRedGreenKeepsWorking.test.ts src/jobs/redUnrenderedProps.test.ts src/jobs/redUnrenderedPropsReplay.test.ts
+src/jobs/redReplay.test.ts:
+red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 36 of 51, 1 context incomplete
+ 140 pass
+ 0 fail
+ 220 expect() calls
+Ran 140 tests across 8 files. [195.00ms]
+[exit 0]
+Plan replay result lines (from the worker's log, group 3 run; not re-run here): "accepted 40 of 125, 80 context incomplete" (also present in T3 verifier log, command 3, src/jobs/planReplay.test.ts)
+
+## Item 2 (unitFailingFiles)
+$ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/unitFailingFiles.test.ts
+ 3 pass
+ 0 fail
+ 4 expect() calls
+Ran 3 tests across 1 file. [7.00ms]
+[exit 0]
+
+## Item 3 (group 2) - NOT re-run; from worker log and T3 verifier
+Worker log: 26 pass / 0 fail / 4 files (jobsRedGreen, jobsRedSendBack, jobsCheckOnlyTask, jobsRedTestShape), [exit 0]
+T3 verifier cmd 1 (jobsRedForcedSendBack, jobsRedSendBack, jobsRedAlreadyDone, jobsRedGreen): " 26 pass" / " 0 fail", EXIT=0
+Note: file sets only partly overlap (jobsRedGreen, jobsRedSendBack); totals are not directly comparable, no contradiction seen.
+
+## Item 4 (group 3) - NOT re-run; from worker log and T3 verifier
+Worker log: 45 pass / 0 fail / 6 files, [exit 0]; plan replay line "accepted 40 of 125, 80 context incomplete"
+T3 verifier cmd 2 (jobsRedIsolationClash, jobsRedScenariosClash, jobsRedGate, jobsCheckOnlyTask): 35 pass / 0 fail, EXIT=0
+T3 verifier cmd 3 (planReplay, redReplay): 16 pass / 0 fail, EXIT=0; plan line "accepted 40 of 125, 80 context incomplete"
+Note: T3 log also holds a deliberate red-first run of jobsRedForcedSendBack in a worktree at 0cc9725e (1 pass / 3 fail, EXIT=1). That run is the pre-change red check, not part of this task's items; not a regression at HEAD.
+
+## Item 5
+$ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+(no output)
+[exit 0]
+
+## Working tree check
+git diff --name-status HEAD -- . ':!.harness'  -> (no output; no tracked file outside .harness differs from HEAD)
+Untracked outside .harness (pre-existing, not this task's): reports/, research_notes/, server/fixtures/..., server/scripts/e2e-runner-package.test.ts, server/src/jobs/orkerTurn.ts
+Tracked .harness changes (orchestrator/driver state, pre-existing): .harness/state.json, .harness/evidence/e2e/driver/*, .harness/evidence/e2e/round-log.md, .harness/evidence/e2e/dry-run/round-log.md
+New file from this task: .harness/evidence/M63zzzzi-T4-checks.log (allowed)
+
+## Result
+Items 1, 2 (both parts), 5 re-run here: all exit 0 with the counts above.
+Items 3, 4: not re-run per instruction; worker log counts consistent with T3 verifier log where file sets overlap.

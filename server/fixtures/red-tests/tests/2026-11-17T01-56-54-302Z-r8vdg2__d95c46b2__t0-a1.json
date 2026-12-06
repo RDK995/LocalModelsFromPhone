@@ -1,0 +1,36 @@
+{
+  "id": "2026-11-17T01-56-54-302Z-r8vdg2__d95c46b2__t0-a1",
+  "run_id": "2026-11-17T01-56-54-302Z-r8vdg2",
+  "job_id": "d95c46b2-c729-422a-99ab-b84644c0bd56",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-17T02:32:40.051Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/word-counter.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\n\nimport { countWords } from \"./word-counter.ts\";\n\ndescribe(\"countWords\", () => {\n  test(\"counts words in a normal string\", () => {\n    expect(countWords(\"hello world\")).toBe(2);\n  });\n\n  test(\"counts words with multiple spaces\", () => {\n    expect(countWords(\"one   two    three\")).toBe(3);\n  });\n\n  test(\"counts a single word\", () => {\n    expect(countWords(\"only\")).toBe(1);\n  });\n\n  test(\"handles newlines and tabs as separators\", () => {\n    expect(countWords(\"a\\tb\\nc\")).toBe(3);\n  });\n\n  test(\"empty string returns 0\", () => {\n    expect(countWords(\"\")).toBe(0);\n  });\n\n  test(\"whitespace-only string returns 0\", () => {\n    expect(countWords(\"   \\t\\n  \")).toBe(0);\n  });\n});\n",
+  "task_files": [
+    "src/word-counter.ts",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-d95c46b2-c729-422a-99ab-b84644c0bd56.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": []
+}

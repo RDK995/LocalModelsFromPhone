@@ -1,0 +1,15 @@
+{
+  "job": "04-py-farewell",
+  "project": "py",
+  "request": "Add a farewell(name) function in a new file src/kit/farewell.py that returns \"Goodbye, <name>!\", with a pytest test in tests/test_farewell.py.",
+  "answers": [{ "suggested": true }, { "suggested": true }, { "suggested": true }],
+  "fallback_answer": "Use your judgement; keep it minimal.",
+  "expected_checks": [
+    "Unit: farewell(\"Ken\") == \"Goodbye, Ken!\" (tests/test_farewell.py); tests/test_greet.py still passes.",
+    "Scenario (proposed by the server, approved by the driver): saying goodbye to a named person gives \"Goodbye, <name>!\".",
+    "ruff, pyright, pytest and behave all exit 0; at most 2 files touched."
+  ],
+  "package_decision": "refuse",
+  "task_question_choice": 0,
+  "expected": "ready_for_sign_off"
+}

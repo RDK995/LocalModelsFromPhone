@@ -1,0 +1,64 @@
+c4de3a4deec17c3dcf1883fc7e3309ae8208ff7d
+bun test v1.4.0 (1381054db)
+
+src/http/featureTryAgainJobNote.test.ts:
+215 | 
+216 |   it("M63z-AC1: at a job pause, the note reaches the remade job's rewrite and every call of that job for its whole run, not the next job's", async () => {
+217 |     const { id, jobId } = await featureWithJob(2, 91);
+218 |     await pauseAtJob(id, jobId);
+219 |     const tried = await tryAgainJob(id, { note: NOTE }, 91);
+220 |     for (const call of tried.calls) expect(hasNote(call)).toBe(true);
+                                                                ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:220:59)
+(fail) try again with a note at a feature job gives it to the remade job's calls only (M63z-T2, FR128) > M63z-AC1: at a job pause, the note reaches the remade job's rewrite and every call of that job for its whole run, not the next job's [190.60ms]
+152 | 
+153 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+154 | async function featureWithJob(jobs: number, n: number): Promise<{ id: string; jobId: string }> {
+155 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+156 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+157 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:157:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:249:33)
+(fail) try again with a note at a feature job gives it to the remade job's calls only (M63z-T2, FR128) > M63z-AC1: at make_job, the note reaches the remade job's rewrite and its calls, and the record keeps it [0.51ms]
+131 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+132 |   const deadline = Date.now() + 60000;
+133 |   for (;;) {
+134 |     const v = (await (await get(path)).json()) as any;
+135 |     if (ok(v)) return v;
+136 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed undefined/undefined  undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:136:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:264:11)
+(fail) try again with a note at a feature job gives it to the remade job's calls only (M63z-T2, FR128) > M63z-AC1: at make_job before the branch was made, the note reaches the first job's rewrite and its calls [60013.77ms]
+152 | 
+153 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+154 | async function featureWithJob(jobs: number, n: number): Promise<{ id: string; jobId: string }> {
+155 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
+156 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+157 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:157:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTryAgainJobNote.test.ts:278:33)
+(fail) try again with a note at a feature job gives it to the remade job's calls only (M63z-T2, FR128) > M63z-AC2: try again at a job pause with no body, an empty body or a note of spaces gives no note to any call and records none [3.54ms]
+
+ 1 pass
+ 4 fail
+ 11 expect() calls
+Ran 5 tests across 1 file. [60.95s]

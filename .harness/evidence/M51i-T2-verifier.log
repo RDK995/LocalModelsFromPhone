@@ -1,0 +1,136 @@
+== verifier run 2026-10-13T09:07:33Z HEAD=3ec2cac
+== pgrep m51-live-jobs
+pgrep exit=1
+== server pid + lstart
+	pid = 78016
+pid=
+== job-model.json
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+
+== before.json
+{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}
+
+== modes
+-rw-r--r-- /Users/ryankenny/.phone-models/job-model.json
+-rw-r--r-- .harness/evidence/M51i/job-model.before.json
+== ollama list qwen3-coder
+qwen3-coder-next:latest                     ca06e9e4087c    51 GB    5 days ago     
+== kickstart occurrences in readiness script
+23:info="$(launchctl print "gui/$(id -u)/$LABEL" 2>&1)"
+== tests cmd
+0
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+== readiness.log full
+OK launchd: state=running pid=78016
+OK process-start: Tue 13 Oct 10:06:49 2026 (epoch 1791882409)
+OK commit: HEAD 3ec2cac4007e190bb30f3326b3d26098525cc9fd descends from 5f73b8d
+OK started-after-head: process start 1791882409 > HEAD commit time 1791882373
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+== readiness.exit
+0
+== packet Tests (verifier re-run) 2026-10-13T09:07:38Z
+0
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+== readiness script re-run
+OK launchd: state=running pid=78016
+OK process-start: Tue 13 Oct 10:06:49 2026 (epoch 1791882409)
+OK commit: HEAD 3ec2cac4007e190bb30f3326b3d26098525cc9fd descends from 5f73b8d
+OK started-after-head: process start 1791882409 > HEAD commit time 1791882373
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+readiness-rerun exit=0
+== epoch 1791882409 in UTC: 2026-10-13T09:06:49Z
+== launchd pid
+	pid = 78016
+== ps for server pid 78016
+  PID STARTED                      COMMAND
+78016 Tue 13 Oct 10:06:49 2026     /opt/homebrew/bin/bun src/index.ts
+== all processes matching server (lstart)
+1075 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin) --max-old-space-size=3072 /Applications/Visual Studio Code.app/Contents/Resources/app/extensions/node_modules/typescript/lib/tsserver.js --serverMode partialSemantic --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --cancellationPipeName /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/vscode-typescript501/ee84e26794ca13c0963c/tscancellation-3e295c83b5baee90f8d1.tmp* --globalPlugins @vscode/copilot-typescript-server-plugin --pluginProbeLocations /Applications/Visual Studio Code.app/Contents/Resources/app/extensions/copilot --locale en --noGetErrOnBackgroundUpdate --canUseWatchEvents --validateDefaultNpmLocation --useNodeIpc
+1076 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin) --max-old-space-size=3072 /Applications/Visual Studio Code.app/Contents/Resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --enableTelemetry --cancellationPipeName /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/vscode-typescript501/ee84e26794ca13c0963c/tscancellation-547fb653a74b26fa8586.tmp* --globalPlugins @vscode/copilot-typescript-server-plugin --pluginProbeLocations /Applications/Visual Studio Code.app/Contents/Resources/app/extensions/copilot --locale en --noGetErrOnBackgroundUpdate --canUseWatchEvents --validateDefaultNpmLocation --useNodeIpc
+22978 /opt/homebrew/bin/node --env-file=/Users/ryankenny/Projects/HalloweenApp/config.env /Users/ryankenny/Projects/HalloweenApp/server.js
+25720 /opt/homebrew/Cellar/node/26.8.2/bin/node server.js
+35288 /opt/homebrew/Cellar/node/26.8.2/bin/node server.js
+49033 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1791557750843-1i6xzz.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'sed -n '"'"'25,40p'"'"' .harness/reviews/M45-cycle1.md; echo ---; ls skills/implement/references/ 2>/dev/null; find / -name engineering-practices.md -not -path '"'"'*/proc/*'"'"' 2>/dev/null | head -3; echo ---; sed -n '"'"'280,340p'"'"' server/src/jobs/jobs.ts' < /dev/null && pwd -P >| /tmp/claude-2928-cwd
+49036 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1791557750843-1i6xzz.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'sed -n '"'"'25,40p'"'"' .harness/reviews/M45-cycle1.md; echo ---; ls skills/implement/references/ 2>/dev/null; find / -name engineering-practices.md -not -path '"'"'*/proc/*'"'"' 2>/dev/null | head -3; echo ---; sed -n '"'"'280,340p'"'"' server/src/jobs/jobs.ts' < /dev/null && pwd -P >| /tmp/claude-2928-cwd
+53660 /opt/homebrew/Cellar/node/26.8.2/bin/node server.js
+55854 /opt/homebrew/Cellar/node/26.8.2/bin/node server.js
+78183 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1791548538214-z9tl66.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'cd /Users/ryankenny/Projects/HalloweenApp && python3 - <<'"'"'EOF'"'"'
+p='"'"'test/server.test.js'"'"'
+s=open(p).read()
+old="""      assert.deepEqual(Object.keys(org.json).sort(), ['"'"'entries'"'"', '"'"'publicUrl'"'"', '"'"'stage'"'"', '"'"'voteCount'"'"']);
+      assert.equal(org.json.stage, stage);
+      assert.equal(org.json.voteCount, voteCount);"""
+new="""      // M29: in revealed the organiser view adds only reveal:{next, complete} (no counts).
+      assert.deepEqual(Object.keys(org.json).sort(), stage === '"'"'revealed'"'"'
+        ? ['"'"'entries'"'"', '"'"'publicUrl'"'"', '"'"'reveal'"'"', '"'"'stage'"'"', '"'"'voteCount'"'"']
+        : ['"'"'entries'"'"', '"'"'publicUrl'"'"', '"'"'stage'"'"', '"'"'voteCount'"'"']);
+      if (stage === '"'"'revealed'"'"') assert.deepEqual(Object.keys(org.json.reveal).sort(), ['"'"'complete'"'"', '"'"'next'"'"']);
+      assert.equal(org.json.stage, stage);
+      assert.equal(org.json.voteCount, voteCount);"""
+assert old in s
+open(p,'"'"'w'"'"').write(s.replace(old,new,1))
+EOF
+node --test --test-concurrency=1 test/m29-reveal-api.test.js test/m29-reveal-domain.test.js test/event.test.js test/server.test.js test/m16-chat-rules-api.test.js test/m26-signup-chat-closed-api.test.js > .harness/evidence/M29-T2-worker.log 2>&1; echo $?; grep -n "^ℹ \(tests\|pass\|fail\)\|✖" .harness/evidence/M29-T2-worker.log | head' && pwd -P >| /tmp/claude-d16f-cwd
+78185 node --test --test-concurrency=1 test/m29-reveal-api.test.js test/m29-reveal-domain.test.js test/event.test.js test/server.test.js test/m16-chat-rules-api.test.js test/m26-signup-chat-closed-api.test.js
+78274 /opt/homebrew/Cellar/node/26.8.2/bin/node server.js
+89232 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1791557750843-1i6xzz.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'ls -la .harness/evidence/M51/rerun/records/ && wc -l .harness/milestones.md && ls .harness/archive/ 2>&1 | head -100 && git rev-parse --abbrev-ref HEAD && git rev-parse HEAD && git status --porcelain | wc -l && git log -5 --format=%s && echo --- && grep -rn "3\b" server/src/jobs --include=*.ts | grep -i "attempt\|red" | head -30; echo ---; grep -rn "named a file twice\|given_when_error\|no usable scenario proposal\|already defined\|redefin" server/src | head -40; echo ---; find / -type d -iname "*python*kit*" -path "*CodingHarnessv2*" 2>/dev/null | grep -v node_modules | head; ls server/src/jobs' < /dev/null && pwd -P >| /tmp/claude-cbd8-cwd
+89249 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1791557750843-1i6xzz.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'ls -la .harness/evidence/M51/rerun/records/ && wc -l .harness/milestones.md && ls .harness/archive/ 2>&1 | head -100 && git rev-parse --abbrev-ref HEAD && git rev-parse HEAD && git status --porcelain | wc -l && git log -5 --format=%s && echo --- && grep -rn "3\b" server/src/jobs --include=*.ts | grep -i "attempt\|red" | head -30; echo ---; grep -rn "named a file twice\|given_when_error\|no usable scenario proposal\|already defined\|redefin" server/src | head -40; echo ---; find / -type d -iname "*python*kit*" -path "*CodingHarnessv2*" 2>/dev/null | grep -v node_modules | head; ls server/src/jobs' < /dev/null && pwd -P >| /tmp/claude-cbd8-cwd
+89250 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1791557750843-1i6xzz.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'ls -la .harness/evidence/M51/rerun/records/ && wc -l .harness/milestones.md && ls .harness/archive/ 2>&1 | head -100 && git rev-parse --abbrev-ref HEAD && git rev-parse HEAD && git status --porcelain | wc -l && git log -5 --format=%s && echo --- && grep -rn "3\b" server/src/jobs --include=*.ts | grep -i "attempt\|red" | head -30; echo ---; grep -rn "named a file twice\|given_when_error\|no usable scenario proposal\|already defined\|redefin" server/src | head -40; echo ---; find / -type d -iname "*python*kit*" -path "*CodingHarnessv2*" 2>/dev/null | grep -v node_modules | head; ls server/src/jobs' < /dev/null && pwd -P >| /tmp/claude-cbd8-cwd
+== pgrep m51-live-jobs
+pgrep exit=1
+== NOTE: the process listing above was an over-broad pgrep by the verifier; it is not a server check
+== launchd runs/last exit
+	active count = 1
+	state = running
+	runs = 7
+	pid = 78016
+		state = active
+		active count = 1
+		state = active
+		active count = 1
+== evidence dir
+total 24
+drwxr-xr-x     5 ryankenny  staff    160 13 Oct 10:07 .
+drwxr-xr-x  1088 ryankenny  staff  34816 13 Oct 10:07 ..
+-rw-r--r--     1 ryankenny  staff     47 11 Oct 16:08 job-model.before.json
+-rw-r--r--     1 ryankenny  staff      2 13 Oct 10:07 readiness.exit
+-rw-r--r--     1 ryankenny  staff    501 13 Oct 10:07 readiness.log
+== git status porcelain
+?? .harness/evidence/M51i-T2-verifier.log
+?? .harness/evidence/M51i/
+== M51i consent grep
+736:Using M34's command, the full FR62 study runs on the Mac against every candidate: the installed `qwen3.8:27b`, `qwen3.6:27b`, `qwen3-coder:30b` and `qwen3.5:35b-a3b`, plus Qwen3.6-35B-A3B and Qwen3-Coder-Next pulled from the Ollama library (downloads owner-approved 2026-10-07; exact tags confirmed at pull time). Seventh candidate added by the owner 2026-10-08: `huihui_ai/Qwen3.6-abliterated:27b`, pulled and timed after the six by `.harness/evidence/M35-timing-study/run-extra.sh` (log `driver-extra.log`); once installed it is also a chat option (Decisions 2026-10-08). `devstral:24b` and `nemotron3:33b` are excluded. A candidate that fails to load is listed with the failure. From the figures the study projects the wall time of a typical job of FR68's shape. `reports/Ken Code timing study.md` gives a plain-language summary first, then the figures, with raw outputs under `.harness/evidence/`. The study ends with the owner, asked in plain words, choosing (a) the queue mode (start at once, or run on my word), (b) the job model and its fixed `num_ctx` (32 768 unless the study argues otherwise), and (c) the per-task turn and wall-clock caps, the task attempt cap (default 5) and the per-job time budget; Decisions in .harness/requirements.md records those choices with the owner's words. This milestone is the FR62 gate: M36-M52 do not start until it is DONE. Second part of the FR62 split (see M34). Proof and writing only; no production change expected.
+1095:- [ ] **M51i-AC4**: After the trial the job model config is back to `qwen3.6:35b-a3b` / `num_ctx` 32768 (FR62(b) Decisions) and a read-only readiness check (unchanged default) passes after the consented restart back.
+1103:#### Owner answer (2026-10-13) - M51i-AC1 consent, recorded before any switch, restart or run
+1107:- Trial AI, verbatim: "Big coding AI on the Mac (Recommended)" = option 1 = `qwen3-coder-next:latest`, local Ollama on the Mac (installed, `ollama list` 2026-10-13: ca06e9e4087c, 51 GB; no download).
+1109:- Scope of the consent: exactly one job-model config switch to `qwen3-coder-next:latest` / `num_ctx` 32768 with one restart of com.harness.server onto it, one six-job trial run, and one switch back to `qwen3.6:35b-a3b` / `num_ctx` 32768 with one restart back. Nothing else.
+1125:1. Requirements read (requirements.md lines 99-110, 548-567, 680-686, 944-948, 1002-1030, 1447-1475): nothing forbids a diagnostic run with another installed Ollama model as a temporary Mac config change with owner consent; a hosted model has no route in the requirements or the architecture (C7 talks to local Ollama only), so it would need a requirements amendment, a Material deviation on C7 and new code.
+1126:2. Installed models (`ollama list`, 2026-10-13) and their figures in `reports/Ken Code timing study.md`: `qwen3-coder-next:latest` (80B coding model, 3B active; 52.3 GB of the Mac's 64 GB when loaded; projected about 14 minutes per typical job, 14/20 edits exact, 100/100 valid JSON); `qwen3.6:27b` and `qwen3.8:27b` (dense 27B; projected 37-43 minutes per typical job and timed out on 32K prompts); `qwen3-coder:30b` and `qwen3.5:35b-a3b` (same size class as the current model, not stronger). No larger model fits in 64 GB comfortably, so a bigger download is not a real option.
+1133:Use `qwen3-coder-next:latest`, already on the Mac: no download, no cost, nothing leaves the Mac, no new code (one Cheap script change), and it is the strongest coding model the Mac has at roughly the current model's speed. Its risk: it uses most of the Mac's memory while loaded, so chat with another model waits during the trial. Alternatives: (B) the dense `qwen3.6:27b` - stronger reasoning per step but about three times slower, so jobs may hit the 8-minute task limit and blur the answer; (C) a hosted model such as Claude through its API - the clearest test of "is it the model", but it costs money per run, sends the two small test projects and the job prompts off the Mac, needs an API key, and needs new code plus a requirements and architecture change first (days, not hours).
+1147:- Planning note: requirements check. Nothing in `.harness/requirements.md` forbids a diagnostic run with another installed Ollama model: FR77 pins the job model as Mac config set from FR62(b), so the trial is a temporary config change with owner consent, not an app feature, and AC49 is not claimed by it. A hosted model is different: the requirements describe jobs made by "the Mac's own model" (Overview, Ken Code jobs) and the server has no non-Ollama model connection, so it would need a requirements amendment, an architecture deviation on C7 and new code before any trial.
+1179:- Owner consent for M51-AC1 (2026-10-10, asked by the implement skill session just before this phase). Question (verbatim): "Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?" Answer (verbatim, selected option): "Yes, restart and run". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else.
+1190:- Owner decision resolving the M51 escalation (2026-10-10, asked by the implement skill session). Question (verbatim): "The test run stopped before the restart. I haven't restarted anything yet, so your yes still stands. Here's what happened: the server needs a small settings file that says which AI model to use for coding jobs. You already picked the model (the big qwen one, with the larger memory size), but that choice was never saved into the file on your Mac. An earlier step left it for you to do, because the file sits in your Mac's own settings folder rather than in the project. Without the file, the server would restart fine but turn down every coding job, so the test can't run. Can I create that one file using the choice you already made?" Options: "Yes, create it (Recommended)" - "I write the one small file with exactly your earlier choice, restart once, and run the six jobs. Nothing else on the Mac changes."; "No, I'll do it myself". Answer (verbatim, selected option): "Yes, create it (Recommended)". Covers creating ~/.phone-models/job-model.json with {"model": "qwen3.6:35b-a3b", "num_ctx": 32768} (matches FR62(b) in requirements Decisions and JOB_MODEL/JOB_NUM_CTX in server/src/jobs/jobModel.ts:6-7, checked before writing); the one consented restart is still unused. Escalation resolved; status back to IN_PROGRESS.
+1194:- Owner consent for the M51 rerun (2026-10-11, asked by the implement skill session after M51a and M51b were DONE, HEAD 87f350b). Question (verbatim): "The fixes are done: the two repair jobs that came out of the failed test run both passed review. Now we're back to the big test: six small coding jobs on your Mac, run start to finish. To use the fixes, the background server on your Mac needs one restart onto the new code. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the test keeps the Mac's AI busy for a while, probably one to three hours. There's also leftover clutter: three jobs from last time (04, 05, 06) are still open on the server. The server only runs one job at a time, and job 04 is stuck waiting for an answer, so while it's there no new job can start. They have to be thrown away before the new run can work. Their branches in the test projects stay as a record. Can I do all three: throw away the three old jobs, restart the server once, and run the six jobs again?" Options: "Yes, all three (Recommended)" - "I throw away the three old jobs, restart the server once, and run the six jobs once. The Mac's AI is busy for roughly 1-3 hours. If the run fails, I write it down and come back to you rather than retrying."; "Not now"; "Clear old jobs only". Answer (verbatim, selected option): "Yes, all three (Recommended)". Covers: throwing away the still-open jobs 04 (04-py-farewell, waiting on a task question), 05 and 06 from the first run through the server API (their branches kept); exactly one restart of com.harness.server onto code at or after 87f350b (M51b DONE); one repeat of the whole six-job run with the driver. Does NOT cover: a second restart, a second rerun, or changing anything else on the Mac. The first run's evidence (results.json, records/, live-run.log, branch-checks.log) must be preserved, not overwritten - the rerun writes to a separate location.
+== GET /v1/jobs status and states (token not printed)
+http=000
+== GET /v1/jobs (port 7789, token not printed) 2026-10-13T09:07:50Z
+{"jobs":[{"id":"30f7b659-0cfa-444a-82da-f80afafaae85","project":"m51-py","request":"Let greet be called with no name: greet() returns \"Hello, friend!\". greet(\"Ken\") must keep returning \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.","state":"stuck","waiting_for":null,"created_at":"2026-10-13T06:05:32.434Z","updated_at":"2026-10-13T06:33:51.328Z","questions":[{"text":"<redacted>","options":[{"label":"None","suggested":true},{"label":"''","suggested":false},{"label":"'Friend'","suggested":false}]}],"answers":[{"question":0,"option":0,"at":"2026-10-13T06:05:36.445Z"}],"proposals":[{"n":1,"at":"2026-10-13T06:06:03.994Z","proposal":{"feature":"Greet function behavior with missing or provided name","scenarios":[{"name":"greet() returns default greeting when called without arguments","given":[{"phrase":"the greeting is \"{expected}\"","args":["Hello, friend!"]}],"when":[{"phrase":"I greet them","args":[]}],"then":[{"phrase":"the greeting is \"{expected}\"","args":["Hello, friend!"]}]},{"name":"greet(name) returns personalized greeting for Ken","given":[{"phrase":"the greeting is \"{expected}\"","args":["Hello, Ken!"]}],"when":[{"phrase":"I greet them","args":[]}],"then":[{"phrase":"the greeting is \"{expected}\"","args":["Hello, Ken!"]}]},{"name":"greet() returns default greeting when name is None","given":[{"phrase":"the greeting is \"{expected}\"","args":["Hello, friend!"]}],"when":[{"phrase":"I greet them","args":[]}],"then":[{"phrase":"the greeting is \"{expected}\"","args":["Hello, friend!"]}]}]},"feature":"Feature: Greet function behavior with missing or provided name\n\n  Scenario: greet() returns default greeting when called without arguments\n    Given the greeting is \"Hello, friend!\"\n    When I greet them\n    Then the greeting is \"Hello, friend!\"\n\n  Scenario: greet(name) returns personalized greeting for Ken\n    Given the greeting is \"Hello, Ken!\"\n    When I greet them\n    Then the greeting is \"Hello, Ken!\"\n\n  Scenario: greet() returns default greeting when name is None\n    Given the greeting is \"Hello, friend!\"\n    When I greet them\n    Then the greeting is \"Hello, friend!\"\n","plain_text":{"text":"<redacted>"Hello, friend!\" (new)\n  When I greet them\n  Then the greeting is \"Hello, friend!\"\n\nScenario: greet(name) returns personalized greeting for Ken\n  Given the greeting is \"Hello, Ken!\" (new)\n  When I greet them\n  Then the greeting is \"Hello, Ken!\"\n\nScenario: greet() returns default greeting when name is None\n  Given the greeting is \"Hello, friend!\" (new)\n  When I greet them\n  Then the greeting is \"Hello, friend!\"\n","steps":[{"keyword":"Given","text":"<redacted>"Hello, friend!\"","new":true,"kind":"given"},{"keyword":"When","text":"<redacted>","new":false,"kind":"when"},{"keyword":"Then","text":"<redacted>"Hello, friend!\"","new":false,"kind":"then"},{"keyword":"Given","text":"<redacted>"Hello, Ken!\"","new":true,"kind":"given"},{"keyword":"When","text":"<redacted>","ne
+== states present
+  21 "state":"stuck"
+   3 "state":"thrown_away"
+states-exit=0
+== old pid 23797 present?
+  PID STARTED                      COMMAND
+ps-exit=1
+== TZ check: 09:06:49Z local
+Tue 13 Oct 2026 10:06:49 BST
+== git diff vs HEAD (tracked)
+diff-exit=0

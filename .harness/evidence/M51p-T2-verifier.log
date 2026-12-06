@@ -1,0 +1,10 @@
+commit: b48ed7319262324cfeccce3866a2f269d8290cd2
+command: cd mobile && bun test && bun run typecheck && bunx eslint --max-warnings 0 src/ui/jobsScreen.ts src/ui/jobsScreen.test.ts "src/app/job/[id].tsx"
+bun test v1.4.0 (1381054db)
+
+ 986 pass
+ 0 fail
+ 15172 expect() calls
+Ran 986 tests across 63 files. [2.78s]
+$ tsc --noEmit
+EXIT STATUS: 0

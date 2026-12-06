@@ -1,0 +1,9 @@
+Commit: c382c9278ea5afad14ee9198beea3e5f4dbb6040
+Command: bun test src/ui/jobActionsServed.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobDelete.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/api/jobRefusalReason.test.ts
+bun test v1.4.0 (1381054db)
+
+ 111 pass
+ 0 fail
+ 822 expect() calls
+Ran 111 tests across 7 files. [33.00ms]
+Exit status: 0

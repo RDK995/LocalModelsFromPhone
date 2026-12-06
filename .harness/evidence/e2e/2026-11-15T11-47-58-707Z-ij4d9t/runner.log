@@ -1,0 +1,2 @@
+2026-11-15T11:47:58.916Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-15T12:49:44.042Z the run failed: the feature became paused: The checks fix-up (feature checks for job 3) did not fit the expected form 3 times: the feature checks do not fit the scenario form: Scenario "Verify E2E scenario definition", step "Then the file {string} exists": "features/screen.feature" is in a folder checks may not look at; use a path outside features/, node_modules/ and .git/, such as "src/App.tsx".

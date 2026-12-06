@@ -36,9 +36,15 @@ import { NO_MODEL_LOADED_MESSAGE, sendMessage } from "./chatController";
 import type { SendMessageCallbacks } from "./chatController";
 import type { APIClient, StreamEvent } from "@/api/client";
 import type { ChatRequest } from "@shared/api";
+import { conversationMode } from "@/store/conversationStore";
 import type { ConversationStore, Message, MessageStatus } from "@/store/conversationStore";
 import { errorLineFor } from "@/ui/errorReply";
-import { applyStreamEvent, initialStreamAccumulator } from "@/ui/streamReducer";
+import { finalReplyCount } from "@/ui/replyTokenCounter";
+import {
+  applyStreamEvent,
+  initialStreamAccumulator,
+  type StreamAccumulator,
+} from "@/ui/streamReducer";
 
 export const BLOCKED_MESSAGE =
   "No model loaded — load one on the Models screen to send.";
@@ -120,6 +126,8 @@ export async function sendInConversation(
     assistantMessageId?: string;
     /** Send this one message as a deep research run (M18); never stored on the conversation. */
     deepResearch?: boolean;
+    /** Clock for the reply's start/finish times (FR60); defaults to Date.now. Tests inject one. */
+    now?: () => number;
   }
 ): Promise<void> {
   const conversation = await store.get(conversationId);
@@ -129,7 +137,10 @@ export async function sendInConversation(
   }
 
   // Read once, here: a switch change during the reply applies from the next prompt (FR18).
-  const webSearch = conversation.web_search === true;
+  // A coding conversation never asks for web search or deep research (FR51),
+  // whatever is stored on it or passed in.
+  const isCoding = conversationMode(conversation) === "coding";
+  const webSearch = !isCoding && conversation.web_search === true;
 
   const history: ChatRequest["messages"] = conversation.messages.map((m) => ({
     role: m.role,
@@ -148,9 +159,13 @@ export async function sendInConversation(
     await store.rename(conversationId, titleFromPrompt(prompt));
   }
 
-  let accumulator = initialStreamAccumulator;
+  const clock = options?.now ?? Date.now;
+  // startedAt/finishedAt/evalCount stay on the accumulator so the finished
+  // reply's final count and elapsed seconds are available to save (M29-T3).
+  let accumulator: StreamAccumulator = { ...initialStreamAccumulator, startedAt: clock() };
   let doneModel: string | null = null;
   let doneStatus: "complete" | "cancelled" | null = null;
+  let doneContext: { used: number; size: number } | null = null;
   let sentModel: string | null = null;
   let pendingPersist: Promise<void> = Promise.resolve();
 
@@ -165,9 +180,17 @@ export async function sendInConversation(
       ...(accumulator.sources.length > 0 ? { sources: accumulator.sources } : {}),
       ...(accumulator.research ? { research: accumulator.research } : {}),
       ...(errorMessage ? { error_message: errorMessage } : {}),
+      // An error reply saves no exact count (FR60).
+      ...(status === "error" ? {} : finalReplyCount(accumulator, clock())),
       ...(doneModel || sentModel ? { model: doneModel ?? sentModel ?? undefined } : {}),
     };
     pendingPersist = store.appendMessage(conversationId, message).then(() => undefined);
+    // The context figure follows the latest finished reply; an error or a done
+    // without it leaves the saved one unchanged (FR61).
+    if (status !== "error" && doneContext) {
+      const context = doneContext;
+      pendingPersist = pendingPersist.then(() => store.setContext(conversationId, context)).then(() => undefined);
+    }
   }
 
   const innerCallbacks: SendMessageCallbacks = {
@@ -186,11 +209,12 @@ export async function sendInConversation(
       if (event.type === "done") {
         doneStatus = event.data.status;
         doneModel = event.data.model || null;
-        accumulator = applyStreamEvent(accumulator, event);
+        doneContext = event.data.context ?? null;
+        accumulator = applyStreamEvent(accumulator, event, clock());
         callbacks.onEvent(event);
         return;
       }
-      accumulator = applyStreamEvent(accumulator, event);
+      accumulator = applyStreamEvent(accumulator, event, clock());
       callbacks.onEvent(event);
     },
     // A deep research block carries its own explanation; the plain no-model
@@ -209,7 +233,7 @@ export async function sendInConversation(
       pendingPersist = pendingPersist.then(() => callbacks.onComplete());
     },
     web: webSearch,
-    ...(options?.deepResearch === true ? { deepResearch: true } : {}),
+    ...(!isCoding && options?.deepResearch === true ? { deepResearch: true } : {}),
     signal: callbacks.signal,
   };
 

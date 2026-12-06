@@ -1,0 +1,12 @@
+commit: 7afefeb2ac23ca64ba7fc6b3357948a89fa03803
+command: cd mobile && bun test src/ui/featuresList.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/newJobUsesFilter.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 120 pass
+ 0 fail
+ 735 expect() calls
+Ran 120 tests across 9 files. [30.00ms]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0
+EXIT_STATUS_OF_CHAIN=0

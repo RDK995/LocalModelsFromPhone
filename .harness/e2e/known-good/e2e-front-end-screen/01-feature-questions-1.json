@@ -1,0 +1,18 @@
+{
+  "enough": false,
+  "questions": [
+    {
+      "question": "What should happen when the submit button is pressed?",
+      "options": [
+        {
+          "label": "Nothing yet: the page stays as it is and keeps the typed text",
+          "suggested": true
+        },
+        {
+          "label": "Show the typed text on the screen below the form",
+          "suggested": false
+        }
+      ]
+    }
+  ]
+}

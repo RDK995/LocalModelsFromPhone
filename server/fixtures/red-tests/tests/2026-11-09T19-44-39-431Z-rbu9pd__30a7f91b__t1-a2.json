@@ -1,0 +1,46 @@
+{
+  "id": "2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t1-a2",
+  "run_id": "2026-11-09T19-44-39-431Z-rbu9pd",
+  "job_id": "30a7f91b-f92d-4cd4-bfc0-c473957d5e48",
+  "task": 1,
+  "attempt": 2,
+  "at": "2026-11-09T19:56:43.184Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "vite.config.test.ts",
+  "text": "import { describe, it } from 'bun:test';\nimport { expect } from 'bun:test';\nimport * as fs from 'node:fs';\nimport * as path from 'node:path';\n\ndescribe('Vite Config Task Files', () => {\n  const rootDir = process.cwd();\n\n  it('vite.config.ts should exist', () => {\n    expect(fs.existsSync(path.join(rootDir, 'vite.config.ts'))).toBe(true);\n  });\n\n  it('index.html should exist', () => {\n    expect(fs.existsSync(path.join(rootDir, 'index.html'))).toBe(true);\n  });\n});\n",
+  "task_files": [
+    "vite.config.ts",
+    "index.html"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "@types/react": 1,
+    "@types/react-dom": 1,
+    "src/main.tsx": 3,
+    "src/styles.css": 3,
+    "/src/main.tsx": 3,
+    "tsconfig.json": 3
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-30a7f91b-f92d-4cd4-bfc0-c473957d5e48.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

@@ -1,0 +1,11 @@
+COMMIT: f87d510e
+CMD: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/featureCards.test.ts && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 32 expect() calls
+Ran 14 tests across 1 file. [7.00ms]
+BUN_TEST_EXIT: 0
+TSC_EXIT: 0
+CHAIN_EXIT: 0

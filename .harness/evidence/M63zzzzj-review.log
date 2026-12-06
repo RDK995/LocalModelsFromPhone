@@ -1,0 +1,37 @@
+bun test v1.4.0 (1381054db)
+
+ 40 pass
+ 0 fail
+ 247 expect() calls
+Ran 40 tests across 5 files. [183.99s]
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 246 expect() calls
+Ran 39 tests across 8 files. [153.77s]
+bun test v1.4.0 (1381054db)
+
+ 51 pass
+ 0 fail
+ 535 expect() calls
+Ran 51 tests across 8 files. [128.38s]
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 18 pass
+ 0 fail
+ 295 expect() calls
+Ran 18 tests across 2 files. [5.59s]
+accepted 40 of 127, 82 context incomplete
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 37 of 55, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+ 20 pass
+ 0 fail
+Ran 20 tests across 3 files. [252.00ms]
+$ tsc --noEmit
+tc=0

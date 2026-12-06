@@ -1,0 +1,85 @@
+M63zzzzk-T3 checks at commit a017c29f248dd665c933cf46d8c86537d3dbd83c (baseline ce196aff)
+
+## AC1 server name-status
+git -C /Users/ryankenny/Projects/CodingHarnessv2 diff --name-status ce196aff..a017c29f -- server; echo exit=$?
+A	server/src/http/jobsFreshRetryTestSetup.test.ts
+M	server/src/jobs/jobs.ts
+M	server/src/jobs/redContent.ts
+A	server/src/jobs/redRootRender.test.ts
+A	server/src/jobs/redRootRender.ts
+M	server/src/jobs/taskRedGreen.ts
+exit=0
+
+AC1 existing test files with status M: none (0 M lines for server/**/*.test.ts; new test files only: server/src/http/jobsFreshRetryTestSetup.test.ts, server/src/jobs/redRootRender.test.ts)
+Removed or changed expect( lines in existing test files: none (scoped grep of server/**/*.test.ts diff found only + lines)
+Note: an earlier grep was run with an empty pathspec and scanned the whole repo diff; it is not the authoritative result
+
+## AC2 schema/prompt grep
+git diff ce196aff..a017c29f -- server | grep -n '^[-+].*\(SCHEMA\|role: "system"\|content:\)'; echo exit=$?
+127:+      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the greeting shouts {string}", (expected: string) => {\n  assert.equal(loud("Ann", true), expected);\n});\n`,
+147:+const edit = (path: string, content: string) => JSON.stringify({ action: "edit", path, content });
+exit=0
+Hits are in added test fixture data (a files: [...] array with content: for features/steps/shout.steps.ts) and a test helper edit(); no SCHEMA constant or system prompt changed
+
+red-pass feedback line check:
+280:+import { rootRendersWrappedDetail, rootRendersWrappedFeedback } from "./redRootRender";
+311:+        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}${redSetup.feedback ? `\n${redSetup.feedback}` : ""}${red.pathsCorrected?.length ? `\n${pathsCorrectedFeedback(testFile, red.pathsCorrected)}` : ""}${red.endingsCorrected?.length ? `\n${endingsCorrectedFeedback(testFile, red.endingsCorrected)}` : ""}${red.rootRendersWrapped?.length ? `\n${rootRendersWrappedFeedback()}` : ""}`;
+376:+import { wrapRootRenders, rootRendersWrappedDetail, rootRendersWrappedFeedback, rootRenderReason } from "./redRootRender";
+470:+    expect(rootRendersWrappedFeedback()).toBe("`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from `react`");
+624:+export function rootRendersWrappedFeedback(): string {
+625:+  return "`root.render` in React 18 is asynchronous; it was wrapped in `act(() => ...)` imported from `react`";
+
+## AC3 test groups (foreground, once each)
+--- group 1 ---
+bun test v1.4.0 (1381054db)
+
+ 38 pass
+ 0 fail
+ 296 expect() calls
+Ran 38 tests across 8 files. [158.26s]
+--- group 2 ---
+bun test v1.4.0 (1381054db)
+
+ 70 pass
+ 0 fail
+ 164 expect() calls
+Ran 70 tests across 6 files. [355.00ms]
+--- group 3 ---
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 226 expect() calls
+Ran 37 tests across 4 files. [169.19s]
+--- group 4 ---
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 131, 86 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 24 of 28, fake turned down 4 of 4, unlabelled accepted 39 of 61, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 20 pass
+ 0 fail
+ 58 expect() calls
+Ran 20 tests across 3 files. [226.00ms]
+--- typecheck ---
+$ tsc --noEmit
+
+## Exit statuses
+group 1 exit=0 (38 pass, 0 fail, 8 files)
+group 2 exit=0 (70 pass, 0 fail, 6 files)
+group 3 exit=0 (37 pass, 0 fail, 4 files)
+group 4 exit=0 (20 pass, 0 fail, 3 files)
+typecheck exit=0 (tsc --noEmit)

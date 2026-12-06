@@ -1,0 +1,16 @@
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"partial","elapsed_ms":22}
+
+ 490 pass
+ 0 fail
+ 3651 expect() calls
+Ran 490 tests across 35 files. [19.94s]
+$ tsc --noEmit
+S=0
+bun test v1.4.0 (1381054db)
+
+ 587 pass
+ 0 fail
+ 12512 expect() calls
+Ran 587 tests across 46 files. [290.00ms]
+$ tsc --noEmit
+rc=0

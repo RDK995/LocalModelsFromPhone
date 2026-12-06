@@ -1,0 +1,33 @@
+{
+  "started_at": "2026-10-21T12:09:44.340Z",
+  "pass": {
+    "possible": 1,
+    "ready": 1,
+    "rate": 1
+  },
+  "jobs": [
+    {
+      "job": "04-py-farewell",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 344.1,
+      "model_calls": 23,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 4,
+        "scenario_review": 2,
+        "step_definitions": 2,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 11
+      },
+      "branch": "ken-code/675b466d-f182-4201-80c3-9a2eb13c4463",
+      "job_id": "675b466d-f182-4201-80c3-9a2eb13c4463",
+      "error": null,
+      "met_expectation": true
+    }
+  ]
+}

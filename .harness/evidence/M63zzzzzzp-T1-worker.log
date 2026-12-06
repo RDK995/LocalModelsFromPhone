@@ -1,0 +1,20 @@
+bun test v1.4.0 (1381054db)
+
+ 50 pass
+ 0 fail
+ 632 expect() calls
+Ran 50 tests across 5 files. [636.00ms]
+$ tsc --noEmit
+tc=0
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [412.00ms]
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 88 expect() calls
+Ran 12 tests across 1 file. [69.06s]

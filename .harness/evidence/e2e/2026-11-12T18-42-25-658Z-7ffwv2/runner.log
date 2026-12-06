@@ -1,0 +1,3 @@
+2026-11-12T18:42:25.989Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-12T19:13:35.875Z job dbdf320e-9fac-410e-868a-7a02c95022f1 asked question 0 "In tests/word-count.steps.ts, which Cucumber test runner should the step definitions be written for?"; the runner picked option 0 "@cucumber/cucumber (standard)"
+2026-11-12T19:16:46.230Z the run failed: the feature is done but job dbdf320e-9fac-410e-868a-7a02c95022f1 is already_done

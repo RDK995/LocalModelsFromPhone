@@ -29,6 +29,7 @@
 
 import type { SourcesEvent, StepEventData } from "@shared/api";
 import type { StoragePort } from "./storagePort";
+import type { AppMode } from "./appMode";
 
 export type { StoragePort } from "./storagePort";
 
@@ -52,6 +53,10 @@ export interface Message {
   research?: { status: "complete" | "partial" | "failed"; elapsed_ms: number; budget_ms: number };
   /** Plain line saying why a reply ended in error (FR45); absent otherwise. */
   error_message?: string;
+  /** Final token count shown under the reply (FR60); absent for error replies and replies saved before it existed. */
+  eval_count?: number;
+  /** Whole seconds the reply took (FR60); saved with `eval_count`. */
+  reply_seconds?: number;
 }
 
 export interface Conversation {
@@ -62,6 +67,15 @@ export interface Conversation {
   messages: Message[];
   /** Per-conversation web search switch (FR18); absent means off. */
   web_search?: boolean;
+  /** Mode this conversation belongs to (FR51); absent (stored before modes) means "chat". */
+  mode?: AppMode;
+  /** Context window figure of the latest finished reply (FR61); absent until one reports it. */
+  context?: { used: number; size: number };
+}
+
+/** The mode a conversation belongs to; one stored without a mode is chat's. */
+export function conversationMode(conversation: Conversation): AppMode {
+  return conversation.mode === "coding" ? "coding" : "chat";
 }
 
 export interface ConversationStoreOptions {
@@ -72,9 +86,10 @@ export interface ConversationStoreOptions {
 }
 
 export interface ConversationStore {
-  list(): Promise<Conversation[]>;
+  /** All conversations, or only those of `mode` when given (newest first). */
+  list(mode?: AppMode): Promise<Conversation[]>;
   get(id: string): Promise<Conversation | null>;
-  create(title?: string): Promise<Conversation>;
+  create(title?: string, options?: { mode?: AppMode }): Promise<Conversation>;
   delete(id: string): Promise<void>;
   appendMessage(conversationId: string, message: Message): Promise<Conversation>;
   updateMessage(
@@ -84,6 +99,10 @@ export interface ConversationStore {
   ): Promise<Conversation>;
   rename(conversationId: string, title: string): Promise<Conversation>;
   setWebSearch(conversationId: string, on: boolean): Promise<Conversation>;
+  setContext(
+    conversationId: string,
+    context: { used: number; size: number }
+  ): Promise<Conversation>;
 }
 
 const DEFAULT_TITLE = "New chat";
@@ -157,7 +176,22 @@ function isValidMessage(value: unknown): value is Message {
   }
   if (v.research !== undefined && !isValidResearch(v.research)) return false;
   if (v.error_message !== undefined && typeof v.error_message !== "string") return false;
+  if (v.eval_count !== undefined && typeof v.eval_count !== "number") return false;
+  if (v.reply_seconds !== undefined && typeof v.reply_seconds !== "number") return false;
   return true;
+}
+
+function isValidContext(value: unknown): boolean {
+  if (value === null || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.used === "number" &&
+    Number.isFinite(v.used) &&
+    v.used >= 0 &&
+    typeof v.size === "number" &&
+    Number.isFinite(v.size) &&
+    v.size > 0
+  );
 }
 
 function isValidConversation(value: unknown): value is Conversation {
@@ -169,6 +203,7 @@ function isValidConversation(value: unknown): value is Conversation {
   if (typeof v.updated_at !== "string") return false;
   if (!Array.isArray(v.messages)) return false;
   if (v.web_search !== undefined && typeof v.web_search !== "boolean") return false;
+  if (v.context !== undefined && !isValidContext(v.context)) return false;
   return v.messages.every(isValidMessage);
 }
 
@@ -181,7 +216,12 @@ function parseConversation(raw: string | null): Conversation | null {
   } catch {
     return null;
   }
-  return isValidConversation(parsed) ? parsed : null;
+  if (!isValidConversation(parsed)) return null;
+  // An unknown stored mode is dropped, so the conversation reads as chat.
+  if (parsed.mode !== undefined && parsed.mode !== "chat" && parsed.mode !== "coding") {
+    delete parsed.mode;
+  }
+  return parsed;
 }
 
 /** Parses the index into a list of conversation ids, treating anything unparseable or malformed as empty. */
@@ -229,10 +269,13 @@ export function createConversationStore(
   }
 
   return {
-    async list(): Promise<Conversation[]> {
+    async list(mode?: AppMode): Promise<Conversation[]> {
       const ids = await readIndex();
       const loaded = await Promise.all(ids.map(id => readConversation(id)));
-      const conversations = loaded.filter((c): c is Conversation => c !== null);
+      const conversations = loaded.filter(
+        (c): c is Conversation =>
+          c !== null && (mode === undefined || conversationMode(c) === mode)
+      );
       return conversations.sort(
         (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)
       );
@@ -242,7 +285,7 @@ export function createConversationStore(
       return readConversation(id);
     },
 
-    async create(title?: string): Promise<Conversation> {
+    async create(title?: string, options?: { mode?: AppMode }): Promise<Conversation> {
       const timestamp = now();
       const conversation: Conversation = {
         id: newId(),
@@ -251,6 +294,7 @@ export function createConversationStore(
         updated_at: timestamp,
         messages: [],
         web_search: false,
+        ...(options?.mode === "coding" ? { mode: "coding" as const } : {}),
       };
 
       await writeConversation(conversation);
@@ -302,6 +346,16 @@ export function createConversationStore(
       const conversation = await requireConversation(conversationId);
       conversation.web_search = on;
       conversation.updated_at = now();
+      await writeConversation(conversation);
+      return conversation;
+    },
+
+    async setContext(
+      conversationId: string,
+      context: { used: number; size: number }
+    ): Promise<Conversation> {
+      const conversation = await requireConversation(conversationId);
+      conversation.context = { used: context.used, size: context.size };
       await writeConversation(conversation);
       return conversation;
     },

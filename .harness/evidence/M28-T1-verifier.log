@@ -1,0 +1,115 @@
+=== M28-T1 Verifier Check ===
+Date: 2026-10-05
+
+VERIFICATION OF READ-ONLY TESTS
+===============================
+
+Test 1: boot-readiness-check.sh exits 0
+-----------------------------------------
+Command: bash ops/scripts/boot-readiness-check.sh 2>&1
+Exit status: 0
+Output tail:
+==== Result ====
+  PASS: ALL CHECKS PASSED
+Result: PASS
+
+Test 2: New PID differs and start time after both commits
+----------------------------------------------------------
+Command: ps -o pid,lstart,command -p 10529
+Exit status: 0
+Output:
+PID STARTED                      COMMAND
+10529 Mon  5 Oct 21:31:37 2026     /opt/homebrew/bin/bun src/index.ts
+
+New PID (10529) differs from old PID (76646) from evidence log.
+Server start time: Mon 5 Oct 21:31:37 2026 (21:31:37 BST)
+Last server/ commit: 2026-10-05T16:28:40+01:00 (16:28:40 BST)
+M27 last commit (2636554): 2026-10-05T19:05:38+01:00 (19:05:38 BST)
+21:31:37 is after both 16:28:40 and 19:05:38 ✓
+Result: PASS
+
+Test 3: git status --porcelain -- server mobile shared
+-------------------------------------------------------
+Command: git status --porcelain -- server mobile shared
+Exit status: 0
+Output: (empty)
+Result: PASS
+
+Test 4: TCP 8081 listener cwd within /Users/ryankenny/Projects/CodingHarnessv2
+-------------------------------------------------------------------------------
+Command: lsof -a -p 64430 -d cwd -Fn
+Exit status: 0
+Output:
+p64430
+fcwd
+n/Users/ryankenny/Projects/CodingHarnessv2/mobile
+
+Working directory: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+Is within /Users/ryankenny/Projects/CodingHarnessv2: YES ✓
+Result: PASS
+
+Test 5: ollama list shows qwen3-coder:30b and devstral:24b
+-----------------------------------------------------------
+Command: ollama list
+Exit status: 0
+Output excerpt:
+qwen3.5:35b-a3b    3460ffeede54    23 GB    3 days ago     
+nemotron3:33b      f6d8b7ff496c    27 GB    4 weeks ago    
+qwen3.8:27b        22130167c4c2    17 GB    4 weeks ago    
+devstral:24b       9bd74193e939    14 GB    4 weeks ago    
+qwen3-coder:30b    06c1097efce0    18 GB    6 weeks ago    
+qwen3.6:27b        a50eda8ed977    17 GB    6 weeks ago
+
+qwen3-coder:30b: PRESENT ✓
+devstral:24b: PRESENT ✓
+Result: PASS
+
+Test 6: /api/ps lists resident model not in coding list
+--------------------------------------------------------
+Command: curl -s --max-time 5 http://127.0.0.1:11434/api/ps
+Exit status: 0
+Output (parsed):
+Resident model: qwen3.5:35b-a3b
+Is qwen3.5:35b-a3b in coding list (qwen3-coder:30b, devstral:24b)? NO ✓
+Result: PASS
+
+Test 7: /v1/state flags exactly qwen3-coder:30b (suggested) and devstral:24b as coding
+----------------------------------------------------------------------------------------
+Command: AUTH="$(mktemp)"; ( umask 077; printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' < ~/.phone-models/token)" > "$AUTH" ); curl -s --max-time 5 http://127.0.0.1:7789/v1/state -H "@$AUTH"; rm -f "$AUTH"
+Exit status: 0
+Output (parsed):
+- qwen3.5:35b-a3b: coding=false, coding_suggested=false ✓
+- nemotron3:33b: coding=false, coding_suggested=false ✓
+- qwen3.8:27b: coding=false, coding_suggested=false ✓
+- devstral:24b: coding=true, coding_suggested=false ✓
+- qwen3-coder:30b: coding=true, coding_suggested=true ✓
+- qwen3.6:27b: coding=false, coding_suggested=false ✓
+
+Exactly qwen3-coder:30b (with suggested flag) and devstral:24b flagged as coding: YES ✓
+Result: PASS
+
+EVIDENCE LOG INSPECTION
+=======================
+Bearer token verification: /v1/state command uses header file method, no token printed in log ✓
+Result: PASS
+
+FILES CHANGED VERIFICATION
+============================
+Allowed to change: .harness/evidence/M28-T1-readiness.log (new file only)
+Files found in working tree:
+- .harness/evidence/M28-T1-readiness.log (present, task's work) ✓
+- M .harness/milestones.md (orchestrator's, excluded)
+- M .harness/state.json (orchestrator's, excluded)
+- .harness/archive/M26.md (orchestrator's, excluded)
+- .harness/tasks/M28-T1.md (task packet, orchestrator's, excluded)
+- reports/Fast local deep research redesign.md (user's own, mentioned as "do not touch")
+- research_notes/Fast local deep research redesign/ (user's own, mentioned as "do not touch")
+
+No changes to server/, mobile/, or shared/ directories ✓
+Result: PASS
+
+=== SUMMARY ===
+All 7 tests: PASS
+Evidence log: No bearer tokens ✓
+Files changed: Only allowed file present ✓
+Acceptance Criteria M28-AC1: Verified ✓

@@ -1,0 +1,18 @@
+{
+  "too_big": false,
+  "title": "Word Count Tool",
+  "jobs": [
+    {
+      "title": "Implement word count function",
+      "request": "Create a file `src/word-count.ts` with an exported function that takes a string and returns the number of words, where words are defined as any sequence of characters separated by whitespace.",
+      "builds_on": []
+    },
+    {
+      "title": "Add tests for word count",
+      "request": "Create a test file `src/word-count.test.ts` to verify the word count function with various scenarios, such as empty strings, single words, and multiple words with extra whitespace.",
+      "builds_on": [
+        1
+      ]
+    }
+  ]
+}

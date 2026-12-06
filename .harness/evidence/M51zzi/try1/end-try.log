@@ -1,0 +1,7 @@
+2026-10-21T16:09:40Z owner decision 'Clear it, then look (Recommended)': driver bun pid 16829 still alive; kill -TERM 16829 16827
+kill exit 0
+2026-10-21T16:09:48Z driver pids 16829/16827 gone
+142280ca-c438-4d91-8d99-219f36f77079 queued None 2026-10-21T15:55:29.905Z Let greet take an optional keyword argument loud (
+1e0666e0-4565-4a95-b2e7-b17d84182a88 queued None 2026-10-21T14:40:29.460Z Add a farewell(name) function in a new file src/ki
+b617d18b-57f3-49a0-91ee-d03e3b1b89f7 waiting_for_you task_question 2026-10-21T13:25:28.141Z Change greet so it says "Hi" instead of "Hello", s
+2026-10-21T16:10:08Z NOT thrown away: job 05-py-greet-shout 142280ca was created by the driver at 15:55:29Z after it gave up on 04 (4500.4 s), scenarios approved 15:56:50Z, now queued behind 03 and 04; throwing away 03+04 would start 05 live with no driver to answer it (a new, unwatched run, outside the owner's answer 'Throw away jobs 3 and 4 and end this try'). No POST made. Back to the owner.

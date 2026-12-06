@@ -1,0 +1,10 @@
+bun test v1.4.0 (1381054db)
+
+scripts/e2e-runner-busy.test.ts:
+FAIL e2e-busy-dead: the owner's real server could not be reached (GET /v1/jobs): Unable to connect. Is the computer able to access the url?
+
+
+ 20 pass
+ 0 fail
+ 2043 expect() calls
+Ran 20 tests across 3 files. [26.97s]

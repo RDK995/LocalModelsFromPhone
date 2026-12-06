@@ -1,0 +1,12 @@
+commit: d25ee34d0f3acad8f1e177ab259ae3afb54967c3
+date: Tue 27 Oct 2026 14:50:19 GMT
+=== CMD 1: cd server && bun test src/http/featureStop.test.ts src/http/featurePause.test.ts src/http/featurePlanApproval.test.ts src/http/featureJobsApprove.test.ts src/http/features.test.ts
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 260 expect() calls
+Ran 30 tests across 5 files. [55.48s]
+EXIT_STATUS_1=0
+=== CMD 2: cd server && bunx tsc --noEmit -p .
+EXIT_STATUS_2=0

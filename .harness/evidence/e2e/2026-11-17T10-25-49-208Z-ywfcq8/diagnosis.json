@@ -1,0 +1,8 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fault_stage": "task",
+  "fix_kind": "code",
+  "why_not_code": "",
+  "phone_update": "The list screen run failed on its third job, adding a delete button to each item. An older test from the previous job expects each item's text to be exactly the item name, so once a button sits next to the name that test can never pass, and the worker ran out of tries. The server already has an automatic fix for this kind of clash, but it did not recognise how this test was written and never ran when a try ended by running out of turns. A stand-in also had to answer a question whose suggested choice, more turns, is something the server cannot actually do."
+}

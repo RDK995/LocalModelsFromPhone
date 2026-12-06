@@ -1,0 +1,14 @@
+{"step":"feature questions","keys":"enough,questions","reply":"01-feature-questions-1.json","at":"2026-11-20T18:54:55.738Z"}
+{"step":"feature questions","keys":"enough,questions","reply":"02-feature-questions-2.json","at":"2026-11-20T18:54:55.786Z"}
+{"step":"feature plan","keys":"too_big,title,jobs,reason,suggested_split","reply":"03-feature-plan.json","at":"2026-11-20T18:54:55.789Z"}
+{"step":"feature checks","keys":"feature,scenarios","reply":"04-feature-checks.json","at":"2026-11-20T18:54:55.794Z"}
+{"step":"job request rewrite","keys":"request","reply":"05-job-request-rewrite.json","at":"2026-11-20T18:54:56.748Z"}
+{"step":"job questions","keys":"questions","reply":"06-job-questions.json","at":"2026-11-20T18:54:56.751Z"}
+{"step":"scenario proposal","keys":"feature,scenarios,not_checked","reply":"07-scenario-proposal.json","at":"2026-11-20T18:54:56.756Z"}
+{"step":"scenario review","keys":"verdict,reasons","reply":"08-scenario-review.json","at":"2026-11-20T18:54:56.758Z"}
+{"step":"job plan","keys":"tasks","reply":"09-job-plan.json","at":"2026-11-20T18:54:58.375Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"10-worker-turn-1-red-test.json","at":"2026-11-20T18:54:58.384Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"11-worker-turn-2-red-finish.json","at":"2026-11-20T18:55:00.264Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"12-worker-turn-3-green-code.json","at":"2026-11-20T18:55:00.885Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"13-worker-turn-4-green-finish.json","at":"2026-11-20T18:55:01.438Z"}
+{"step":"worker turns","keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":"14-worker-turn-5-refactor-finish.json","at":"2026-11-20T18:55:02.297Z"}

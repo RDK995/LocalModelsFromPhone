@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-13-add-method",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Add a `reset()` method to `Counter` that sets the count back to zero.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport class Counter {\n  private count = 0;\n\n  increment(): number {\n    this.count += 1;\n    return this.count;\n  }\n\n  value(): number {\n    return this.count;\n  }\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-08T07:19:14.787688Z",
+    "message": {
+      "role": "assistant",
+      "content": "export class Counter {\n  private count = 0;\n\n  increment(): number {\n    this.count += 1;\n    return this.count;\n  }\n\n  value(): number {\n    return this.count;\n  }\n\n  reset(): void {\n    this.count = 0;\n  }\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1299536250,
+    "load_duration": 112555458,
+    "prompt_eval_count": 90,
+    "prompt_eval_duration": 267759000,
+    "eval_count": 58,
+    "eval_duration": 916246000
+  },
+  "status": 200,
+  "wall_ms": 1300,
+  "started_at": "2026-10-08T07:19:13.487Z"
+}

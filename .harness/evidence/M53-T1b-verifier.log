@@ -1,0 +1,9 @@
+commit: aa2c585fa79dec94e86de912b2e1721c63e8ba24
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featuresWiring.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 9 expect() calls
+Ran 5 tests across 1 file. [470.00ms]
+exit: 0

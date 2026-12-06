@@ -1,0 +1,6 @@
+commit: bf888cbab1c43dc59e8a3dfd27cf37e999ca2d66
+command: grep -n -E '^Answer: ' .../snapshot-a32f6a77.md ; python3 -c json-glob-check
+89:Answer: RETRY STILL RUNNING — the Try again created job 7803dada-bd6d-4dfe-9c56-15fdcb1ba878 (queued 15:42:52Z, approved), which is now in stage "checking" (state "running"; step-file checks passed on attempt 1 at 15:45:02Z, last model call step_definitions ok at 15:44:57Z)
+exit=0
+json ok
+exit=0

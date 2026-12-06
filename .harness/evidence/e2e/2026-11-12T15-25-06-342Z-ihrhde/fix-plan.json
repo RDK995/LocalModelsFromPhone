@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzv",
+  "phone_update": "As you agreed, the app will now add the missing line to a test file that never says where its test helpers come from, so the final type check of the whole project stops failing on it. When a job is split in two, each check will stay only on the part that can actually make it pass, instead of on a part that cannot reach the code it checks. Together these should let the word-count job finish its first step instead of getting stuck asking a question nobody answers.",
+  "resume_ok": false,
+  "resume_reason": "the fix changed planAccept.ts, an earlier-stage file",
+  "fault_stage": "task"
+}

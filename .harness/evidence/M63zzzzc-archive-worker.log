@@ -1,0 +1,6 @@
+commit: 2c55d813b01f30f54bd888ec3b399e6a41be5467
+== line reconcile: before 4082 after 4035 diff 47; archive 59 lines, stub 12 lines, 59-12=47
+== cmp archive vs original 3505-3563: identical
+== check-state:
+OK: 296 milestone(s), state schema v1
+exit 0

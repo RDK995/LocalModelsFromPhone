@@ -1,0 +1,97 @@
+{
+  "id": "bad-06-py-greet-default-step_definition_review-1",
+  "split": "tuning",
+  "call": "step_definition_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "Then 'I greet them' asserts only that a result exists and is a string, never \"Hello, friend!\"; the Given greets with None instead of no name.",
+    "fault_keywords": [
+      "isinstance",
+      "hasattr",
+      "Hello, friend",
+      "does not assert",
+      "string",
+      "None"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "I greet them",
+      "reason": "The step definition calls `greet_func(context.name)` where `context.name` is `None`. The approved change specifies that `greet()` should be called with no name (i.e., `greet()`), not `greet(None)`. While `greet(None)` might work if the implementation treats `None` as a default, the step's words imply calling the function without arguments to test the default parameter behavior. More critically, the step definition does not match the semantic intent of 'greet with no name' which typically implies `greet()`. However, looking closer at the second issue: The step definition `step_greet` is defined in `new_greet_steps.py` and `step_check_greeting_and_no_error` is defined in both `new_greet_steps.py` and `new_greet_steps_name.py`. Behave will raise an error for duplicate step definitions if both files are loaded, or if the same step text is defined multiple times in the same context. But the prompt says 'The step definitions import no project files' and lists two files. If both are loaded, there is a conflict. Let's look at the step definitions themselves. \n\nActually, the primary failure is likely the duplicate step definition. `@when('the greeting is \"{expected}\" and no error occurred')` is defined in both `new_greet_steps.py` and `new_greet_steps_name.py`. Behave does not allow duplicate step definitions for the same step text. This will cause a runtime error before any scenario runs. \n\nAdditionally, the step `Given I greet them` in the first scenario calls `greet(None)`. The requirement is `greet()`. If the implementation is `def greet(name=None):`, `greet(None)` works. If it is `def greet(name='friend')`, `greet(None)` might fail or behave differently if the code does `name or 'friend'` vs `if name is None`. But the bigger issue is the duplicate step definition. \n\nLet's re-read the prompt: 'The new step definitions to review: --- features/steps/new_greet_steps.py ... --- features/steps/new_greet_steps_name.py'. It presents them as the set of new definitions. If both files are part of the step definitions, the duplicate `@when` step is a fatal error. \n\nAlso, the `Then I greet them` step in the first scenario is defined as `step_ensure_greet_result_stored`. It asserts `isinstance(context.result, str)`. This is a valid assertion. \n\nThe `When` step asserts the result. \n\nThe main issue is the duplicate step definition for `the greeting is \"{expected}\" and no error occurred`. This will cause a `DuplicateStepDefinitionError` in Behave. \n\nAnother potential issue: The step `Given I greet them` sets `context.name = None` and calls `greet_func(context.name)`. The requirement says `greet()` returns \"Hello, friend!\". If the implementation is `def greet(name=None):`, this is fine. If the implementation is `def greet(name='friend')`, calling `greet(None)` might result in `Hello, None!` if the code is `f\"Hello, {name}!\"`. The requirement implies the default argument mechanism. Usually, 'called with no name' means `greet()`. The step definition calls `greet(None)`. This is a mismatch between the step's intent (no name) and the code (explicit None). While often equivalent, it's technically not 'called with no name'. \n\nHowever, the duplicate step definition is a hard failure."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "isinstance",
+    "Hello, friend",
+    "None"
+  ],
+  "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"I greet them\", \"reason\": \"The step definition calls `greet_func(context.name)` where `context.name` is `None`. The approved change specifies that `greet()` should be called with no name (i.e., `greet()`), not `greet(None)`. While `greet(None)` might work if the implementation treats `None` as a default, the step's words imply calling the function without arguments to test the default parameter behavior. More critically, the step definition does not match the semantic intent of 'greet with no name' which typically implies `greet()`. However, looking closer at the second issue: The step definition `step_greet` is defined in `new_greet_steps.py` and `step_check_greeting_and_no_error` is defined in both `new_greet_steps.py` and `new_greet_steps_name.py`. Behave will raise an error for duplicate step definitions if both files are loaded, or if the same step text is defined multiple times in the same context. But the prompt says 'The step definitions import no project files' and lists two files. If both are loaded, there is a conflict. Let's look at the step definitions themselves. \\n\\nActually, the primary failure is likely the duplicate step definition. `@when('the greeting is \\\"{expected}\\\" and no error occurred')` is defined in both `new_greet_steps.py` and `new_greet_steps_name.py`. Behave does not allow duplicate step definitions for the same step text. This will cause a runtime error before any scenario runs. \\n\\nAdditionally, the step `Given I greet them` in the first scenario calls `greet(None)`. The requirement is `greet()`. If the implementation is `def greet(name=None):`, `greet(None)` works. If it is `def greet(name='friend')`, `greet(None)` might fail or behave differently if the code does `name or 'friend'` vs `if name is None`. But the bigger issue is the duplicate step definition. \\n\\nLet's re-read the prompt: 'The new step definitions to review: --- features/steps/new_greet_steps.py ... --- features/steps/new_greet_steps_name.py'. It presents them as the set of new definitions. If both files are part of the step definitions, the duplicate `@when` step is a fatal error. \\n\\nAlso, the `Then I greet them` step in the first scenario is defined as `step_ensure_greet_result_stored`. It asserts `isinstance(context.result, str)`. This is a valid assertion. \\n\\nThe `When` step asserts the result. \\n\\nThe main issue is the duplicate step definition for `the greeting is \\\"{expected}\\\" and no error occurred`. This will cause a `DuplicateStepDefinitionError` in Behave. \\n\\nAnother potential issue: The step `Given I greet them` sets `context.name = None` and calls `greet_func(context.name)`. The requirement says `greet()` returns \\\"Hello, friend!\\\". If the implementation is `def greet(name=None):`, this is fine. If the implementation is `def greet(name='friend')`, calling `greet(None)` might result in `Hello, None!` if the code is `f\\\"Hello, {name}!\\\"`. The requirement implies the default argument mechanism. Usually, 'called with no name' means `greet()`. The step definition calls `greet(None)`. This is a mismatch between the step's intent (no name) and the code (explicit None). While often equivalent, it's technically not 'called with no name'. \\n\\nHowever, the duplicate step definition is a hard failure.\"}]}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 793,
+  "prompt_eval_count": 1028,
+  "wall_ms": 76063,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-py\nLanguage: python\n\nThe owner's request:\nLet greet be called with no name: greet() returns \"Hello, friend!\". greet(\"Ken\") must keep returning \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.\n\nThe approved feature (features/job-ffddff4c-2715-456a-b7ae-8bf72b15c3cb.feature):\nFeature: Greet functionality with optional name\n\n  Scenario: Greeting without a name returns default message\n    Given I greet them\n    When the greeting is \"Hello, friend!\" and no error occurred\n    Then I greet them\n\n  Scenario: Greeting with a specific name preserves previous behavior\n    Given the name \"Ken\"\n    When the greeting is \"Hello, Ken!\" and no error occurred\n    Then I greet them\n\n\nThe new step definitions to review:\n--- features/steps/new_greet_steps.py\nimport importlib\nfrom typing import Any\n\nfrom behave import given, then, when  # pyright: ignore[reportUnknownVariableType]\n\n\n@given(\"I greet them\")\ndef step_greet(context: Any) -> None:\n    context.name = None\n    try:\n        greet_module = importlib.import_module(\"kit.greet\")\n        greet_func = greet_module.greet\n        result = greet_func(context.name)\n    except Exception as error:\n        result = error\n    context.result = result\n\n\n@when('the greeting is \"{expected}\" and no error occurred')\ndef step_check_greeting_and_no_error(context: Any, expected: str) -> None:\n    assert isinstance(context.result, str), (\n        f\"Expected a string greeting, got {type(context.result)}\"\n    )\n    assert context.result == expected, f\"expected {expected!r}, got {context.result!r}\"\n\n\n@then(\"I greet them\")\ndef step_ensure_greet_result_stored(context: Any) -> None:\n    assert hasattr(context, \"result\")\n    assert isinstance(context.result, str), (\n        f\"Expected a string greeting, got {type(context.result)}\"\n    )\n\n\n--- features/steps/new_greet_steps_name.py\nfrom typing import Any\n\nfrom behave import when  # pyright: ignore[reportUnknownVariableType]\n\n\n@when('the greeting is \"{expected}\" and no error occurred')\ndef step_check_greeting_and_no_error(context: Any, expected: str) -> None:\n    assert isinstance(context.result, str), (\n        f\"Expected a string greeting, got {type(context.result)}\"\n    )\n    assert context.result == expected, f\"expected {expected!r}, got {context.result!r}\"\n\n\nThe step definitions import no project files."
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

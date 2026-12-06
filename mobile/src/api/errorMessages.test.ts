@@ -15,7 +15,7 @@ import {
   describeError,
   describeOperationFailure,
 } from "./errorMessages";
-import { ServerError, UnauthorizedError, UnreachableError } from "./client";
+import { APIClient, ServerError, UnauthorizedError, UnreachableError } from "./client";
 import type { Operation } from "@shared/api";
 
 describe("describeError", () => {
@@ -158,5 +158,102 @@ describe("describeError: deep research refusals (M18)", () => {
     expect(describeError(new ServerError("deep_research_needs_web", "whatever"))).toBe(
       "Deep research needs web search to be on."
     );
+  });
+});
+
+describe("describeError: project refusals (M48)", () => {
+  const cases: Array<[string, string]> = [
+    ["name_taken", "There's already a project with that name. Pick another name."],
+    ["folder_exists", "A folder with that name is already on the Mac. Pick another name."],
+    ["invalid_name", "Use only letters, numbers and dashes in the name (up to 64)."],
+    ["unsupported_language", "Pick TypeScript or Python."],
+    ["projects_not_configured", "The Mac has no projects list set up yet."],
+    ["projects_config_invalid", "The Mac's projects list can't be read."],
+    ["create_failed", "The Mac couldn't create the project. Try again."],
+  ];
+
+  for (const [code, sentence] of cases) {
+    it(`maps ServerError('${code}') to its exact sentence`, () => {
+      expect(describeError(new ServerError(code, "server text"))).toBe(sentence);
+    });
+  }
+
+  it("the seven project sentences are pairwise distinct", () => {
+    const messages = cases.map(([, sentence]) => sentence);
+    expect(new Set(messages).size).toBe(messages.length);
+  });
+});
+
+describe("describeError for job codes (FR65, FR66)", () => {
+  const cases: Array<[string, string]> = [
+    ["job_not_found", "That job isn't on the Mac any more."],
+    ["unknown_project", "That project isn't on the Mac's list."],
+    ["invalid_answers", "Those answers didn't fit the questions. Check them and try again."],
+    ["invalid_note", "The note can't be used. Check it and try again."],
+    ["invalid_request", "Write what you want done, then try again."],
+    ["job_model_config", "The Mac isn't set up to run jobs yet."],
+    ["confirmation_required", "A reply is being written. Confirm to go ahead anyway."],
+  ];
+
+  for (const [code, sentence] of cases) {
+    it(`maps ServerError('${code}') to its exact sentence`, () => {
+      expect(describeError(new ServerError(code, "server text"))).toBe(sentence);
+    });
+  }
+
+  // wrong_state shows the Mac's own words when it sends them (FR127), so the
+  // sentence is pinned for a bare code, with no body message.
+  it("maps a bare ServerError('wrong_state') to the wrong-state sentence", () => {
+    expect(describeError(new ServerError("wrong_state"))).toBe(
+      "The Mac didn't accept that for this job as it is now.",
+    );
+  });
+
+  it("project_refused uses the server's own words when it has them", () => {
+    expect(describeError(new ServerError("project_refused", "That folder is not a git repository."))).toBe(
+      "That folder is not a git repository."
+    );
+  });
+
+  it("project_refused falls back to a plain sentence when the server sent no words", () => {
+    expect(describeError(new ServerError("project_refused"))).toBe("That project can't be used for a job right now.");
+  });
+});
+
+describe("job_running (FR73)", () => {
+  const SENTENCE = "A coding job is running \u2014 wait for it or stop it";
+  const refusal = () =>
+    new Response(JSON.stringify({ error: "job_running", message: SENTENCE }), {
+      status: 409,
+      headers: { "Content-Type": "application/json" },
+    });
+  const client = () => {
+    const c = new APIClient("http://mac", (async () => refusal()) as unknown as typeof fetch);
+    c.setToken("t");
+    return c;
+  };
+
+  it("uses the server's sentence when present", () => {
+    expect(describeError(new ServerError("job_running", "Server words."))).toBe("Server words.");
+  });
+
+  it("falls back to the fixed sentence when the server sent no words", () => {
+    expect(describeError(new ServerError("job_running"))).toBe(SENTENCE);
+  });
+
+  it("a chat send refused with 409 job_running shows that sentence", async () => {
+    let shown = "";
+    await client().chat(
+      { model: "m", messages: [{ role: "user", content: "hi" }] } as never,
+      { onEvent: () => {}, onError: () => {}, onComplete: () => {} }
+    ).catch((e) => {
+      shown = describeError(e);
+    });
+    expect(shown).toBe(SENTENCE);
+  });
+
+  it("a model load refused with 409 job_running shows that sentence", async () => {
+    const error = await client().loadModel({ name: "m" }).catch((e) => e);
+    expect(describeError(error, "m")).toBe(SENTENCE);
   });
 });

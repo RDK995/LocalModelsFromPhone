@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLockedSameFailure.test.ts:
+132 |     await createProject(configFile, { name: "demo", language: "typescript" });
+133 |   }, 480000);
+134 | 
+135 |   it("(a) the same scenario, step and message on every attempt: stuck at the question point naming all three, no task question", async () => {
+136 |     const job = await runToQuestionPoint("same", () => finish);
+137 |     expect(job.state).toBe("stuck");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "stuck"
+Received: "waiting_for_you"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLockedSameFailure.test.ts:137:23)
+(fail) M63zzzzzzi-T3: the same locked failure twice stops the job instead of asking (FR246 (3)) > (a) the same scenario, step and message on every attempt: stuck at the question point naming all three, no task question [5836.70ms]
+
+ 2 pass
+ 1 fail
+ 7 expect() calls
+Ran 3 tests across 1 file. [12.21s]

@@ -1,0 +1,40 @@
+== M51zzz-T3 verifier log ==
+HEAD: c674d4e branch: m51zzz-six-job-run
+== Tests command run ==
+bash -c 'cd .../.harness/evidence/M51zzz/try1 && test -s branch-checks.exit && test -s branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = "$(grep -c ^AFTER branch-tip.log)" && tail -1 record-calls.log | grep ^TOTAL && cat branch-checks.exit'
+exit status: 0
+stdout: TOTAL 164 calls across 6 records; request+reply complete: 164/164 / 0
+== grep failure markers in branch-checks.log (expect none) ==
+grep exit: 1
+== CHECK lines ==
+NO BRANCH 01-ts-farewell (final_state stuck)
+FROZEN-LOCK 02-ts-greet-title a8bc88d features/job-ab613369-8b8b-4e39-b856-2dd92413567e.feature (frozen, status A)
+FROZEN-LOCK 02-ts-greet-title a8bc88d features/steps/greet-optional-title.steps.ts (frozen, status A)
+TEST-ADD 02-ts-greet-title dd7cc88 src/greet.test.ts (protected-test, status M, new tests only)
+OK no frozen/protected change 02-ts-greet-title
+INSTALL 02-ts-greet-title exit 0: bun install --frozen-lockfile
+CHECK 02-ts-greet-title final_unit exit 0: bun test
+CHECK 02-ts-greet-title final_scenarios exit 0: bun run scenarios
+FROZEN-LOCK 03-ts-greet-hi-impossible 1cd1f91 features/job-7a706c92-ae52-4c09-9751-92334ca4f5d1.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible 1cd1f91 features/steps/job-7a706c92-ae52-4c09-9751-92334ca4f5d1.steps.ts (frozen, status A)
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1
+FROZEN-LOCK 04-py-farewell 4eb1308 features/job-caacc7e7-a805-46cb-b8c7-5695280172be.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 4eb1308 features/steps/farewell_steps.py (frozen, status A)
+TEST-ADD 04-py-farewell 1b683cc tests/test_farewell.py (protected-test, status A)
+OK no frozen/protected change 04-py-farewell
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+FROZEN-LOCK 05-py-greet-shout 5a8d991 features/job-2707cdf1-22bf-45fd-be14-a0a981f707da.feature (frozen, status A)
+FROZEN-LOCK 05-py-greet-shout 5a8d991 features/steps/job-2707cdf1-22bf-45fd-be14-a0a981f707da_steps.py (frozen, status A)
+OK no frozen/protected change 05-py-greet-shout
+CHECK 05-py-greet-shout final_unit exit 0: uv run pytest
+CHECK 05-py-greet-shout final_scenarios exit 0: uv run behave
+FROZEN-LOCK 06-py-greet-default 2e5d470 features/job-5b109d60-a034-48cd-96b4-4a761da08ec1.feature (frozen, status A)
+FROZEN-LOCK 06-py-greet-default 2e5d470 features/steps/job-5b109d60-a034-48cd-96b4-4a761da08ec1_steps.py (frozen, status A)
+TEST-ADD 06-py-greet-default 5bb7ab2 tests/test_greet.py (protected-test, status M, new tests only)
+OK no frozen/protected change 06-py-greet-default
+CHECK 06-py-greet-default final_unit exit 0: uv run pytest
+CHECK 06-py-greet-default final_scenarios exit 0: uv run behave
+PROJECT TREES IDENTICAL before and after
+== branch-tip rev-parse (read-only, run now) ==

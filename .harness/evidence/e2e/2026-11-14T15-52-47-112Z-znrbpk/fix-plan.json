@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzn",
+  "phone_update": "The test loop will now check, before every test, whether its own code has changed since it started, and if so start a fresh copy of itself and carry on from the same point. That stops a fix from being built but never actually used by the running loop, which is what happened here. It will also write down what its clean-up check found every time, and if a test still stops at once on a leftover job from another test, it will set that job aside and run the test once more.",
+  "resume_ok": false,
+  "resume_reason": "no checkpoint for this run",
+  "fault_stage": "other"
+}

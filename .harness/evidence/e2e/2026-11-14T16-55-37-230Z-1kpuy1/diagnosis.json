@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The run stopped on the second job, adding the text box under the header, after five tries. Its locked test wanted the screen built one way, while its page check wanted a React screen. The model kept switching between the two and never satisfied both. The app already has a guard that should have spotted this and let the test be rewritten, but it only looks at the final checks, not the model's own test runs where the conflict showed up."
+}

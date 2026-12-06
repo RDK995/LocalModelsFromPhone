@@ -1,0 +1,13 @@
+pre-check Mon 12 Oct 2026 10:35:29 BST
+OK launchd: state=running pid=41173
+OK process-start: Mon 12 Oct 10:33:59 2026 (epoch 1791797639)
+OK commit: HEAD 14353637683d899927a4b28e73c17f695eb73f6e descends from 5f73b8d
+FAIL started-after-head: process start 1791797639 not after HEAD commit time 1791797705
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+restart HEAD 6b36c3f; diff to HEAD 1435363 only .harness paths; only FAIL is started-after-head (expected)
+jobs: stuck 9, thrown_away 3; none active
+driver started Mon 12 Oct 2026 10:35:29 BST pid 53638 53645 

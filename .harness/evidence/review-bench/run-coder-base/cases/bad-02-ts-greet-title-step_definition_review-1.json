@@ -1,0 +1,100 @@
+{
+  "id": "bad-02-ts-greet-title-step_definition_review-1",
+  "split": "tuning",
+  "call": "step_definition_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "Each Then compares the stated greeting with a file-local `greeting` that nothing in the file sets, so it never checks what greet returned.",
+    "fault_keywords": [
+      "greeting",
+      "never set",
+      "never assigned",
+      "not set",
+      "undefined",
+      "always"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "verify the greeting is Hello, Dr Ada!",
+      "reason": "The step definition asserts the greeting is 'Hello, Dr Ada!' but the When step 'I greet them' does not pass any title argument, so the current greet function (without the optional title argument) would return 'Hello, Ada!', causing the assertion to fail incorrectly. The step definition assumes the title 'Dr' is used, but the When step does not specify a title."
+    },
+    {
+      "about": "verify the greeting is Hello, Ada!",
+      "reason": "The step definition asserts the greeting is 'Hello, Ada!' but the When step 'I greet them' does not specify how the greeting is performed (e.g., whether it uses the optional title). Without the When step passing the name to greet(), the greeting variable would remain undefined, causing the assertion to fail for the wrong reason."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "greeting",
+    "undefined"
+  ],
+  "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"verify the greeting is Hello, Dr Ada!\",\n      \"reason\": \"The step definition asserts the greeting is 'Hello, Dr Ada!' but the When step 'I greet them' does not pass any title argument, so the current greet function (without the optional title argument) would return 'Hello, Ada!', causing the assertion to fail incorrectly. The step definition assumes the title 'Dr' is used, but the When step does not specify a title.\"\n    },\n    {\n      \"step\": \"verify the greeting is Hello, Ada!\",\n      \"reason\": \"The step definition asserts the greeting is 'Hello, Ada!' but the When step 'I greet them' does not specify how the greeting is performed (e.g., whether it uses the optional title). Without the When step passing the name to greet(), the greeting variable would remain undefined, causing the assertion to fail for the wrong reason.\"\n    }\n  ]\n}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 208,
+  "prompt_eval_count": 713,
+  "wall_ms": 5901,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nLet greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.\n\nThe approved feature (features/job-c8e7e9ce-0c70-4601-9808-69c3b57b6e04.feature):\nFeature: greet function with optional title\n\n  Scenario: Greet with title and name\n    Given the name \"Ada\"\n    When I greet them\n    Then verify the greeting is Hello, Dr Ada!\n\n  Scenario: Greet with name only\n    Given the name \"Ada\"\n    When I greet them\n    Then verify the greeting is Hello, Ada!\n\n\nThe new step definitions to review:\n--- features/steps/greet-then.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Then } from \"@cucumber/cucumber\";\n\nlet greeting: unknown;\n\nThen(\"verify the greeting is Hello, Dr Ada!\", () => {\n\tassert.equal(greeting, \"Hello, Dr Ada!\");\n});\n\nThen(\"verify the greeting is Hello, Ada!\", () => {\n\tassert.equal(greeting, \"Hello, Ada!\");\n});\n\n\nThe step definitions import no project files."
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

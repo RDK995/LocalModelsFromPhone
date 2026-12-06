@@ -1,0 +1,133 @@
+(a) RED_RULES rows: id | module | decision
+project-missing | taskRedGreen | reject
+other-files-changed | taskRedGreen | reject
+no-test-change | taskRedGreen | reject
+no-test-change-bounce | taskRedGreen | reject
+bun-test-imports-added | redCrash | repair
+climbing-path-corrected | redPaths | repair
+climbing-path-outside | redPaths | reject
+file-endings-corrected | redEndings | repair
+file-endings-ambiguous | redEndings | reject
+task-file-import-corrected | redTaskFileImport | repair
+missing-import-corrected | redMissingImport | repair
+root-render-wrapped | redRootRender | repair
+root-render-uncertain | redRootRender | reject
+task-file-import-named | redTaskFileImport | reject
+uses-no-task-file | redTestShape | reject
+fixed-values-only | redTestShape | reject
+always-throws | redTestShape | reject
+no-checks | redTestShape | reject
+unrendered-props | redUnrenderedProps | reject
+out-of-task-checker-fault | redTestShape | accept
+out-of-task-uncertain | redTestShape | warn
+out-of-task-certain | redTestShape | reject
+missing-import-no-owner | redContent | reject
+out-of-task-read | redTestShape | reject
+edit-typecheck-handled | redEditCheck | accept
+lint-failed | taskRedGreen | reject
+unit-command-refused | taskRedGreen | reject
+unit-command-empty | taskRedGreen | reject
+unit-run-timeout | taskRedGreen | reject
+passed-at-once | taskRedGreen | reject
+crash-before-tests | redCrash | reject
+broken-runner-name | redCrash | reject
+outside-read | redCrash | reject
+red-held | redLock | accept
+red-unit-failure-wanted | jobs | accept
+already-done | jobs | accept
+scenarios-clash | jobs | reject
+isolation-clash | redIsolation | reject
+refused-edit-send-back | jobs | reject
+forced-red-send-back | jobs | reject
+gate-timeout | redGate | reject
+gate-typecheck-failed | redGate | reject
+gate-step-file-unreadable | redGate | reject
+gate-python-lint-failed | redGatePython | reject
+gate-no-assertion | redGate | reject
+gate-steps-not-loaded | redGate | reject
+gate-steps-ambiguous | redGatePython | reject
+gate-scenarios-not-run | redGate | reject
+gate-existing-not-judged | redGate | accept
+gate-existing-scenario-failed | redGate | reject
+gate-dry-run-step | redGateTypescript | reject
+gate-dry-run-step-python | redGatePython | reject
+gate-keeps-working-failed | redGate | reject
+gate-passed | redGate | reject
+gate-step-not-run | redGateTypescript | reject
+gate-step-undefined-python | redGatePython | reject
+gate-step-pending-python | redGatePython | reject
+gate-given-when-ended | redGateTypescript | reject
+gate-given-when-failed | redGateTypescript | reject
+gate-given-when-failed-python | redGatePython | reject
+gate-then-not-assertion | redGate | reject
+gate-fails-in-then-assertion | redGate | accept
+(62 rows)
+
+(b) grep commands (script /tmp/t2grep.sh; files = non-test src/jobs/*.ts and src/http/*.ts except redRules.ts and the untracked orkerTurn.ts) and full output:
+$ grep -n "Red stage" <non-test src/jobs/*.ts src/http/*.ts except redRules.ts>
+$ grep -n "red stage again\|goes back to red\|fails as expected\|nothing to build\|let through\|; dropped\|passes alone\|It is now protected\|what is wanted" <same files>
+src/jobs/jobs.ts:3037:      // FR199 (2): a keeps-working-only task of a red/green job has nothing to build; its checks run once before any worker turn.
+src/jobs/jobs.ts:3039:        job.events.push({ at: now(), kind: "task_check_only_passed", detail: `task ${index + 1}: its keeps-working scenarios pass already; nothing to build` });
+src/jobs/jobs.ts:3106:      // FR205 (3): a red test that was forced (the first red attempt passed at once) and is the only failing file goes back to red once before the split or the question.
+src/jobs/jobs.ts:3156:   * FR201 (3) / FR205 (3): the protected test goes back to red once; no ladder attempt is used. The test file is removed, the worktree
+src/jobs/jobs.ts:3157:   * returns to the last commit and the next run is the red stage again, with the last unit failure as feedback.
+src/jobs/jobs.ts:3850:            // FR201 (1), (2): a test that passes alone but fails after the others leaks state; it goes back to red once
+src/jobs/jobs.ts:4670:      // checks pass too, there is nothing to build. This runs before the reset, with the new test file in place.
+src/jobs/jobs.ts:4720:   * True when they all pass (nothing to build). A failure is not recorded as a failed check: the task then runs today's single flow.
+src/jobs/keepsWorkingFold.ts:2: * FR199 (1): in plan mode a task whose scenarios are all keeps-working adds nothing to build, so it cannot go red. When some other
+src/jobs/keepsWorkingFold.ts:17:export function foldKeepsWorkingOnlyTasks(tasks: PlannedTask[], approvedScenarios: readonly ProposedScenario[]): { tasks: PlannedTask[]; dropped: KeepsWorkingDrop[] } {
+src/jobs/planAccept.ts:250:      events.push({ kind: "plan_normalised", detail: `Task ${d.from} only re-checks keeps-working scenarios (${names}); dropped, its scenarios moved to task ${d.to}` });
+src/jobs/redTestShape.ts:215:export function splitOutOfTaskPaths(paths: readonly string[], taskFiles: readonly string[]): { kept: string[]; dropped: string[] } {
+src/jobs/redTestShape.ts:228:export function outOfTaskFaults(testFile: string, flagged: readonly string[], taskFiles: readonly string[]): { kept: string[]; dropped: string[] } {
+src/jobs/redTestShape.ts:255:): { certain: string[]; dropped: string[]; warned: string[]; jobs: number[] } {
+src/jobs/stepDefinitions.ts:442:): { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[]; outlines: string[] } {
+src/jobs/stepDefinitions.ts:564:export function unmatchedStepsReason(match: { unmatched: string[]; compared: string[]; literalSlash: string[]; droppedQuotes: string[]; outlines?: string[] }): string {
+src/jobs/taskRedGreen.ts:30: * FR199 (2): given the approved keeps-working names, a task whose scenarios are all keeps-working has nothing to build, so it is not red/green.
+src/jobs/taskRedGreen.ts:65:  /** FR197 (2): out-of-task paths let through under outOfTask "certain_only"; recorded as an event, never sent to the worker. */
+$ grep -n "kind: \"red_\|kind: \"task_already_done\|kind: \"out_of_task" <same files>
+src/jobs/jobs.ts:2296:              job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: passed` });
+src/jobs/jobs.ts:2315:                kind: "red_gate",
+src/jobs/jobs.ts:2354:          job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: failed\n${previous}` });
+src/jobs/jobs.ts:2513:        job.events.push({ at: now(), kind: "red_gate", detail: `menu checks: failed\n${reason}` });
+src/jobs/jobs.ts:2525:      job.events.push({ at, kind: "red_gate", detail: `menu checks: failed\n${failures}` });
+src/jobs/jobs.ts:2556:    job.events.push({ at, kind: "red_gate", detail: "menu checks: passed" });
+src/jobs/jobs.ts:3162:    job.events.push({ at: now(), kind: "red_test_send_back", detail: reject("refused-edit-send-back", index + 1, testFile) });
+src/jobs/jobs.ts:3800:          job.events.push({ at: now(), kind: "red_no_test_change", detail: reject("no-test-change-bounce", index + 1, testFile) });
+src/jobs/jobs.ts:3816:          job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${ruleReason("red-held", testFile)}` });
+src/jobs/jobs.ts:3840:            job.events.push({ at: now(), kind: "red_test_scenarios_clash", detail: reject("scenarios-clash", index + 1, testFile) });
+src/jobs/jobs.ts:3853:              job.events.push({ at: now(), kind: "red_test_isolation_clash", detail: reject("isolation-clash", index + 1, testFile, leak.names) });
+src/jobs/jobs.ts:4647:      job.events.push({ at: now(), kind: "red_test_imports_added", detail: ruleReason("bun-test-imports-added", taskIndex + 1, task.test_file ?? "", result.importsAdded) });
+src/jobs/jobs.ts:4650:      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("climbing-path-corrected", taskIndex + 1, task.test_file ?? "", result.pathsCorrected) });
+src/jobs/jobs.ts:4653:      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("file-endings-corrected", taskIndex + 1, task.test_file ?? "", result.endingsCorrected) });
+src/jobs/jobs.ts:4656:      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("missing-import-corrected", taskIndex + 1, task.test_file ?? "", result.importsCorrected) });
+src/jobs/jobs.ts:4659:      job.events.push({ at: now(), kind: "red_test_paths_corrected", detail: ruleReason("root-render-wrapped", taskIndex + 1, task.test_file ?? "", result.rootRendersWrapped) });
+src/jobs/jobs.ts:4662:      job.events.push({ at: now(), kind: "out_of_task_checker_fault", detail: ruleReason("out-of-task-checker-fault", taskIndex + 1, result.outOfTaskCheckerFault) });
+src/jobs/jobs.ts:4665:      job.events.push({ at: now(), kind: "red_out_of_task_warning", detail: ruleReason("out-of-task-uncertain", taskIndex + 1, task.test_file ?? "", result.outOfTaskWarnings) });
+src/jobs/jobs.ts:4676:          job.events.push({ at: now(), kind: "task_already_done", detail: ruleReason("already-done", taskIndex + 1) });
+$ grep -n "protected_tests = \|lockRedTest\|unlockRedTest" <same files>
+src/jobs/jobs.ts:40:import { lockRedTest, unlockRedTest } from "./redRules";
+src/jobs/jobs.ts:2384:            job.protected_tests = (job.protected_tests ?? []).filter((t) => existsSync(join(worktree, t.path)) && sha256Of(join(worktree, t.path)) === t.sha256);
+src/jobs/jobs.ts:3134:          job.protected_tests = (job.protected_tests ?? []).filter((t) => existsSync(join(worktree, t.path)) && sha256Of(join(worktree, t.path)) === t.sha256);
+src/jobs/jobs.ts:3164:    job.protected_tests = unlockRedTest(job.protected_tests, testFile);
+src/jobs/jobs.ts:3254:    if (!roundBase) job.protected_tests = [];
+src/jobs/jobs.ts:3812:          job.protected_tests = lockRedTest(job.protected_tests, testFile, sha256Of(full));
+src/jobs/jobs.ts:3841:            job.protected_tests = unlockRedTest(job.protected_tests, testFile);
+src/jobs/jobs.ts:3854:              job.protected_tests = unlockRedTest(job.protected_tests, testFile);
+src/jobs/jobs.ts:4815:        job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== p), entry];
+src/jobs/redLock.ts:6:export { lockRedTest, unlockRedTest, type ProtectedTest } from "./redRules";
+
+(c) Why each remaining hit is not a red-stage decision made outside the table
+- "Red stage" grep: no hits outside redRules.ts.
+- jobs.ts:3037, 3039: FR199 (2) keeps-working-only task (task_check_only_passed): runs before any red stage; not a red-stage decision (non-red stage).
+- jobs.ts:3106, 3156-3157, 3850, 4670, 4720: comments only.
+- keepsWorkingFold.ts:2, 17; planAccept.ts:250: plan normalisation (plan stage), not red.
+- redTestShape.ts:215, 228, 255: detector field names ("dropped"), no reason text.
+- stepDefinitions.ts:442, 564: step-definition matching (red gate inputs), field names only.
+- taskRedGreen.ts:30, 65: doc comments.
+- jobs.ts:2296, 2315, 2354, 2513, 2525, 2556: the scenario red gate's / menu checks' event lines ("attempt N: passed/failed", "menu checks: ...") recording the gate outcome; the gate verdicts themselves are the gate-* rows. Event formatting/lifecycle.
+- jobs.ts:3162, 3800, 3816, 3840, 3853, 4647-4676: event details now built by rows (refused-edit-send-back, no-test-change-bounce, red-held, scenarios-clash, isolation-clash, bun-test-imports-added, climbing-path-corrected, file-endings-corrected, missing-import-corrected, root-render-wrapped, out-of-task-checker-fault, out-of-task-uncertain, already-done). 3816 adds only the "task N: " prefix used by every event.
+- jobs.ts:40, 3164, 3812, 3841, 3854; redLock.ts:6: the lock/unlock functions now live in redRules.ts (rows red-held and the go-back rows); redLock.ts only re-exports them for existing importers.
+- jobs.ts:2384, 3134: after a task split / step-definition reset, keeps only protected tests still intact at the last commit (FR162) - lifecycle after a reset, not a red decision.
+- jobs.ts:3254: a locked-check send-back start-over clears all locks (FR67) - lifecycle.
+- jobs.ts:4815: the fail-first stage (non-red-green flow) protects its new tests after commit - non-red stage.
+- Not matched by the greps but checked: taskRedGreen.ts lint/unit timeout texts ("The lint of ... did not finish", "The unit tests did not finish ...", "The unit test command is empty.") are run output stored in the red check record (runs[].output), not reasons; redIsolation.ts isolationCheckRecord keeps a run's output only when it failed - the record shape of a check, not a decision (the leak decision is row isolation-clash via isolationLeaks); jobs.ts checkRed's check_failed event and the passedAtOnceTurnDowns/forcedRedTests/redGoBacks bookkeeping, resets and test file removal are lifecycle; redReplay.ts is replay tooling and calls checkRed-equivalent decisions through redRules (unchanged).

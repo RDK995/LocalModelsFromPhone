@@ -1,0 +1,42 @@
+{
+  "id": "2026-11-21T01-13-46-154Z-lfw7h0__338492ba__t0-a4",
+  "run_id": "2026-11-21T01-13-46-154Z-lfw7h0",
+  "job_id": "338492ba-9d9e-4e3b-8087-b8d486553acd",
+  "task": 0,
+  "attempt": 4,
+  "at": "2026-11-21T01:49:39.084Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "index.test.ts",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport fs from \"node:fs\";\n\nfunction readIfExists(path: string): string | null {\n  try {\n    return fs.readFileSync(path, \"utf-8\");\n  } catch {\n    return null;\n  }\n}\n\ndescribe(\"scaffold\", () => {\n  test(\"index.html exists and has a basic HTML structure\", () => {\n    const html = readIfExists(\"index.html\");\n    expect(html).not.toBeNull();\n\n    const content = html!.toLowerCase();\n    expect(content).toContain(\"<!doctype html>\");\n    expect(content).toContain(\"<html\");\n    expect(content).toContain(\"<head\");\n    expect(content).toContain(\"<body\");\n  });\n\n  test(\"src/App.tsx exists\", () => {\n    expect(readIfExists(\"src/App.tsx\")).not.toBeNull();\n  });\n});\n",
+  "task_files": [
+    "index.html",
+    "src/App.tsx",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-338492ba-9d9e-4e3b-8087-b8d486553acd.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "test/rtl-cleanup.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

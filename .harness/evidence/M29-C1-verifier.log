@@ -1,0 +1,24 @@
+VERIFIER EVIDENCE: M29-C1
+
+Base Commit: f8d390b M29: fix cycle 1 opened - Pre-correction 638fcc8 recorded; review report and log committed
+
+Command Run:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/chat/replyTokenCountSaved.test.ts src/ui/replyTokenCounter.test.ts && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 50 expect() calls
+Ran 16 tests across 2 files. [9.00ms]
+bun test v1.4.0 (1381054db)
+
+ 695 pass
+ 0 fail
+ 13191 expect() calls
+Ran 695 tests across 54 files. [302.00ms]
+$ tsc --noEmit
+(exit status 0)

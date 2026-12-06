@@ -1,0 +1,164 @@
+{
+  "id": "2026-11-10T01-21-09-928Z-6n0h3r__920d06e4__split-2",
+  "run_id": "2026-11-10T01-21-09-928Z-6n0h3r",
+  "job_id": "920d06e4-fd57-4f02-ac30-4d128bfe3284",
+  "step": "split",
+  "at": "2026-11-10T01:49:19.292Z",
+  "outcome": "invalid",
+  "detail": "Task 1 names the scenario \"CSS imports correctly and applies basic layout\", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove \"CSS imports correctly and applies basic layout\" from task 1.",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Create src/index.css with basic layout and spacing styles to support the screen's structure.\",\n      \"files\": [\n        \"src/index.css\"\n      ],\n      \"scenarios\": [\n        \"CSS imports correctly and applies basic layout\"\n      ]\n    },\n    {\n      \"goal\": \"Create src/App.tsx component with header, text input, submit button, and confirmation message logic, ensuring it compiles without TypeScript errors.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"App component renders header input and button correctly\",\n        \"App shows confirmation message when submitting text\"\n      ]\n    },\n    {\n      \"goal\": \"Create the unit test file src/App.test.tsx to verify the App component's rendering and behavior.\",\n      \"files\": [\n        \"src/App.tsx\"\n      ],\n      \"scenarios\": [\n        \"App component renders header input and button correctly\",\n        \"App shows confirmation message when submitting text\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "App component renders header input and button correctly",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "header",
+              "React App"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "App shows confirmation message when submitting text",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "hello",
+              "input[type=text]"
+            ]
+          },
+          {
+            "phrase": "I click the button with the text {string}",
+            "args": [
+              "Submit"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the element {string} has the text {string}",
+            "args": [
+              "p",
+              "Submitted: hello"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "App file and stylesheet contain required structural elements",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I read the project's package.json",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "export default"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/index.css"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "App component renders header input and button correctly",
+      "App shows confirmation message when submitting text"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "cucumber.json",
+      "features/job-920d06e4-fd57-4f02-ac30-4d128bfe3284.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "tsconfig.json"
+    ],
+    "parent_task": {
+      "goal": "Create the main App component with a header, text input, submit button, and state management to display the submitted text as a confirmation message.",
+      "files": [
+        "src/App.tsx",
+        "tsconfig.json"
+      ],
+      "scenarios": [
+        "App component renders header input and button correctly",
+        "App shows confirmation message when submitting text"
+      ],
+      "unit_test_command": "bun test src/App.test.tsx",
+      "test_file": "src/App.test.tsx"
+    }
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

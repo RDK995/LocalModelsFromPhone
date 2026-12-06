@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The first job of the front-end screen got stuck on its only task and stopped to ask a question nobody answers. The test the model wrote for the start-up file checks the page before React has drawn it, so no code could ever make it pass. On top of that, after a fresh retry the server forgot to switch the extra test checks back on, so a test that had been passing started failing too. The fix is to have the server repair or turn down that kind of test, and to set the test helpers up again at the start of every retry."
+}

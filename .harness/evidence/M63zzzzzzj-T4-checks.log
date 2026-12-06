@@ -1,0 +1,83 @@
+M63zzzzzzj-T4 checks log
+commit: fa4f1500b026b1d2e879020c9f819464e4a473d0
+branch: m63zzzzzzj-container-text-widen
+date: 2026-11-17T08:47:58Z
+
+== CHECK 5a ==
+command: cd server && bun test src/jobs/redRules.test.ts src/jobs/redMatcherMessage.test.ts src/jobs/redContent.test.ts src/jobs/knownRepairs.test.ts src/http/jobsRedMatcherMessage.test.ts src/jobs/redContainerText.test.ts src/http/jobsRedContainerText.test.ts src/jobs/knownRepairsContainerText.test.ts
+output:
+bun test v1.4.0 (1381054db)
+
+ 60 pass
+ 0 fail
+ 839 expect() calls
+Ran 60 tests across 8 files. [12.26s]
+exit status: 0
+
+== CHECK 5b ==
+command: cd server && bun test src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsRepairRed.test.ts src/http/jobsOffLimitsDecision.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedSameFailure.test.ts src/http/jobsOffLimitsContainerText.test.ts src/http/jobsContainerTextQuestion.test.ts
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 350 expect() calls
+Ran 37 tests across 7 files. [122.14s]
+exit status: 0
+
+== CHECK 5c ==
+command: cd server && bun test src/jobs/gateCorpus.test.ts src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts
+exit status: 0
+output (counts and result lines; corpus per-category lines and replay findings omitted here, present in the run):
+ 177 pass
+ 0 fail
+ 391 expect() calls
+Ran 177 tests across 3 files. [348.00ms]
+planReplay: accepted 40 of 247, 202 context incomplete
+redReplay: red tests: good accepted 71 of 75, fake turned down 5 of 5, unlabelled accepted 61 of 88, 9 context incomplete
+gateCorpus: red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete
+
+== CHECK 5d ==
+command: cd server && bun run typecheck
+exit status: 0
+output:
+$ tsc --noEmit
+
+== FINAL REQUIRED RUN ==
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+exit status: 0
+output:
+accepted 40 of 247, 202 context incomplete
+red tests: good accepted 71 of 75, fake turned down 5 of 5, unlabelled accepted 61 of 88, 9 context incomplete
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [220.00ms]
+
+== CHECKS 1-4 ==
+check 1 command: git diff --name-status 879dc72f HEAD -- '*.test.ts' '*.test.tsx'
+  A server/src/http/jobsContainerTextQuestion.test.ts
+  A server/src/http/jobsOffLimitsContainerText.test.ts
+  A server/src/http/jobsRedContainerText.test.ts
+  M server/src/jobs/knownRepairs.test.ts
+  A server/src/jobs/knownRepairsContainerText.test.ts
+  A server/src/jobs/redContainerText.test.ts
+check 1 command: git diff 879dc72f HEAD -- server/src/jobs/knownRepairs.test.ts | grep -E '^[-+][^-+].*expect'
+-    expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped"]);
++    expect(KNOWN_REPAIRS.map((r) => r.name)).toEqual(["react-tsconfig-settings", "tsconfig-dom-lib", "server-files-commit", "fr223-fixed-rules", "matcher-message-dropped", "container-text-widened"]);
+check 2 command: git diff 879dc72f HEAD -- server/src | grep -nE '^[-].*(role: "system"|content:|_SCHEMA|STOP_OPTION|FALLBACK_TASK_OPTIONS|meansStop)'
+  empty (grep exit 1, no matches)
+check 3 command: git diff --stat 879dc72f HEAD -- .harness/e2e/known-good/
+  empty (exit 0)
+check 4 command: git ls-files server/fixtures | grep 2026-11-17T02-51-15-527Z-b7jxqq
+  9 tracked: plan-replies bdd8d3df/87d5ed62/7fb9b6f9 plan-1, 7fb9b6f9 split-1; red-tests bdd8d3df/87d5ed62 t0-a1, 7fb9b6f9 t0-a1, t0-a3, t0-a4 (exit 0)
+
+== SUMMARY ==
+check 1: diff of test files: M knownRepairs.test.ts only, one expect pair changed (line 26), exit 0
+check 2: empty (no matches), exit 1 from grep = no matches
+check 3: empty, exit 0
+check 4: 9 tracked, exit 0
+5a: exit 0, 60 pass / 0 fail / 839 expect
+5b: exit 0, 37 pass / 0 fail / 350 expect
+5c: exit 0, 177 pass / 0 fail / 391 expect
+5d: typecheck exit 0
+final replay: exit 0, 16 pass / 0 fail / 37 expect

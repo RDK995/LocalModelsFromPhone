@@ -1,0 +1,47 @@
+# VERIFY M63zzzzzzc-T3 — 2026-11-16T13:58:34Z
+commit: 7c4a600f9608521463d4c1295cc6d37fa25c5a0f
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+
+== CMD 1
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/knownRepairs.test.ts src/http/jobsOffLimitsRepair.test.ts src/http/jobsOffLimitsBlock.test.ts src/jobs/offLimits.test.ts src/http/jobsRedMatcherMessage.test.ts src/http/jobsTsconfigDom.test.ts
+bun test v1.4.0 (1381054db)
+
+ 47 pass
+ 0 fail
+ 187 expect() calls
+Ran 47 tests across 6 files. [50.88s]
+EXIT STATUS: 0
+== CMD 2
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsReactTsconfig.test.ts src/http/jobsRedDispute.test.ts src/http/jobsRedGreenLockedTypecheck.test.ts src/http/jobsRedGreen.test.ts src/jobs/redDispute.test.ts
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 305 expect() calls
+Ran 46 tests across 5 files. [199.32s]
+EXIT STATUS: 0
+== CMD 3
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck
+$ tsc --noEmit
+EXIT STATUS: 0
+
+== VERIFIER NOTES (read-only checks, 2026-11-16)
+Files changed vs 7c4a600f (excluding .harness/):
+- server/src/jobs/jobs.ts (tracked, modified) allowed
+- server/src/jobs/knownRepairs.ts (untracked, new) allowed
+- server/src/jobs/knownRepairs.test.ts (untracked, new) allowed
+- server/src/http/jobsOffLimitsRepair.test.ts (untracked, new) allowed
+- server/src/jobs/orkerTurn.ts: untracked, mtime Nov 10 20:15 (predates this task), not this task's output
+- server/fixtures/**, server/scripts/e2e-runner-package.test.ts: pre-existing untracked, not this task's output
+- git diff 7c4a600f -- '*.test.ts': empty for tracked files; no existing test file changed; no existing expect line changed.
+
+Not-cleared path observation (knownRepairsFirst, jobs.ts ~5230-5270): a repair that changes a file is committed and
+protected_tests / ctx.redTests are updated BEFORE the re-run; if the re-run does not clear, those side effects persist and the
+caller uses the original result. No test in jobsOffLimitsRepair.test.ts exercises a repair that ran and did not clear.
+A second block-decision call (offLimitsBlock on the re-run output) may record a new off_limits_block event on that path.
+
+Route test 'not cleared' asserts block=1, repairs=0, ordering, sendBacks=0 (a subset of jobsOffLimitsBlock.test.ts case B).
+It does not compare the full event-kind sequence or final state with the pre-task run.
+
+Run times: CMD 2 took 199.32 s in one foreground call (above the ~180 s guidance; not split, completed, exit 0).
+Red-first run counts: not verified by this verifier.

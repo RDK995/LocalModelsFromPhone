@@ -1,0 +1,45 @@
+{
+  "id": "2026-11-11T22-05-13-161Z-v8tuaq__7c22cb48__t1-a1",
+  "run_id": "2026-11-11T22-05-13-161Z-v8tuaq",
+  "job_id": "7c22cb48-7860-4386-9169-8db22cf6b958",
+  "task": 1,
+  "attempt": 1,
+  "at": "2026-11-11T23:05:41.271Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, spyOn, test } from \"bun:test\";\nimport { createElement } from \"react\";\nimport { fireEvent, render, screen } from \"@testing-library/react\";\n\nimport { App } from \"./App\";\n\ndescribe(\"App UI structure\", () => {\n  test(\"renders a header, a text input, and a submit button\", () => {\n    render(createElement(App));\n\n    const header = screen.getByRole(\"heading\", { name: /app/i });\n    expect(header).toBeTruthy();\n\n    const input = screen.getByRole(\"textbox\");\n    expect(input).toBeTruthy();\n\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n    expect(submitButton).toBeTruthy();\n  });\n\n  test(\"applies Tailwind classes to the header element\", () => {\n    render(createElement(App));\n\n    const header = document.querySelector(\"header\");\n    expect(header).toBeTruthy();\n    expect(header!.className).toMatch(/\\b(bg-|text-|p-|px-|py-|flex|justify-|items-|m-|mt-|mb-|mx-|my-|rounded-|border|shadow|w-|h-|min-|max-|gap-|space-|font-|uppercase|tracking-|leading-|grid|block|inline|hidden)\\b/);\n  });\n\n  test(\"applies Tailwind classes to the input field\", () => {\n    render(createElement(App));\n\n    const input = screen.getByRole(\"textbox\");\n    expect(input.className).toMatch(/\\b(bg-|text-|p-|px-|py-|m-|mt-|mb-|mx-|my-|rounded-|border|shadow|w-|h-|min-|max-|focus-|placeholder-)\\b/);\n  });\n\n  test(\"applies Tailwind classes to the submit button\", () => {\n    render(createElement(App));\n\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n    expect(submitButton.className).toMatch(/\\b(bg-|text-|p-|px-|py-|m-|mt-|mb-|mx-|my-|rounded-|border|shadow|w-|h-|min-|max-|font-|hover-|active-|cursor-|disabled-)\\b/);\n  });\n});\n\ndescribe(\"App submit logic\", () => {\n  test(\"displays an alert when a non-empty value is submitted\", () => {\n    const alertSpy = spyOn(window, \"alert\").mockImplementation(() => {});\n    render(createElement(App));\n\n    const input = screen.getByRole(\"textbox\");\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n\n    fireEvent.change(input, { target: { value: \"Hello\" } });\n    fireEvent.click(submitButton);\n\n    expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining(\"Hello\"));\n    alertSpy.mockRestore();\n  });\n\n  test(\"does not display an alert when an empty value is submitted\", () => {\n    const alertSpy = spyOn(window, \"alert\").mockImplementation(() => {});\n    render(createElement(App));\n\n    const input = screen.getByRole(\"textbox\");\n    const submitButton = screen.getByRole(\"button\", { name: /submit/i });\n\n    fireEvent.change(input, { target: { value: \"\" } });\n    fireEvent.click(submitButton);\n\n    expect(alertSpy).not.toHaveBeenCalled();\n    alertSpy.mockRestore();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-37ee6953-7c0e-4d80-a2f9-1c192f960309.feature",
+    "features/job-7c22cb48-7860-4386-9169-8db22cf6b958.feature",
+    "features/job-cb130003-f746-4de9-8b7f-54e90591d75e.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

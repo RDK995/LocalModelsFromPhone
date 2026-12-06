@@ -1,0 +1,36 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsTurnCapFinish.test.ts:
+147 | 
+148 |   it("AC205 (a): green unit check passing on the last turn runs the task's checks and commits the task", async () => {
+149 |     const id = await approvedWith(goodSteps, [sourcePlan, redTestEdit, finish, fix, read, unit]);
+150 |     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "an end state");
+151 |     expect(workerRequests().length).toBe(5);
+152 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsTurnCapFinish.test.ts:152:23)
+(fail) a passing unit check on the last allowed turn is a finish (FR206 (1)) > AC205 (a): green unit check passing on the last turn runs the task's checks and commits the task [4396.16ms]
+160 | 
+161 |   it("AC205 (b): when the task's checks fail the unchanged turn-cap failure stands, after one cap finish", async () => {
+162 |     const id = await approvedWith(bobSteps, [sourcePlan, redTestEdit, finish, fix, read, unit]);
+163 |     const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
+164 |     expect(workerRequests().length).toBe(5);
+165 |     expect(kinds(job).filter((k: string) => k === "turn_cap_finish").length).toBe(1);
+                                                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsTurnCapFinish.test.ts:165:78)
+(fail) a passing unit check on the last allowed turn is a finish (FR206 (1)) > AC205 (b): when the task's checks fail the unchanged turn-cap failure stands, after one cap finish [4227.82ms]
+
+ 3 pass
+ 2 fail
+ 15 expect() calls
+Ran 5 tests across 1 file. [17.66s]

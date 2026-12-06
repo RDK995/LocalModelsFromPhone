@@ -1,0 +1,28 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsStop.test.ts:
+124 |   fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+125 | const get = async (path: string) => (await (await fetch(url(path), { headers: auth })).json()) as any;
+126 | const until = async (ok: () => boolean | Promise<boolean>, what: string) => {
+127 |   const deadline = Date.now() + 200000;
+128 |   while (!(await ok())) {
+129 |     if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+                                               ^
+error: timed out waiting for B stuck on default replies (job undefined/undefined)
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsStop.test.ts:129:42)
+(fail) stopping a running job (FR73, M46-AC2) > resume runs from task 2 without redoing task 1, then the queue proceeds [201606.65ms]
+124 |   fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+125 | const get = async (path: string) => (await (await fetch(url(path), { headers: auth })).json()) as any;
+126 | const until = async (ok: () => boolean | Promise<boolean>, what: string) => {
+127 |   const deadline = Date.now() + 200000;
+128 |   while (!(await ok())) {
+129 |     if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+                                               ^
+error: timed out waiting for D stuck on default replies (job undefined/undefined)
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/0cb59d62-1b5b-4bc6-9b36-47bca512e608/scratchpad/wt-bisect/server/src/http/jobsStop.test.ts:129:42)
+(fail) stopping a running job (FR73, M46-AC2) > a stopped job is thrown away only with confirmation: worktree and branch deleted; the queue then proceeds [204170.40ms]
+
+ 4 pass
+ 2 fail
+ 73 expect() calls
+Ran 6 tests across 1 file. [412.19s]

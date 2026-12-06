@@ -1,0 +1,52 @@
+{
+  "id": "feature-plan-2026-11-12T14-26-47-866Z-smr8pj__plan",
+  "gate": "feature-plan",
+  "kind": "acceptance",
+  "run_id": "2026-11-12T14-26-47-866Z-smr8pj",
+  "job_id": "1cbd9b74-7a17-4570-97d6-3daf5c6e5b13",
+  "task": null,
+  "attempt": 1,
+  "saved": {
+    "outcome": "accepted",
+    "at": "2026-11-12T14:36:50.720Z"
+  },
+  "replay": "feature_plan",
+  "input": {
+    "plan": {
+      "too_big": false,
+      "title": "Word Count Tool",
+      "jobs": [
+        {
+          "title": "Implement core logic and tests",
+          "request": "Implement the word counting logic in src/word-count.ts to count words separated by whitespace and write unit tests for it in src/word-count.test.ts.",
+          "builds_on": []
+        },
+        {
+          "title": "Implement CLI entry point",
+          "request": "Create src/index.ts to read text from command-line arguments and print the word count to the console using the logic from src/word-count.ts.",
+          "builds_on": [
+            1
+          ]
+        },
+        {
+          "title": "Add execution script and integration tests",
+          "request": "Add a start script to package.json to run the tool and create an integration test to verify the end-to-end CLI behavior.",
+          "builds_on": [
+            2
+          ]
+        }
+      ]
+    },
+    "language": "typescript",
+    "note": "the saved job_list (the plan call's answer after the server accepted and trimmed it); the raw reply is not saved"
+  },
+  "right_answer": {
+    "outcomes": [
+      "accepted"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-12T14-26-47-866Z-smr8pj/diagnosis.md",
+    "quote": "The feature questions, the feature plan and the feature checks all finished."
+  }
+}

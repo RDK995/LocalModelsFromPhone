@@ -1,0 +1,93 @@
+M51zo T3 worker log - current commit 03aede67c6bb946b989599a362ee5e08379e3fb5 (branch m51zo-phone-library-step), working-tree changes uncommitted
+Date: 2026-10-19T07:43:50Z
+
+ROOT CAUSE
+Not a hang and not slowness. Both tests start a SECOND job on the same project after a first job's
+sign-off approve has put the step phrase 'the greeting shouts "HELLO, ANN!"' into the server step
+library (<jobsDir>/step-library/demo.json; jobs.ts ~l.2221 merges these server phrases into the
+library given to checkProposal). The second job's scripted proposal reply (`shout`) again marked
+that exact text as {"new_step": ...}. Since M51zj (commit 0e07e08, scenarios.ts checkProposal:
+"a step marked new whose words match a library step is sent back") that proposal is rejected; the
+fake Ollama then has no scripted replies left and answers "{}" twice ("needs a non-empty feature
+title"), so the job goes `stuck` ("no usable scenario proposal in 3 attempts") within ~1 s.
+The tests' waitUntil only accepts waiting_for_you / approval, never stuck, and polls until its own
+240 s deadline, which equals the test timeout -> "timed out after 240000ms" instead of a clear error.
+This is the deliberate M51zj rule doing its job, so the fixture's scripted INPUT was stale, not the code.
+
+EVIDENCE
+Timings, each file run alone, foreground:
+  97111b1 (batch start, temp worktree outside repo): jobsRecord 3 pass 0 fail [10.55s]; jobsSignOffApprove 2 pass 0 fail [5.67s]
+  389b447 (last server/src commit before 0e07e08):   jobsRecord 3 pass [10.38s]; jobsSignOffApprove 2 pass [5.49s]
+  0e07e08 (M51zj T1), probe copy with waitUntil deadline 30 s + last job events in the error:
+    jobsRecord: (fail) second job [30033.95ms] "job stayed stuck/null, wanted approval: proposal_rejected attempt 1:
+      Scenario "Shout at Ann": the new step "the greeting shouts "HELLO, ANN!"" matches the library step
+      "the greeting shouts "HELLO, ANN!"" ... attempt 2/3: needs a non-empty feature title ... stuck"
+    jobsSignOffApprove: (fail) M41-AC2 [35248.57ms] "job stayed stuck/null, wanted waiting_for_you: (same events)"
+  HEAD 03aede6 before fix: T2 log 240001-240004 ms timeouts; same probe gives the identical stuck/proposal_rejected events.
+  (jobsSignOffApprove fails after 34 expect() calls = at the "next job ... waiting_for_you" wait, l.213.)
+Bisected commit: 0e07e08 (M51zj T1). Temp worktree removed (git worktree list shows only the repo).
+
+FIX (fixture scripted inputs only; no assertion, skip, only or timeout touched)
+- server/src/http/jobsSignOffApprove.test.ts: new `shoutAgain` proposal (same scenario, Then new_step
+  'the loud greeting reads "HELLO, ANN!"'); the follow-up "again" job replies shoutAgain instead of shout.
+  The asserted first proposal request still offers the library phrase; assertion unchanged.
+- server/src/http/jobsRecord.test.ts: same `shoutAgain` plus `shoutAgainSteps` (features/steps/loud.steps.ts
+  defining Then "the loud greeting reads {string}", red until loud mode, as goodSteps); job B replies
+  shoutAgain and shoutAgainSteps instead of shout and goodSteps.
+New wording checked against the TypeScript kit library (the name {string} / I greet them / the greeting is {string}).
+
+VALIDATION (Red = T2 240 s timeouts + probes above; Green below)
+--- cd server && bun test src/http/jobsRecord.test.ts src/http/jobsSignOffApprove.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 150 expect() calls
+Ran 5 tests across 2 files. [15.79s]
+bun test exit 0
+$ tsc --noEmit
+typecheck exit 0
+( bun test src/http/jobsRecord.test.ts src/http/jobsSignOffApprove.test.ts;  )  15.50s user 3.82s system 109% cpu 17.638 total
+--- each file alone
+== src/http/jobsRecord.test.ts alone
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [10.28s]
+exit 0
+== src/http/jobsSignOffApprove.test.ts alone
+ 2 pass
+ 0 fail
+Ran 2 tests across 1 file. [5.84s]
+exit 0
+--- 97111b1 baseline raw
+== src/http/jobsRecord.test.ts
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [10.55s]
+== src/http/jobsSignOffApprove.test.ts
+ 2 pass
+ 0 fail
+Ran 2 tests across 1 file. [5.67s]
+--- bisect raw
+389b447
+== src/http/jobsRecord.test.ts
+ 3 pass
+ 0 fail
+Ran 3 tests across 1 file. [10.38s]
+== src/http/jobsSignOffApprove.test.ts
+ 2 pass
+ 0 fail
+Ran 2 tests across 1 file. [5.49s]
+0e07e08
+== jobsRecord (30 s wait probe)
+error: job stayed stuck/null, wanted approval: [{"at":"2026-10-19T07:41:12.412Z","kind":"proposal_rejected","detail":"attempt 1: Scenario \"Shout at Ann\": the new step \"the greeting shouts \"HELLO, ANN!\"\" matches the library step \"the greeting shouts \"HELLO, ANN!\"\". A step marked new must be worded as your own new step, not a library step: either use the library step as {\"phrase\": \"the greeting shouts \"HELLO, ANN!\"\", \"args\": [...]}, or word your new step differently so no library step matches it."},{"at":"2026-10-19T07:41:12.412Z","kind":"proposal_rejected","detail":"attempt 2: The proposal needs a non-empty \"feature\" tit
+(fail) the job record (FR76) > a second job left at sign-off, then bodies from a new server match [30033.95ms]
+ 2 pass
+ 1 fail
+Ran 3 tests across 1 file. [35.39s]
+== jobsSignOffApprove (30 s wait probe)
+error: job stayed stuck/null, wanted waiting_for_you: [{"at":"2026-10-19T07:41:48.049Z","kind":"proposal_rejected","detail":"attempt 1: Scenario \"Shout at Ann\": the new step \"the greeting shouts \"HELLO, ANN!\"\" matches the library step \"the greeting shouts \"HELLO, ANN!\"\". A step marked new must be worded as your own new step, not a library step: either use the library step as {\"phrase\": \"the greeting shouts \"HELLO, ANN!\"\", \"args\": [...]}, or word your new step differently so no library step matches it."},{"at":"2026-10-19T07:41:48.049Z","kind":"proposal_rejected","detail":"attempt 2: The proposal needs a non-empty \"feature\" tit
+(fail) approve at sign-off > M41-AC2: approve removes the worktree, keeps the branch, merges and pushes nothing, and the new steps join the library, frozen [35248.57ms]
+ 1 pass
+ 1 fail
+Ran 2 tests across 1 file. [35.66s]

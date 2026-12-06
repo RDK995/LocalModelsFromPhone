@@ -1,0 +1,7 @@
+M63zj-T1b verifier report (recorded by orchestrator from the verifier's return; verifier is read-only), 2026-11-06 10:39:30 GMT, HEAD 727625e2 + untracked T1/T1b files
+Command: cd server && bun test scripts/e2e-runner.test.ts scripts/test-server.test.ts && bun run typecheck
+Exit Status: 0 — 11 pass, 0 fail, 840 expect() calls, 2 files [8.10s]; tsc --noEmit no errors
+Files Changed: server/scripts/e2e-runner.ts, server/scripts/e2e-runner.test.ts, server/scripts/fixtures/e2e/shout-feature.json (all allowed); no tracked file modified; no 7789 / phone-models use (realHome is a temp dir)
+Criteria: 1 test:179 POST /v1/projects body {name, language:"typescript"}; 2 test:181 feature description == fixture.request; 3 test:183 answers == ["First choice"]; 4 unit test:213-218 chooseAnswers (first option; open -> fixed answer; open w/o fixed -> "No preference") — e2e form impossible: server validator requires 2-4 options per question (server/src/jobs/featureQuestions.ts:70, confirmed by orchestrator); 5 test:184-191 last approved proposal n==2, scenarios ["Shout loudly at Ann"], from GET /v1/jobs/{id}; 6 test:195-208 wrong token -> code !== 0, one line /^FAIL /; 7 unit test:221-224 everyJobHasCheck false/true
+Tests Weakened: no skip/only/todo; test count 8 -> 11; file is new in this milestone (never committed), so no committed baseline to diff
+Red evidence: .harness/evidence/M63zj-T1b-red1.log (AC1 body assertion failed, received [undefined]), .harness/evidence/M63zj-T1b-red2.log (SyntaxError: Export named 'chooseAnswers' not found)

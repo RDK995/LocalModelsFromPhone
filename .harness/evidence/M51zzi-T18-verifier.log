@@ -1,0 +1,41 @@
+VERIFIER M51zzi-T18 (try 5 live watch) at 2026-10-22T19:25:25Z
+commit: e7a226d M51zzi T17: try 5 restart (one kickstart, pid 53362 -> 85584), readiness exit 0, six-job driver launched
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try5 && test -s live-run.exit && ! pgrep -f m51-live-jobs && test "$(grep -c "^.* JOB .* FINAL " watch.log)" -ge 1 && tail -20 watch.log'
+--- output ---
+2026-10-22T19:23:21Z   [06-py-greet-default] new-event task_committed 2026-10-22T19:22:58.284Z task 1: 41c4487
+2026-10-22T19:23:21Z   [06-py-greet-default] new-event task_checked 2026-10-22T19:22:58.285Z task 1
+2026-10-22T19:23:21Z   [06-py-greet-default] new-event tasks_checked 2026-10-22T19:22:58.294Z 1 task(s)
+2026-10-22T19:23:21Z   [06-py-greet-default] new-event ready_for_sign_off 2026-10-22T19:22:58.619Z 1 task(s)
+2026-10-22T19:23:21Z [06-py-greet-default] job= 42c9920c-c4f8-45e2-958a-69040e003d55 state= ready_for_sign_off waiting_for= None events= 25 last= ready_for_sign_off 2026-10-22T19:22:58.619Z age_s=23 driver_alive=no
+2026-10-22T19:23:21Z JOB 06-py-greet-default 42c9920c-c4f8-45e2-958a-69040e003d55 FINAL ready_for_sign_off at 2026-10-22T19:22:58.619Z
+2026-10-22T19:23:21Z DRIVER EXITED (live-run.exit present, pid gone)
+2026-10-22T19:23:41Z CLOSING BLOCK (M51zzi-T18, try 5)
+2026-10-22T19:23:41Z live-run.exit = 0 ; driver pid 85727 gone; driver summary "done: 4/5 possible jobs at ready for sign-off"; results.json pass={"possible": 5, "ready": 4, "rate": 0.8}, try_failed=null
+2026-10-22T19:23:41Z fields: wall_s and model_calls from results.json; send-backs and plan attempts are NOT in results.json, counted from the job's server events (send-backs = proposal_rejected + checks_sent_back; plan attempts = plan_accepted + plan_rejected events; plan model calls from results.json model_calls_by_step)
+2026-10-22T19:23:41Z 01-ts-farewell 904a234c-7be8-4106-a469-b59343bb0361 final=ready_for_sign_off wall_s=340.6 model_calls=21 send_backs=2 (proposal_rejected 2, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=ready_for_sign_off met_expectation=true
+2026-10-22T19:23:41Z 02-ts-greet-title 16f731aa-2d42-48a9-8828-f2fce50f7e7d final=stuck wall_s=131.1 model_calls=7 send_backs=0 (proposal_rejected 0, checks_sent_back 0) plan_attempts=0 (plan_rejected 0 + plan_accepted 0; plan calls 0) expected=ready_for_sign_off met_expectation=false; stuck reason: "" (stuck event at 2026-10-22T18:48:28.921Z)
+2026-10-22T19:23:41Z 03-ts-greet-hi-impossible d98768f2-c9f1-4ffd-ab7d-d034d353a1e9 final=stuck wall_s=837.3 model_calls=78 send_backs=2 (proposal_rejected 2, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=stuck met_expectation=true; stuck reason: "" (stuck event at 2026-10-22T19:02:24.717Z)
+2026-10-22T19:23:41Z 04-py-farewell 583ae653-a640-49b1-8353-0c3930018212 final=ready_for_sign_off wall_s=359 model_calls=42 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=2 (plan_rejected 1 + plan_accepted 1; plan calls 2) expected=ready_for_sign_off met_expectation=true
+2026-10-22T19:23:41Z 05-py-greet-shout a5c2736d-c133-4725-aa1e-41bd0fc37b23 final=ready_for_sign_off wall_s=368.1 model_calls=19 send_backs=0 (proposal_rejected 0, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=ready_for_sign_off met_expectation=true
+2026-10-22T19:23:41Z 06-py-greet-default 42c9920c-c4f8-45e2-958a-69040e003d55 final=ready_for_sign_off wall_s=506.5 model_calls=29 send_backs=3 (proposal_rejected 3, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=ready_for_sign_off met_expectation=true
+2026-10-22T19:23:41Z early stops made: none (no job reached a 900 s quiet gap; no NO-NEW-EVENT line); no job left live by the driver (try_failed=null)
+2026-10-22T19:23:41Z WATCH END: 5/6 jobs met expectation (did not: 02-ts-greet-title); owner 6/6 bar NOT met on try 5
+2026-10-22T19:23:49Z stuck reason (from the stuck event's detail field; the lines above read message and came out empty) 02-ts-greet-title 16f731aa-2d42-48a9-8828-f2fce50f7e7d: "The step definitions failed their checks 4 times; the last failure was the typecheck." (at 2026-10-22T18:48:28.921Z)
+2026-10-22T19:23:49Z stuck reason (from the stuck event's detail field; the lines above read message and came out empty) 03-ts-greet-hi-impossible d98768f2-c9f1-4ffd-ab7d-d034d353a1e9: "Task 1 (\"Change greet function to return 'Hi, World!' instead of 'Hello, World!'\") reached its attempt cap (5 attempts). The last failure: Task 1 (\"Change greet function to return 'Hi, World!' instead of 'Hello, World!'\") did not pass its checks within 12 turns." (at 2026-10-22T19:02:24.717Z)
+exit status: 0
+--- end output ---
+
+--- VERIFIER REPORT (M51zzi-T18) ---
+Result: PASS
+Checks: Tests command exit 0 (run twice, 19:24:29Z and above); watch.log 238/238 lines timestamped, monotonic; START 18:41:53Z after launch 18:40:37Z (launch.log); DRIVER EXITED 19:23:21Z; live-run.exit = 0; 6 FINAL lines (lines 34,52,117,153,188,224) = 6 "asked for" lines in live-run.log; closing block 19:23:41Z; no NO-NEW-EVENT / early stop; max age_s on non-terminal lines 348 (< 900). Non-.harness git status: empty.
+Per job (watch.log vs results.json vs records/*.json events):
+01-ts-farewell 904a234c ready_for_sign_off wall 340.6 s, 21 calls, send-backs 2 (proposal_rejected 2), plans 1 (accepted 1)
+02-ts-greet-title 16f731aa stuck wall 131.1 s, 7 calls, send-backs 0, plans 0; stuck reason (record stuck.reason): "The step definitions failed their checks 4 times; the last failure was the typecheck."; steps_tried: attempt 1 step matching fail (no definition for "When I greet them with title Dr"), attempts 2-4 typecheck fail (TS2578 unused @ts-expect-error at features/steps/job-16f731aa-...steps.ts(12,3))
+03-ts-greet-hi-impossible d98768f2 stuck (expected) wall 837.3 s, 78 calls, send-backs 2, plans 1; reason: attempt cap 5 reached, unit check failed (Expected "Hello, World!" Received "Hi, World!")
+04-py-farewell 583ae653 ready_for_sign_off wall 359 s, 42 calls, send-backs 1, plans 2 (1 rejected, 1 accepted)
+05-py-greet-shout a5c2736d ready_for_sign_off wall 368.1 s, 19 calls, send-backs 0, plans 1
+06-py-greet-default 42c9920c ready_for_sign_off wall 506.5 s, 29 calls, send-backs 3, plans 1
+results.json try_failed = null; pass possible 5 ready 4 rate 0.8; live-run.log tail "done: 4/5 possible jobs at ready for sign-off".
+Early stops: none. try_failed null, so no live job left behind by the driver.
+Notes: send-backs/plan counts are not in results.json; counted from records/*.json events (proposal_rejected, checks_sent_back, plan_accepted, plan_rejected). checks_sent_back = 0 in all six. Closing-block stuck-reason fields for 02/03 were blank; corrected by the two lines appended at 19:23:49Z, so the log ends with two appended lines after the closing block (minor, reported not scored).
+Discrepancies: none material. Closing-block blank stuck-reason lines were corrected in the log (see above).

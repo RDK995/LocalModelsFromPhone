@@ -1,0 +1,138 @@
+WORKER LOG M64-T29 attempt 4 (Top/opus) 2026-11-05T22:29:19Z
+HEAD: 9845ae1e092bdb41c44fe961cac6129283cf10d1
+
+### Test 1
+$ grep -n -E 'Re-plan the rest|4327e359|earlier tr|T29' .harness/evidence/M64/step-list-T19.md
+exit=0
+1:# Owner phone step list (M64-T19, replaces the "REWRITTEN 2026-10-30 after M63u-M63w" list; updated 2026-11-03 (M64-T23) for the FR129 check layout; updated 2026-11-05 (M64-T29) for the 2026-11-04 r
+3:Follows amended AC105 (2026-11-04) and M64-AC2 (preparation). The redo is: open test-frontend-4, tap "Re-plan the rest" on the paused feature a32f6a77, approve the new plan and its checks (every job
+5:Expo Go, app from ryans-mac-studio.tailc3648a.ts.net:8081. Screenshot each numbered step into .harness/evidence/M64/owner-session-NEXT/ (replace NEXT with the session date). Mockup: https://claude.a
+14:- The feature screen (and the plan) shows each planned job ONCE, as its newest try (FR133). Earlier tries of that job are tucked away under a small grey line such as "2 earlier tries" (or "1 earlie
+17:0. NOT REPEATED: feature 4327e359 (test-frontend-3) was already stopped by the owner on 2026-11-04 (screenshot .harness/evidence/M64/owner-session-2026-11-04/03-1534-tf3-feature-stopped-job1-thrown
+24:   - below it a text box with the grey hint "What should change?" and, under the box, the buttons "Try again (suggested)" and "Re-plan the rest", then "Stop the feature". NOT shown for this pause: 
+25:   - the "What should change?" box here belongs to "Try again (suggested)" only. "Re-plan the rest" does NOT take a typed reason or note: the phone sends no text of yours with it (its call carries 
+26:   - a "Jobs" section with the progress line "job 1 of 4" and ONE row for job 1: "Job 1: Scaffold the Vite + Tailwind entry point — Stuck" (its newest try, 0bbe98be), and under that row the grey li
+27:   Now tap "Re-plan the rest".
+32:3. JOB CHECK (do this for EACH job in turn; the new job 1 first). Reach a job by tapping its "Job <n>: <title> — <state>" row on the feature screen, or by opening the card's arrow and tapping its r
+36:   - FR132 (a retried job does not ask again): if the feature pauses and you tap "Try again (suggested)" on a job whose checks you already approved on an earlier try (in this plan round), the new t
+39:   - EARLIER TRY OF A JOB (FR133): if you open an old try of a job (from a "N earlier tries" line, or a stale job screen), its job screen starts with a block at the top: the line "An earlier try of
+40:   - STUCK FEATURE JOB: if a NEW job shows "Stuck", with the line "This job belongs to its feature and got stuck before its work started. Open the feature to try again.", the button "Open feature" 
+44:   Back on the feature screen each row "Job <n>: <title> — <state>" (the row text is bold and larger) has under it, after any "N earlier tries" line, either "no check" or a small grey capital label
+50:6. If the feature pauses again: the grey "Paused: ..." line and the red line (for example "A job did not finish: ...", "Making a job failed: ...", "Bringing the branch up to date failed: ...", "Re-
+63:- Check approvals of job 1's tries (job captures in the same folder): 86c0f29e (job-86c0f29e-T27.json) has approved_scenarios null (it got stuck at its scenario proposal, "The model gave no usable 
+67:- The stuck job 1 tries: NOT reused, NOT deleted and NOT remade by the re-plan; they stay in the feature's jobs list as outcome "stuck". On approval the feature goes to state "running" with current
+69:- FR132 and the re-plan: try again passes an earlier try's approved checks to the new job (server/src/jobs/featureJobs.ts:377), found by approvedChecksOfEarlierTry, which looks only at tries made s
+79:- (T29, 2026-11-05) Step 0: "STOP FEATURE 4327e359 (test-frontend-3) FIRST ... 'Stop this feature?' ..." -> a one-line "NOT REPEATED" note: 4327e359 was stopped on 2026-11-04 (owner-session-2026-11
+80:- (T29, 2026-11-05) Step 1: "TRY AGAIN ON THE PAUSED FEATURE a32f6a77" -> "RE-PLAN THE REST on the paused feature a32f6a77" (AC105 amended 2026-11-04): tap "Re-plan the rest" (mobile/src/ui/feature
+81:- (T29, 2026-11-05) a32f6a77 paused line: "...The model gave no usable scenario proposal in 3 attempts." -> "...The step definitions failed their checks 4 times; the last failure was the typecheck.
+82:- (T29, 2026-11-05) a32f6a77 Jobs section: two rows for job 1 ("... — Stuck" and "... — In progress", one row per try) -> ONE row "Job 1: Scaffold the Vite + Tailwind entry point — Stuck" with the 
+83:- (T29, 2026-11-05) New: "Planning" -> "Waiting for plan approval" with the plan screen (heading "The plan", per job "<n>. <title>", request, "Builds on: job <n>", "no check" or "CHECKS · <n>", "Ap
+84:- (T29, 2026-11-05) After "Re-plan the rest" + "Approve": "Running, job 1 of 4" with a NEW job made for job 1 after the plan is approved; no plan-approval step existed for try again, one exists for
+85:- (T29, 2026-11-05) Earlier-try lines read "Ran <date time>" (the try's request stamp) or "Ended <date time>" when there is none (mobile/src/ui/featurePlan.ts:92).
+86:- (T29, 2026-11-05) "Re-plan the rest" wording: the phone sends the JSON body {} (mobile/src/api/client.ts:716), which the server route does not read; earlier text said "no body".
+87:- (T29, 2026-11-05) Label sources table: second column now quotes the exact source text at each cited line ("holds `` ... ``"); composed screen texts are split into their quoted source pieces, with
+88:- (T29, 2026-11-05) New red words "Re-planning failed" for a failed or three-times-rejected re-plan (mobile/src/ui/featureFinish.ts:64).
+89:- (T29, 2026-11-05, FR131 / M63ze) New job check approval note: red heading "These checks were sent back and rewritten because tests could not be written for them." with the reasons beneath, direct
+90:- (T29, 2026-11-05, FR132 / M63zg) A try again on a job whose checks were approved on an earlier try (same plan round) no longer shows "Check these scenarios"; it goes straight on (server/src/jobs/
+91:- (T29, 2026-11-05, FR133 / M63zh) Old try's job screen: new block at the top, "An earlier try of job <n>", "Latest try: <state>", button "Open the latest try" (mobile/src/ui/featurePlan.ts:124, mo
+92:- (T29, 2026-11-05, FR130 / M63zf) The scenario review turns down checks needing a server, browser, network or person; no new on-screen label (the step 3 text says so; behaviour described in .harne
+93:- (T29, 2026-11-05) Step order: old step 2 JOB CHECK -> step 3, with the new step 2 PLAN CHECK (stop rule) before it; old steps 3-8 -> 4-9. Sign-off command line "✓ <command>: passed" -> "<command>
+145:| "Re-plan the rest" (sends the JSON body {} and no owner note) | mobile/src/ui/featureFinish.ts:51 holds `` label: "Re-plan the rest" ``; button handler mobile/src/app/feature/[id].tsx:552 holds 
+151:| "<k> earlier tries" / "1 earlier try" (shows as 2 earlier tries now, 3 earlier tries after the re-plan; written as N earlier tries in the steps) | mobile/src/ui/featurePlan.ts:108 holds `` `${ea
+152:| A listed earlier try, its parts joined with " · ": "<state>", "Ran <date time>" (or "Ended <date time>"), "<outcome word>." (e.g. shows as Stuck · Ran 2026-10-30 07:12 · Stuck.; the date text is
+153:| "An earlier try of job <n>" | mobile/src/ui/featurePlan.ts:124 holds `` `An earlier try of job ${n}` ``; rendered mobile/src/app/job/[id].tsx:412 holds `` {earlierTry.line} `` |
+211:| Record values quoted as data, not on-screen labels (project names test-frontend-3, test-frontend-4; feature id 4327e359; job ids 86c0f29e, 7803dada, 0bbe98be; record words paused, stuck, pause_c
+
+### Test 2
+$ grep -n -E '^## ' .harness/evidence/M64/step-list-T19.md
+60:## Re-plan code facts (a32f6a77)
+72:## Labels that changed from the old list (old -> new)
+104:## Label sources
+exit=0
+
+### Test 3
+$ git diff --stat -- .harness/evidence/M64/step-list-T19.md
+ .harness/evidence/M64/step-list-T19.md | 349 +++++++++++++++++----------------
+ 1 file changed, 177 insertions(+), 172 deletions(-)
+exit=0
+
+### Label sources exact-text check
+$ python3 -I /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/a03a5071-5508-4688-8a2b-2f314087e203/scratchpad/check4.py
+import re,codecs
+R='/Users/ryankenny/Projects/CodingHarnessv2/'
+s=open(R+'.harness/evidence/M64/step-list-T19.md',encoding='utf-8').read().split('\n')
+st=next(i for i,l in enumerate(s) if l.startswith('## Label sources'))
+rows=[(i+1,l) for i,l in enumerate(s) if i>st and l.startswith('| ') and not l.startswith('| Label |')]
+CITE=re.compile(r'((?:mobile|server)/[^\s:]+):(\d+) holds `` (.*?) ``(?= |;|$)')
+BARE=re.compile(r'((?:mobile|server)/[^\s:]+):(\d+)(?!\d| holds)')
+cache={}
+def line(f,n):
+    if f not in cache: cache[f]=open(R+f,encoding='utf-8').read().split('\n')
+    return cache[f][n-1]
+dec=lambda t: re.sub(r'\\u([0-9a-fA-F]{4})',lambda m: chr(int(m.group(1),16)),t)
+nc=okc=0; bad=[]; rows_ok=0; union_bad=[]; nocite=[]; labels_all=''
+for ln,r in rows:
+    cells=[c.strip() for c in r.strip().strip('|').split('|')]
+    assert len(cells)==2,(ln,len(cells))
+    lab,src=cells; labels_all+=' '+lab
+    cites=CITE.findall(src)
+    if BARE.search(src): bad.append((ln,'bare ref without holds: '+BARE.search(src).group(0)))
+    if not cites: nocite.append(ln); continue
+    rowok=True; union=''
+    for f,n,t in cites:
+        nc+=1; L=line(f,int(n)); union+='\n'+dec(L)
+        if t in L: okc+=1
+        else: rowok=False; bad.append((ln,f'{f}:{n} lacks {t!r}; line is {L.strip()[:120]!r}'))
+    rows_ok+=rowok
+    labq=re.sub(r'`[^`]*`','',lab)
+    for q in re.findall(r'"([^"]+)"',labq):
+        for fr in re.split(r'<[^>]*>',q):
+            fr=fr.strip()
+            if re.search(r'[A-Za-z]',fr) and fr not in union: union_bad.append((ln,q,fr))
+print(f'table rows {len(rows)}; rows with citations {len(rows)-len(nocite)} (no-citation data/absent rows: {nocite}); rows whose every citation matched {rows_ok}')
+print(f'citations checked {nc}; matched exactly {okc}')
+print('MISMATCHES:',bad or 'none')
+print('LABEL QUOTED PIECES NOT FOUND ON ANY CITED LINE OF THE ROW:',union_bad or 'none')
+# completeness: quotes in steps
+a=next(i for i,l in enumerate(s) if l.startswith('How the phone works'))
+b=next(i for i,l in enumerate(s) if l.startswith('## Re-plan code facts'))
+miss=set()
+for l in s[a:b]:
+    for q in re.findall(r'"([^"]+)"',l):
+        if q in labels_all: continue
+        frs=[f.strip() for f in re.split(r'<[^>]*>|\.\.\.',q) if re.search(r'[A-Za-z]',f)]
+        if frs and all(f in labels_all for f in frs): continue
+        miss.add(q)
+print('STEP QUOTES NOT IN ANY Label sources LABEL CELL:',sorted(miss) or 'none')
+--- output:
+table rows 103; rows with citations 101 (no-citation data/absent rows: [211, 212]); rows whose every citation matched 101
+citations checked 184; matched exactly 184
+MISMATCHES: none
+LABEL QUOTED PIECES NOT FOUND ON ANY CITED LINE OF THE ROW: none
+STEP QUOTES NOT IN ANY Label sources LABEL CELL: none
+exit=0
+
+### Verifier attempt-3 strict script re-run (old rule: whole label quote on one cited line; composed rows now split into pieces)
+Label sources rows (table body): 103; rows citing file:line: 101; rows without citation: 2
+Rows where at least one cited file:line holds ALL literal fragments: 79
+
+
+### grep -n -i 'approved' .harness/evidence/M64/step-list-T19.md
+exit=0
+28:   WHAT YOU SHOULD SEE NEXT: the state line changes to "Planning" (tap it for the pop-up: "Thinking: ..." and "Answer: ..." lines while the planning model writes; screenshot once, "Close" to leave); the "Paused: ..." line, the red line, the note box and the choice buttons go ("Stop the feature" s
+33:   - CHECK its scenario proposal (under the heading "Check these scenarios") holds checks for that job, each in its OWN rounded box (the card colour, set off from the screen). The first line of the box is the check name in bold, written "Scenario: <check name> — new" (the "— new" is still part of
+36:   - FR132 (a retried job does not ask again): if the feature pauses and you tap "Try again (suggested)" on a job whose checks you already approved on an earlier try (in this plan round), the new try goes straight on with those same checks: it does NOT show "Check these scenarios" again and there
+62:- Capture: .harness/evidence/M64/owner-session-2026-11-04/feature-a32f6a77-T27.json: state "paused", pause_step "job", pause_choices [try_again, replan, stop], pause_suggested try_again, paused_job {index 1, job_id 0bbe98be, outcome stuck}, plan_approved_at 2026-10-30T07:11:09Z, progress "job 1 o
+63:- Check approvals of job 1's tries (job captures in the same folder): 86c0f29e (job-86c0f29e-T27.json) has approved_scenarios null (it got stuck at its scenario proposal, "The model gave no usable scenario proposal in 3 attempts."). 7803dada (job-7803dada-T27.json) and 0bbe98be (job-0bbe98be-T27.
+66:- What "kept" means in code: on approval the kept jobs are the plan's first from_index - 1 jobs by POSITION in the plan (server/src/http/featureRoutes.ts:395), and a check is kept when the plan job it belongs to (check_jobs) is before from_index (isKept, server/src/http/featureRoutes.ts:405). Nei
+68:- Checks and FR106/FR112: FR106 as first written says re-plan the rest is shown and approved "as in FR103 (feature checks unchanged; 3 rejections return the feature to *paused*)" (.harness/requirements.md:1132-1133). It was amended: "(Amended 2026-10-28 by FR112: re-plan the rest keeps the approv
+69:- FR132 and the re-plan: try again passes an earlier try's approved checks to the new job (server/src/jobs/featureJobs.ts:377), found by approvedChecksOfEarlierTry, which looks only at tries made since the last re-plan that replaced that job (roundStart = that re-plan's jobs_before, server/src/jo
+84:- (T29, 2026-11-05) After "Re-plan the rest" + "Approve": "Running, job 1 of 4" with a NEW job made for job 1 after the plan is approved; no plan-approval step existed for try again, one exists for the re-plan (server/src/http/featureRoutes.ts:430).
+90:- (T29, 2026-11-05, FR132 / M63zg) A try again on a job whose checks were approved on an earlier try (same plan round) no longer shows "Check these scenarios"; it goes straight on (server/src/jobs/featureJobs.ts:358).
+94:- Scenario proposal: now holds the job's approved checks labelled "new": "Scenario: <name> — new" (mobile/src/ui/jobsScreen.ts:236). (Its old "  new" on each new step was replaced by a badge, see the T23 rows below.)
+128:| "Running, <progress>"; <progress> is "job <i> of <n>"; shows as Running, job 1 of 4 after the re-plan is approved | mobile/src/ui/featureScreen.ts:23 holds `` `Running, ${f.progress}` ``; progress set on re-plan approval: server/src/http/featureRoutes.ts:430 holds `` progress: `job ${replan.fr
+
+### Tracked changes (git status --short, untracked omitted)
+ M .harness/evidence/M64/step-list-T19.md
+ M .harness/milestones.md
+ M .harness/state.json

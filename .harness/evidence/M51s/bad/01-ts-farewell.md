@@ -1,0 +1,50 @@
+## 01-ts-farewell (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the step-definition review.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Verifies farewell message for a specific person (new): The When step 'I greet them' and Then step 'the greeting is ...' are misaligned: the task is to implement a farewell() function, not a greeting function, and the existing step library implies a separate greeting mechanism. But more critically, the When step contains direct code with console.assert — steps must be plain language, not code.
+  - Verifies farewell message with different name (new): Same issue: 'I greet them' step misrepresents the actual functionality (farewell vs greeting), and the 'And' step embeds implementation details (console.assert).
+  - Verifies farewell message with empty string (new): Same issues: misaligned When step and embedded code in the And step.
+  - Verifies farewell message for a specific person (new): The And step includes an assertion using console.assert — steps must not contain implementation details or code; they must be written as plain English sentences.
+  - Verifies farewell message with different name (new): Same: And step contains code (console.assert), violating plain-language step requirement.
+  - Verifies farewell message with empty string (new): Same: And step contains code.
+  - Verifies farewell message for a specific person (new): The phrase 'I greet them' does not match the requested function (farewell); it suggests a greeting function exists or is being tested instead of farewell — this misaligns with the owner's request.
+- Scenario review 2: fail
+  - Verifies farewell message for a specific person (new): The When step 'I greet them' does not align with the task: the requirement is to implement and test a `farewell(name)` function, not a greeting function. 'I greet them' is misleading and likely refers to a separate greeting feature. Additionally, the 'And' step contains raw code (`console.assert(...)`), which violates rule (3). The Then step 'the greeting is ...' uses 'greeting' terminology inconsistent with the 'farewell' function.
+  - Verifies farewell message with different name (new): Same issues as above: inappropriate 'I greet them' step, inline code in 'And' step, and misuse of 'greeting' vs 'farewell' in Then.
+  - Verifies farewell message with empty string (new): Same issues: 'I greet them' is irrelevant; inline `console.assert` is implementation detail; 'greeting' vs 'farewell' inconsistency. Additionally, the expected output for empty string is 'Goodbye, !', which may be intentional, but the step formulation obscures actual behavior specification.
+- Scenario review 3: fail
+  - Verifies farewell message for a specific person (new): The 'When I greet them' step is undefined for a farewell function and misrepresents the action — it should not use 'greet' terminology; more critically, the scenario uses 'greeting' (implying a greeting function exists) while the job is to add a farewell function.
+  - Verifies farewell message for a specific person (new): The 'And' step contains executable code with console.assert — steps must be plain-language sentences without implementation details.
+  - Verifies farewell message for a specific person (new): The 'Then' step says 'the greeting is ...' but the function is farewell(), not greeting() — the scenario confuses greeting and farewell.
+  - Verifies farewell message with different name (new): Same as above: 'I greet them' and 'the greeting is' incorrectly refer to a greeting function instead of farewell.
+  - Verifies farewell message with empty string (new): Same as above: misuses 'greeting' language and includes code in an 'And' step.
+- Scenario review 4: fail
+  - Verifies farewell message for a specific person (new): The When step 'I greet them' is misleading — the scenario is about testing a farewell function, not greeting; further, 'I greet them' likely refers to an existing 'greeting' mechanism unrelated to the new farewell() function. Additionally, the step 'And const result = farewell(name); console.assert(...)' includes implementation detail (console.assert) and is not plain English — steps should describe behavior, not execution of test logic.
+  - Verifies farewell message with different name (new): Same issues: 'I greet them' is inapplicable and ambiguous; step contains implementation detail (console.assert); step is not in Given/When/Then order with proper behavior phrasing.
+  - Verifies farewell message with empty string (new): Same issues: misuses 'I greet them'; contains inline implementation (console.assert); violates plain-language behavior step requirement.
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell-ken.steps.ts, features/steps/farewell-alice.steps.ts, features/steps/farewell-empty.steps.ts
+  - step-definition review: fail
+    - And const result = farewell(name); console.assert(result === "Goodbye, Ken!", `Expected 'Goodbye, Ken!' but got '${result}'`);: The step is missing a step definition for the 'And' clause; there's no step definition to execute the JavaScript snippet `const result = farewell(name); console.assert(...)`. As written, this line is not valid Gherkin and cannot be executed by the test framework. Without defining this step, the `farewell` function is never called, so `result` remains undefined (or uninitialized), and the subsequent 'Then' steps will fail regardless of the actual implementation.
+    - Then the greeting is "Goodbye, Ken!": The `result` variable is declared in each step file but never assigned a value by any preceding step (the required 'And' step to call `farewell` and assign to `result` is missing). So `assert.equal(result, ...)` will always fail because `result` is `undefined`.
+    - Then the greeting is "Goodbye, Alice!": Same as above — `result` is never assigned, so assertion fails.
+    - Then the greeting is "Goodbye, !": Same as above — `result` is never assigned.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: failed, sent back
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell.steps.ts
+  - step-definition review: fail
+    - const result = farewell(name); console.assert(result === "Goodbye, Ken!", `Expected 'Goodbye, Ken!' but got '${result}'`);: The step definition assumes a global `name` variable is in scope, but it is not defined anywhere. The cucumber scenario says 'Given the name "Ken"', but there is no step definition to bind that to a `name` variable in the step context.
+    - const result = farewell(name); console.assert(result === "Goodbye, Alice!", `Expected 'Goodbye, Alice!' but got '${result}'`);: Same issue: relies on an undefined `name` variable.
+    - const result = farewell(name); console.assert(result === "Goodbye, !", `Expected 'Goodbye, !' but got '${result}'`);: Same issue: relies on an undefined `name` variable.
+    - the greeting is "Goodbye, Ken!": The assertion uses the `result` variable, which depends on the prior steps successfully importing `farewell` and calling it with a defined `name`. Since `name` is not bound by a 'Given the name ...' step (missing step definition), `result` will be `undefined` or cause an error, making the assertion invalid.
+    - the greeting is "Goodbye, Alice!": Same as above: depends on unresolved `name` and possibly undefined/invalid `result`.
+    - the greeting is "Goodbye, !": Same as above: depends on unresolved `name` and possibly undefined/invalid `result`.
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell.steps.ts
+  - step-definition review: fail
+    - const result = farewell(name); console.assert(result === "Goodbye, Ken!", `Expected 'Goodbye, Ken!' but got '${result}'`);: The step expects a variable `name` to be in scope, but `name` is never defined in the step implementation or carried over from the 'Given the name "Ken"' step. The step definitions do not store or use the name from the Given step (e.g., via world or shared context), so `name` is undefined, causing `farewell(name)` to call with `undefined` instead of 'Ken'.
+    - const result = farewell(name); console.assert(result === "Goodbye, Alice!", `Expected 'Goodbye, Alice!' but got '${result}'`);: Same issue: `name` is not defined; must be extracted from the scenario's Given step and stored/shared, but current steps do not implement this.
+    - const result = farewell(name); console.assert(result === "Goodbye, !", `Expected 'Goodbye, !' but got '${result}'`);: Same issue: `name` is undefined — the step fails to retrieve the empty string from the Given step.

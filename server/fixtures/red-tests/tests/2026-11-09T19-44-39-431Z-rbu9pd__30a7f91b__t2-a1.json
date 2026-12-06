@@ -1,0 +1,46 @@
+{
+  "id": "2026-11-09T19-44-39-431Z-rbu9pd__30a7f91b__t2-a1",
+  "run_id": "2026-11-09T19-44-39-431Z-rbu9pd",
+  "job_id": "30a7f91b-f92d-4cd4-bfc0-c473957d5e48",
+  "task": 2,
+  "attempt": 1,
+  "at": "2026-11-09T19:57:11.332Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/main.test.tsx",
+  "text": "import { describe, it } from \"bun:test\";\nimport { expect } from \"bun:test\";\n\n// This test verifies that src/main.tsx exists and references App.\n// Since main.tsx does not exist yet, this test should fail with a module resolution error.\ndescribe(\"src/main.tsx\", () => {\n  it(\"should import the App component and render it into #root\", async () => {\n    const mod = await import(\"./main\");\n    // If we reach here, main.tsx exists. We expect it to not exist yet for this red stage.\n    throw new Error(\"src/main.tsx should not exist yet in the red stage\");\n  });\n});\n",
+  "task_files": [
+    "src/main.tsx",
+    "src/styles.css",
+    "/src/main.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "@types/react": 1,
+    "@types/react-dom": 1,
+    "vite.config.ts": 2,
+    "index.html": 2
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-30a7f91b-f92d-4cd4-bfc0-c473957d5e48.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

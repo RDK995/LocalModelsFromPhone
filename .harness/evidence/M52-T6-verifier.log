@@ -1,0 +1,18 @@
+commit: 970ad700 2026-10-25 19:56:05 GMT
+command: M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh; echo exit=$?
+OK launchd: state=running pid=58886
+OK process-start: Sun 25 Oct 19:53:43 2026 (epoch 1792958023)
+OK commit: HEAD 970ad7002132b87dac7d65ac8a9901710d25cb57 descends from 5f73b8d
+OK started-after-head: process start 1792958023 > HEAD commit time 1792957940
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+exit=0
+(eval):1: no matches found: gui/$(id -u)/com.harness.bundle-host
+	runs = 2
+	pid = 39863
+command: grep -n 'Verdict:' .harness/evidence/M52/readiness-T6.md
+83:Verdict: READY
+exit=0

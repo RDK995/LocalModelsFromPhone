@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-14T22-01-46-139Z-j98ix8__60e498ea__t1-a3",
+  "run_id": "2026-11-14T22-01-46-139Z-j98ix8",
+  "job_id": "60e498ea-f51f-4c95-b800-d21b4fe5ac2d",
+  "task": 1,
+  "attempt": 3,
+  "at": "2026-11-14T22:36:47.887Z",
+  "verdict": "turned down",
+  "reason": "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists.",
+  "test_file": "src/App.test.tsx",
+  "text": "import { render, screen, fireEvent } from \"@testing-library/react\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  it(\"renders the welcome heading\", () => {\n    render(<App />);\n    const heading = screen.getByRole(\"heading\", { name: \"Welcome\" });\n    expect(heading).toBeDefined();\n    expect(heading.textContent).toBe(\"Welcome\");\n  });\n\n  it(\"renders an input field\", () => {\n    render(<App />);\n    const input = screen.getByRole(\"textbox\");\n    expect(input).toBeDefined();\n  });\n\n  it(\"updates the input when typing\", () => {\n    render(<App />);\n    const input = screen.getByRole(\"textbox\") as HTMLInputElement;\n    fireEvent.change(input, { target: { value: \"hi\" } });\n    expect(input.value).toBe(\"hi\");\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "tsconfig.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-60e498ea-f51f-4c95-b800-d21b4fe5ac2d.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

@@ -1,0 +1,8 @@
+commit: 4be19219862e48dada0f793cd5d3e5c3ee877063
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try4 && test -s diagnosis.md && test "$(grep -c "^CLASS-04: " diagnosis.md)" = 1 && grep -E "^CLASS-04: " diagnosis.md'
+CLASS-04: GAP_WITHIN_REQUIREMENTS
+exit status: 0
+--- verifier additions (T16 verifier run 2026-10-22T16:56:01Z)
+git status --porcelain (non-.harness): 
+diagnosis.md:      183 lines
+144:CLASS-04: GAP_WITHIN_REQUIREMENTS

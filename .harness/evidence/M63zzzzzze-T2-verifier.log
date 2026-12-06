@@ -1,0 +1,14 @@
+commit: de390a5a1d7333b7f0d0f13c18ef50b45186fd47
+command: cd server && bun test scripts/e2e-replay.test.ts scripts/e2e-scripted-model.test.ts scripts/e2e-dry-run.test.ts
+bun test v1.4.0 (1381054db)
+
+ 18 pass
+ 0 fail
+ 685 expect() calls
+Ran 18 tests across 3 files. [9.74s]
+exit: 0
+
+commit: de390a5a1d7333b7f0d0f13c18ef50b45186fd47
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit: 0

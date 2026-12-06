@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzzk",
+  "phone_update": "Every planning call to the model will get a limit on how long it can run and how much it can write. If a reply goes past either limit, it counts as one failed try and the model is asked again. After the last try the feature pauses with a plain reason instead of sitting still. This should stop a single reply that never ends from silently stalling a whole test run.",
+  "resume_ok": false,
+  "resume_reason": "run 2026-11-17T09-09-11-670Z-y3qqdt cannot be resumed (every job of the feature is finished)",
+  "fault_stage": "scenarios"
+}

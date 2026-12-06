@@ -1,0 +1,82 @@
+VERIFIER LOG for M63zzzd-T1
+Commit: d59c69cd764758479d6ddc30c92b32612127926e
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/redCrash.test.ts && bun run typecheck
+--- run output ---
+commit: d59c69cd764758479d6ddc30c92b32612127926e
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/redCrash.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 33 expect() calls
+Ran 26 tests across 1 file. [10.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0
+--- bun negative-fixture probe in /tmp/redcrash-verify-probe ---
+=== cannot.test.ts
+bun test v1.4.0 (1381054db)
+
+cannot.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+error: Cannot find module './nope.ts' from '/private/tmp/redcrash-verify-probe/cannot.test.ts'
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [4.00ms]
+exit=1
+=== exportmiss.test.ts
+bun test v1.4.0 (1381054db)
+
+exportmiss.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'missing' not found in module '/private/tmp/redcrash-verify-probe/exportmiss.ts'.
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [3.00ms]
+exit=1
+=== fail.test.ts
+bun test v1.4.0 (1381054db)
+
+fail.test.ts:
+1 | import { test, expect } from "bun:test";
+2 | test("a", () => { expect(1).toBe(2); });
+                                ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 1
+
+      at <anonymous> (/private/tmp/redcrash-verify-probe/fail.test.ts:2:29)
+(fail) a [0.15ms]
+
+ 0 pass
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [3.00ms]
+exit=1
+=== typeerr.test.ts
+bun test v1.4.0 (1381054db)
+
+typeerr.test.ts:
+1 | import { test, expect } from "bun:test";
+2 | test("a", () => { const o: any = undefined; expect(o.foo()).toBe(1); });
+                                     ^
+TypeError: undefined is not an object (evaluating '(void 0).foo')
+      at <anonymous> (/private/tmp/redcrash-verify-probe/typeerr.test.ts:2:34)
+(fail) a [0.12ms]
+
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [3.00ms]
+exit=1

@@ -1,0 +1,11 @@
+commit: 46c951b776a7d9876db7d3589b70c65746fb62af
+command: cd mobile && bun test src/ui/jobsOneProjectForms.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsLoadProjects.test.ts src/ui/newJobUsesFilter.test.ts src/ui/jobsTabs.test.ts src/ui/featuresList.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsOneProject.structure.test.ts src/ui/jobsOneProject.test.ts && bunx tsc --noEmit -p .
+---
+bun test v1.4.0 (1381054db)
+
+ 94 pass
+ 0 fail
+ 317 expect() calls
+Ran 94 tests across 12 files. [45.00ms]
+bun test exit: 0
+tsc exit: 0

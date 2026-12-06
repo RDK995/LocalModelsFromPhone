@@ -1,0 +1,44 @@
+VERIFIER LOG - task M63zzzzzzd-C2b
+Verified against commit: e78616019f4e5aec0589055acf105b18839bf06e (HEAD)
+Packet: .harness/tasks/M63zzzzzzd-C2b.md
+Verifier cwd for green runs: /Users/ryankenny/Projects/CodingHarnessv2/server
+
+=== 1. GREEN (real tree) ===
+command: bun test src/http/jobsOffLimitsAttemptEnd.test.ts
+exit: 0
+output:
+bun test v1.4.0 (1381054db)
+ 4 pass
+ 0 fail
+ 37 expect() calls
+Ran 4 tests across 1 file. [23.46s]
+
+=== 2. TYPECHECK (real tree) ===
+command: bun run typecheck
+exit: 0
+output:
+$ tsc --noEmit
+
+=== 3. RED re-run at 1318b41e (temporary worktree /tmp/m63d-verify, removed afterwards) ===
+command: git worktree add --detach /tmp/m63d-verify 1318b41e ; copy test file into server/src/http/ ; symlink server/node_modules to real tree ; cd server && bun test src/http/jobsOffLimitsAttemptEnd.test.ts
+worktree HEAD: 1318b41e2e9197e70f6e974be66c3b4b1dafc3ee
+exit: nonzero (bun test printed failures; grep filter used, bun exit not captured in this run)
+output (filtered):
+error: expect(received).toBe(expected)
+Expected: 1
+Received: 0
+(fail) ... > (i) the decision opens at the end of attempt 1, made by the review model; allow sends the test back through the red gate [7273.22ms]
+error: expect(received).toBe(expected)
+Expected: 1
+Received: 0
+(fail) ... > (ii) keep: attempt 2 runs as today with the same lock and no second decision or dispute opens in the task [8296.52ms]
+ 2 pass
+ 2 fail
+ 13 expect() calls
+Ran 4 tests across 1 file. [22.66s]
+cleanup: git worktree remove --force /tmp/m63d-verify (exit 0)
+
+=== 4. Tracked-file check ===
+command: git diff e7861601 --stat -- server
+output: (empty)
+git status --porcelain -- server (excluding fixtures, orkerTurn.ts, e2e-runner-package.test.ts): ?? server/src/http/jobsOffLimitsAttemptEnd.test.ts

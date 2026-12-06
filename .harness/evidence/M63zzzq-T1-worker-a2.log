@@ -1,0 +1,9 @@
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 77 expect() calls
+Ran 16 tests across 3 files. [4.47s]
+bun test exit 0
+$ tsc --noEmit
+typecheck exit 0

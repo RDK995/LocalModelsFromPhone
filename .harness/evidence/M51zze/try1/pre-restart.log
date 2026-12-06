@@ -1,0 +1,8 @@
+ts 2026-10-21T09:47:32Z
+Counter({'stuck': 58, 'ready_for_sign_off': 19, 'thrown_away': 4})
+--- ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-30T21:55:51.967090807Z","size_vram":52193153513,"context_length":32768}]}
+93a91d0b4407fa0513078de9d456d9c3c85232c1
+?? .harness/evidence/M51zze/try1/
+?? .harness/tasks/M51zze-T1.md
+?? .harness/tasks/M51zze-T2.md

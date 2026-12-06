@@ -1,0 +1,4 @@
+2026-11-18T07:20:13.597Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-18T07:44:46.174Z job fd4a4030-0226-407d-ad05-8568322bff5a asked question 0 "How should the submit button behave?"; the runner picked option 0 "Log the input value to the console"
+2026-11-18T07:54:15.269Z job 190701fa-ad5b-4a00-a26c-238f293cd764 asked question 0 "Which hook should be used to manage the text input's state?"; the runner picked option 0 "useState"
+2026-11-18T07:58:08.114Z job 190701fa-ad5b-4a00-a26c-238f293cd764 asked for package npm @testing-library/user-event@14.6.1 (Needed for simulating user interactions (typing, clicking) in the new tests for submit logging and input persistence.); the runner allowed it

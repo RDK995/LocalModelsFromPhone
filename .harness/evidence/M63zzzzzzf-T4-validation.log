@@ -1,0 +1,51 @@
+M63zzzzzzf-T4 validation log
+Recorded HEAD: 712557e47fa9f78c5ba9ff09a212f298fe5deb7f
+Baseline: 24ff7359
+Date: 2026-11-16
+
+=== Item 1: front-end-screen replay ===
+Command: cd server && bun scripts/e2e-replay.ts --feature e2e-front-end-screen
+Exit status: 0
+Key output: PASS e2e-front-end-screen: the feature reached done with no refusal and no scripted-model failure
+Run folder: .harness/evidence/e2e/replay-2026-11-16T19-22-01-330Z-3b3fdb
+replay.json: pass=true durationMs=10789 refusals=[] modelFailures=[] remaining=all 0 (17 keys)
+screen_kit_set event: at 2026-11-16T19:22:03.985Z, commit 0f31f31514ec08d82ce4b44ea309a847e09fd6be (commit in the replay's temp repo, not this repo)
+first job created_at: 2026-11-16T19:22:04.047Z (kit set before first job)
+grep -ci framework model-messages.jsonl: 0
+
+=== Item 2: list-screen replay ===
+Command: cd server && bun scripts/e2e-replay.ts --feature e2e-list-screen
+Exit status: 0
+Key output: PASS e2e-list-screen: the feature reached done with no refusal and no scripted-model failure
+Run folder: .harness/evidence/e2e/replay-2026-11-16T19-22-14-304Z-cnin3s
+replay.json: pass=true durationMs=10101 refusals=[] modelFailures=[] remaining=all 0 (17 keys)
+screen_kit_set event: at 2026-11-16T19:22:16.197Z, commit bd4c59c4daf4df1498a81622746891547868dc80 (commit in the replay's temp repo, not this repo)
+first job created_at: 2026-11-16T19:22:16.257Z (kit set before first job)
+grep -ci framework model-messages.jsonl: 0
+
+=== Item 3: focused bun test (six files) ===
+Command: cd server && bun test scripts/e2e-known-good.test.ts scripts/e2e-scripted-model.test.ts scripts/e2e-replay.test.ts scripts/e2e-replay-verdict.test.ts scripts/e2e-replay-planted.test.ts scripts/e2e-scripted-model-notasked.test.ts
+Exit status: 0
+Full output:
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 98 expect() calls
+Ran 28 tests across 6 files. [8.08s]
+
+=== Item 4: typecheck ===
+Command: cd server && bun run typecheck
+Exit status: 0
+Full output:
+$ tsc --noEmit
+
+=== Item 5: AC4 diff checks (baseline 24ff7359 to HEAD) ===
+Command: git diff --stat 24ff7359 HEAD -- server/src kits
+Output: (empty) exit 0
+Command: git diff 24ff7359 HEAD -- server | grep -E '^-.*expect\('
+Output: (empty) grep exit 1 (no matches = required result)
+Command: git diff --name-only 24ff7359 HEAD -- server
+Output: server/scripts/e2e-known-good.test.ts
+
+Result: all items PASS

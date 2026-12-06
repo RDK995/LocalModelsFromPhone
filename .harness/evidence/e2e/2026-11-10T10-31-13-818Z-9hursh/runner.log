@@ -1,0 +1,4 @@
+2026-11-10T10:31:13.998Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-10T10:41:51.838Z job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 asked for package npm vite@6.7.8 (Vite framework for the project); the runner allowed it
+2026-11-10T10:42:01.901Z job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 asked for package npm vite@6.0.0 (Vite framework for the project); the runner allowed it
+2026-11-10T10:42:54.599Z the run failed: job f88d18c6-0c28-44e5-afc5-f54f56f00ab9 is waiting for task_question, which the runner does not answer

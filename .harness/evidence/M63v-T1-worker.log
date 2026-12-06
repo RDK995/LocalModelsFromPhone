@@ -1,0 +1,171 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featurePlanChecks.test.ts:
+214 |       const f = await inState(id, "waiting_for_plan_approval");
+215 |       expect(f.plan.check_jobs).toEqual([1, 2]);
+216 |       const second = chatRequests()[before + 3].body;
+217 |       const text = second.messages.map((m: any) => m.content).join("\n");
+218 |       expect(text).toContain(words);
+219 |       expect(text).toContain("That answer did not fit the form");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "That answer did not fit the form"
+Received: "You are writing the feature checks for a feature of a software project, from the job list below. For EACH job write 1-2 feature checks as Given/When/Then scenarios (the scenario form), each naming in \"job\" the one job, by its 1-based number, whose visible result it checks. Check only what the jobs build. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. Reply with JSON only, in the shape {\"feature\": \"...\", \"scenarios\": [{\"name\": \"...\", \"job\": 1, \"label\": \"new\", \"given\": [...], \"when\": [...], \"then\": [...]}]}.\nProject: demo\nLanguage: typescript\n\nThe owner's description of the feature:\nAdd a shout option to the greeting\n\nCode map (files and the names in them):\n.gitignore\nREADME.md\nbiome.json\nbun.lock\ncucumber.json\nfeatures/greet.feature\nfeatures/steps/greet.steps.ts\npackage.json\nsrc/greet.test.ts\nsrc/greet.ts: greetPerson\ntsconfig.json\n\nStep library phrases:\nthe visitor {string} arrives\n\nScenario names:\nShout at Ann\n\nNo questions have been asked yet.\n\nThe job list:\n1. Add shout flag: Do the change called Add shout flag (builds on: none)\n2. Use shout flag: Do the change called Use shout flag (builds on: 1)\n\nThese feature checks are kept unchanged and must not be repeated or renamed; give your checks other names:\nCheck of job 1:\nFeature: Add a shout option to the greeting\n\nScenario: Only one (new)\n  Given the visitor \"Ann\" arrives\n  When the visitor asks for shout Only one (new)\n  Then the greeting is shouted Only one (new)\n\n\nWrite feature checks only for job 2.\n\nThe last answer was turned down: job 2 has no feature check."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:219:20)
+(fail) feature checks call (M63h, FR112) > M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served [25.70ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:230:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored [1.17ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:245:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC4: rejecting a plan with a note runs both calls again and the checks call gets the new job list [0.89ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:263:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [0.79ms]
+
+src/http/featureChecksRoom.test.ts:
+257 |     replies = [ENOUGH, planOf(3), miss, miss, miss, checksOf([["A three", 3]])];
+258 |     const made = await post("/v1/features", { project: "demo", description: "Add a shout option fixup" });
+259 |     const id = ((await made.json()) as any).id as string;
+260 |     await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+261 |     const reqs = allChecks().slice(before);
+262 |     expect(reqs.map(formMax)).toEqual([6, 6, 6, 2]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+@@ -2,4 +2,4 @@
+    6,
+-   6,
+-   6,
++   2,
++   2,
+    2,
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksRoom.test.ts:262:31)
+(fail) room for 2 checks per job (M63u, FR119) > M63u-AC2: the fix-up form is sized to the jobs it asks about [22.77ms]
+154 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Old check two"] }] });
+155 | 
+156 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+157 |   replies = [ENOUGH, PLAN3, CHECKS3(n)];
+158 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+159 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksRoom.test.ts:159:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksRoom.test.ts:184:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksRoom.test.ts:267:22)
+(fail) room for 2 checks per job (M63u, FR119) > M63u-AC2: the re-plan checks form is sized to the new jobs [1.06ms]
+
+src/http/featureReplanChecks.test.ts:
+231 |     expect(asked).toContain("Kept check one");
+232 |     expect(asked).toContain("kept unchanged");
+233 |     expect(asked).toContain("ONLY for jobs 2 to 3");
+234 |     const second = text(checksCalls()[calls + 1]);
+235 |     expect(second).toContain('check "Wrong job" names job 1, which is not a new job (2 to 3)');
+236 |     expect(second).toContain("That answer did not fit the form");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "That answer did not fit the form"
+Received: "You are writing the feature checks for the NEW jobs of a re-planned feature of a software project, from the job list below. The first jobs of the list are kept, and their checks are kept unchanged: do not rewrite them and do not write checks for kept jobs. For EACH new job write 1-2 feature checks as Given/When/Then scenarios (the scenario form), each naming in \"job\" the one job, by its 1-based number in the whole list, whose visible result it checks. Check only what the new jobs build, and give each check a name no kept check has. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. Reply with JSON only, in the shape {\"feature\": \"...\", \"scenarios\": [{\"name\": \"...\", \"job\": 2, \"label\": \"new\", \"given\": [...], \"when\": [...], \"then\": [...]}]}.\nProject: demo\nLanguage: typescript\n\nThe owner's description of the feature:\nAdd a shout option\n\nCode map (files and the names in them):\n.gitignore\nREADME.md\nbiome.json\nbun.lock\ncucumber.json\nfeatures/greet.feature\nfeatures/steps/greet.steps.ts\npackage.json\nsrc/greet.test.ts\nsrc/greet.ts: greet\ntsconfig.json\n\nStep library phrases:\nthe name {string}\nI greet them\nthe greeting is {string}\nthe loud greeting number 61 reads \"HELLO, ANN!\"\n\nScenario names:\nGreeting someone by name\n\nNo questions have been asked yet.\n\nThe job list:\n1. Job 1: Do the change number 1 (builds on: none)\n2. New job 1: Do the new change 1 (builds on: 1)\n3. New job 1b: Do the other new change 1 (builds on: 1, 2)\n\nThese feature checks are kept unchanged and must not be repeated or renamed; give your checks other names:\nCheck of job 1:\nFeature: Shout option\n\nScenario: Kept check one (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the loud greeting number 61 reads \"HELLO, ANN!\" (new)\n\n\nCheck of job 3:\nFeature: Shout option\n\nScenario: New check three (new)\n  Given the name \"Ann\"\n  When I greet them\n  Then the greeting is in capital letters (new)\n\n\nWrite feature checks only for job 2.\n\nThe last answer was turned down: check \"Wrong job\" names job 1, which is not a new job (2 to 3)."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:236:20)
+(fail) re-plan the rest writes checks for the new jobs only (M63i, FR112) > M63i-AC1: the checks call gets the whole list and the kept checks, refuses kept jobs and kept names, and the approved plan keeps job 1's check unchanged [13882.98ms]
+152 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Old check two"] }] });
+153 | 
+154 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+155 |   replies = [ENOUGH, PLAN3, CHECKS3(n)];
+156 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+157 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:157:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:182:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:255:22)
+(fail) re-plan the rest writes checks for the new jobs only (M63i, FR112) > M63i-AC2: dropped jobs' checks go, list and checks wait together, the record holds the call and proposal; a rejection re-runs both calls [0.77ms]
+152 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Old check two"] }] });
+153 | 
+154 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+155 |   replies = [ENOUGH, PLAN3, CHECKS3(n)];
+156 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+157 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:157:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:182:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:297:22)
+(fail) re-plan the rest writes checks for the new jobs only (M63i, FR112) > M63i-AC2: three checks answers that never fit pause the feature again with its choices [0.41ms]
+
+src/http/featureChecksFixUp.test.ts:
+229 |     const before = chatRequests().length;
+230 |     const extra = checksOf([["A one", 1], ["A two", 2], ["A three", 3], ["Stray", 9]]);
+231 |     const id = await newFeature([ENOUGH, PLAN3, extra, extra, extra, ALL3]);
+232 |     const f = await inState(id, "waiting_for_plan_approval");
+233 |     await Bun.sleep(150);
+234 |     expect(chatRequests().length - before).toBe(5);
+                                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 5
+Received: 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:234:44)
+(fail) checks fix-up (M63n, FR116) > M63n-AC1: when every job had valid checks but the answer was refused for another reason, the plan is stored with no fix-up call [179.62ms]
+
+ 35 pass
+ 10 fail
+ 359 expect() calls
+Ran 45 tests across 8 files. [62.23s]

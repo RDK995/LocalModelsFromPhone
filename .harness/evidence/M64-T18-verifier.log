@@ -1,0 +1,44 @@
+== VERIFIER M64-T18 ==  date: 2026-10-30T14:17:38Z  HEAD: 35f7a7d1 2026-10-30T14:13:09Z
+== CMD 1: launchctl server
+launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='
+	state = running
+	runs = 31
+	pid = 76503
+		state = active
+		state = active
+exit=/0
+== CMD 2: launchctl bundle
+	runs = 2
+	pid = 39863
+exit=0
+== CMD 3: last server/shared commit
+340c28b6 2026-10-30T12:45:10Z
+exit=0
+== CMD 4: feature a32f6a77 GET
+{
+  "state": "paused",
+  "pause_step": "job",
+  "pause_choices": [
+    "try_again",
+    "replan",
+    "stop"
+  ],
+  "pause_suggested": "try_again"
+}
+exit=
+== CMD 5: verdict/sample grep readiness-T18.md
+54:- Sample code: NONE
+59:Verdict: NOT READY — server stale, restart needed (pid 76503 started 2026-10-30T06:42:44Z, before server/shared commits up to 340c28b6 12:45:10Z); nothing running or queued would block a restart
+exit=0
+== CMD 6: open feature grep step-list-T18.md
+ugrep: warning: .harness/evidence/M64/step-list-T18.md: No such file or directory
+exit=2
+
+== SUPPLEMENTARY (verifier spot checks, GET/read-only; not the packet Tests)
+- tailscale status | grep iphone: 100.107.223.61 iphone-15-pro (no offline marker)
+- ollama GET /api/ps: qwen3-coder-next:latest loaded
+- GET /v1/features/a32f6a77.../live -> 200 ; /commentary -> 200
+- GET /v1/projects: test-frontend-4 -> /Users/ryankenny/Projects/ken-code/test-frontend-4
+- test-frontend-4 log -1: be1982d "Initial commit from the TypeScript starter kit"; status clean; 10 tracked files, no greet/hello in git grep
+- code: server/src/http/jobRoutes.ts:55-56, featureRoutes.ts:543/556-562, jobs/featureJobs.ts:298-310 and :94, jobs/jobs.ts:765 (verified by sed)
+- git diff --name-only HEAD: empty (no tracked file changed); untracked outside .harness: reports/*, research_notes/* (pre-existing)

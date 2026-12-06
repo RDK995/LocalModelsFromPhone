@@ -1,0 +1,16 @@
+{
+  "job": "02-ts-greet-title",
+  "project": "ts",
+  "request": "Let greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "answers": [{ "suggested": true }, { "suggested": true }, { "suggested": true }],
+  "fallback_answer": "Use your judgement; keep it minimal.",
+  "expected_checks": [
+    "Unit: greet(\"Ada\", \"Dr\") is \"Hello, Dr Ada!\"; greet(\"World\") is still \"Hello, World!\" (existing kit unit test unchanged and passing).",
+    "Scenario: greeting a person with a title says \"Hello, Dr Ada!\"; the kit scenario \"Greeting someone by name\" still passes.",
+    "lint, typecheck, unit and scenarios all exit 0; at most 2 files touched."
+  ],
+  "package_decision": "refuse",
+  "library_step_decision": "allow",
+  "task_question_choice": 0,
+  "expected": "ready_for_sign_off"
+}

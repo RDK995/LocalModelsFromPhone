@@ -1,0 +1,47 @@
+VERIFICATION RUN: M32-T1
+
+Baseline commit: 2029bc714b80282fae739b9edd3fad2fa7c0a658
+
+Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+
+ 591 pass
+ 0 fail
+ 13658 expect() calls
+Ran 591 tests across 35 files. [177.00ms]
+bun test v1.4.0 (1381054db)
+
+ 846 pass
+ 0 fail
+ 14344 expect() calls
+Ran 846 tests across 59 files. [2.76s]
+$ tsc --noEmit
+
+(No errors)
+
+ACCEPTANCE CRITERIA VERIFICATION:
+
+M32-AC1 (Ken-GPT values): 
+- lookDirectionD.test.ts "Ken-GPT: every role equals the FR59 table value and the table covers every role"
+- All values in mobile/src/ui/look.ts chatLook match the table exactly
+
+M32-AC2 (Ken Code values):
+- lookDirectionD.test.ts "Ken Code ios/android: every role equals the FR59 table value and the table covers every role"
+- lookDirectionD.test.ts "Ken Code has no GitHub-dark value"
+- All values in mobile/src/ui/look.ts codingLook match the table exactly
+
+M32-AC3 (WCAG contrast):
+- lookDirectionD.test.ts "WCAG contrast (M32-AC3)" - 3+ looks × 24+ pairs each
+- lookDirectionD.test.ts "context figure colours >= 4.5 on background"
+- lookDirectionD.test.ts "chat.tsx draws the user's own message text in look.userBubbleText"
+- lookDirectionD.test.ts "_layout.tsx sets header and content colours from the look in both modes"
+
+M32-AC4 (Fonts unchanged):
+- lookDirectionD.test.ts "fonts are unchanged (M32-AC4)"
+- look.test.ts "coding look" tests verify monospace fonts
+- look.test.ts "chat look" uses system font (undefined)

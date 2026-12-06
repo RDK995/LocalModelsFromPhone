@@ -1,0 +1,35 @@
+{
+  "feature": "e2e-word-count",
+  "pass": false,
+  "reason": "the runner did not pass: stopped at the first scripted-model failure: unexpected step: no step matches keys \"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason\"",
+  "durationMs": 2958,
+  "port": 51548,
+  "refusals": [],
+  "modelFailures": [
+    {
+      "kind": "unexpected",
+      "keys": "action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason",
+      "detail": "unexpected step: no step matches keys \"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason\""
+    },
+    {
+      "kind": "unexpected",
+      "keys": "action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason",
+      "detail": "unexpected step: no step matches keys \"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason\""
+    }
+  ],
+  "remaining": {
+    "feature questions": 0,
+    "feature plan": 0,
+    "job checks": 0,
+    "job request rewrite": 0,
+    "job questions": 0,
+    "scenario proposal": 0,
+    "job plan": 0,
+    "worker turns": 4,
+    "review verdict": 0
+  },
+  "runner": {
+    "pass": false,
+    "reason": "stopped at the first scripted-model failure: unexpected step: no step matches keys \"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason\""
+  }
+}

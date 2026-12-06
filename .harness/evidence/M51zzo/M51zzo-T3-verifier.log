@@ -1,0 +1,48 @@
+M51zzo-T3 verifier log
+Date: Thu 22 Oct 2026 19:21:33 BST
+HEAD: 65400b99e109b5f6f12986eefcd4acb85b16d2b8
+
+== Group re-runs (verifier, foreground, output in scratchpad)
+Command: cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test $(cat ../.harness/evidence/M51zzo/group-files-15)  (exit 0)
+ 180 pass
+ 0 fail
+Ran 180 tests across 8 files. [4.61s]
+Command: cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test $(cat ../.harness/evidence/M51zzo/group-files-17)  (exit 0)
+ 10 pass
+ 0 fail
+Ran 10 tests across 3 files. [43.79s]
+Command: cd server && bun run typecheck  (exit 0)
+$ tsc --noEmit
+
+== Worker group logs audit
+group-00:  155 pass |  0 fail | Ran 155 tests across 8 files. [156.96s]
+group-01:  159 pass |  0 fail | Ran 159 tests across 8 files. [8.08s]
+group-02:  55 pass |  0 fail | Ran 55 tests across 8 files. [3.69s]
+group-03:  59 pass |  0 fail | Ran 59 tests across 8 files. [34.60s]
+group-04:  48 pass |  0 fail | Ran 48 tests across 8 files. [152.92s]
+group-05:  43 pass |  0 fail | Ran 43 tests across 8 files. [163.90s]
+group-06:  59 pass |  0 fail | Ran 59 tests across 8 files. [112.52s]
+group-07:  59 pass |  0 fail | Ran 59 tests across 8 files. [40.67s]
+group-08:  69 pass |  0 fail | Ran 69 tests across 8 files. [201.28s]
+group-09:  56 pass |  0 fail | Ran 56 tests across 8 files. [91.65s]
+group-10:  42 pass |  0 fail | Ran 42 tests across 8 files. [136.46s]
+group-11:  49 pass |  0 fail | Ran 49 tests across 8 files. [128.78s]
+group-12:  88 pass |  0 fail | Ran 88 tests across 8 files. [12.20s]
+group-13:  90 pass |  0 fail | Ran 90 tests across 8 files. [888.00ms]
+group-14:  176 pass |  0 fail | Ran 176 tests across 8 files. [33.55s]
+group-15:  180 pass |  0 fail | Ran 180 tests across 8 files. [4.75s]
+group-16:  90 pass |  0 fail | Ran 90 tests across 6 files. [43.42s]
+group-17:  10 pass |  0 fail | Ran 10 tests across 3 files. [43.76s]
+skip lines in group logs:        0
+
+== File reconciliation
+find count:      137; union count:      137; unique union:      137
+diff find vs union: EMPTY
+
+== Mobile diff since 411a718:        0 files
+
+== git status --porcelain
+?? .harness/evidence/M51zzi/try1/.watch-seen.json
+?? .harness/evidence/M51zzi/try3/.watch-seen.json
+?? .harness/evidence/M51zzi/try4/.watch-seen.json
+?? .harness/evidence/M51zzo/

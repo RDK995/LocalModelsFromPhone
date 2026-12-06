@@ -1,0 +1,18 @@
+{
+  "label": "load-unload",
+  "endpoint": "/api/generate",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "keep_alive": 0
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:52:22.999812Z",
+    "response": "",
+    "done": true,
+    "done_reason": "unload"
+  },
+  "status": 200,
+  "wall_ms": 45,
+  "started_at": "2026-10-08T08:52:22.956Z"
+}

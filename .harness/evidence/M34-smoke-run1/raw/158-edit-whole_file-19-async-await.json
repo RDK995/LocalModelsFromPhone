@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-19-async-await",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Make `readName` async and await the result of `lookup` instead of returning the promise.\n\nReply with the complete new file content and nothing else.\n\nFile:\ndeclare function lookup(id: number): Promise<{ name: string }>;\n\nexport function readName(id: number): Promise<string> {\n  return lookup(id).then((u) => u.name);\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:08:04.67421Z",
+    "message": {
+      "role": "assistant",
+      "content": "declare function lookup(id: number): Promise<{ name: string }>;\n\nexport async function readName(id: number): Promise<string> {\n  const user = await lookup(id);\n  return user.name;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1038350292,
+    "load_duration": 111582334,
+    "prompt_eval_count": 89,
+    "prompt_eval_duration": 257173999,
+    "eval_count": 42,
+    "eval_duration": 666730000
+  },
+  "status": 200,
+  "wall_ms": 1039,
+  "started_at": "2026-10-07T21:08:03.635Z"
+}

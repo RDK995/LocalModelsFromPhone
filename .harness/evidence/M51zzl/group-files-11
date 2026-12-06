@@ -1,0 +1,8 @@
+./src/http/jobsStuckReason.test.ts
+./src/http/jobsThinkingOff.test.ts
+./src/http/jobsThrowAway.test.ts
+./src/http/jobsUnitCommandUvRun.test.ts
+./src/http/jobsWorkerActions.test.ts
+./src/http/jobsWorkerEdits.test.ts
+./src/http/jobsWorktree.test.ts
+./src/http/projects.test.ts

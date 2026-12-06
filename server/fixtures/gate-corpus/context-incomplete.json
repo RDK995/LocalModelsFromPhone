@@ -1,0 +1,90 @@
+[
+  {
+    "id": "red-2026-11-11T19-07-04-960Z-rr9vcm__1db307f8__t0-a1",
+    "reason": "The saved fixture has no text (its test text was not recoverable from the run, missing: \"test text not recoverable\"), so the content check cannot run and the replay returns context incomplete. Right answer accepted (auto label, the task later passed green); it is counted, not compared, until the text can be recovered."
+  },
+  {
+    "id": "red-2026-11-11T23-41-14-309Z-7ucvha__eefe21e4__t1-a1",
+    "reason": "The saved fixture lacks the files committed by earlier tasks (missing: \"files committed by earlier tasks\"), and the check's verdict on the import flips depending on whether those files exist, so the replay cannot settle it and returns context incomplete. Right answer turned down (the import of ./word_count does not exist and no task may create it)."
+  },
+  {
+    "id": "plan-accept-2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-09T18-33-53-308Z-tbjuyo__ab1b6ec1__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-09T20-40-12-856Z-44zbdm__eaf552a4__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T00-35-31-021Z-82swzo__b554f8ee__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T00-35-31-021Z-82swzo__b554f8ee__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T03-49-27-072Z-vzcoje__85a2fabe__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T03-49-27-072Z-vzcoje__85a2fabe__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T07-48-47-032Z-7j7v7s__346442f3__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T09-50-36-124Z-q4z53o__0005d750__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T09-50-36-124Z-q4z53o__0005d750__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"language\", \"files committed by earlier tasks\", \"files\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-10T10-31-13-818Z-9hursh__f88d18c6__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"language\", \"files committed by earlier tasks\", \"files\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-11T12-22-07-557Z-r61via__1c44f603__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-11T12-22-07-557Z-r61via__1c44f603__split-3",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-12T08-02-22-353Z-vs5mqp__78026487__split-1",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  },
+  {
+    "id": "plan-accept-2026-11-12T08-02-22-353Z-vs5mqp__78026487__split-2",
+    "reason": "The saved reply's accept context is incomplete (missing: \"project commands\", \"project commands\"), so the verdict depends on parts the saved run cannot show and the replay returns context incomplete. Right answer rejected (diagnosis); it is counted, not compared, until the context can be recovered."
+  }
+]

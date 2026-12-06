@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsResumeRestorePackages.test.ts:
+206 |     expect(kinds(job)).toContain("task_committed");
+207 |     const events = kinds(job);
+208 |     const resumedAt = events.indexOf("resumed");
+209 |     const restoredAt = events.indexOf("packages_restored");
+210 |     expect(resumedAt).toBeGreaterThan(-1);
+211 |     expect(restoredAt).toBeGreaterThan(resumedAt);
+                             ^
+error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 16
+Received: -1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsResumeRestorePackages.test.ts:211:24)
+(fail) allowed packages come back after a resume (FR234 (1)) > (a) a package allowed in task 2, uncommitted, is installed again after stop and resume; the prompt line and task 2's commit carry it [7335.07ms]
+
+ 2 pass
+ 1 fail
+ 13 expect() calls
+Ran 3 tests across 1 file. [15.23s]

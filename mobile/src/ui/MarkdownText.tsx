@@ -16,8 +16,11 @@ import { presentCitation, presentLink } from "./inlineLink";
 import type { LinkSource } from "./sourceLinks";
 import { SourceLogo } from "./SourceLogo";
 import type { IconCache } from "@/store/iconCache";
+import { useLook } from "./useLook";
+import type { Look } from "./look";
 
 type LinkContext = {
+  look: Look;
   sources?: LinkSource[];
   iconCache?: IconCache;
   onOpenSource?: (url: string) => void;
@@ -45,7 +48,7 @@ function renderInline(nodes: Inline[], ctx: LinkContext): React.ReactNode[] {
         );
       case "code":
         return (
-          <Text key={i} style={styles.inlineCode}>
+          <Text key={i} style={[styles.inlineCode, { backgroundColor: ctx.look.codeBackground }]}>
             {node.text}
           </Text>
         );
@@ -129,14 +132,14 @@ function renderBlock(
     }
     case "codeBlock":
       return (
-        <View key={i} style={styles.codeBlock}>
-          <Text style={styles.codeBlockText}>{block.text}</Text>
+        <View key={i} style={[styles.codeBlock, { backgroundColor: ctx.look.codeBackground }]}>
+          <Text style={[styles.codeBlockText, { color: ctx.look.codeText }]}>{block.text}</Text>
         </View>
       );
     case "quote":
       return (
-        <View key={i} style={styles.quote}>
-          <Text style={[style, styles.quoteText]}>{renderInline(block.children, ctx)}</Text>
+        <View key={i} style={[styles.quote, { borderLeftColor: ctx.look.border }]}>
+          <Text style={[style, { color: ctx.look.textSecondary }]}>{renderInline(block.children, ctx)}</Text>
         </View>
       );
     case "table": {
@@ -166,7 +169,7 @@ function renderBlock(
       return (
         <View key={i} style={styles.list}>
           {layout.cards.map((card, r) => (
-            <View key={r} style={styles.tableCard}>
+            <View key={r} style={[styles.tableCard, { borderColor: ctx.look.border }]}>
               {card.map((line, c) => (
                 <Text key={c} style={style}>
                   <Text style={styles.bold}>{renderInline(line.heading, ctx)}</Text>
@@ -180,7 +183,7 @@ function renderBlock(
       );
     }
     case "rule":
-      return <View key={i} style={styles.rule} />;
+      return <View key={i} style={[styles.rule, { backgroundColor: ctx.look.border }]} />;
   }
 }
 
@@ -197,38 +200,37 @@ export function MarkdownText({
   iconCache?: IconCache;
   onOpenSource?: (url: string) => void;
 }) {
-  const ctx: LinkContext = { sources, iconCache, onOpenSource };
+  const look = useLook();
+  const baseStyle = [style, { fontFamily: look.fontFamily, color: look.text }];
+  const ctx: LinkContext = { look, sources, iconCache, onOpenSource };
   const blocks = useMemo(() => parseMarkdown(text), [text]);
   const tableWidth = gridWidth(useWindowDimensions().width);
-  return <View>{blocks.map((block, i) => renderBlock(block, i, style, ctx, tableWidth))}</View>;
+  return <View>{blocks.map((block, i) => renderBlock(block, i, baseStyle, ctx, tableWidth))}</View>;
 }
 
 const styles = StyleSheet.create({
   bold: { fontWeight: "bold" },
   italic: { fontStyle: "italic" },
-  inlineCode: { fontFamily: MONO, backgroundColor: "#eee" },
+  inlineCode: { fontFamily: MONO },
   list: { marginTop: 4 },
   listRow: { flexDirection: "row", marginTop: 2 },
   marker: { width: 22 },
   listText: { flex: 1 },
   codeBlock: {
-    backgroundColor: "#eee",
     padding: 8,
     borderRadius: 4,
     marginTop: 4,
   },
-  codeBlockText: { fontFamily: MONO, fontSize: 13, color: "#000" },
-  quote: { borderLeftWidth: 3, borderLeftColor: "#ccc", paddingLeft: 8, marginTop: 4 },
-  quoteText: { color: "#666" },
+  codeBlockText: { fontFamily: MONO, fontSize: 13 },
+  quote: { borderLeftWidth: 3, paddingLeft: 8, marginTop: 4 },
   tableGrid: { maxWidth: "100%" },
   tableRow: { flexDirection: "row", marginTop: 2 },
   tableCard: {
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 4,
     padding: 8,
     marginTop: 4,
   },
   tableCell: { flex: 1, paddingRight: 8 },
-  rule: { height: 1, backgroundColor: "#ccc", marginVertical: 6 },
+  rule: { height: 1, marginVertical: 6 },
 });

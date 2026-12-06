@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-15T10-36-12-123Z-j390un__aa692f68__t1-a2",
+  "run_id": "2026-11-15T10-36-12-123Z-j390un",
+  "job_id": "aa692f68-7314-4347-b950-d6d6320e17e5",
+  "task": 1,
+  "attempt": 2,
+  "at": "2026-11-15T10:55:45.379Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { describe, expect, test } from \"bun:test\";\nimport { render, screen } from \"@testing-library/react\";\nimport App from \"./App\";\n\ndescribe(\"App\", () => {\n  test(\"renders a header\", () => {\n    render(<App />);\n    const header = screen.getByRole(\"heading\", { level: 1 });\n    expect(header).toBeDefined();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1,
+    "compilerOptions.jsx": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-aa692f68-7314-4347-b950-d6d6320e17e5.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "good",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

@@ -1,0 +1,25 @@
+bun test v1.4.0 (1381054db)
+
+ 96 pass
+ 0 fail
+ 186 expect() calls
+Ran 96 tests across 3 files. [1.65s]
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 119 expect() calls
+Ran 19 tests across 3 files. [88.79s]
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 26 pass
+ 0 fail
+ 223 expect() calls
+Ran 26 tests across 2 files. [97.96s]
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+ 36 pass
+ 0 fail
+ 237 expect() calls
+Ran 36 tests across 4 files. [104.00s]
+$ tsc --noEmit

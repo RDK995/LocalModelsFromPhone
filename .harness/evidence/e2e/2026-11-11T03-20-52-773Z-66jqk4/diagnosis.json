@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The first job got stuck building the welcome screen because its test kept failing with the same error until the job stopped to ask what to do. The test relies on extra checking tools that the test setup never switches on, so no change to the screen itself could make it pass, and installing more packages did not help either. The likely fix is for the server to switch those tools on automatically whenever a test uses them."
+}

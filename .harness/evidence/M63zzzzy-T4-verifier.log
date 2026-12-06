@@ -1,0 +1,117 @@
+=== M63zzzzy-T4 VERIFIER run 2026-11-12T22:40:42Z; HEAD=288d82dd
+=== CMD A: cd server && bun test src/jobs/gateCorpus.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 67 cases, 64 right, 1 wrong (1 known-wrong), 2 context incomplete, 170 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 8 cases, 7 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+
+ 73 pass
+ 0 fail
+ 142 expect() calls
+Ran 73 tests across 1 file. [65.00ms]
+exit 0
+=== CMD B: cd server && bun test src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts src/jobs/alreadyDoneNeedsRed.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 24 pass
+ 0 fail
+ 52 expect() calls
+Ran 24 tests across 3 files. [192.00ms]
+exit 0
+=== CMD C: cd server && bun run typecheck
+$ tsc --noEmit
+exit 0
+=== CMD G1: cd server && bun test src/http/jobsFreshRetryTestSetup.test.ts src/http/jobsPackagesRestore.test.ts src/http/jobsLadder.test.ts
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 177 expect() calls
+Ran 16 tests across 3 files. [68.44s]
+exit 0
+=== CMD G2: cd server && bun test src/http/jobsRedCrash.test.ts src/http/jobsRedGreen.test.ts src/http/jobsDelete.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsDelete.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 30 pass
+ 0 fail
+ 363 expect() calls
+Ran 30 tests across 3 files. [77.82s]
+exit 0
+=== CMD G3: cd server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 182 expect() calls
+Ran 11 tests across 2 files. [2.96s]
+exit 0
+=== CMD G4: cd server && bun test src/http/jobsJestDomMatchers.test.ts src/http/jobsJestDomTypes.test.ts src/http/jobsDomTestPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 104 expect() calls
+Ran 16 tests across 3 files. [74.36s]
+exit 0
+=== CMD G5: cd server && bun test src/http/jobsPlaywrightSpecs.test.ts src/jobs/domTestPreload.test.ts src/jobs/jestDomMatchers.test.ts src/jobs/jestDomTypes.test.ts src/jobs/jestDomVersion.test.ts
+bun test v1.4.0 (1381054db)
+
+ 84 pass
+ 0 fail
+ 188 expect() calls
+Ran 84 tests across 5 files. [12.98s]
+exit 0
+=== CMD D: cd server && bun fixtures/gate-corpus/collect.ts (regeneration; fixture sha256 snapshot before/after)
+67 cases, 170 excluded
+exit 0
+--- sha diff (empty = no fixture change):
+73c73
+< bb0c338f713590c64493002e3521f3170a95aa967216fbd838bcd3aa62fb77da  server/fixtures/gate-corpus/excluded.md
+---
+> c8825f84b2dfad1eb4ed5c207ebb330fca100cfc77d9d92eb113fc14b042d017  server/fixtures/gate-corpus/excluded.md
+=== CMD E: cd server && bun fixtures/gate-corpus/collect.ts (second regeneration, idempotence check)
+67 cases, 170 excluded
+exit 0
+--- cmp after-regen-1 vs after-regen-2:
+identical
+all fixture hashes stable after 2nd regen
+=== VERIFIER SUMMARY (M63zzzzy-T4)
+A gateCorpus.test.ts exit 0 | 73 pass 0 fail
+B redReplay+planReplay+alreadyDoneNeedsRed exit 0 | 24 pass 0 fail
+C typecheck exit 0 | tsc --noEmit (no errors)
+G1 exit 0 | 16 pass 0 fail
+G2 exit 0 | 30 pass 0 fail
+G3 exit 0 | 11 pass 0 fail
+G4 exit 0 | 16 pass 0 fail
+G5 exit 0 | 84 pass 0 fail
+D collect.ts regen exit 0 | 67 cases, 170 excluded; excluded.md bytes changed vs pre-run snapshot (unattributed); content diff vs 288d82dd identical to pre-regen read; second regen E byte-identical
+Tests weakened: NO (gateCorpus.test.ts diff removes no expect line; only import/adapter lines changed)

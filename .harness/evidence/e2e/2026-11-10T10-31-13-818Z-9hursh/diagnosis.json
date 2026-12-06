@@ -1,0 +1,6 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "phone_update": "The first job of the front end screen got stuck while setting up the page settings and the start page. The plan said the job could make a file written with a slash in front, but the test check looked for the same file without the slash, decided they were different files, and rejected the test three times. The job then stopped to ask a question that the test runner does not answer. The fix is to make the server treat both spellings as the same file."
+}

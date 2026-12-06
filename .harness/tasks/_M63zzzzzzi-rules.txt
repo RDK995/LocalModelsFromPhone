@@ -1,0 +1,10 @@
+Standing constraints for every M63zzzzzzi task (owner rules; breaking one is a failed attempt):
+- Work from /Users/ryankenny/Projects/CodingHarnessv2 on branch m63zzzzzzi-browser-part-locked-stop. Do not commit and do not switch branches; the orchestrator commits. Never push. Never touch main/master.
+- Red, Green, Refactor: write the new test first, see it fail, then make it pass.
+- Focused tests only, run from server/ (`cd server && bun test <files>`), each run in the FOREGROUND with a timeout, never backgrounded, at most about 8 files per run. Never run the whole suite. No shell polling loops (no while/until, no sleep-and-check).
+- Existing test assertions (expect lines) are unchanged. If you believe an existing expect line must change, STOP and return BLOCKED naming file:line, old and new expect.
+- No prompt text, model reply schema or check-menu phrase changes. Deterministic code only.
+- The owner's real server 127.0.0.1:7789 is read-only (GET only, never restart com.harness.server, never launchctl). Never start the e2e fix-loop driver. No live e2e run.
+- Never git stash, reset --hard, checkout -- <path>, restore, clean. Leave other untracked/modified files in the tree alone (e.g. server/src/jobs/orkerTurn.ts and untracked fixtures are not yours).
+- Never copy tokens into any file, log or message.
+- `cd server && bun run typecheck` must exit 0 when you finish. Always also run `cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts` once at the end and report its counts.

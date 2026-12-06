@@ -1,0 +1,80 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsContainerTextQuestion.test.ts:
+232 |     expect(job.state).toBe("waiting_for_you");
+233 |     expect(job.waiting_for).toBe("task_question");
+234 |     // the repair was tried once for this task and file, did not clear it and was rolled back
+235 |     expect(repairs(job).map((e: any) => e.detail)).toEqual([`task 2: repair container-text-widened on ${LIST} (green check): not cleared`]);
+236 |     expect(readFileSync(join(job.worktree.path, LIST), "utf-8")).toBe(LIST_EXACT);
+237 |     expect(job.task_question).toMatchObject({ task: 1, question: QUESTION, options: [WIDEN_OPTION, "Stop the job"], decision: null });
+                                    ^
+error: expect(received).toMatchObject(expected)
+
+@@ -1,8 +1,9 @@
+  {
++   "at": "2026-11-17T08:37:33.096Z",
+    "decision": null,
+    "options": [
+-     "Widen the earlier job's text check so it allows the new text",
++     "Try once more",
+      "Stop the job",
+    ],
+-   "question": "Task 2 ("greet with a loud form") fails only because an earlier job's locked check expects the exact text "Buy milk", and the item now also shows "Delete". How should I go on?",
++   "question": "Task 2 ("greet with a loud form") keeps failing. How should I go on?",
+    "task": 1,
+
+- Expected  - 2
++ Received  + 3
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextQuestion.test.ts:237:31)
+(fail) container-text-widened: the question when the repair could not clear it (FR247 (3), (4)) > (a) the repair could not clear it: the job waits on the server's own question with the widen option and Stop, and no model call is made for it [4518.56ms]
+245 |     rmSync(FLAG, { force: true }); // whatever else failed in the re-run is fixed by now
+246 |     afterScript = () => finish;
+247 |     replies.push(greetLoud);
+248 |     expect((await post(`/v1/jobs/${widenJob}/task-question`, { choice: 0 })).status).toBe(200);
+249 |     const job = await waitUntil(widenJob, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
+250 |     expect(job.state).toBe("ready_for_sign_off");
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: "ready_for_sign_off"
+Received: "stuck"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextQuestion.test.ts:250:23)
+(fail) container-text-widened: the question when the repair could not clear it (FR247 (3), (4)) > (b) answering widen widens lines 26, 42 and 43, commits them, keeps the protected hash in step, runs the check again and the job goes on [1209.05ms]
+264 |   it("(c) answering stop stops the job the existing way", async () => {
+265 |     writeFileSync(FLAG, "1");
+266 |     const id = await approved("Delete", RUN3(), [JSON.stringify({ verdict: "keep", reason: "the code is at fault" })]);
+267 |     currentJob = id;
+268 |     const asked = await askedQuestion(id);
+269 |     expect(asked.task_question.options).toEqual([WIDEN_OPTION, "Stop the job"]);
+                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -1,3 +1,3 @@
+  [
+-   "Widen the earlier job's text check so it allows the new text",
++   "Try once more",
+    "Stop the job",
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextQuestion.test.ts:269:41)
+(fail) container-text-widened: the question when the repair could not clear it (FR247 (3), (4)) > (c) answering stop stops the job the existing way [4488.84ms]
+66 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+67 |   const deadline = Date.now() + 90000;
+68 |   for (;;) {
+69 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+70 |     if (ok(job)) return job;
+71 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed queued/null, wanted the owner question; ["created: ","no_questions: ","proposed: proposal 1","approved: proposal 1; queued","waiting_to_start: job 1cf2c39c-4dfe-4cb9-b5f9-6f161379b465 (demo) is waiting for a task question answer"]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextQuestion.test.ts:71:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsContainerTextQuestion.test.ts:284:23)
+(fail) container-text-widened: the question when the repair could not clear it (FR247 (3), (4)) > (d) control: a failure that does not match the pattern still gets the model-written question [90032.06ms]
+
+ 1 pass
+ 4 fail
+ 11 expect() calls
+Ran 5 tests across 1 file. [100.89s]

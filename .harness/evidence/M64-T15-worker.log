@@ -1,0 +1,10 @@
+commit: f1f6756532c4857b3f0331c08d36f27537d5ee32
++ check-state.py (exit 0)
+OK: 209 milestone(s), state schema v1
+
++ wc -l
+    2780 .harness/milestones.md
+      88 .harness/archive/M63v.md
+    2868 total
++ archive vs HEAD lines 2452-2539: IDENTICAL
++ git show HEAD:milestones.md wc -l = 2857

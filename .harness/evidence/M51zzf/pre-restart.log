@@ -1,0 +1,36 @@
+== pre-restart 2026-10-21T11:14:54Z
+-- 1a git status porcelain
+?? .harness/evidence/M51zzf/
+HEAD 3716b302d57f79bd41b918499542a5e655067f40 commit time 2026-10-21T12:14:37+01:00
+-- 1b
+no driver running
+live-run.log absent OK
+-- 1c
+	runs = 13
+	pid = 91101
+Wed 21 Oct 10:47:40 2026    
+-- holdsQueue
+24:const holdsQueue = (j: Job): boolean =>
+25-  j.state === "running" ||
+26-  j.state === "interrupted" ||
+27-  j.state === "stopped" ||
+28-  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+29-
+30-export class JobScheduler {
+31-  /**
+32-   * Run on my word: set by "Run queue", cleared when the queue is empty. Held in memory only, so it starts
+--
+77:    return !this.starting() && !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length === 0 && (this.mode === "start_at_once" || this.runRequested);
+78-  }
+79-
+80-  /** FR6: whether "Run queue" now would start a job: nothing holds the queue (jobs in `released` aside) and one is queued. */
+81-  wouldStartOnRun(released: ReadonlySet<string> = new Set()): boolean {
+82-    const jobs = this.store.list();
+83:    return !this.starting() && !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length > 0;
+84-  }
+85-
+86-  /**
+curl exit 0
+-- 1d total 82 {'ready_for_sign_off': 20, 'stuck': 58, 'thrown_away': 4}
+-- 1e ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-31T09:43:43.933325807Z","size_vram":52193153513,"context_length":32768}]}

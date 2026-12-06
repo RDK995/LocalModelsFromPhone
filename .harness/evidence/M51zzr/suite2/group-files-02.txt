@@ -1,0 +1,8 @@
+./src/http/deepResearchBreadthFirst.test.ts
+./src/http/deepResearchDate.test.ts
+./src/http/deepResearchGate.test.ts
+./src/http/deepResearchModelCalls.test.ts
+./src/http/deepResearchPartialNotes.test.ts
+./src/http/deepResearchPassages.test.ts
+./src/http/deepResearchPlanCount.test.ts
+./src/http/deepResearchPrices.test.ts

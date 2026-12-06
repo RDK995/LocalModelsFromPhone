@@ -1,0 +1,1 @@
+Add an optional parameter `suffix` (default "!") to `shout` and append it to the result.

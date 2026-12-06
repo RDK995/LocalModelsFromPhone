@@ -1,0 +1,40 @@
+{
+  "label": "calibrate-100",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "// calibration_0\nfunction f000000(a, b) { return a * 000000 + b; }\nfunction f000001(a, b) { return a * 000001 + b; }\nfunction f000002(a, b) { return a * 000002 + b; }\nfunction f000003(a, b) { return a * 000003 + b; }\nfunction f000004(a, b) { return a * 000004 + b; }\nfunction f000005(a, b) { return a * 000005 + b; }\nfunction f000006(a, b) { return a * 000006 + b; }\nfunction f000007(a, b) { return a * 000007 + b; }\nfunction f000008(a, b) { return a * 000008 + b; }\nfunction f000009(a, b) { return a * 000009 + b; }\nfunction f000010(a, b) { return a * 000010 + b; }\nfunction f000011(a, b) { return a * 000011 + b; }\nfunction f000012(a, b) { return a * 000012 + b; }\nfunction f000013(a, b) { return a * 000013 + b; }\nfunction f000014(a, b) { return a * 000014 + b; }\nfunction f000015(a, b) { return a * 000015 + b; }\nfunction f000016(a, b) { return a * 000016 + b; }\nfunction f000017(a, b) { return a * 000017 + b; }\nfunction f000018(a, b) { return a * 000018 + b; }\nfunction f000019(a, b) { return a * 000019 + b; }\nfunction f000020(a, b) { return a * 000020 + b; }\nfunction f000021(a, b) { return a * 000021 + b; }\nfunction f000022(a, b) { return a * 000022 + b; }\nfunction f000023(a, b) { return a * 000023 + b; }\nfunction f000024(a, b) { return a * 000024 + b; }\nfunction f000025(a, b) { return a * 000025 + b; }\nfunction f000026(a, b) { return a * 000026 + b; }\nfunction f000027(a, b) { return a * 000027 + b; }\nfunction f000028(a, b) { return a * 000028 + b; }\nfunction f000029(a, b) { return a * 000029 + b; }\nfunction f000030(a, b) { return a * 000030 + b; }\nfunction f000031(a, b) { return a * 000031 + b; }\nfunction f000032(a, b) { return a * 000032 + b; }\nfunction f000033(a, b) { return a * 000033 + b; }\nfunction f000034(a, b) { return a * 000034 + b; }\nfunction f000035(a, b) { return a * 000035 + b; }\nfunction f000036(a, b) { return a * 000036 + b; }\nfunction f000037(a, b) { return a * 000037 + b; }\nfunction f000038(a, b) { return a * 000038 + b; }\nfunction f000039(a, b) { return a * 000039 + b; }\nfunction f000040(a, b) { return a * 000040 + b; }\nfunction f000041(a, b) { return a * 000041 + b; }\nfunction f000042(a, b) { return a * 000042 + b; }\nfunction f000043(a, b) { return a * 000043 + b; }\nfunction f000044(a, b) { return a * 000044 + b; }\nfunction f000045(a, b) { return a * 000045 + b; }\nfunction f000046(a, b) { return a * 000046 + b; }\nfunction f000047(a, b) { return a * 000047 + b; }\nfunction f000048(a, b) { return a * 000048 + b; }\nfunction f000049(a, b) { return a * 000049 + b; }\nfunction f000050(a, b) { return a * 000050 + b; }\nfunction f000051(a, b) { return a * 000051 + b; }\nfunction f000052(a, b) { return a * 000052 + b; }\nfunction f000053(a, b) { return a * 000053 + b; }\nfunction f000054(a, b) { return a * 000054 + b; }\nfunction f000055(a, b) { return a * 000055 + b; }\nfunction f000056(a, b) { return a * 000056 + b; }\nfunction f000057(a, b) { return a * 000057 + b; }\nfunction f000058(a, b) { return a * 000058 + b; }\nfunction f000059(a, b) { return a * 000059 + b; }\nfunction f000060(a, b) { return a * 000060 + b; }\nfunction f000061(a, b) { return a * 000061 + b; }\nfunction f000062(a, b) { return a * 000062 + b; }\nfunction f000063(a, b) { return a * 000063 + b; }\nfunction f000064(a, b) { return a * 000064 + b; }\nfunction f000065(a, b) { return a * 000065 + b; }\nfunction f000066(a, b) { return a * 000066 + b; }\nfunction f000067(a, b) { return a * 000067 + b; }\nfunction f000068(a, b) { return a * 000068 + b; }\nfunction f000069(a, b) { return a * 000069 + b; }\nfunction f000070(a, b) { return a * 000070 + b; }\nfunction f000071(a, b) { return a * 000071 + b; }\nfunction f000072(a, b) { return a * 000072 + b; }\nfunction f000073(a, b) { return a * 000073 + b; }\nfunction f000074(a, b) { return a * 000074 + b; }\nfunction f000075(a, b) { return a * 000075 + b; }\nfunction f000076(a, b) { return a * 000076 + b; }\nfunction f000077(a, b) { return a * 000077 + b; }\nfunction f000078(a, b) { return a * 000078 + b; }\nfunction f000079(a, b) { return a * 000079 + b; }\nfunction f000080(a, b) { return a * 000080 + b; }\nfunction f000081(a, b) { return a * 000081 + b; }\nfunction f000082(a, b) { return a * 000082 + b; }\nfunction f000083(a, b) { return a * 000083 + b; }\nfunction f000084(a, b) { return a * 000084 + b; }\nfunction f000085(a, b) { return a * 000085 + b; }\nfunction f000086(a, b) { return a * 000086 + b; }\nfunction f000087(a, b) { return a * 000087 + b; }\nfunction f000088(a, b) { return a * 000088 + b; }\nfunction f000089(a, b) { return a * 000089 + b; }\nfunction f000090(a, b) { return a * 000090 + b; }\nfunction f000091(a, b) { return a * 000091 + b; }\nfunction f000092(a, b) { return a * 000092 + b; }\nfunction f000093(a, b) { return a * 000093 + b; }\nfunction f000094(a, b) { return a * 000094 + b; }\nfunction f000095(a, b) { return a * 000095 + b; }\nfunction f000096(a, b) { return a * 000096 + b; }\nfunction f000097(a, b) { return a * 000097 + b; }\nfunction f000098(a, b) { return a * 000098 + b; }\nfunction f000099(a, b) { return a * 000099 + b; }\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 1,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:35b-a3b",
+    "created_at": "2026-10-08T08:36:39.271551Z",
+    "message": {
+      "role": "assistant",
+      "content": "This"
+    },
+    "done": true,
+    "done_reason": "length",
+    "total_duration": 23309090916,
+    "load_duration": 18957964750,
+    "prompt_eval_count": 2816,
+    "prompt_eval_duration": 4347580000,
+    "eval_count": 1,
+    "eval_duration": 1000
+  },
+  "status": 200,
+  "wall_ms": 23310,
+  "started_at": "2026-10-08T08:36:15.962Z"
+}

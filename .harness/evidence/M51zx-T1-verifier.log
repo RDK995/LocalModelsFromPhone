@@ -1,0 +1,28 @@
+VERIFIER LOG M51zx-T1 (try 1)
+verified_at_utc: 2026-10-20T11:43:44Z
+HEAD: 8f147ea83b254a02550356335216dcaed19d3a12
+
+== Tests command (run by verifier) ==
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zx/try1 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && kill -0 "$(cat driver.pid)" && grep "asked for" live-run.log && test -s restart.log'
+2026-10-20T11:41:19.016Z 01-ts-farewell: job 49a1b437-0562-4a9b-b1fb-5955fd609eaa asked for
+exit_status: 0
+
+== git status --porcelain ==
+?? .harness/evidence/M51zx-T1-verifier.log
+?? .harness/evidence/M51zx/try1/
+
+== git diff --name-only 8f147ea ==
+
+== launchd: com.harness.server respawn events, last 40m ==
+2026-10-20 12:41:06.062 Df launchd[1:6fcb72] [gui/501/com.harness.server [31323]:] exited due to SIGTERM | sent by launchd[1], ran for 76225278ms
+2026-10-20 12:41:06.063 Df launchd[1:6fcb72] [gui/501/com.harness.server [78137]:] xpcproxy spawned with pid 78137
+
+== live process check ==
+  PID STARTED                      COMMAND
+78137 Tue 20 Oct 12:41:06 2026     /opt/homebrew/bin/bun src/index.ts
+78221 Tue 20 Oct 12:41:18 2026     bun run scripts/m51-live-jobs.ts --only 01-ts-farewell --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zx/try1
+
+== jobs (verifier GET /v1/jobs, read-only) before=68 now=69 ==
+new ids since before snapshot: 49a1b437-0562-4a9b-b1fb-5955fd609eaa (created 2026-10-20T11:41:19.009Z, project m51-ts)
+state changes among pre-existing 68 jobs: none
+now states: stuck 52, ready_for_sign_off 12, thrown_away 4, running 1

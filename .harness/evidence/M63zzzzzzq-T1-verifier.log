@@ -1,0 +1,23 @@
+VERIFIER LOG M63zzzzzzq-T1
+Commit at verification: 66cb969bae28258744c9fb78c463a61329bd36a1 (working tree uncommitted)
+Date: 2026-11-18
+
+Command 1 (run from /Users/ryankenny/Projects/CodingHarnessv2/server):
+  bun test src/jobs/featureChecksLaterJobClash.test.ts src/jobs/featurePlanMenu.test.ts src/jobs/featurePlanTestsOnly.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlanMovedSteps.test.ts src/jobs/gateCorpus.test.ts
+  Exit status: 0
+  Result lines:
+   230 pass
+   0 fail
+   535 expect() calls
+  Ran 230 tests across 7 files.
+
+Command 2 (run from server):
+  bun run typecheck
+  Output: $ tsc --noEmit
+  Exit status: 0
+
+Probe (read-only, script in /tmp, not in repo):
+  validateFeatureChecks on fixtures/feature-checks/p4x11z-checks.json refused with:
+  check "Form elements are present without any submit handler logic" of job 2 says src/App.tsx does not contain "onSubmit", but job 3 builds on job 2 and changes src/App.tsx; an earlier job's check cannot forbid what a later job adds
+
+Fixture check: job_list.jobs and job_list.checks in .harness/evidence/e2e/2026-11-18T06-10-34-812Z-p4x11z/feature.json are identical to fixture jobs and checks.

@@ -1,0 +1,53 @@
+commit: bae06cb937f532c9e2efa59fa506981dedd552f8
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsLintRuleShown.test.ts src/jobs/trimOutput.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 92 expect() calls
+Ran 22 tests across 2 files. [8.71s]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0
+
+=== RED: trimOutput.ts replaced with 4562ab6 version ===
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLintRuleShown.test.ts:
+138 |   "",
+139 |   "Found 1 error.",
+140 |   "",
+141 | ].join("\n");
+142 | const expectRule = (msg: string) => {
+143 |   expect(msg).toContain("E402");
+                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "E402"
+Received: "The lint check failed (sh /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/jobs-lint-rule-FyyiOY/ruff.sh, exit 1).\nFound 1 error."
+
+      at expectRule (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLintRuleShown.test.ts:143:15)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLintRuleShown.test.ts:169:5)
+(fail) lint rule shown to the worker > M51zzo-AC1: a failing task lint check puts the rule code, its message and path:line:col in the next worker message [3756.56ms]
+138 |   "",
+139 |   "Found 1 error.",
+140 |   "",
+141 | ].join("\n");
+142 | const expectRule = (msg: string) => {
+143 |   expect(msg).toContain("E402");
+                    ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "E402"
+Received: "Edit applied to src/greet.ts (whole file).\nThe lint check of src/greet.ts failed (sh /var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/jobs-lint-rule-FyyiOY/ruff.sh src/greet.ts, exit 1). The edit stays applied; fix it.\nFound 1 error.\nThe typecheck check of src/greet.ts passed."
+
+      at expectRule (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLintRuleShown.test.ts:143:15)
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLintRuleShown.test.ts:179:5)
+(fail) lint rule shown to the worker > M51zzo-AC2: a failing lint of an edited file puts the rule code, its message and path:line:col in the message after the edit [4479.59ms]
+
+ 1 pass
+ 2 fail
+ 8 expect() calls
+Ran 3 tests across 1 file. [8.88s]
+red bun test exit: 1
+=== after restore ===

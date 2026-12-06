@@ -1,0 +1,10 @@
+4
+exit 0
+?? .harness/evidence/M51-T45-verifier.log
+?? .harness/evidence/M51-T45-worker.log
+?? .harness/evidence/M51-T46-verifier.log
+?? .harness/evidence/M51/run8-diagnosis/
+?? .harness/tasks/M51-T45.md
+?? .harness/tasks/M51-T46.md
+/Users/ryankenny/Projects/ken-code/m51-ts:
+/Users/ryankenny/Projects/ken-code/m51-py:

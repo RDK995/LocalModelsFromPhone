@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-11T10-38-00-935Z-t3w504__1c44f603__t0-a3",
+  "run_id": "2026-11-11T10-38-00-935Z-t3w504",
+  "job_id": "1c44f603-4042-4df9-8df7-ed1a8fa4c0df",
+  "task": 0,
+  "attempt": 3,
+  "at": "2026-11-11T11:05:46.812Z",
+  "verdict": "turned down",
+  "reason": "Red stage: src/main.test.tsx does not use src/main.tsx, src/App.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.",
+  "test_file": "src/main.test.tsx",
+  "text": "import { render, screen } from '@testing-library/react';\nimport React from 'react';\nimport App from '../App';\n\ndescribe('App', () => {\n  it('renders Welcome header', () => {\n    render(<App />);\n    const header = screen.getByText(/welcome/i);\n    expect(header).toBeInTheDocument();\n  });\n\n  it('renders text input', () => {\n    render(<App />);\n    const input = screen.getByRole('textbox');\n    expect(input).toBeInTheDocument();\n  });\n});\n",
+  "task_files": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-1c44f603-4042-4df9-8df7-ed1a8fa4c0df.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

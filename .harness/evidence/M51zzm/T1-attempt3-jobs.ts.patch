@@ -1,0 +1,121 @@
+diff --git a/server/src/jobs/jobs.ts b/server/src/jobs/jobs.ts
+index a120c05..255650f 100644
+--- a/server/src/jobs/jobs.ts
++++ b/server/src/jobs/jobs.ts
+@@ -36,7 +36,7 @@ import { checkCommandInWorktree, readRange, runCheckAction, runCommandAction, ru
+ import { captureSignOff, signOffView } from "./signOff";
+ import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
+ import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
+-import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
++import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal } from "./scenarios";
+ import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
+ 
+ export const MAX_QUESTION_ATTEMPTS = 3;
+@@ -191,6 +191,33 @@ function mislabelSigns(failures: readonly GateFailure[]): Array<{ scenario: stri
+   );
+ }
+ 
++/**
++ * FR67 (amended 2026-10-22): the scenario names the red gate has settled as "keeps working" - every *new* scenario that passed
++ * before the work in a send-back of this job. Derived from the persisted send-back notes, so it survives a save and load.
++ */
++function settledKeepsWorking(job: Job): Set<string> {
++  return new Set(
++    job.proposals.flatMap((p) => (p.checks_sent_back?.reasons ?? []).filter((r) => r.sign === "new_passed").map((r) => r.scenario))
++  );
++}
++
++/** FR67 (amended 2026-10-22): why the server sets a settled scenario's label. */
++const SETTLED_LABEL_WHY = "The server set its label to keeps working because it passed before the work.";
++
++/** FR67 (amended 2026-10-22): the model's reply with every settled scenario (matched by exact name) set to keeps_working; returns the names it changed. */
++function applySettledLabels(parsed: unknown, settled: ReadonlySet<string>): string[] {
++  const changed: string[] = [];
++  const list = (parsed as { scenarios?: unknown } | null | undefined)?.scenarios;
++  if (settled.size === 0 || !Array.isArray(list)) return changed;
++  for (const s of list) {
++    if (s && typeof s === "object" && typeof (s as { name?: unknown }).name === "string" && settled.has((s as { name: string }).name) && (s as { label?: unknown }).label !== "keeps_working") {
++      (s as { label: string }).label = "keeps_working";
++      changed.push((s as { name: string }).name);
++    }
++  }
++  return changed;
++}
++
+ /** FR71: why one attempt at a task failed. */
+ interface AttemptFailure {
+   reason: string;
+@@ -2498,6 +2525,7 @@ export class JobService {
+         let detail: string | undefined;
+         let proposal: Proposal | null = null;
+         let libraryMatch: { step: string; pattern: string } | undefined;
++        let relabelled: string[] = [];
+         const sink: ReplySink = { content: "", thinkingChars: 0 };
+         try {
+           const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
+@@ -2510,10 +2538,15 @@ export class JobService {
+             detail = "The reply was not JSON.";
+           }
+           if (parsed !== undefined) {
++            // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
++            relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
+             const checked = checkProposal(parsed, library, keyedLibrary, true);
+             if (checked.ok) proposal = checked.value;
+             else {
+-              detail = checked.reason;
++              detail =
++                checked.reason === NO_NEW_SCENARIO_REASON && relabelled.length > 0
++                  ? `${checked.reason} The server set ${relabelled.map((n) => `"${n}"`).join(", ")} to keeps_working because ${relabelled.length === 1 ? "it" : "they"} passed before the work, so ${relabelled.length === 1 ? "it" : "they"} cannot be new. Make a different scenario new.`
++                  : checked.reason;
+               libraryMatch = checked.libraryMatch;
+             }
+           }
+@@ -2589,7 +2622,15 @@ export class JobService {
+             plain_text: plainText,
+             decision: null,
+             ...(objection ? { review_objection: objection } : {}),
+-            ...(sentBack ? { sent_back: { reasons: sentBack.reasons, output: sentBack.output } } : {}),
++            ...(sentBack
++              ? {
++                  sent_back: {
++                    // FR67 (amended 2026-10-22): the owner is told which scenarios' labels the server set, and why.
++                    reasons: sentBack.reasons.map((r) => (r.sign === "new_passed" && relabelled.includes(r.scenario) ? { ...r, reason: `${r.reason} ${SETTLED_LABEL_WHY}` } : r)),
++                    output: sentBack.output,
++                  },
++                }
++              : {}),
+           });
+           job.state = "waiting_for_you";
+           job.waiting_for = "approval";
+@@ -2832,6 +2873,17 @@ export class JobService {
+     const parts = this.requestParts(job, language);
+     parts.push(`The proposal to review (each scenario shows its label, "(new)" or "(keeps working)"; a step marked "(new)" is a step that does not exist yet):\n${proposalText}`);
+     parts.push(library.length > 0 ? `The project's existing step library:\n${library.map((phrase) => `- "${phrase}"`).join("\n")}` : "The project's existing step library is empty.");
++    // FR78 (A) (amended 2026-10-22): after a send-back the review is given the sent-back note and the labels the red gate has settled.
++    const sentBack = job.proposals.flatMap((p) => (p.checks_sent_back ? [p.checks_sent_back] : []));
++    if (sentBack.length > 0) {
++      const settled = [...settledKeepsWorking(job)];
++      parts.push(
++        `This proposal is a rewrite after the approved checks were sent back because the red gate saw labels that did not match:\n${sentBack.flatMap((n) => n.reasons.map((r) => `- ${r.reason}`)).join("\n")}\nThe trimmed red-gate output:\n${sentBack[sentBack.length - 1].output}` +
++          (settled.length > 0
++            ? `\n\nThe red gate has settled the label of these scenarios as "keeps_working" (they passed before the work): ${settled.map((n) => `"${n}"`).join(", ")}. Rule (6) does not apply to them: do not fail the proposal for the label of these scenarios.`
++            : "")
++      );
++    }
+     return {
+       model: this.reviewModelName,
+       messages: [
+@@ -2882,6 +2934,13 @@ export class JobService {
+         `Checks sent back (propose again: label a scenario "new" only if it fails before the work, "keeps_working" only if the project already does it, ` +
+           `or rewrite the scenario so its label is right):\n${sentBack.join("\n\n")}`
+       );
++      const settled = [...settledKeepsWorking(job)];
++      if (settled.length > 0) {
++        parts.push(
++          `The red gate has settled these scenarios as "keeps_working" because they passed before the work; the server labels them so by name whatever you write: ` +
++            `${settled.map((n) => `"${n}"`).join(", ")}. Make sure at least one other scenario is "new".`
++        );
++      }
+     }
+     if (library.length > 0) {
+       const lines = library.map((phrase) => {

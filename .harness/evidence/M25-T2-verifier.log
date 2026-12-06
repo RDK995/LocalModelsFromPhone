@@ -1,0 +1,86 @@
+VERIFICATION EVIDENCE FOR M25-T2
+================================
+Date: 2026-10-05
+Task: A test pins the server's route table to exactly the seven pre-coding-mode routes
+
+COMMIT AT START
+===============
+HEAD = 4934433 (M25 T4: coding mode lists only the server's coding models, suggested first, and loads a tapped one through the existing flow)
+
+COMMAND EXECUTED
+================
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck
+
+EXIT STATUS
+===========
+0
+
+TEST OUTPUT
+===========
+Ran 490 tests across 35 files. [19.92s]
+490 pass
+0 fail
+3654 expect() calls
+
+TYPECHECK OUTPUT
+================
+$ tsc --noEmit
+(no errors)
+
+FILES CHANGED VERIFICATION
+==========================
+git diff --name-only HEAD (excluding .harness/):
+- server/src/http/server.ts (modified, ALLOWED)
+- server/src/http/routeTable.test.ts (new, ALLOWED)
+
+Untracked/other files (excluding .harness/, reports/, research_notes/):
+- server/src/http/routeTable.test.ts (new test file, ALLOWED)
+
+HANDLER BODIES VERIFICATION
+============================
+git diff -w HEAD -- server/src/http/server.ts
+Result: Only changes are:
+1. Export of Route interface: "interface Route" → "export interface Route"
+2. Addition of BuildRoutesOptions interface
+3. Extraction of routes array into buildRoutes() function
+4. Handler bodies remain byte-for-byte identical (indentation only)
+No logic changes detected in any handler.
+
+SEVEN-ROUTE EXPECTATION VERIFICATION
+=====================================
+Routes from git show HEAD:server/src/http/server.ts:
+1. GET /v1/icon
+2. GET /v1/state
+3. POST /v1/models/load
+4. POST /v1/models/unload
+5. POST /v1/chat
+6. GET /v1/generations/{id}/events
+7. POST /v1/generations/{id}/cancel
+
+Expected routes in test (routeTable.test.ts lines 68-76):
+1. GET /v1/icon
+2. GET /v1/state
+3. POST /v1/models/load
+4. POST /v1/models/unload
+5. POST /v1/chat
+6. GET /v1/generations/{id}/events
+7. POST /v1/generations/{id}/cancel
+
+MATCH: ✓ All seven routes match exactly
+
+ACCEPTANCE CRITERIA VERIFICATION
+=================================
+AC4 (route-table part): test asserts the exact route table; all existing server tests still pass.
+- routeTable.test.ts lines 52-79: Asserts exact seven-route table via buildRoutes()
+- routeTable.test.ts lines 81-117: Asserts 404 for non-existent routes with valid token
+- bun test result: 490 pass, 0 fail (including all existing server tests)
+
+TEST WEAKENING CHECK
+====================
+No test files weakened. routeTable.test.ts is a new file with:
+- New assertions added (not removed)
+- No skip/xfail/ignore markers
+- No loosened assertions
+- No deleted test functions
+
+RESULT: All checks passed

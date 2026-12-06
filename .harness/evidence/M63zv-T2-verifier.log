@@ -1,0 +1,23 @@
+commit: 26dcf4a72cd87cf1a5cb378c5267b9f3401dac91
+command: cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.ts scripts/e2e-round-log.ts
+bun test v1.4.0 (1381054db)
+
+ 126 pass
+ 0 fail
+ 607 expect() calls
+Ran 126 tests across 3 files. [31.93s]
+EXIT STATUS: 0
+
+=== additional: strict tsc with scripts/e2e-driver-practice.ts added ===
+command: cd server && bunx tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types bun-types scripts/e2e-driver.ts scripts/e2e-driver.test.ts scripts/e2e-driver-sessions.ts scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.ts scripts/e2e-round-log.ts scripts/e2e-driver-practice.ts
+EXIT STATUS: 0
+
+=== additional: practice test file alone (unchanged) ===
+command: cd server && bun test scripts/e2e-driver-practice.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 71 expect() calls
+Ran 5 tests across 1 file. [10.39s]
+EXIT STATUS: 0

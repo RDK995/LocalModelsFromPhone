@@ -1,0 +1,33 @@
+M63zzzzzy-C1 worker evidence; commit fa5ff5f739bb9fa98c927248a0d6e375de4092ba
+
+$ bun test src/http/jobsRedPartlyDone.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedPartlyDone.test.ts:
+153 | 
+154 |   it("M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added", async () => {
+155 |     const attempt = [edit(LOUD2, TYPE_ERROR_TEST), finish];
+156 |     const id = await approved([...setupTurns, ...attempt, ...attempt, ...attempt], planOf(setupTask, bobTask));
+157 |     const job = await waitUntil(id, (j) => j.state === "stuck" || j.state === "ready_for_sign_off" || only(j, "check_failed").some((e: any) => String(e.detail).includes("passed before any code was written")), "the turn-down");
+158 |     expect(only(job, "check_failed").filter((e: any) => String(e.detail).includes("passed before any code was written")).map((e: any) => e.detail)[0]).toBe(`task 2: ${AT_ONCE_TEXT}`);
+                                                                                                                                                             ^
+error: expect(received).toBe(expected)
+
+Expected: "task 2: Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists."
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsRedPartlyDone.test.ts:158:152)
+(fail) a red test that passes at once after an earlier task wrote its file part-way (FR233) > M63zzzzzq-AC2 (b): the already-done check fails at typecheck, so the red is turned down as today with the first failing line added [8640.09ms]
+
+ 5 pass
+ 1 fail
+ 26 expect() calls
+Ran 6 tests across 1 file. [24.40s]
+exit 1
+
+Diagnostic copy (/tmp/m63dbg/dbg.test.ts: same file, line 158 expect replaced by an event dump; run -t 'setup|AC2 (b)'):
+"stuck", "ev": [ [ "created", "undefined" 
+"check_failed", "task 2: Red stage: the typecheck of src/loud2.test.ts failed (bunx tsc --noEmit). Fix the type errors in the test file src/loud2.test.ts."
+"check_failed", "task 2: Red stage: the typecheck of src/loud2.test.ts failed (bunx tsc --noEmit). Fix the type errors in the test file src/loud2.test.ts."
+"check_failed", "task 2: Red stage: the typecheck of src/loud2.test.ts failed (bunx tsc --noEmit). Fix the type errors in the test file src/loud2.test.ts."
+"stuck", "Task 2 (\"shout at Bob\") reached its attempt cap (3 attempts). The last failure: Red stage: the typecheck of src/loud2.test.ts failed (bunx tsc --noEmit). Fix the type errors in the test file src/loud2.test.ts." 

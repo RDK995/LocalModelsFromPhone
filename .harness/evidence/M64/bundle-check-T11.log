@@ -1,0 +1,22 @@
+# M64-T11 bundle check (GET only) 2026-10-28T19:33:42Z; bundle host runs = 2pid = 39863
+last mobile commit abe31553 2026-10-28T16:28:16Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+bundle GET (curl --max-time 180) -> 200,  4169695 bytes (T8: 4162892)
+-- NEW M63l markers: non-test mobile/src files containing it at aa2c2083 (old) / HEAD (new); count in served bundle (expect >=1)
+featureJobChecks	old=       0	new=       3	bundle=3
+planJobChecks	old=       0	new=       3	bundle=3
+feature-plan-job-${j.number}-check-	old=       0	new=       1	bundle=1
+feature-job-${r.number}-check-	old=       0	new=       1	bundle=1
+RESULT_WORDS	old=       2	new=       4	bundle=5
+check_jobs	old=       0	new=       8	bundle=8
+Feature checks	old=       2	new=       2	bundle=2
+-- T8 markers still in source
+projectFromJobsParam	new=       3	bundle=3
+Delete all dead jobs in ${project}	new=       1	bundle=1
+Jobs is only ever opened for one project	new=       1	bundle=1
+maxWidth: 220	new=       1	bundle=1
+FR111 (M63f)	new=       1	bundle=1
+jobs-tab-bar	new=       1	bundle=1
+feature-card-arrow-	new=       1	bundle=1
+feature-card-hint-	new=       1	bundle=1
+Tap to hide its jobs	new=       1	bundle=1

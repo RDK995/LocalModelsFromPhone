@@ -1,0 +1,110 @@
+HEAD: ae0937ca7dc15c15b1b3c3c38787b30455c01cb5
+Verifier run: 2026-11-13T16:24:34Z
+Session: M63zzzzze-C2 verifier; rules from .harness/tasks/_M63zzzzze-rules.txt
+
+=== CMD (cwd server/): bun test src/http/jobsJobWideFiles.test.ts src/jobs/earlierTasksChanged.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 45 expect() calls
+Ran 11 tests across 2 files. [54.92s]
+=== EXIT: 0
+
+=== CMD (cwd server/): bun test src/http/jobsRedIsolationClash.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsCheckOnlyTask.test.ts  [G7]
+bun test v1.4.0 (1381054db)
+
+ 30 pass
+ 0 fail
+ 210 expect() calls
+Ran 30 tests across 8 files. [155.67s]
+=== EXIT: 0
+
+=== CMD (cwd server/): bun test src/http/jobsOutOfTaskFault.test.ts src/http/jobsRedCrash.test.ts src/http/jobsRedTestShape.test.ts  [G5b]
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 130 expect() calls
+Ran 11 tests across 3 files. [40.85s]
+=== EXIT: 0
+
+=== CMD (cwd server/): bun test src/http/jobsLockedCheckFixRound.test.ts src/http/jobsStuckExits.test.ts
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 147 expect() calls
+Ran 10 tests across 2 files. [59.53s]
+=== EXIT: 0
+
+=== CMD (cwd server/): bun test src/jobs/gateCorpus.test.ts src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts src/jobs/redReplayCertain.test.ts src/jobs/redContent.test.ts src/jobs/redContentBareName.test.ts src/jobs/redClimbingAlias.test.ts src/jobs/redClimbingAliasReplay.test.ts  [G1]
+bun test v1.4.0 (1381054db)
+
+src/jobs/gateCorpus.test.ts:
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+  feature-plan acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  feature-plan rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+  checks acceptance: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  checks rejection: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+  checks-fixup rejection: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+  scenario-proposal acceptance: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+  scenario-proposal rejection: 8 cases, 8 right, 0 wrong (0 known-wrong), 0 context incomplete
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+  review-verdict set-aside: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+  red acceptance: 42 cases, 40 right, 0 wrong (0 known-wrong), 2 context incomplete
+  red locking: 16 cases, 16 right, 0 wrong (0 known-wrong), 0 context incomplete
+  red rejection: 9 cases, 8 right, 1 wrong (1 known-wrong), 0 context incomplete
+  red set-up: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+  plan-accept plan: 34 cases, 34 right, 0 wrong (0 known-wrong), 0 context incomplete
+  plan-accept split: 28 cases, 8 right, 0 wrong (0 known-wrong), 20 context incomplete
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+  already-done ending: 1 cases, 1 right, 0 wrong (0 known-wrong), 0 context incomplete
+  already-done not-ending: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete
+  wrong: red-slip-c5c5u1-preload-crash: replayed "crash", right answer one of ["server fault"] (known-wrong)
+slip Run 37 (good red test turned down by the FR182 out-of-task read check): 1 case(s)
+slip c5c5u1 (server-written screen-test preload crash blamed on the test file): 1 case(s)
+slip r61via (jest-dom matcher preload lost after a fresh retry): 1 case(s)
+slip c0sinu (server-installed package blamed on the worker): 1 case(s)
+slip i35hy6 (out-of-project path, import.meta.dir and '..'): 1 case(s)
+slip dv17lz (out-of-project path through a variable): 1 case(s)
+slip vs5mqp (out-of-project relative read among genuine failures): 1 case(s)
+slip smr8pj (labelled reviewer scenario names): 1 case(s)
+slip kx2of4 (labelled reviewer scenario names): 2 case(s)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 180, 135 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1 names the file "index.test.ts", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 206 pass
+ 0 fail
+ 491 expect() calls
+Ran 206 tests across 8 files. [494.00ms]
+=== EXIT: 0
+
+=== CMD (cwd server/): bun run typecheck  [TC]
+$ tsc --noEmit
+=== EXIT: 0
+
+=== VERIFIER NOTES (not a command run)
+- Files changed vs ae0937ca under server/: server/src/http/jobsJobWideFiles.test.ts (+31, 0 removed lines), server/src/jobs/jobs.ts (comment + diff base line only). No other server file modified (pre-existing untracked files left alone).
+- Existing assertions: 0 lines removed from jobsJobWideFiles.test.ts vs ae0937ca; 2c416496..ae0937ca also shows no removed lines.
+- Vacuity reasoning: fixture's task 2 files = ["src/b.ts"] (shoutTask). Old base (job start) .. HEAD contains round 1's src/b.ts commit (asserted at the test's pre-send-back guard). earlierTaskListsFile is false (task 1 lists src/c.ts), so old code reaches earlierTasksChangedFile -> true, checkOnlyTaskPasses -> true -> task_already_done. New code: roundBase = ready head set at send-back, so diff roundBase..HEAD holds only src/c.test.ts, src/c.ts -> no already-done -> check_failed with "Red stage: the new test passed before any code was written".
+- Red evidence on disk: .harness/evidence/M63zzzzze-C2-red.log shows the new test failing at line 257 (turn-down expect received false). This verifier did not re-run the red state (no file edits permitted).

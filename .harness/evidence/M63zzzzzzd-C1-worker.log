@@ -1,0 +1,98 @@
+Commit: 27ba182f9e6219f7c1197d9ab44dc228d6908949 (uncommitted worker changes on top)
+=== RED 27ba182f9e6219f7c1197d9ab44dc228d6908949 Mon Nov 16 16:47:59 UTC 2026
+bun test v1.4.0 (1381054db)
+
+src/http/jobsOffLimitsDecisionRed.test.ts:
+214 |     await withBadTsconfig(async () => {
+215 |       const reason = "the option is invalid";
+216 |       const id = await approved([planOf(task), ...phased([edit(LOUD, LOUD_TEST), finish], [fixTsconfig, edit(LOUD, LOUD_TEST), finish, greetLoud, finish])], [verdict("allow", reason)]);
+217 |       const first = await waitUntil(id, (j) => kinds(j).includes("task_retry") || j.state !== "running", "a retry");
+218 |       // the decision came at the end of the first (red) attempt, before its retry
+219 |       expect(decisions(first).length).toBe(1);
+                                            ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionRed.test.ts:219:39)
+      at async withBadTsconfig (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionRed.test.ts:174:11)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionRed.test.ts:214:11)
+(fail) the review model's decision on an uncleared red-stage off-limits block (FR243 (4)) > allow on tsconfig.json after a red-stage block: one decision by the review model at the red attempt's end; the next red attempt's tsconfig.json edit is accepted and in the task commit [3102.30ms]
+60 | async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+61 |   const deadline = Date.now() + 150000;
+62 |   for (;;) {
+63 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+64 |     if (ok(job)) return job;
+65 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}; ${JSON.stringify(job.events.map((e: any) => e.kind + ": " + String(e.detail ?? "").slice(0, 200)))}`);
+                                              ^
+error: job stayed stuck/null, wanted waiting_for_you; ["created: ","stuck: The model gave no usable questions in 3 attempts."]
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsDecisionRed.test.ts:65:42)
+(fail) the review model's decision on an uncleared red-stage off-limits block (FR243 (4)) > keep on tsconfig.json after a red-stage block: the next red attempt's tsconfig.json edit is still refused; still one decision [150140.71ms]
+
+src/http/jobsOffLimitsStale.test.ts:
+186 |       const id = await approved([...attempt1, ...attempt2], [verdict("keep", "the code is at fault")]);
+187 |       const job = await waitUntil(id, hasLadderMove, "a ladder step");
+188 |       // the first attempt's blocked run was recorded, its later run was not blocked
+189 |       expect(job.events.filter((e: any) => e.kind === "off_limits_block").length).toBeGreaterThanOrEqual(1);
+190 |       expect(kinds(job)).toContain("task_retry");
+191 |       expect(decisions(job).length).toBe(0);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsStale.test.ts:191:37)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsOffLimitsStale.test.ts:183:11)
+(fail) a stale off-limits block is forgotten when a later check run of the attempt is not blocked (FR243 (4)) > a blocked finish, then an ordinary failing finish (in the task's own src/greet.ts) in the same attempt: no decision at that attempt's end; the budget is left for later [3035.70ms]
+
+ 3 pass
+ 3 fail
+ 11 expect() calls
+Ran 6 tests across 2 files. [160.84s]
+=== GREEN new tests Mon Nov 16 16:51:15 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 43 expect() calls
+Ran 6 tests across 2 files. [14.66s]
+=== GROUP 1 Mon Nov 16 16:51:34 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 181 expect() calls
+Ran 22 tests across 5 files. [61.21s]
+=== GROUP 2 Mon Nov 16 16:52:36 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 337 expect() calls
+Ran 43 tests across 6 files. [190.12s]
+=== GROUP 2a Mon Nov 16 16:55:52 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 120 expect() calls
+Ran 17 tests across 3 files. [48.87s]
+=== GROUP 2b Mon Nov 16 16:56:48 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 217 expect() calls
+Ran 26 tests across 3 files. [141.61s]
+=== GROUP 1 (final code) Mon Nov 16 16:59:18 UTC 2026
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 181 expect() calls
+Ran 22 tests across 5 files. [61.13s]
+=== TYPECHECK Mon Nov 16 16:55:41 UTC 2026
+$ tsc --noEmit
+exit 0

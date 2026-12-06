@@ -1,0 +1,1 @@
+{"milestone": "M63zzza", "phone_update": "The app will now recognise test files named in the usual style for screen components, not just the plain style. That means a correct plan for building a screen, like the small form in this run, is no longer turned down again and again until the job gets stuck. The same test runs again once this change is built."}

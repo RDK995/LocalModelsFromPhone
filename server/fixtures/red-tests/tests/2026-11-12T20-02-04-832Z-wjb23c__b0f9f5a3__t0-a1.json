@@ -1,0 +1,37 @@
+{
+  "id": "2026-11-12T20-02-04-832Z-wjb23c__b0f9f5a3__t0-a1",
+  "run_id": "2026-11-12T20-02-04-832Z-wjb23c",
+  "job_id": "b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2",
+  "task": 0,
+  "attempt": 1,
+  "at": "2026-11-12T20:44:41.019Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/index.test.ts",
+  "text": "import { test, expect } from \"bun:test\";\n\n// @ts-expect-error the source is not written yet (red stage)\nimport { countWords } from \"./index.ts\";\n\nimport { existsSync, readFileSync } from \"node:fs\";\n\nfunction sourceText(): string {\n  return existsSync(\"src/index.ts\") ? readFileSync(\"src/index.ts\", \"utf8\") : \"\";\n}\n\ntest(\"countWords counts space-separated words\", () => {\n  expect(countWords(\"hello world foo\")).toBe(3);\n});\n\ntest(\"countWords handles multiple spaces and empty input\", () => {\n  expect(countWords(\"a   b  c\")).toBe(3);\n  expect(countWords(\"\")).toBe(0);\n  expect(countWords(\"single\")).toBe(1);\n});\n\ntest(\"source file exists and implements CLI input\", () => {\n  const text = sourceText();\n  expect(existsSync(\"src/index.ts\")).toBe(true);\n  expect(text).toContain(\"process.argv\");\n  expect(text).toContain(\"countWords\");\n});\n",
+  "task_files": [
+    "src/index.ts",
+    "process.argv",
+    "package.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {},
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "cucumber.json",
+    "features/job-b0f9f5a3-1971-4784-9cd9-76ccd2aaf8e2.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": []
+}

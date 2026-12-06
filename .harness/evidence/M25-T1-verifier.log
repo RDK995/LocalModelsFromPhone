@@ -1,0 +1,102 @@
+VERIFICATION LOG FOR M25-T1
+===========================
+
+TASK: Server reports coding-model flags on GET /v1/state from a Mac-side config file
+RANGE: 8672f09..HEAD (uncommitted working tree)
+VERIFIER: Claude Haiku 4.5
+
+COMMAND RUN:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck
+
+TEST OUTPUT (summary):
+ 488 pass
+ 0 fail
+ 3649 expect() calls
+Ran 488 tests across 34 files. [19.86s]
+
+TYPECHECK OUTPUT:
+$ tsc --noEmit
+(no errors)
+
+EXIT STATUS: 0
+
+FILES CHANGED (from git status --porcelain, excluding .harness/):
+M server/src/http/server.test.ts
+M server/src/http/server.ts
+M server/src/index.ts
+M shared/api.ts
+?? server/src/codingModels.test.ts
+?? server/src/codingModels.ts
+?? server/src/http/codingModels.test.ts
+
+VERIFICATION CHECKS:
+1. Test suite: PASS (488 pass, 0 fail, exit 0)
+2. Typecheck: PASS (no errors)
+3. Files allowed: PASS (all changed files in allowed list)
+4. No route added: VERIFIED (git diff shows only modifications to existing /v1/state route, no new route definitions)
+5. manager.ts state() unchanged: VERIFIED (git diff shows no changes to server/src/models/manager.ts)
+6. server.test.ts assertion strength: VERIFIED (extended with coding and coding_suggested fields, not weakened)
+
+ACCEPTANCE CRITERIA EXERCISE:
+- M25-AC1a (each installed model reported with coding and coding_suggested):
+  TEST: http/codingModels.test.ts:56-66 "marks the default two and suggests only qwen3-coder:30b"
+  ASSERTION: expects(flags(models)).toEqual({...}) with coding and coding_suggested for each model
+
+- M25-AC1b (default config marks exactly qwen3-coder:30b and devstral:24b as coding, only first suggested):
+  TEST: http/codingModels.test.ts:56-66 "marks the default two and suggests only qwen3-coder:30b"
+  ASSERTION: "qwen3-coder:30b": [true, true], "devstral:24b": [true, false], "other-model": [false, false]
+
+- M25-AC1c (listed name not installed is not reported):
+  TEST: http/codingModels.test.ts:68-71 "never reports a listed model that is not installed"
+  ASSERTION: modelsFor(["devstral:24b", "other-model"]) returns only those two installed models
+
+- M25-AC1d (different config passed via createServer changes the marking):
+  TEST: http/codingModels.test.ts:73-80 "follows a config passed to createServer"
+  ASSERTION: with config { models: ["other-model"], suggested: null }, flags mark correctly
+
+- M25-AC1e (config read from file changes marking):
+  TEST: http/codingModels.test.ts:82-96 "follows a config read from a file"
+  ASSERTION: readCodingModelsConfig(file) with custom config marks models correctly
+
+- M25-AC1f (models not on list keep fields unchanged with coding:false, coding_suggested:false):
+  TEST: http/codingModels.test.ts:56-66 and 73-80 show models off list get [false, false]
+  ASSERTION: "other-model": [false, false] in both default and custom config tests
+
+- Unit test parseCodingModelsConfig valid:
+  TEST: codingModels.test.ts:12-17 "parses models and suggested"
+  ASSERTION: correctly parses JSON with trimmed model names
+
+- Unit test parseCodingModelsConfig suggested absent:
+  TEST: codingModels.test.ts:19-22 "treats an absent or null suggested as null"
+  ASSERTION: both absent and null suggested result in suggested: null
+
+- Unit test parseCodingModelsConfig suggested not in list:
+  TEST: codingModels.test.ts:24-26 "throws when suggested is not in models"
+  ASSERTION: throws Error matching /suggested/
+
+- Unit test parseCodingModelsConfig non-array models:
+  TEST: codingModels.test.ts:28-33 "throws when models is not an array of non-empty strings"
+  ASSERTION: multiple expect(...).toThrow() covering various invalid shapes
+
+- Unit test parseCodingModelsConfig malformed JSON:
+  TEST: codingModels.test.ts:35-37 "throws on malformed JSON"
+  ASSERTION: throws Error matching /JSON/
+
+- Unit test readCodingModelsConfig missing file:
+  TEST: codingModels.test.ts:40-48 "returns the defaults when the file is missing"
+  ASSERTION: ENOENT on missing file returns DEFAULT_CODING_MODELS
+
+- Unit test readCodingModelsConfig file reading:
+  TEST: codingModels.test.ts:50-61 "reads a different list from a file and throws on an invalid one"
+  ASSERTION: reads custom config and throws on invalid JSON
+
+- Existing tests: PASS (488 total, 0 fail)
+
+IMPLEMENTATION VERIFICATION:
+- codingModels.ts: Exports CodingModelsConfig, DEFAULT_CODING_MODELS, DEFAULT_CODING_MODELS_FILE, parseCodingModelsConfig(), readCodingModelsConfig()
+- index.ts: Reads config via PHONE_MODELS_CODING_MODELS_FILE env var, passes to createServer
+- server.ts: createServer accepts codingModels option, /v1/state handler decorates models with coding flags
+- shared/api.ts: Model interface extends with optional coding and coding_suggested fields
+- server.test.ts: Existing /v1/state assertion updated to include new fields with expected values
+
+All acceptance criteria verified through passing tests.

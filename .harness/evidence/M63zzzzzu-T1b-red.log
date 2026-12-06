@@ -1,0 +1,46 @@
+bun test v1.4.0 (1381054db)
+
+src/jobs/featurePlanHarnessOwnWork.test.ts:
+163 |   it("validateFeaturePlan keeps [1, 1] and has no dropped field", () => {
+164 |     const jobs = [job("A", "Add src/a.ts"), job("B", "Add src/b.ts", [1, 1])];
+165 |     const r = validateFeaturePlan(plan(...jobs));
+166 |     expect(r.ok).toBe(true);
+167 |     if (!r.ok || r.plan.too_big) throw new Error("not ok");
+168 |     expect(r.plan.jobs).toEqual(jobs);
+                              ^
+error: expect(received).toEqual(expected)
+
+@@ -9,3 +9,2 @@
+        1,
+-       1,
+      ],
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:168:25)
+(fail) (i) nothing dropped: builds_on comes back as written > validateFeaturePlan keeps [1, 1] and has no dropped field [0.28ms]
+171 |   it("validateFeatureReplan keeps [k, k] and has no dropped field", () => {
+172 |     const jobs = [job("New A", "Add src/a.ts", [2]), job("New B", "Add src/b.ts", [2, 2])];
+173 |     const r = validateFeatureReplan({ jobs }, 3);
+174 |     expect(r.ok).toBe(true);
+175 |     if (!r.ok) throw new Error("not ok");
+176 |     expect(r.jobs).toEqual(jobs);
+                         ^
+error: expect(received).toEqual(expected)
+
+@@ -11,3 +11,2 @@
+        2,
+-       2,
+      ],
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlanHarnessOwnWork.test.ts:176:20)
+(fail) (i) nothing dropped: builds_on comes back as written > validateFeatureReplan keeps [k, k] and has no dropped field [0.11ms]
+
+ 12 pass
+ 2 fail
+ 46 expect() calls
+Ran 14 tests across 1 file. [113.00ms]

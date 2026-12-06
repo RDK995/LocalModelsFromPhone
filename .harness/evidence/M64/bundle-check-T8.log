@@ -1,0 +1,32 @@
+# M64-T8 bundle check (GET only) 2026-10-28T09:04:44Z; bundle host pid 39863 runs 2 (unchanged)
+last mobile commit d38f0755 2026-10-28T08:50:08Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200 createdAt 2026-10-28T09:03:59.310Z
+bundle GET (curl --max-time 180) -> 200, 4162892 bytes (T7: 4164111)
+-- NEW M63f/M63g markers: non-test mobile/src files containing it at d0755b08 / aa2c2083; count in served bundle (expect >=1)
+projectFromJobsParam	old=0	new=2	bundle=4
+Delete all dead jobs in ${project}	old=0	new=1	bundle=1
+Jobs is only ever opened for one project	old=0	new=1	bundle=1
+headerTitle: () =>	old=1	new=2	bundle=3
+maxWidth: 220	old=0	new=1	bundle=1
+FR111 (M63f)	old=0	new=1	bundle=1
+-- REMOVED markers: non-test mobile/src files at aa2c2083 must be 0; count in served bundle (expect 0)
+filterRow	old=1	new=0	bundle=0
+NEW_JOB_PICK_PROJECT_MESSAGE	old=1	new=0	bundle=0
+NEW_FEATURE_PICK_PROJECT_MESSAGE	old=1	new=0	bundle=0
+Pick a project to start a feature	old=1	new=0	bundle=0
+Pick a project to start a job	old=1	new=0	bundle=0
+JOBS_ITEM	old=1	new=0	bundle=0
+jobs-entry	old=1	new=0	bundle=0
+feature-card-project-	old=1	new=0	bundle=0
+projectLabel	old=2	new=0	bundle=0
+No features yet.	old=1	new=0	bundle=0
+No single jobs yet.	old=1	new=0	bundle=0
+-- T7 M63d/M63e markers still in source
+jobs-tab-bar	new=1	bundle=1
+feature-card-arrow-	new=1	bundle=1
+feature-card-hint-	new=1	bundle=1
+feature-card-request-	new=1	bundle=1
+feature-card-status-row-	new=1	bundle=1
+Tap to hide its jobs	new=1	bundle=1
+Tap to show its	new=1	bundle=2
+(none of the seven was removed by M63f/M63g)

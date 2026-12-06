@@ -1,0 +1,28 @@
+== pre-restart 2026-10-21T13:11:13Z
+-- 1a git status porcelain
+?? .harness/evidence/M51zzi/
+HEAD 89d8267dc3b6871daaa00a1e2a07fe7689de895a commit time 2026-10-21T14:10:52+01:00
+-- 1b
+no driver running
+live-run.log absent OK
+-- 1c
+	runs = 16
+	pid = 13983
+pid 
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+-- holdsQueue
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+-- 1d
+curl exit 0
+90 Counter({'stuck': 61, 'ready_for_sign_off': 25, 'thrown_away': 4})
+-- 1e ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-31T12:27:51.899749807Z","size_vram":52193153513,"context_length":32768}]}-- 1c (corrected, first attempt parsed pid empty)
+old pid 13983 start Wed 21 Oct 13:33:22 2026    

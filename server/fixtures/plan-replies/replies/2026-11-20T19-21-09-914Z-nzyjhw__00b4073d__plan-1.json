@@ -1,0 +1,174 @@
+{
+  "id": "2026-11-20T19-21-09-914Z-nzyjhw__00b4073d__plan-1",
+  "run_id": "2026-11-20T19-21-09-914Z-nzyjhw",
+  "job_id": "00b4073d-72b6-4ef0-8ac0-9b1487405260",
+  "step": "plan",
+  "at": "2026-11-20T19:58:27.360Z",
+  "outcome": "ok",
+  "reply": "{\n  \"tasks\": [\n    {\n      \"goal\": \"Implement submit button logic in App.tsx to handle form submission, disable button during API request, and display success or error feedback based on the response.\",\n      \"files\": [\"src/App.tsx\", \"src/App.test.tsx\"],\n      \"scenarios\": [\n        \"Submit button triggers API request\",\n        \"Button disables during submission and shows success message\",\n        \"Button shows failure feedback when request fails\"\n      ]\n    }\n  ]\n}",
+  "context": {
+    "task_rule": "red_green",
+    "language": "typescript",
+    "allowed_unit_commands": [],
+    "approved_scenarios": [
+      {
+        "name": "Submit button triggers API request",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "button",
+              "type",
+              "submit"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "fetch"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Button disables during submission and shows success message",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "test data",
+              "input"
+            ]
+          },
+          {
+            "phrase": "I click {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "disabled"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "Success"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Button shows failure feedback when request fails",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "fail data",
+              "input"
+            ]
+          },
+          {
+            "phrase": "I click {string}",
+            "args": [
+              "button"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "Error"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/App.tsx",
+              "/api/submit"
+            ]
+          }
+        ]
+      }
+    ],
+    "approved_scenario_names": [
+      "Submit button triggers API request",
+      "Button disables during submission and shows success message",
+      "Button shows failure feedback when request fails"
+    ],
+    "files": [
+      ".gitignore",
+      "README.md",
+      "biome.json",
+      "bun.lock",
+      "bunfig.toml",
+      "cucumber.json",
+      "features/job-00b4073d-72b6-4ef0-8ac0-9b1487405260.feature",
+      "features/job-e0726f59-0215-40c4-b587-ff3007c4b50d.feature",
+      "features/steps/.gitkeep",
+      "features/steps/ken-menu.steps.ts",
+      "kit-placeholder.test.ts",
+      "package.json",
+      "src/.gitkeep",
+      "src/App.test.tsx",
+      "src/App.tsx",
+      "test/happydom.ts",
+      "test/rtl-cleanup.ts",
+      "tsconfig.json"
+    ]
+  },
+  "missing": [
+    "project commands",
+    "tsconfig.json content"
+  ]
+}

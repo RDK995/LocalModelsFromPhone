@@ -1,0 +1,8 @@
+commit 2fed8f40aa7a946feb1326a4a6cc6e7fe18f81db (attempt 4, uncommitted changes in the five new files)
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 616 expect() calls
+Ran 9 tests across 2 files. [8.30s]
+$ tsc --noEmit

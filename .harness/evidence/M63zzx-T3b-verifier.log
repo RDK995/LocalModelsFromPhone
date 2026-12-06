@@ -1,0 +1,50 @@
+# M63zzx-T3b verifier log
+# date: 2026-11-08T22:06:18Z
+# HEAD commit: b9c20a45c1d592dfaa574093c56a310a714f09ca
+# working tree vs b9c20a45 (uncommitted)
+
+## 1. Packet Tests command (foreground)
+=== commit: b9c20a45c1d592dfaa574093c56a310a714f09ca
+=== command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-runner.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 1345 expect() calls
+Ran 8 tests across 1 file. [6.65s]
+$ tsc --noEmit
+=== exit status: 0
+
+## 2. git diff b9c20a45 -- server/scripts/e2e-runner.test.ts | grep -E '^[-+].*expect\('
+-    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
++    expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite
+-    expect(last?.n).toBe(2);
++    expect(last?.n).toBe(1);
+=== grep exit: 0
+
+## 3. Saved patch applied to scratch copy of HEAD, diffed against working tree
+## (scratch dir /tmp/m63zzx-t3b-check; patch -p1 < .harness/evidence/M63zzx/T3-partial.patch)
+12c12
+<  * new project, the feature's request, the question round, the plan, the proposed checks (with one FR131 rewrite) and sign-off,
+---
+>  * new project, the feature's request, the question round, the plan, the proposed checks (one approval; the check menu is on) and sign-off,
+158c158
+<     expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(2); // the first checks, then the FR131 rewrite
+---
+>     expect(posts.filter((p) => p === "/v1/jobs/{id}/approve").length).toBe(1); // one approval: a check menu job never runs out of steps (FR164), so there is no FR131 rewrite
+174c174
+<     // AC5: the job's last approved proposal is the FR131 rewrite, proposal 2.
+---
+>     // AC5: the job's last approved proposal is proposal 1 (check menu on, FR164: no FR131 rewrite).
+180c180
+<     expect(last?.n).toBe(2);
+---
+>     expect(last?.n).toBe(1);
+=== diff exit: 1 (1 = differences, expected 4 hunks: header comment, two expect lines, AC5 comment)
+
+## 4. git status (non-.harness)
+ M server/scripts/e2e-runner.test.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+?? server/scripts/e2e-runner-package.test.ts

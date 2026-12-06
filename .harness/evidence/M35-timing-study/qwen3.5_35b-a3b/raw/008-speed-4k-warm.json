@@ -1,0 +1,40 @@
+{
+  "label": "speed-4k-warm",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "// warm_4k\nfunction f500000(a, b) { return a * 500000 + b; }\nfunction f500001(a, b) { return a * 500001 + b; }\nfunction f500002(a, b) { return a * 500002 + b; }\nfunction f500003(a, b) { return a * 500003 + b; }\nfunction f500004(a, b) { return a * 500004 + b; }\nfunction f500005(a, b) { return a * 500005 + b; }\nfunction f500006(a, b) { return a * 500006 + b; }\nfunction f500007(a, b) { return a * 500007 + b; }\nfunction f500008(a, b) { return a * 500008 + b; }\nfunction f500009(a, b) { return a * 500009 + b; }\nfunction f500010(a, b) { return a * 500010 + b; }\nfunction f500011(a, b) { return a * 500011 + b; }\nfunction f500012(a, b) { return a * 500012 + b; }\nfunction f500013(a, b) { return a * 500013 + b; }\nfunction f500014(a, b) { return a * 500014 + b; }\nfunction f500015(a, b) { return a * 500015 + b; }\nfunction f500016(a, b) { return a * 500016 + b; }\nfunction f500017(a, b) { return a * 500017 + b; }\nfunction f500018(a, b) { return a * 500018 + b; }\nfunction f500019(a, b) { return a * 500019 + b; }\nfunction f500020(a, b) { return a * 500020 + b; }\nfunction f500021(a, b) { return a * 500021 + b; }\nfunction f500022(a, b) { return a * 500022 + b; }\nfunction f500023(a, b) { return a * 500023 + b; }\nfunction f500024(a, b) { return a * 500024 + b; }\nfunction f500025(a, b) { return a * 500025 + b; }\nfunction f500026(a, b) { return a * 500026 + b; }\nfunction f500027(a, b) { return a * 500027 + b; }\nfunction f500028(a, b) { return a * 500028 + b; }\nfunction f500029(a, b) { return a * 500029 + b; }\nfunction f500030(a, b) { return a * 500030 + b; }\nfunction f500031(a, b) { return a * 500031 + b; }\nfunction f500032(a, b) { return a * 500032 + b; }\nfunction f500033(a, b) { return a * 500033 + b; }\nfunction f500034(a, b) { return a * 500034 + b; }\nfunction f500035(a, b) { return a * 500035 + b; }\nfunction f500036(a, b) { return a * 500036 + b; }\nfunction f500037(a, b) { return a * 500037 + b; }\nfunction f500038(a, b) { return a * 500038 + b; }\nfunction f500039(a, b) { return a * 500039 + b; }\nfunction f500040(a, b) { return a * 500040 + b; }\nfunction f500041(a, b) { return a * 500041 + b; }\nfunction f500042(a, b) { return a * 500042 + b; }\nfunction f500043(a, b) { return a * 500043 + b; }\nfunction f500044(a, b) { return a * 500044 + b; }\nfunction f500045(a, b) { return a * 500045 + b; }\nfunction f500046(a, b) { return a * 500046 + b; }\nfunction f500047(a, b) { return a * 500047 + b; }\nfunction f500048(a, b) { return a * 500048 + b; }\nfunction f500049(a, b) { return a * 500049 + b; }\nfunction f500050(a, b) { return a * 500050 + b; }\nfunction f500051(a, b) { return a * 500051 + b; }\nfunction f500052(a, b) { return a * 500052 + b; }\nfunction f500053(a, b) { return a * 500053 + b; }\nfunction f500054(a, b) { return a * 500054 + b; }\nfunction f500055(a, b) { return a * 500055 + b; }\nfunction f500056(a, b) { return a * 500056 + b; }\nfunction f500057(a, b) { return a * 500057 + b; }\nfunction f500058(a, b) { return a * 500058 + b; }\nfunction f500059(a, b) { return a * 500059 + b; }\nfunction f500060(a, b) { return a * 500060 + b; }\nfunction f500061(a, b) { return a * 500061 + b; }\nfunction f500062(a, b) { return a * 500062 + b; }\nfunction f500063(a, b) { return a * 500063 + b; }\nfunction f500064(a, b) { return a * 500064 + b; }\nfunction f500065(a, b) { return a * 500065 + b; }\nfunction f500066(a, b) { return a * 500066 + b; }\nfunction f500067(a, b) { return a * 500067 + b; }\nfunction f500068(a, b) { return a * 500068 + b; }\nfunction f500069(a, b) { return a * 500069 + b; }\nfunction f500070(a, b) { return a * 500070 + b; }\nfunction f500071(a, b) { return a * 500071 + b; }\nfunction f500072(a, b) { return a * 500072 + b; }\nfunction f500073(a, b) { return a * 500073 + b; }\nfunction f500074(a, b) { return a * 500074 + b; }\nfunction f500075(a, b) { return a * 500075 + b; }\nfunction f500076(a, b) { return a * 500076 + b; }\nfunction f500077(a, b) { return a * 500077 + b; }\nfunction f500078(a, b) { return a * 500078 + b; }\nfunction f500079(a, b) { return a * 500079 + b; }\nfunction f500080(a, b) { return a * 500080 + b; }\nfunction f500081(a, b) { return a * 500081 + b; }\nfunction f500082(a, b) { return a * 500082 + b; }\nfunction f500083(a, b) { return a * 500083 + b; }\nfunction f500084(a, b) { return a * 500084 + b; }\nfunction f500085(a, b) { return a * 500085 + b; }\nfunction f500086(a, b) { return a * 500086 + b; }\nfunction f500087(a, b) { return a * 500087 + b; }\nfunction f500088(a, b) { return a * 500088 + b; }\nfunction f500089(a, b) { return a * 500089 + b; }\nfunction f500090(a, b) { return a * 500090 + b; }\nfunction f500091(a, b) { return a * 500091 + b; }\nfunction f500092(a, b) { return a * 500092 + b; }\nfunction f500093(a, b) { return a * 500093 + b; }\nfunction f500094(a, b) { return a * 500094 + b; }\nfunction f500095(a, b) { return a * 500095 + b; }\nfunction f500096(a, b) { return a * 500096 + b; }\nfunction f500097(a, b) { return a * 500097 + b; }\nfunction f500098(a, b) { return a * 500098 + b; }\nfunction f500099(a, b) { return a * 500099 + b; }\nfunction f500100(a, b) { return a * 500100 + b; }\nfunction f500101(a, b) { return a * 500101 + b; }\nfunction f500102(a, b) { return a * 500102 + b; }\nfunction f500103(a, b) { return a * 500103 + b; }\nfunction f500104(a, b) { return a * 500104 + b; }\nfunction f500105(a, b) { return a * 500105 + b; }\nfunction f500106(a, b) { return a * 500106 + b; }\nfunction f500107(a, b) { return a * 500107 + b; }\nfunction f500108(a, b) { return a * 500108 + b; }\nfunction f500109(a, b) { return a * 500109 + b; }\nfunction f500110(a, b) { return a * 500110 + b; }\nfunction f500111(a, b) { return a * 500111 + b; }\nfunction f500112(a, b) { return a * 500112 + b; }\nfunction f500113(a, b) { return a * 500113 + b; }\nfunction f500114(a, b) { return a * 500114 + b; }\nfunction f500115(a, b) { return a * 500115 + b; }\nfunction f500116(a, b) { return a * 500116 + b; }\nfunction f500117(a, b) { return a * 500117 + b; }\nfunction f500118(a, b) { return a * 500118 + b; }\nfunction f500119(a, b) { return a * 500119 + b; }\nfunction f500120(a, b) { return a * 500120 + b; }\nfunction f500121(a, b) { return a * 500121 + b; }\nfunction f500122(a, b) { return a * 500122 + b; }\nfunction f500123(a, b) { return a * 500123 + b; }\nfunction f500124(a, b) { return a * 500124 + b; }\nfunction f500125(a, b) { return a * 500125 + b; }\nfunction f500126(a, b) { return a * 500126 + b; }\nfunction f500127(a, b) { return a * 500127 + b; }\nfunction f500128(a, b) { return a * 500128 + b; }\nfunction f500129(a, b) { return a * 500129 + b; }\nfunction f500130(a, b) { return a * 500130 + b; }\nfunction f500131(a, b) { return a * 500131 + b; }\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 128,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:28:29.345924Z",
+    "message": {
+      "role": "assistant",
+      "content": "The code you provided defines a series of JavaScript functions (`f500000` through `f500131`) that perform a simple linear calculation: $result = (a \\times N) + b$, where $N$ is the specific number in the function name.\n\n### Analysis\n- **Pattern**: Each function takes two arguments, `a` and `b`. It multiplies `a` by a constant unique to that function (ranging from 500,000 to 500,131) and adds `b`.\n- **Redundancy"
+    },
+    "done": true,
+    "done_reason": "length",
+    "total_duration": 7600846416,
+    "load_duration": 216115250,
+    "prompt_eval_count": 3713,
+    "prompt_eval_duration": 4333402000,
+    "eval_count": 128,
+    "eval_duration": 3027248000
+  },
+  "status": 200,
+  "wall_ms": 7602,
+  "started_at": "2026-10-08T08:28:21.745Z"
+}

@@ -1,0 +1,2 @@
+job 25fae74b-d950-440d-9867-8118b2cd6fcc launched 2026-10-19T14:08:46Z driver pid 29114
+check 2026-10-19T14:10:13.056373+00:00 state=clarifying waiting_for=None events=5 last={"at": "2026-10-19T14:10:04.866Z", "kind": "scenario_review", "detail": "review 1: failed\ngreet() with no arguments returns default greeting: The steps are not in Given, When, Then order or do "}

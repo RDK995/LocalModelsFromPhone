@@ -1,0 +1,15 @@
+commit: c9e7ad6c84f8f0c2774bbb1fdfd78b3d0c6876d7
+date: 2026-11-09T08:47:32Z
+command: cd server && bun test src/http/jobsSplitFreshLadder.test.ts src/http/jobsLadder.test.ts src/http/jobsSplitReset.test.ts src/http/jobsSplitNewTest.test.ts && bun run typecheck
+--- bun test ---
+bun test v1.4.0 (1381054db)
+
+ 17 pass
+ 0 fail
+ 153 expect() calls
+Ran 17 tests across 4 files. [70.64s]
+bun test exit: 0
+--- bun run typecheck ---
+$ tsc --noEmit
+typecheck exit: 0
+overall exit: 0

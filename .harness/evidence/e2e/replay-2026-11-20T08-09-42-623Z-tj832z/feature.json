@@ -1,0 +1,504 @@
+{
+  "id": "2e837e74-826d-4a6a-95f0-be55a5f220b7",
+  "project": "e2e-front-end-screen",
+  "language": "typescript",
+  "description": "Front end screen with a header a text input field and a submit button",
+  "title": "Front end screen",
+  "state": "done",
+  "created_at": "2026-11-20T08:09:43.446Z",
+  "updated_at": "2026-11-20T08:09:54.402Z",
+  "model_calls": [
+    {
+      "at": "2026-11-20T08:09:43.456Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 2,
+        "load_duration": 0,
+        "prompt_eval_count": 424,
+        "prompt_eval_duration": 424000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-20T08:09:43.504Z",
+      "line": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 125,
+        "prompt_eval_duration": 125000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-20T08:09:43.508Z",
+      "line": {
+        "step": "feature_plan",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 600,
+        "prompt_eval_duration": 600000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-20T08:09:43.514Z",
+      "line": {
+        "step": "feature_checks",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 1,
+        "load_duration": 0,
+        "prompt_eval_count": 5038,
+        "prompt_eval_duration": 5038000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    },
+    {
+      "at": "2026-11-20T08:09:45.731Z",
+      "line": {
+        "step": "feature_rewrite",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 0,
+        "load_duration": 0,
+        "prompt_eval_count": 568,
+        "prompt_eval_duration": 568000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question": "What should happen when the submit button is pressed?",
+      "options": [
+        {
+          "label": "Nothing yet: the page stays as it is and keeps the typed text",
+          "suggested": true
+        },
+        {
+          "label": "Show the typed text on the screen below the form",
+          "suggested": false
+        }
+      ],
+      "round": 1,
+      "answer": "Nothing yet: the page stays as it is and keeps the typed text"
+    }
+  ],
+  "question_rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-20T08:09:43.457Z",
+      "call": {
+        "step": "feature_question",
+        "model": "fake-review:latest",
+        "think": true,
+        "attempt": 1,
+        "wall_ms": 2,
+        "load_duration": 0,
+        "prompt_eval_count": 424,
+        "prompt_eval_duration": 424000000,
+        "eval_count": 20,
+        "eval_duration": 400000000,
+        "thinking_chars": 0,
+        "outcome": "ok"
+      },
+      "answered_at": "2026-11-20T08:09:43.501Z"
+    }
+  ],
+  "questions_ended": {
+    "at": "2026-11-20T08:09:43.505Z",
+    "by": "model",
+    "round": 1
+  },
+  "job_list": {
+    "at": "2026-11-20T08:09:43.509Z",
+    "title": "Front end screen",
+    "jobs": [
+      {
+        "title": "Show a screen with a header, a text field and a submit button",
+        "request": "Change src/App.tsx so the screen shows a header with the title \"Front end screen\", a text input field with the label \"Your text\" and a submit button with the text \"Submit\", the field and the button inside one form; submitting the form does not reload the page. Rewrite its unit tests in src/App.test.tsx with @testing-library/react.",
+        "builds_on": []
+      }
+    ],
+    "checks": [
+      {
+        "scenario": {
+          "name": "The screen shows a header, a text field and a submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "header",
+                "Front end screen"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "button",
+                "type",
+                "submit"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      },
+      {
+        "scenario": {
+          "name": "Typing into the text field shows the typed text",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello",
+                "input[type=text]"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                "Hello"
+              ]
+            }
+          ]
+        },
+        "job": 1
+      }
+    ],
+    "feature_title": "Front end screen"
+  },
+  "plan": {
+    "too_big": false,
+    "title": "Front end screen",
+    "jobs": [
+      {
+        "title": "Show a screen with a header, a text field and a submit button",
+        "request": "Change src/App.tsx so the screen shows a header with the title \"Front end screen\", a text input field with the label \"Your text\" and a submit button with the text \"Submit\", the field and the button inside one form; submitting the form does not reload the page. Rewrite its unit tests in src/App.test.tsx with @testing-library/react.",
+        "builds_on": []
+      }
+    ],
+    "checks": {
+      "feature": "Front end screen",
+      "scenarios": [
+        {
+          "name": "The screen shows a header, a text field and a submit button",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I render the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the page has an element {string} with the text {string}",
+              "args": [
+                "header",
+                "Front end screen"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "input",
+                "type",
+                "text"
+              ]
+            },
+            {
+              "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+              "args": [
+                "button",
+                "type",
+                "submit"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Typing into the text field shows the typed text",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the project folder has a package.json",
+              "args": []
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I open the component in {string}",
+              "args": [
+                "src/App.tsx"
+              ]
+            },
+            {
+              "phrase": "I type {string} into {string}",
+              "args": [
+                "Hello",
+                "input[type=text]"
+              ]
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the field {string} has the value {string}",
+              "args": [
+                "input[type=text]",
+                "Hello"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "checks_feature": "Feature: Front end screen\n\n  Scenario: The screen shows a header, a text field and a submit button\n    Given the project folder has a package.json\n    When I render the component in \"src/App.tsx\"\n    Then the page has an element \"header\" with the text \"Front end screen\"\n    And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n    And the page has an element \"button\" with the attribute \"type\" set to \"submit\"\n\n  Scenario: Typing into the text field shows the typed text\n    Given the project folder has a package.json\n    When I open the component in \"src/App.tsx\"\n    And I type \"Hello\" into \"input[type=text]\"\n    Then the field \"input[type=text]\" has the value \"Hello\"\n",
+    "checks_text": "Feature: Front end screen\n\nScenario: The screen shows a header, a text field and a submit button (new)\n  Given the project folder has a package.json\n  When I render the component in \"src/App.tsx\"\n  Then the page has an element \"header\" with the text \"Front end screen\"\n  And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n  And the page has an element \"button\" with the attribute \"type\" set to \"submit\"\n\nScenario: Typing into the text field shows the typed text (new)\n  Given the project folder has a package.json\n  When I open the component in \"src/App.tsx\"\n  And I type \"Hello\" into \"input[type=text]\"\n  Then the field \"input[type=text]\" has the value \"Hello\"\n",
+    "check_jobs": [
+      1,
+      1
+    ]
+  },
+  "checks_proposals": [
+    {
+      "at": "2026-11-20T08:09:43.516Z",
+      "attempt": 1,
+      "jobs": [
+        {
+          "title": "Show a screen with a header, a text field and a submit button",
+          "request": "Change src/App.tsx so the screen shows a header with the title \"Front end screen\", a text input field with the label \"Your text\" and a submit button with the text \"Submit\", the field and the button inside one form; submitting the form does not reload the page. Rewrite its unit tests in src/App.test.tsx with @testing-library/react.",
+          "builds_on": []
+        }
+      ],
+      "answer": {
+        "feature": "Front end screen",
+        "scenarios": [
+          {
+            "name": "The screen shows a header, a text field and a submit button",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I render the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the page has an element {string} with the text {string}",
+                "args": [
+                  "header",
+                  "Front end screen"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "input",
+                  "type",
+                  "text"
+                ]
+              },
+              {
+                "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+                "args": [
+                  "button",
+                  "type",
+                  "submit"
+                ]
+              }
+            ],
+            "job": 1
+          },
+          {
+            "name": "Typing into the text field shows the typed text",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the project folder has a package.json",
+                "args": []
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I open the component in {string}",
+                "args": [
+                  "src/App.tsx"
+                ]
+              },
+              {
+                "phrase": "I type {string} into {string}",
+                "args": [
+                  "Hello",
+                  "input[type=text]"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the field {string} has the value {string}",
+                "args": [
+                  "input[type=text]",
+                  "Hello"
+                ]
+              }
+            ],
+            "job": 1
+          }
+        ]
+      },
+      "accepted": true
+    }
+  ],
+  "base_check_run": {
+    "at": "2026-11-20T08:09:44.349Z",
+    "after_job": 0,
+    "commit": "63f37171a834a6436b2609e7024500337ce45b2a",
+    "results": [
+      {
+        "name": "The screen shows a header, a text field and a submit button",
+        "result": "not_yet_runnable",
+        "detail": "...t button # features/feature-checks-e6344760.feature:3\n       Given the project folder has a package.json\n       When I render the component in \"src/App.tsx\"\n       Then the page has an element \"header\" with the text \"Front end screen\"\n       And the page has an element \"input\" with the attribute \"type\" set to \"text\"\n       And the page has an element \"button\" with the attribute \"type\" set to \"submit\"\n\n1 scenario (1 undefined)\n5 steps (5 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I render the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string} with the text {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the page has an element {string} with the attribute {string} set to {string}', function (string, string2, string3) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-e6344760.feature\" --name \"^The screen shows a header, a text field and a submit button\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      },
+      {
+        "name": "Typing into the text field shows the typed text",
+        "result": "not_yet_runnable",
+        "detail": "UUUU\n\nUndefined scenarios:\n  1) Typing into the text field shows the typed text # features/feature-checks-e6344760.feature:10\n       Given the project folder has a package.json\n       When I open the component in \"src/App.tsx\"\n       And I type \"Hello\" into \"input[type=text]\"\n       Then the field \"input[type=text]\" has the value \"Hello\"\n\n1 scenario (1 undefined)\n4 steps (4 undefined)\n0m 0.003s (0m 0.000s executing your code)\n\nYou can implement missing steps with the snippets below:\n\nGiven('the project folder has a package.json', function () {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I open the component in {string}', function (string) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nWhen('I type {string} into {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\nThen('the field {string} has the value {string}', function (string, string2) {\n  // Write code here that turns the phrase above into concrete actions\n  return 'pending';\n});\n\n$ bun --bun cucumber-js \"features/feature-checks-e6344760.feature\" --name \"^Typing into the text field shows the typed text\\$\"\nerror: \"cucumber-js\" exited with code 1\nerror: script \"scenarios\" exited with code 1"
+      }
+    ],
+    "passed": 0,
+    "total": 2,
+    "summary": "0 of 2 feature checks pass"
+  },
+  "branch": "ken-code/feature-2e837e74-826d-4a6a-95f0-be55a5f220b7",
+  "base_commit": "63f37171a834a6436b2609e7024500337ce45b2a",
+  "plan_approved_at": "2026-11-20T08:09:44.623Z",
+  "events": [
+    {
+      "at": "2026-11-20T08:09:45.658Z",
+      "kind": "screen_kit_set",
+      "detail": "The screen kit was set up on the feature's branch before the first job.",
+      "commit": "3541e4597e89d66cae795d86397510f5e9867ab9",
+      "files": [
+        "bun.lock",
+        "bunfig.toml",
+        "package.json",
+        "src/App.test.tsx",
+        "src/App.tsx",
+        "test/happydom.ts",
+        "test/rtl-cleanup.ts",
+        "tsconfig.json"
+      ]
+    },
+    {
+      "at": "2026-11-20T08:09:45.658Z",
+      "kind": "screen_kit_file_kept",
+      "detail": "The project's own README.md was kept as it is and not overwritten by the screen kit."
+    }
+  ],
+  "progress": "job 1 of 1",
+  "current_job": 1,
+  "jobs": [
+    {
+      "id": "0727638b-8327-4c58-82fc-b72aefea313e",
+      "title": "Show a screen with a header, a text field and a submit button",
+      "outcome": "approved",
+      "ended_at": "2026-11-20T08:09:54.332Z"
+    }
+  ],
+  "job_requests": [
+    {
+      "index": 1,
+      "job_id": "0727638b-8327-4c58-82fc-b72aefea313e",
+      "planned_request": "Change src/App.tsx so the screen shows a header with the title \"Front end screen\", a text input field with the label \"Your text\" and a submit button with the text \"Submit\", the field and the button inside one form; submitting the form does not reload the page. Rewrite its unit tests in src/App.test.tsx with @testing-library/react.",
+      "request_rewrite": {
+        "outcome": "rewritten"
+      },
+      "handoff_note": "Feature description:\nFront end screen with a header a text input field and a submit button\n\nQ: What should happen when the submit button is pressed?\nA: Nothing yet: the page stays as it is and keeps the typed text\n\nApproved job list:\n1. Show a screen with a header, a text field and a submit button - next\n\nThis is the feature's first job.",
+      "rewritten_request": "Change src/App.tsx so the screen shows a header with the title \"Front end screen\", a text input field with the label \"Your text\" and a submit button with the text \"Submit\", the field and the button inside one form; submitting the form does not reload the page. Rewrite its unit tests in src/App.test.tsx with @testing-library/react.",
+      "at": "2026-11-20T08:09:45.732Z"
+    }
+  ],
+  "done_at": "2026-11-20T08:09:54.402Z"
+}

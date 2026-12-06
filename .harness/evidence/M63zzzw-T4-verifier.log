@@ -1,0 +1,241 @@
+# M63zzzw-T4 verifier log
+commit: 766cdedac8c10ca0737dc9949a81a021b6fe5438
+date: 2026-11-10T08:44:45Z
+
+## Step 1: git diff --name-status 4e1a4af3..HEAD -- server/
+A	server/src/http/jobsDependencyEditSync.test.ts
+A	server/src/http/jobsReactPairInstall.test.ts
+M	server/src/jobs/jobs.ts
+M	server/src/jobs/packageInstall.ts
+M	server/src/jobs/planAccept.ts
+A	server/src/jobs/planAcceptSplitGoalFiles.test.ts
+A	server/src/jobs/reactPairInstall.test.ts
+M	server/src/jobs/taskPlanDerive.ts
+exit=0
+
+## Step 1b: expect-removal grep per M test/fixture file
+
+## Step 2: git diff --stat
+ server/src/jobs/packageInstall.ts | 28 ++++++++++++++++++++++++++++
+ server/src/jobs/taskPlanDerive.ts | 11 ++++++++++-
+ 2 files changed, 38 insertions(+), 1 deletion(-)
+exit=0
+
+## Step 2: git diff packageInstall.ts
+diff --git a/server/src/jobs/packageInstall.ts b/server/src/jobs/packageInstall.ts
+index 0b810d05..68bbac22 100644
+--- a/server/src/jobs/packageInstall.ts
++++ b/server/src/jobs/packageInstall.ts
+@@ -80,6 +80,34 @@ export function installCommand(worktree: string, request: PackageRequestInput):
+   return ["bun", "add", "--exact", spec];
+ }
+ 
++const REACT_PAIRS: Record<string, string> = {
++  react: "react-dom",
++  "react-dom": "react",
++  "@types/react": "@types/react-dom",
++  "@types/react-dom": "@types/react"
++};
++
++/**
++ * FR193 (2): the partner a react-family install must move with (react <-> react-dom, @types/react <->
++ * @types/react-dom), when package.json lists it in any dependency section; otherwise null.
++ */
++export function reactPairPartner(packageName: string, packageJsonText: string | null): string | null {
++  const partner = REACT_PAIRS[packageName];
++  if (!partner || packageJsonText === null) return null;
++  let parsed: unknown;
++  try {
++    parsed = JSON.parse(packageJsonText);
++  } catch {
++    return null;
++  }
++  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
++  for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
++    const listed = (parsed as Record<string, unknown>)[section];
++    if (typeof listed === "object" && listed !== null && !Array.isArray(listed) && Object.prototype.hasOwnProperty.call(listed, partner)) return partner;
++  }
++  return null;
++}
++
+ export type InstallRunner = (
+   worktree: string,
+   argv: string[],
+exit=0
+
+## Step 2: prompt grep in server/src/jobs/
+grep exit=1
+
+## Step 2: splitRetries grep in jobs.ts
+grep exit=1
+
+## Step 2: git diff taskPlanDerive.ts
+diff --git a/server/src/jobs/taskPlanDerive.ts b/server/src/jobs/taskPlanDerive.ts
+index 9dcdda4a..51008ed9 100644
+--- a/server/src/jobs/taskPlanDerive.ts
++++ b/server/src/jobs/taskPlanDerive.ts
+@@ -109,12 +109,21 @@ function tidyGoal(goal: string): string {
+   return g;
+ }
+ 
++/** FR182 (3): the whole-token pattern for `path` in a goal (not part of a longer path or file name). */
++const wholeTokenPattern = (path: string): RegExp =>
++  new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(path)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
++
++/** FR193 (3): where `path` first appears in `goal` as a whole token (the FR182 (3) rule), or -1. */
++export function goalNamesPathAt(goal: string, path: string): number {
++  return wholeTokenPattern(stripDotSlash(path)).exec(goal)?.index ?? -1;
++}
++
+ /** FR182 (3): `goal` without whole-token occurrences of the paths of other tasks' files; the removed paths are in goal order. */
+ function removeOtherTaskPaths(goal: string, others: readonly string[]): { goal: string; removed: string[] } {
+   const found: { path: string; at: number }[] = [];
+   let text = goal;
+   for (const p of new Set(others)) {
+-    const re = new RegExp(`(?<![A-Za-z0-9_./-])(?:\\./)?${escapeRegExp(p)}(?![A-Za-z0-9_/-])(?!\\.[A-Za-z0-9])`, "g");
++    const re = wholeTokenPattern(p);
+     const first = re.exec(goal);
+     if (first === null) continue;
+     found.push({ path: p, at: first.index });
+exit=0
+
+## Step 2: git diff lockfileSync.ts (expect empty)
+       0
+
+## Step 2: syncLockfile call sites in jobs.ts at HEAD
+4086:            : await this.syncLockfile(job, taskIndex, worktree, language);
+4142:    const failure = await this.syncLockfile(job, taskIndex, worktree, before.language);
+4157:  private async syncLockfile(job: Job, taskIndex: number, worktree: string, language: "typescript" | "python"): Promise<string | null> {
+exit=0
+## Step 2: syncLockfile call sites in jobs.ts at Baseline
+4045:          const failure = await this.syncLockfile(job, taskIndex, worktree, language);
+4077:  private async syncLockfile(job: Job, taskIndex: number, worktree: string, language: "typescript" | "python"): Promise<string | null> {
+exit=0
+## Step 2: jobs.ts diff hunks touching syncLockfile
+121:-          const failure = await this.syncLockfile(job, taskIndex, worktree, language);
+125:+            : await this.syncLockfile(job, taskIndex, worktree, language);
+162:+    const failure = await this.syncLockfile(job, taskIndex, worktree, before.language);
+grep exit=0
+
+## Step 3: HEAD replays
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+(eval):1: command not found: timeout
+exit=127
+
+## Step 3: HEAD replays
+command: cd server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 92, 47 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [142.00ms]
+exit=0
+
+## Step 3: Baseline replays (worktree /tmp/m63zzzw-base at 4e1a4af3, node_modules symlinked)
+4e1a4af38e331626eeaf45a4e42d03cf3d830270
+command: cd /tmp/m63zzzw-base/server && bun test src/jobs/planReplay.test.ts src/jobs/redReplay.test.ts
+bun test v1.4.0 (1381054db)
+
+src/jobs/planReplay.test.ts:
+accepted 40 of 92, 47 context incomplete
+2026-11-07T14-58-24-832Z-h0kv01__e2738316__plan-1: The approved scenario "Project type-checks and builds without errors" is not covered by any task. Add "Project type-checks and builds without errors" to the scenarios of the task that delivers it.
+2026-11-09T00-10-08-343Z-z3fndd__8197af01__plan-1: Task 1's test_file "kit-placeholder.test.ts" is also listed in its files. Remove "kit-placeholder.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T02-15-53-178Z-3xz2oe__4f8ed6f5__split-1: Task 1's test_file "index.test.ts" is also listed in its files. Remove "index.test.ts" from task 1's files; the test file goes only in test_file.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-1: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+2026-11-09T10-53-16-590Z-el70k7__24ce62b3__split-2: Task 1 names the file "src/App.tsx", which is not one of the failing task's files.
+
+src/jobs/redReplay.test.ts:
+red tests: good accepted 9 of 13, fake turned down 4 of 4, unlabelled accepted 18 of 30, 1 context incomplete
+2026-11-08T22-23-29-893Z-eejxrr__7ea0bf07__t0-a1: Red stage: kit-placeholder.test.ts does not use index.html, so it cannot fail because that code is missing. Read index.html in the test file.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t0-a1: Red stage: kit-placeholder.test.ts reads src/main.tsx, which this task may not create (they belong to task 2). Test only this task's files: index.html.
+2026-11-09T01-05-07-306Z-nsusu1__815d6033__t1-a1: Red stage: kit-placeholder.test.ts does not use src/main.tsx, so it cannot fail because that code is missing. Import the code under test in the test file.
+2026-11-09T03-04-11-833Z-6elirq__93b68fe4__t1-a2: Red stage: src/App.test.tsx has no checks, so it can never pass. Check what the task's code does with expect(...).
+Not replayed (out of scope): lint, unit exit code, timeout, crash before tests, broken runner name; only the test file, no test change, server-installed files.
+
+ 16 pass
+ 0 fail
+ 37 expect() calls
+Ran 16 tests across 2 files. [137.00ms]
+exit=0
+
+## Step 4 g1
+command: cd server && bun test src/jobs/lockfileSync.test.ts src/jobs/packageInstall.test.ts src/jobs/taskPlanDerive.test.ts src/jobs/planAccept.test.ts src/jobs/planAcceptSplitGoalFiles.test.ts src/jobs/reactPairInstall.test.ts src/jobs/planAcceptProjectCommand.test.ts
+bun test v1.4.0 (1381054db)
+
+ 100 pass
+ 0 fail
+ 241 expect() calls
+Ran 100 tests across 7 files. [381.00ms]
+exit=0
+
+## Step 4 g2a
+command: cd server && bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 75 expect() calls
+Ran 15 tests across 2 files. [76.83s]
+exit=0
+
+## Step 4 g2b
+command: cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts src/http/jobsReactPairInstall.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 106 expect() calls
+Ran 15 tests across 3 files. [57.17s]
+exit=0
+
+## Step 4 g2c
+command: cd server && bun test src/http/jobsRedInstall.test.ts src/http/jobsInteractionDeps.test.ts src/http/jobsDomTestPreload.test.ts
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 100 expect() calls
+Ran 14 tests across 3 files. [47.78s]
+exit=0
+
+## Step 4 g2d (first 4 of grep -l task_split src/http/*.test.ts)
+command: cd server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsCheckMenuGate.test.ts src/http/jobsDelete.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsDelete.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 33 pass
+ 0 fail
+ 505 expect() calls
+Ran 33 tests across 4 files. [23.26s]
+exit=0
+
+## Step 4 tc
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit=0
+
+## Verifier summary
+replay HEAD vs Baseline: score lines and rejected-id lines identical (diff exit 0)
+step2 note: jobs.ts commit-time syncLockfile call at HEAD is NOT unchanged (guardAndCommit now passes failedEditSync; call runs when no matching failed edit sync)
+result: FAIL on the step-2 unchanged-call expectation; all commands exit 0

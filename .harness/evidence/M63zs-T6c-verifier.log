@@ -1,0 +1,11 @@
+commit: 79d6b1e3a5359d2fa601402217ed4c24111d10ca
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/e2e-round-log.test.ts scripts/e2e-round-log-standing-ok.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 14 pass
+ 0 fail
+ 70 expect() calls
+Ran 14 tests across 2 files. [68.00ms]
+---
+exit status: 0

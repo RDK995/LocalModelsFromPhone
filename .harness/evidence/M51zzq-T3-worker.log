@@ -1,0 +1,31 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLockedCheckReplay05.test.ts:
+42 |   const deadline = Date.now() + 120000;
+43 |   for (;;) {
+44 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+45 |     if (done(job)) return job;
+46 |     if (job.state === "stuck") throw new Error(`job went stuck while waiting for ${what}: ${JSON.stringify(job.stuck)} ${JSON.stringify(job.events.map((e: any) => e.kind))}`);
+47 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state} (${JSON.stringify(job.events.map((e: any) => e.kind))}), wanted ${what}`);
+                                              ^
+error: job stayed waiting_for_you (["created","questions_asked","answered","proposal_rejected","scenario_review","proposal_rejected","scenario_review","scenario_review","proposal_rejected","scenario_review","proposed","approved","worktree_created","feature_written","step_file_checks","step_definition_review","red_gate","step_file_checks","step_definition_review","red_gate","checks_sent_back","scenario_review","scenario_review","scenario_review","scenario_review","proposed","approved","worktree_created","feature_written","step_file_checks","step_definition_review","red_gate","checks_frozen","plan_accepted","check_failed","check_failed","task_retry","task_retry_fresh","check_failed","check_failed","task_split_skipped","task_question"]), wanted step_definitions_sent_back and the rewrite request
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLockedCheckReplay05.test.ts:47:42)
+(fail) M51zzq-AC5: job 05's M51zzi try 7 model exchange replayed through the server > M51zzq-AC5: the step definitions are sent back at task 1's fresh-retry failure, not split [124855.84ms]
+
+src/http/jobsLockedCheckReplay02.test.ts:
+41 |   const deadline = Date.now() + 120000;
+42 |   for (;;) {
+43 |     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+44 |     if (done(job)) return job;
+45 |     if (job.state === "stuck") throw new Error(`job went stuck while waiting for ${what}: ${JSON.stringify(job.stuck)} ${JSON.stringify(job.events.map((e: any) => e.kind))}`);
+46 |     if (Date.now() > deadline) throw new Error(`job stayed ${job.state} (${JSON.stringify(job.events.map((e: any) => e.kind))}), wanted ${what}`);
+                                              ^
+error: job stayed waiting_for_you (["created","questions_asked","answered","proposal_rejected","scenario_review","proposed","approved","worktree_created","feature_written","step_file_checks","step_definition_review","red_gate","checks_frozen","plan_rejected","plan_accepted","check_failed","task_retry","task_retry_fresh","check_failed","task_split_skipped","task_question"]), wanted step_definitions_sent_back and the rewrite request
+      at waitUntil (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLockedCheckReplay02.test.ts:46:42)
+(fail) M51zzq-AC5: job 02's M51zzi try 7 model exchange replayed through the server > M51zzq-AC5: the step definitions are sent back at task 1's fresh-retry failure, not split [120067.79ms]
+
+ 2 pass
+ 2 fail
+ 9 expect() calls
+Ran 4 tests across 2 files. [247.70s]
+HEAD 52b55c1b20dcacf425e9c49de3ea0bc9a0fa3a8b

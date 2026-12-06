@@ -1,0 +1,43 @@
+{
+  "id": "2026-11-15T20-42-38-436Z-9qym6j__621e1707__t1-a5",
+  "run_id": "2026-11-15T20-42-38-436Z-9qym6j",
+  "job_id": "621e1707-281f-48fa-b38e-0741c7431847",
+  "task": 1,
+  "attempt": 5,
+  "at": "2026-11-15T21:14:39.281Z",
+  "verdict": "accepted",
+  "reason": null,
+  "test_file": "src/App.test.tsx",
+  "text": "import { afterEach, beforeEach, describe, expect, it } from \"bun:test\";\nimport { createElement } from \"react\";\nimport { createRoot, type Root } from \"react-dom/client\";\n\nimport App from \"./App.tsx\";\n\ndescribe(\"static UI layout\", () => {\n  let container: HTMLElement;\n  let root: Root;\n\n  beforeEach(() => {\n    container = document.createElement(\"div\");\n    document.body.appendChild(container);\n    root = createRoot(container);\n    root.render(createElement(App));\n  });\n\n  afterEach(() => {\n    root.unmount();\n    container.remove();\n  });\n\n  it(\"includes a header\", () => {\n    const header = container.querySelector(\"header.header\");\n    expect(header).not.toBeNull();\n  });\n\n  it(\"includes a text input\", () => {\n    const input = container.querySelector(\"input.input[type='text']\");\n    expect(input).not.toBeNull();\n  });\n\n  it(\"includes a submit button\", () => {\n    const button = container.querySelector(\"button.button[type='submit']\");\n    expect(button).not.toBeNull();\n  });\n});\n",
+  "task_files": [
+    "src/App.tsx",
+    "tsconfig.json"
+  ],
+  "task_rule": "red_green",
+  "language": "typescript",
+  "runner": "bun test",
+  "file_owners": {
+    "package.json": 1
+  },
+  "files": [
+    ".gitignore",
+    "README.md",
+    "biome.json",
+    "bun.lock",
+    "bunfig.toml",
+    "cucumber.json",
+    "features/job-621e1707-281f-48fa-b38e-0741c7431847.feature",
+    "features/steps/.gitkeep",
+    "features/steps/ken-menu.steps.ts",
+    "kit-placeholder.test.ts",
+    "package.json",
+    "src/.gitkeep",
+    "src/App.tsx",
+    "test/happydom.ts",
+    "tsconfig.json"
+  ],
+  "auto_label": "none",
+  "missing": [
+    "files committed by earlier tasks"
+  ]
+}

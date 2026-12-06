@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanCheckedFiles.test.ts:
+91 |     const stop = await api.post(`/v1/jobs/${created.id}/stop`);
+92 |     if (stop.status === 200) await waitUntil(api, created.id, (j) => j.state === "stopped" || j.state === "stuck" || j.state === "ready_for_sign_off", "an ended job");
+93 | 
+94 |     expect(job.plan).not.toBeNull();
+95 |     const holders = job.plan.tasks.filter((t: any) => t.scenarios.includes(DEV));
+96 |     expect(holders.length).toBe(1);
+                                ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 2
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsPlanCheckedFiles.test.ts:96:28)
+(fail) a checked file travels with a moved scenario (M63zzzv) > M63zzzv-AC3: run j39xin's plan reply is saved with the dev-script scenario on a task listing package.json [1847.91ms]
+
+ 1 pass
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [2.70s]

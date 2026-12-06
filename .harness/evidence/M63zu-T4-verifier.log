@@ -1,0 +1,13 @@
+# M63zu-T4 verifier log
+commit: 97b537b73acc384b64f31415dd6850c970182cb0
+date_utc: 2026-11-07T13:05:59Z
+command: cd server && bun test scripts/e2e-driver-sessions.test.ts scripts/e2e-driver-core.test.ts scripts/e2e-driver.test.ts scripts/e2e-driver-practice.test.ts && bun run typecheck
+---- output ----
+bun test v1.4.0 (1381054db)
+
+ 154 pass
+ 0 fail
+ 780 expect() calls
+Ran 154 tests across 4 files. [31.07s]
+$ tsc --noEmit
+---- exit: 0 ----

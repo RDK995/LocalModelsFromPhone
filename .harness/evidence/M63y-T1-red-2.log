@@ -1,0 +1,38 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobActionsServed.test.ts:
+110 | 
+111 |     const sent = await post(`/v1/jobs/${id}/send-back`, { note: "try again" });
+112 |     expect(sent.status).toBe(409);
+113 |     const sentBody = (await sent.json()) as any;
+114 |     expect(sentBody.error).toBe("wrong_state");
+115 |     expect(sentBody.message).toBe(
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "This job got stuck before its work space was made, so there is no work to send back; only a job that is ready for sign-off, or stuck after its work started, can be sent back. Delete it instead, or if it belongs to a feature, try again from the feature."
+Received: "This job got stuck before its work space was made, so there is no work to send back. Delete it instead, or if it belongs to a feature, try again from the feature."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobActionsServed.test.ts:115:30)
+(fail) served job actions (FR127) > M63y-AC1: a job stuck at its scenario proposal (no work space) is refused send back and throw away in plain words; delete works [7.77ms]
+
+src/jobs/jobActions.test.ts:
+46 |     for (const action of ["send_back", "throw_away"] as const) {
+47 |       const refusal = jobActionRefusal(stuck, action)!;
+48 |       expect(refusal.code).toBe("wrong_state");
+49 |       expect(refusal.reason).toContain("stuck before its work space was made");
+50 |       expect(refusal.reason).toContain("Delete it instead");
+51 |       expect(refusal.reason).toContain("sign-off");
+                                  ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "sign-off"
+Received: "This job got stuck before its work space was made, so there is no work to send back. Delete it instead, or if it belongs to a feature, try again from the feature."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/jobActions.test.ts:51:30)
+(fail) jobActionsView (FR127) > a stuck job with no work space is refused send back and throw away in plain words; delete is allowed [0.16ms]
+
+ 13 pass
+ 2 fail
+ 70 expect() calls
+Ran 15 tests across 2 files. [11.29s]

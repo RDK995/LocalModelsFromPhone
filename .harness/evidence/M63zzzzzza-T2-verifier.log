@@ -1,0 +1,24 @@
+=== M63zzzzzza-T2 verifier evidence ===
+Task packet: .harness/tasks/M63zzzzzza-T2.md
+HEAD at verification: 0da24c943a41480b694c777e0ebef3dd357cea3d
+Branch: m63zzzzzza-screen-kit-lay-on
+
+### Check 1: focused tests
+commit: 0da24c943a41480b694c777e0ebef3dd357cea3d
+branch: m63zzzzzza-screen-kit-lay-on
+command: cd server && bun test src/jobs/screenKitLay.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/screenKitLayer.test.ts
+bun test v1.4.0 (1381054db)
+
+ 20 pass
+ 0 fail
+ 93 expect() calls
+Ran 20 tests across 3 files. [3.14s]
+exit status: 0
+
+### Check 2: typecheck
+command: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+### Check 3: kits/ diff vs baseline e168c1f2 (empty = unchanged)
+(end kits check)

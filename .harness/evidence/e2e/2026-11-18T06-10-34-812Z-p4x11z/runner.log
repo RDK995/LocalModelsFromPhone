@@ -1,0 +1,42 @@
+2026-11-18T06:10:35.454Z the owner's real server is idle; starting the run (it was never busy)
+2026-11-18T06:48:42.096Z the run failed: job c79f4243-7f1f-4452-9dc4-ccd6c7c611b8 became stuck: The final_scenarios check failed (bun run scenarios, exit 1).
+.....................F-.............
+
+Failed scenarios:
+  1) Form elements are present without any submit handler logic # features/job-86801f1d-da41-4ff7-b9aa-72ab9397125c.feature:11
+       Then the file "src/App.tsx" does not contain "onSubmit" # features/steps/ken-menu.steps.ts:127
+           AssertionError [ERR_ASSERTION]: the file "src/App.tsx" does not contain "onSubmit": the file contains it
+               + expected - actual
+           
+               -false
+               +true
+           
+               at <anonymous> (/Users/ryankenny/.phone-models-test/worktrees/c79f4243-7f1f-4452-9dc4-ccd6c7c611b8/features/steps/ken-menu.steps.ts:129:10)
+
+1 hook (1 passed)
+6 scenarios (5 passed, 1 failed)
+35 steps (33 passed, 1 skipped, 1 failed)
+0m 0.221s (0m 0.204s executing your code)
+$ bun --bun cucumber-js
+error: "cucumber-js" exited with code 1
+error: script "scenarios" exited with code 1; the feature became paused: Job 3 (Wire submit to show a confirmation message) is stuck: The final_scenarios check failed (bun run scenarios, exit 1).
+.....................F-.............
+
+Failed scenarios:
+  1) Form elements are present without any submit handler logic # features/job-86801f1d-da41-4ff7-b9aa-72ab9397125c.feature:11
+       Then the file "src/App.tsx" does not contain "onSubmit" # features/steps/ken-menu.steps.ts:127
+           AssertionError [ERR_ASSERTION]: the file "src/App.tsx" does not contain "onSubmit": the file contains it
+               + expected - actual
+           
+               -false
+               +true
+           
+               at <anonymous> (/Users/ryankenny/.phone-models-test/worktrees/c79f4243-7f1f-4452-9dc4-ccd6c7c611b8/features/steps/ken-menu.steps.ts:129:10)
+
+1 hook (1 passed)
+6 scenarios (5 passed, 1 failed)
+35 steps (33 passed, 1 skipped, 1 failed)
+0m 0.221s (0m 0.204s executing your code)
+$ bun --bun cucumber-js
+error: "cucumber-js" exited with code 1
+error: script "scenarios" exited with code 1

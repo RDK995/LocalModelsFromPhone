@@ -1,0 +1,34 @@
+{
+  "id": "red-lock-2026-11-10T02-21-40-896Z-i35hy6__16812996__t0-023514",
+  "gate": "red",
+  "kind": "locking",
+  "run_id": "2026-11-10T02-21-40-896Z-i35hy6",
+  "job_id": "16812996-bcf3-4a0f-b250-8ed64cc9c6ea",
+  "task": 0,
+  "attempt": 1,
+  "saved": {
+    "event": "red_passed",
+    "at": "2026-11-10T02:35:14.790Z",
+    "detail": "task 1: vite.config.test.ts fails as expected"
+  },
+  "replay": "lock",
+  "input": {
+    "test_file": "vite.config.test.ts",
+    "sha256": "024a938b831171503ffc84cabf6a359b3c498a4d729d1a96ad1ca1930b8b7c1f",
+    "protected_before": [],
+    "note": "sha256: the run's saved protected_tests entry for the test (its last lock). protected_before: the saved entries for other paths whose last red pass came earlier (the locks still held at the end of the run; locks dropped later are not saved)"
+  },
+  "right_answer": {
+    "outcomes": [
+      "locked"
+    ],
+    "locked": {
+      "path": "vite.config.test.ts",
+      "sha256": "024a938b831171503ffc84cabf6a359b3c498a4d729d1a96ad1ca1930b8b7c1f"
+    }
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-10T02-21-40-896Z-i35hy6/diagnosis.md",
+    "quote": "The red check accepted the test at 02:35:14 (\"vite.config.test.ts fails as expected\") and protected it."
+  }
+}

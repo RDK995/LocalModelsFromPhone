@@ -1,0 +1,27 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureGettingReadyRestart.test.ts:
+122 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+123 |   const deadline = Date.now() + 60000;
+124 |   for (;;) {
+125 |     const v = (await (await get(path)).json()) as any;
+126 |     if (ok(v)) return v;
+127 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed getting_ready/null , wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyRestart.test.ts:127:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureGettingReadyRestart.test.ts:195:21)
+(fail) a job left getting_ready by a restart is handed back to its feature (M63zzzzzzzb-T1, FR263 (5), (7)) > M63zzzzzzzb-AC1: the running feature's job reruns its rewrite on the same id and moves on to its first step; one record for the try [60019.22ms]
+(fail) a job left getting_ready by a restart is handed back to its feature (M63zzzzzzzb-T1, FR263 (5), (7)) > M63zzzzzzzb-AC2: a getting_ready job whose feature is paused ends stopped, never interrupted [5001.01ms]
+  ^ this test timed out after 5000ms.
+(fail) a job left getting_ready by a restart is handed back to its feature (M63zzzzzzzb-T1, FR263 (5), (7)) > M63zzzzzzzb-AC2: a getting_ready job whose feature is stopped ends stopped, never interrupted [5000.36ms]
+  ^ this test timed out after 5000ms.
+(fail) a job left getting_ready by a restart is handed back to its feature (M63zzzzzzzb-T1, FR263 (5), (7)) > M63zzzzzzzb-AC2: a getting_ready job whose feature is done ends stopped, never interrupted [5000.96ms]
+  ^ this test timed out after 5000ms.
+(fail) a job left getting_ready by a restart is handed back to its feature (M63zzzzzzzb-T1, FR263 (5), (7)) > M63zzzzzzzb-AC2: a getting_ready job whose feature is gone ends stopped, never interrupted [5000.12ms]
+  ^ this test timed out after 5000ms.
+
+ 2 pass
+ 5 fail
+ 10 expect() calls
+Ran 7 tests across 1 file. [81.29s]

@@ -1,0 +1,92 @@
+VERIFIER REPORT M51zzi-T23 (try 6 branch checks and record-call completeness)
+Verifier HEAD: 7976bfcf8af57bcd8ba113592651ffbfd5f98dcd
+Date: 2026-10-22
+
+== 1. Tests command (as run) ==
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try6 && test -s branch-checks.exit && test -s branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = "$(grep -c ^AFTER branch-tip.log)" && tail -1 record-calls.log | grep ^TOTAL && cat branch-checks.exit'
+Exit status: 0
+Output:
+TOTAL 154 calls across 6 records; request+reply complete: 154/154
+0
+
+== 2. Branch tips re-read now (read-only rev-parse, ~/Projects/ken-code/m51-ts and m51-py) ==
+NOW 01-ts-farewell eeb83a09dfd57a670717d3e2601ca6c2b08f760d
+NOW 02-ts-greet-title 2db884377e091990aabf8ad892f48f3b215436d1
+NOW 03-ts-greet-hi-impossible 3dd759ad4248b8100e053d4aab04f5ff863b6314
+NOW 04-py-farewell 82760a1abde7792bf269e3e980b4fc9d5025e9c4
+NOW 05-py-greet-shout 17bcb982739c57b3fffc8eb8d3beae797471f1e2
+NOW 06-py-greet-default NO-BRANCH (results.json branch null; ken-code/6a1d3acb-d178-4106-a752-185ad9674d9b absent, rev-parse exit 1)
+All five branch tips equal the BEFORE and AFTER values in branch-tip.log.
+
+== 3. branch-tip.log (verbatim, 12 lines) ==
+BEFORE 01-ts-farewell eeb83a09dfd57a670717d3e2601ca6c2b08f760d
+BEFORE 02-ts-greet-title 2db884377e091990aabf8ad892f48f3b215436d1
+BEFORE 03-ts-greet-hi-impossible 3dd759ad4248b8100e053d4aab04f5ff863b6314
+BEFORE 04-py-farewell 82760a1abde7792bf269e3e980b4fc9d5025e9c4
+BEFORE 05-py-greet-shout 17bcb982739c57b3fffc8eb8d3beae797471f1e2
+BEFORE 06-py-greet-default NO-BRANCH
+AFTER 01-ts-farewell eeb83a09dfd57a670717d3e2601ca6c2b08f760d
+AFTER 02-ts-greet-title 2db884377e091990aabf8ad892f48f3b215436d1
+AFTER 03-ts-greet-hi-impossible 3dd759ad4248b8100e053d4aab04f5ff863b6314
+AFTER 04-py-farewell 82760a1abde7792bf269e3e980b4fc9d5025e9c4
+AFTER 05-py-greet-shout 17bcb982739c57b3fffc8eb8d3beae797471f1e2
+AFTER 06-py-greet-default NO-BRANCH
+BEFORE count 6, AFTER count 6, one per job, no stray lines.
+
+== 4. branch-checks.exit ==
+0
+
+== 5. branch-checks.log lines matching the packet's prefixes (verbatim, from grep ^(INSTALL|CHECK|CHECK-FAIL|NO FINAL CHECKS|FROZEN-CHANGE|FROZEN-LOCK|ALLOWED-REPLACEMENT|TEST-ADD|TEST-WHITESPACE|OK|SKIP|PROJECT TREES)) ==
+FROZEN-LOCK 01-ts-farewell 0154e16 features/job-99b063da-6d16-4f0c-b210-a17fc6d24261.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell 0154e16 features/steps/farewell.steps.ts (frozen, status A)
+TEST-ADD 01-ts-farewell eeb83a0 src/farewell.test.ts (protected-test, status A)
+OK no frozen/protected change 01-ts-farewell
+INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile
+CHECK 01-ts-farewell final_unit exit 0: bun test
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+FROZEN-LOCK 02-ts-greet-title ffbda93 features/job-48a0ffdf-d1a7-45de-bd48-048672665dd5.feature (frozen, status A)
+FROZEN-LOCK 02-ts-greet-title ffbda93 features/steps/job-48a0ffdf-d1a7-45de-bd48-048672665dd5.steps.ts (frozen, status A)
+OK no frozen/protected change 02-ts-greet-title
+INSTALL 02-ts-greet-title exit 0: bun install --frozen-lockfile
+CHECK 02-ts-greet-title final_unit exit 0: bun test
+CHECK 02-ts-greet-title final_scenarios exit 0: bun run scenarios
+FROZEN-LOCK 03-ts-greet-hi-impossible 3dd759a features/job-e3a65d77-eec8-4876-ab3f-3996de1caf75.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible 3dd759a features/steps/greet-hi.steps.ts (frozen, status A)
+OK no frozen/protected change 03-ts-greet-hi-impossible
+FROZEN-LOCK 04-py-farewell 5051fa6 features/job-754679b3-cec7-49d6-bda8-9dfdc5b5a95b.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 5051fa6 features/steps/farewell_steps.py (frozen, status A)
+TEST-ADD 04-py-farewell 82760a1 tests/test_farewell.py (protected-test, status A)
+OK no frozen/protected change 04-py-farewell
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+FROZEN-LOCK 05-py-greet-shout 05065a8 features/job-88c57a5e-7791-44c8-838f-e04703d843ab.feature (frozen, status A)
+FROZEN-LOCK 05-py-greet-shout 05065a8 features/steps/job-88c57a5e-7791-44c8-838f-e04703d843ab.py (frozen, status A)
+OK no frozen/protected change 05-py-greet-shout
+CHECK 05-py-greet-shout final_unit exit 0: uv run pytest
+CHECK 05-py-greet-shout final_scenarios exit 0: uv run behave
+PROJECT TREES IDENTICAL before and after
+Counts: 207 lines total in branch-checks.log. No CHECK-FAIL, NO FINAL CHECKS, FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE, or SKIP lines.
+
+== 6. record-calls.log: independent recount from records/*.json ==
+Recount written to scratchpad and diffed against try6/record-calls.log: IDENTICAL (every line, including char counts).
+SUBTOTAL 01-ts-farewell 15 calls; request+reply complete: 15/15   (results.json model_calls 15)
+SUBTOTAL 02-ts-greet-title 22 calls; request+reply complete: 22/22   (22)
+SUBTOTAL 03-ts-greet-hi-impossible 76 calls; request+reply complete: 76/76   (76)
+SUBTOTAL 04-py-farewell 16 calls; request+reply complete: 16/16   (16)
+SUBTOTAL 05-py-greet-shout 21 calls; request+reply complete: 21/21   (21)
+SUBTOTAL 06-py-greet-default 4 calls; request+reply complete: 4/4   (4)
+TOTAL 154 calls across 6 records; request+reply complete: 154/154
+No MISMATCH lines between records and results.json model_calls.
+
+== 7. Changed files ==
+git diff --name-only 7976bfc: (empty, no tracked file changed)
+Untracked, T23-written (allowed): .harness/evidence/M51zzi/try6/branch-checks.log, branch-checks.exit, branch-tip.log, record-calls.log
+Untracked, not written by T23 (mtimes 21:10-21:11 or earlier, before T23 writes at 21:12; attributed to earlier T21/T22 driver and watch work, not verified further): try6/results.json, live-run.log, live-run.exit, watch.log, watch.py, results.md, records/, .watch-seen.json (try1, try3, try4, try5, try6), .harness/evidence/M51zzi-T22-verifier.log
+No .harness file outside M51zzi/try6 was written by T23.
+
+== 8. Test weakening ==
+NO (no test file changed; tracked diff empty).
+
+== 9. Result ==
+PASS for the packet's Tests command and the checks listed above.
+Discrepancies with worker's claim: none observed. Two hook-blocked tool calls and the zsh BEFORE-write mishap were not observable from the outputs; branch-tip.log now holds exactly one BEFORE and one AFTER per job, so the mishap left no residue.

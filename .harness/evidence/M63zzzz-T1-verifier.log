@@ -1,0 +1,11 @@
+commit: 7c217519c3e4a331ab0f520310060c8c65541fdd
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/test-server-run-id.test.ts scripts/test-server-move-aside.test.ts scripts/test-server.test.ts && bun run typecheck
+started: 2026-11-10T16:12:25Z
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 212 expect() calls
+Ran 37 tests across 3 files. [1104.00ms]
+$ tsc --noEmit
+exit status: 0

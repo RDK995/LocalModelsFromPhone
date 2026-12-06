@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzh",
+  "phone_update": "The guard that catches a step test looking for files outside the project will now also see through a folder name kept in a variable, so a test like the one that got stuck is fixed before it runs. A step that carries a new check will also be allowed to edit every file that check reads, such as the project settings file where the start command goes. Together these should let the first job finish the step that creates the web page starting files.",
+  "resume_ok": false,
+  "resume_reason": "the fix changed planAccept.ts, an earlier-stage file",
+  "fault_stage": "task"
+}

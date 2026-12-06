@@ -1,0 +1,1 @@
+Make `readName` async and await the result of `lookup` instead of returning the promise.

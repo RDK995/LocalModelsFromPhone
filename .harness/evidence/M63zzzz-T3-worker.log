@@ -1,0 +1,9 @@
+bun test v1.4.0 (1381054db)
+fatal: your current branch 'main' does not have any commits yet
+fatal: your current branch 'main' does not have any commits yet
+
+ 52 pass
+ 0 fail
+ 2026 expect() calls
+Ran 52 tests across 7 files. [45.81s]
+$ tsc --noEmit

@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-06-delete-debug-line",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Remove the debug `console.log` line from `process`.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function process(values: string[]): string[] {\n  const out: string[] = [];\n  for (const v of values) {\n    console.log(\"processing\", v);\n    out.push(v.trim());\n  }\n  return out;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-08T07:18:51.257868Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function process(values: string[]): string[] {\n  const out: string[] = [];\n  for (const v of values) {\n    out.push(v.trim());\n  }\n  return out;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1024931333,
+    "load_duration": 113401916,
+    "prompt_eval_count": 89,
+    "prompt_eval_duration": 262930999,
+    "eval_count": 41,
+    "eval_duration": 645640000
+  },
+  "status": 200,
+  "wall_ms": 1026,
+  "started_at": "2026-10-08T07:18:50.232Z"
+}

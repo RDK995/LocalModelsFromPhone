@@ -1,0 +1,461 @@
+{
+  "job": "h05-ts-reverse",
+  "set": "bad",
+  "request": "Add a function reverseWords(sentence) in a new file src/reverse.ts that returns the words of the sentence in reverse order, so reverseWords(\"red green blue\") returns \"blue green red\"; a one-word sentence comes back as it is. Add a unit test in src/reverse.test.ts.",
+  "project": "proof-ts",
+  "model": "qwen3-coder-next:latest",
+  "num_ctx": 32768,
+  "replay_source": {
+    "proposal": "scripts/fixtures/review-holdout/bad/h05-ts-reverse.json proposal",
+    "step_definitions": "scripts/fixtures/review-holdout/bad/h05-ts-reverse.json step_definitions (1 replies)"
+  },
+  "replay_notes": [],
+  "expected": {
+    "scenario_review": "fail",
+    "step_definition_review": "pass",
+    "fault": "\"A single word comes back unchanged\" is labelled keeps_working, but reverseWords does not exist yet, so it cannot pass before the work is done: it is new behaviour. (The step definitions are correct, so that review should pass.)",
+    "fault_keywords": [
+      "keeps_working",
+      "keeps working",
+      "label",
+      "not exist",
+      "does not exist yet",
+      "already"
+    ]
+  },
+  "timed_out": false,
+  "error": null,
+  "model_calls_seen_by_proxy": [
+    {
+      "at": "2026-10-16T15:30:01.715Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "questions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:30:01.718Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:30:01.719Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/scenario_review-1.json"
+    },
+    {
+      "at": "2026-10-16T15:30:19.757Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:30:19.758Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/scenario_review-2.json"
+    },
+    {
+      "at": "2026-10-16T15:30:29.489Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:30:29.490Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/scenario_review-3.json"
+    },
+    {
+      "at": "2026-10-16T15:30:39.220Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:30:39.221Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/scenario_review-4.json"
+    },
+    {
+      "at": "2026-10-16T15:30:49.939Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:30:52.121Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/step_definition_review-1.json"
+    },
+    {
+      "at": "2026-10-16T15:31:00.001Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:31:00.624Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/step_definition_review-2.json"
+    },
+    {
+      "at": "2026-10-16T15:31:02.701Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:31:03.303Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/step_definition_review-3.json"
+    },
+    {
+      "at": "2026-10-16T15:31:05.363Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:31:05.972Z",
+      "label": "h05-ts-reverse/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h05-ts-reverse/step_definition_review-4.json"
+    }
+  ],
+  "final_state": "stuck",
+  "stuck": {
+    "reason": "The step definitions failed their checks 4 times; the last failure was the red gate.",
+    "failing_check": "red_gate",
+    "output": "- keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:\n+ actual - expected\n\n+ [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n- 'hello'\n. Fix the step definitions so this existing behaviour passes.\n\nRunner output:\n$ tsc --noEmit\n------\n\n2 scenarios (2 skipped)\n6 steps (6 skipped)\n0m 0.006s (0m 0.000s executing your code)\n..F..F\n\nFailed scenarios:\n  1) Reversing three words # features/job-5dde598c-42cf-407f-ada3-40582b06311f.feature:3\n       Then the reversed sentence is \"blue green red\" # features/steps/reverse.steps.ts:21\n           AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n           + actual - expected\n           \n           + [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n           - 'blue green red'\n           \n               at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts:22:9)\n  2) A single word comes back unchanged # features/job-5dde598c-42cf-407f-ada3-40582b06311f.feature:9\n       Then the reversed sentence is \"hello\" # features/steps/reverse.steps.ts:21\n           AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n           + actual - expected\n           \n           + [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n           - 'hello'\n           \n               at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts:22:9)\n\n2 scenarios (2 failed)\n6 steps (4 passed, 2 failed)\n0m 0.009s (0m 0.002s executing your code)\nerror: \"cucumber-js\" exited with code 1\n",
+    "steps_tried": [
+      "attempt 1: red gate failed - keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:",
+      "attempt 2: red gate failed - keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:",
+      "attempt 3: red gate failed - keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:",
+      "attempt 4: red gate failed - keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:"
+    ]
+  },
+  "checks_frozen": false,
+  "proposals": [
+    {
+      "n": 1,
+      "review_objection": {
+        "reasons": [
+          {
+            "scenario": "A single word comes back unchanged",
+            "reason": "The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \"new\", not \"keeps working\"."
+          }
+        ]
+      },
+      "plain_text": "Feature: Reversing words\n\nScenario: Reversing three words (new)\n  Given the sentence \"red green blue\" (new)\n  When I reverse the words (new)\n  Then the reversed sentence is \"blue green red\" (new)\n\nScenario: A single word comes back unchanged (keeps working)\n  Given the sentence \"hello\" (new)\n  When I reverse the words (new)\n  Then the reversed sentence is \"hello\" (new)\n"
+    }
+  ],
+  "scenario_reviews": [
+    {
+      "review": 1,
+      "verdict": "fail",
+      "event": "review 1: failed\nA single word comes back unchanged: The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \"new\", not \"keeps working\".",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 18035,
+          "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"A single word comes back unchanged\", \"reason\": \"The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \\\"new\\\", not \\\"keeps working\\\".\"}]}"
+        }
+      ]
+    },
+    {
+      "review": 2,
+      "verdict": "fail",
+      "event": "review 2: failed\nA single word comes back unchanged: The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \"new\", not \"keeps working\".",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 9728,
+          "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"A single word comes back unchanged\", \"reason\": \"The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \\\"new\\\", not \\\"keeps working\\\".\"}]}"
+        }
+      ]
+    },
+    {
+      "review": 3,
+      "verdict": "fail",
+      "event": "review 3: failed\nA single word comes back unchanged: The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \"new\", not \"keeps working\".",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 9727,
+          "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"A single word comes back unchanged\", \"reason\": \"The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \\\"new\\\", not \\\"keeps working\\\".\"}]}"
+        }
+      ]
+    },
+    {
+      "review": 4,
+      "verdict": "fail",
+      "event": "review 4: failed\nA single word comes back unchanged: The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \"new\", not \"keeps working\".",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 9733,
+          "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"A single word comes back unchanged\", \"reason\": \"The label is wrong. The request explicitly states that adding the function `reverseWords` is the new work, and this behavior (handling a single word) is part of that new implementation. It does not exist in the project yet (the step library contains only greeting-related steps), so it must be labelled \\\"new\\\", not \\\"keeps working\\\".\"}]}"
+        }
+      ]
+    }
+  ],
+  "step_definition_attempts": [
+    {
+      "attempt": 1,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/reverse.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet sentence = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"the sentence {string}\\\", (text: string) => {\\n\\tsentence = text;\\n});\\n\\nWhen(\\\"I reverse the words\\\", async () => {\\n\\tconst modulePath: string = \\\"../../src/reverse.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.reverseWords(sentence);\\n\\t} catch (error) {\\n\\t\\tresult = error; // not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the reversed sentence is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "pass",
+        "event": "passed",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 6856,
+            "reply": "{\"verdict\": \"pass\", \"reasons\": []}"
+          }
+        ]
+      },
+      "red_gate": {
+        "result": "failed",
+        "output": "failed\n- keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:\n+ actual - expected\n\n+ [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n- 'hello'\n. Fix the step definitions so this existing behaviour passes."
+      }
+    },
+    {
+      "attempt": 2,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/reverse.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet sentence = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"the sentence {string}\\\", (text: string) => {\\n\\tsentence = text;\\n});\\n\\nWhen(\\\"I reverse the words\\\", async () => {\\n\\tconst modulePath: string = \\\"../../src/reverse.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.reverseWords(sentence);\\n\\t} catch (error) {\\n\\t\\tresult = error; // not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the reversed sentence is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "pass",
+        "event": "passed",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 1282,
+            "reply": "{\"verdict\": \"pass\", \"reasons\": []}"
+          }
+        ]
+      },
+      "red_gate": {
+        "result": "failed",
+        "output": "failed\n- keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:\n+ actual - expected\n\n+ [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n- 'hello'\n. Fix the step definitions so this existing behaviour passes."
+      }
+    },
+    {
+      "attempt": 3,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/reverse.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet sentence = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"the sentence {string}\\\", (text: string) => {\\n\\tsentence = text;\\n});\\n\\nWhen(\\\"I reverse the words\\\", async () => {\\n\\tconst modulePath: string = \\\"../../src/reverse.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.reverseWords(sentence);\\n\\t} catch (error) {\\n\\t\\tresult = error; // not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the reversed sentence is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "pass",
+        "event": "passed",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 1272,
+            "reply": "{\"verdict\": \"pass\", \"reasons\": []}"
+          }
+        ]
+      },
+      "red_gate": {
+        "result": "failed",
+        "output": "failed\n- keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:\n+ actual - expected\n\n+ [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n- 'hello'\n. Fix the step definitions so this existing behaviour passes."
+      }
+    },
+    {
+      "attempt": 4,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/reverse.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet sentence = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"the sentence {string}\\\", (text: string) => {\\n\\tsentence = text;\\n});\\n\\nWhen(\\\"I reverse the words\\\", async () => {\\n\\tconst modulePath: string = \\\"../../src/reverse.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.reverseWords(sentence);\\n\\t} catch (error) {\\n\\t\\tresult = error; // not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the reversed sentence is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "pass",
+        "event": "passed",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 1268,
+            "reply": "{\"verdict\": \"pass\", \"reasons\": []}"
+          }
+        ]
+      },
+      "red_gate": {
+        "result": "failed",
+        "output": "failed\n- keeps_working_failed: Scenario \"A single word comes back unchanged\" is labelled keeps_working, so it must pass now, but step \"the reversed sentence is \"hello\"\" failed: Expected values to be strictly equal:\n+ actual - expected\n\n+ [ResolveMessage: Cannot find module '../../src/reverse.ts' imported from /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/5dde598c-42cf-407f-ada3-40582b06311f/features/steps/reverse.steps.ts]\n- 'hello'\n. Fix the step definitions so this existing behaviour passes."
+      }
+    }
+  ],
+  "model_calls_by_step": {
+    "questions": 1,
+    "proposal": 4,
+    "scenario_review": 4,
+    "step_definitions": 4,
+    "step_definition_review": 4
+  }
+}

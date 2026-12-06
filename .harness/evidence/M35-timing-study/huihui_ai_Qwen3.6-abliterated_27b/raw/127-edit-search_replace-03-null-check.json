@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-03-null-check",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: In `label`, return an empty string when `user` is null or undefined instead of throwing.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\ninterface User {\n  name: string;\n  email: string;\n}\n\nexport function label(user: User | null | undefined): string {\n  return user.name.toUpperCase();\n}\n\nexport function mailto(user: User): string {\n  return \"mailto:\" + user.email;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "created_at": "2026-10-08T09:45:02.180639Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function label(user: User | null | undefined): string {\n  return user.name.toUpperCase();\n}\n=======\nexport function label(user: User | null | undefined): string {\n  if (!user) return \"\";\n  return user.name.toUpperCase();\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 6457604000,
+    "load_duration": 219406167,
+    "prompt_eval_count": 146,
+    "prompt_eval_duration": 1381773000,
+    "eval_count": 62,
+    "eval_duration": 4814480000
+  },
+  "status": 200,
+  "wall_ms": 6459,
+  "started_at": "2026-10-08T09:44:55.722Z"
+}

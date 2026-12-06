@@ -1,0 +1,27 @@
+{
+  "id": "plan-accept-2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-2",
+  "gate": "plan-accept",
+  "kind": "split",
+  "run_id": "2026-11-11T07-47-25-097Z-c5c5u1",
+  "job_id": "a25adaaa-6bee-430e-b202-cf42a36c78dc",
+  "task": null,
+  "attempt": 2,
+  "saved": {
+    "outcome": "invalid",
+    "at": "2026-11-11T08:03:29.242Z"
+  },
+  "replay": "plan_accept",
+  "input": {
+    "plan_reply_fixture": "2026-11-11T07-47-25-097Z-c5c5u1__a25adaaa__split-2",
+    "note": "the saved model reply and accept context, referenced from the FR179 fixture, never copied"
+  },
+  "right_answer": {
+    "outcomes": [
+      "rejected"
+    ]
+  },
+  "label_source": {
+    "diagnosis": ".harness/evidence/e2e/2026-11-11T07-47-25-097Z-c5c5u1/diagnosis.md",
+    "quote": "The split planner gave invalid answers twice (`task_split_skipped`)."
+  }
+}

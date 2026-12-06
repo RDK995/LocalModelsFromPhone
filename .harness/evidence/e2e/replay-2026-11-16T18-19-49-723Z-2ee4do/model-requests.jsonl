@@ -1,0 +1,11 @@
+{"step":"feature questions","keys":"enough,questions","reply":"01-feature-questions-1.json","at":"2026-11-16T18:19:50.065Z"}
+{"step":"feature questions","keys":"enough,questions","reply":"02-feature-questions-2.json","at":"2026-11-16T18:19:50.114Z"}
+{"step":"feature plan","keys":"too_big,title,jobs,reason,suggested_split","reply":"03-feature-plan.json","at":"2026-11-16T18:19:50.117Z"}
+{"step":"job checks","keys":"feature,scenarios","reply":"04-job-checks.json","at":"2026-11-16T18:19:50.122Z"}
+{"step":"job request rewrite","keys":"request","reply":"05a-job-request.json","at":"2026-11-16T18:19:51.081Z"}
+{"step":"job questions","keys":"questions","reply":"05-job-questions.json","at":"2026-11-16T18:19:51.084Z"}
+{"step":"scenario proposal","keys":"feature,scenarios,not_checked","reply":"06-scenario-proposal.json","at":"2026-11-16T18:19:51.089Z"}
+{"step":"review verdict","keys":"verdict,reasons","reply":"12-review-verdict.json","at":"2026-11-16T18:19:51.091Z"}
+{"step":"job plan","keys":"tasks","reply":"07-job-plan.json","at":"2026-11-16T18:19:52.671Z"}
+{"step":null,"keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":null,"failure":"unexpected step: no step matches keys \"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason\"","at":"2026-11-16T18:19:52.679Z"}
+{"step":null,"keys":"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason","reply":null,"failure":"unexpected step: no step matches keys \"action,path,start_line,end_line,query,search,replace,content,check,command,summary,registry,package,version,reason\"","at":"2026-11-16T18:19:52.683Z"}

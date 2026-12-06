@@ -1,0 +1,7 @@
+{
+  "milestone": "M63zzzzzo",
+  "phone_update": "When the loop starts a test from a saved point that turns out to be unusable, the test will now set aside stuck jobs left over from other tests before it begins, keeping their files. If a stuck job still blocks it, the loop will set that job aside and run the test once more from scratch. This should stop the old word-count job from halting the front-end screen test in its first second.",
+  "resume_ok": false,
+  "resume_reason": "no checkpoint for this run",
+  "fault_stage": "other"
+}

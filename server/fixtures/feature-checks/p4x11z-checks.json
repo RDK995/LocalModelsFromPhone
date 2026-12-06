@@ -1,0 +1,356 @@
+{
+  "jobs": [
+    {
+      "title": "Scaffold React app entry point and App component with header",
+      "request": "Create a React entry point (src/main.tsx) that mounts a simple App component (src/App.tsx) into the DOM. The App component should render a static header with the title 'e2e-front-end-screen'. Nothing else on the screen yet.",
+      "builds_on": []
+    },
+    {
+      "title": "Add text input field and submit button to the form",
+      "request": "In src/App.tsx, add a text input field (generic 'Text' placeholder, no special semantic label) and a 'Submit' button directly below the existing header. No handler logic yet — just the visible form elements.",
+      "builds_on": [
+        1
+      ]
+    },
+    {
+      "title": "Wire submit to show a confirmation message",
+      "request": "In src/App.tsx, add a state variable so that when the Submit button is clicked, a short 'Submitted!' message appears below the form. The input field stays as-is (no clearing).",
+      "builds_on": [
+        2
+      ]
+    },
+    {
+      "title": "Add a single plain CSS stylesheet for the screen",
+      "request": "Create src/styles.css with simple, dependency-free styling for the header, text input, submit button, and the 'Submitted!' message (reasonable padding, spacing, a subtle border on the input, a small accent colour on the button). Import this stylesheet from src/main.tsx so it applies globally.",
+      "builds_on": [
+        1
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "scenario": {
+        "name": "App renders a header with the project title",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string}",
+            "args": [
+              "header"
+            ]
+          },
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "e2e-front-end-screen"
+            ]
+          }
+        ]
+      },
+      "job": 1
+    },
+    {
+      "scenario": {
+        "name": "Entry point file mounts the App component into the DOM",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/main.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "createRoot"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "App"
+            ]
+          }
+        ]
+      },
+      "job": 1
+    },
+    {
+      "scenario": {
+        "name": "Form shows a text input with placeholder Text and a Submit button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I render the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the attribute {string} set to {string}",
+            "args": [
+              "input",
+              "placeholder",
+              "Text"
+            ]
+          },
+          {
+            "phrase": "the page has an element {string} with the text {string}",
+            "args": [
+              "button",
+              "Submit"
+            ]
+          }
+        ]
+      },
+      "job": 2
+    },
+    {
+      "scenario": {
+        "name": "Form elements are present without any submit handler logic",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} does not contain {string}",
+            "args": [
+              "src/App.tsx",
+              "onSubmit"
+            ]
+          },
+          {
+            "phrase": "the file {string} does not contain {string}",
+            "args": [
+              "src/App.tsx",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "job": 2
+    },
+    {
+      "scenario": {
+        "name": "Clicking Submit displays the Submitted confirmation message",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "Hello",
+              "input[type=text]"
+            ]
+          },
+          {
+            "phrase": "I click the button with the text {string}",
+            "args": [
+              "Submit"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the page contains the text {string}",
+            "args": [
+              "Submitted!"
+            ]
+          }
+        ]
+      },
+      "job": 3
+    },
+    {
+      "scenario": {
+        "name": "Input field retains its typed value after clicking Submit",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I open the component in {string}",
+            "args": [
+              "src/App.tsx"
+            ]
+          },
+          {
+            "phrase": "I type {string} into {string}",
+            "args": [
+              "Hello World",
+              "input[type=text]"
+            ]
+          },
+          {
+            "phrase": "I click the button with the text {string}",
+            "args": [
+              "Submit"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the field {string} has the value {string}",
+            "args": [
+              "input[type=text]",
+              "Hello World"
+            ]
+          }
+        ]
+      },
+      "job": 3
+    },
+    {
+      "scenario": {
+        "name": "Stylesheet file exists and is imported from the entry point",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} exists",
+            "args": [
+              "src/styles.css"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/main.tsx",
+              "styles.css"
+            ]
+          }
+        ]
+      },
+      "job": 4
+    },
+    {
+      "scenario": {
+        "name": "Stylesheet contains rules for header, input, and button",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the project folder has a package.json",
+            "args": []
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I look at the project files",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "header"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "input"
+            ]
+          },
+          {
+            "phrase": "the file {string} contains {string}",
+            "args": [
+              "src/styles.css",
+              "button"
+            ]
+          }
+        ]
+      },
+      "job": 4
+    }
+  ]
+}

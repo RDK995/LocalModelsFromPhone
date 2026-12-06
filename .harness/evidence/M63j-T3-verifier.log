@@ -1,0 +1,10 @@
+COMMIT: 2069669d77ec5dd2c2da1aef91e383bbaf993ea1
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureRetrySkip.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 13 pass
+ 0 fail
+ 164 expect() calls
+Ran 13 tests across 3 files. [49.86s]
+$ tsc --noEmit
+EXIT STATUS: 0

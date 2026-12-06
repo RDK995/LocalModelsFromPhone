@@ -1,0 +1,6 @@
+Orchestrator re-run (resolving T4-verifier contradiction: -t filtered background run timed out vs blocking run passed), HEAD 780b059 + working tree:
+$ cd server && bun test src/http/jobsStepFileChecks.test.ts
+ 7 pass
+ 0 fail
+Ran 7 tests across 1 file. [29.88s]
+EXIT 0

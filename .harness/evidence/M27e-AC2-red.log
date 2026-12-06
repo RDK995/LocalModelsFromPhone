@@ -1,0 +1,11 @@
+$ cd mobile && bun test src/ui/modelsScreenBack.test.ts   (run against unchanged M27d models.tsx; long source dumps trimmed)
+Expected to not contain: "beforeRemove"
+(fail) models screen back handling > M27e-AC2: does not use beforeRemove [0.28ms]
+Expected to not contain: "preventDefault"
+(fail) models screen back handling > M27e-AC2: does not use preventDefault [0.18ms]
+Expected to contain: "stackAfterFlip"
+(fail) models screen back handling > M27e-AC2: rewrites the stack at flip time through stackAfterFlip [0.20ms]
+ 3 pass
+ 3 fail
+Ran 6 tests across 1 file. [8.00ms]
+exit: 1 (non-zero; 3 fail)

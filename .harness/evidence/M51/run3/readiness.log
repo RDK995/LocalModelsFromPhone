@@ -1,0 +1,17 @@
+OK launchd: state=running pid=41173
+OK process-start: Mon 12 Oct 10:33:59 2026 (epoch 1791797639)
+OK commit: HEAD 6b36c3fcd4c8b171c801e7d9cb2deb5cd3a831b5 descends from 5f73b8d
+OK started-after-head: process start 1791797639 > HEAD commit time 1791797626
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+--- extra
+HEAD 6b36c3fcd4c8b171c801e7d9cb2deb5cd3a831b5
+ancestor d4e995c exit 0
+old pid 52886 start Sun 11 Oct 22:34:56 2026
+new pid 41173 start Mon 12 Oct 10:33:59 2026
+restart time 2026-10-12 10:33:59 BST
+pre-check jobs: stuck 9, thrown_away 3
+post: {'stuck': 9, 'thrown_away': 3}

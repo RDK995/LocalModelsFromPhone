@@ -1,0 +1,40 @@
+M63zzzzzc-T2 verifier log, 2026-11-13T11:18:28Z
+HEAD: 3e2d29a2f1ab9c4b260ac226ddcf8668e66bd3cf (working tree on top, uncommitted)
+
+=== Tests 1: bun test src/http/jobsRedDispute.test.ts src/jobs/redDispute.test.ts src/jobs/redRules.test.ts (cwd server/), exit 0
+ 32 pass / 0 fail / 600 expect() calls / Ran 32 tests across 3 files. [72.43s]
+
+=== Tests 2: bun test src/http/jobsRedGreen.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedForcedSendBack.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedIsolationClash.test.ts src/http/jobsStages.test.ts src/http/jobsSplitReset.test.ts (cwd server/), exit 0 (full output below)
+bun test v1.4.0 (1381054db)
+
+ 41 pass
+ 0 fail
+ 277 expect() calls
+Ran 41 tests across 7 files. [220.22s]
+EXIT=0
+
+[exited with code 0]
+
+=== Tests 3: bun test src/jobs/gateCorpus.test.ts src/jobs/redReplay.test.ts src/jobs/planReplay.test.ts src/jobs/alreadyDoneNeedsRed.test.ts (cwd server/), exit 0
+ 185 pass / 0 fail / 406 expect() calls / Ran 185 tests across 4 files. [325.00ms]
+gate and replay lines (verbatim):
+feature-plan: 5 cases, 5 right, 0 wrong (0 known-wrong), 0 context incomplete, 73 excluded (excluded.md)
+checks: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 100 excluded (excluded.md)
+checks-fixup: 2 cases, 2 right, 0 wrong (0 known-wrong), 0 context incomplete, 10 excluded (excluded.md)
+scenario-proposal: 11 cases, 11 right, 0 wrong (0 known-wrong), 0 context incomplete, 398 excluded (excluded.md)
+review-verdict: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 338 excluded (excluded.md)
+red: 68 cases, 65 right, 1 wrong (1 known-wrong), 2 context incomplete, 169 excluded (excluded.md)
+plan-accept: 62 cases, 42 right, 0 wrong (0 known-wrong), 20 context incomplete, 131 excluded (excluded.md)
+already-done: 3 cases, 3 right, 0 wrong (0 known-wrong), 0 context incomplete, 22 excluded (excluded.md)
+planReplay: accepted 40 of 180, 135 context incomplete
+redReplay: red tests: good accepted 38 of 42, fake turned down 5 of 5, unlabelled accepted 46 of 73, 5 context incomplete
+(not compared against the BEFORE values in .harness/evidence/M63zzzzza-review.log: not read by this verifier)
+
+=== Typecheck: bun run typecheck (cwd server/), exit 0
+$ tsc --noEmit
+
+=== G7: bun test src/http/jobsRedIsolationClash.test.ts src/http/jobsRedNoTestChange.test.ts src/http/jobsRedMissingImport.test.ts src/http/jobsRedScenariosClash.test.ts src/http/jobsRedTaskFileImport.test.ts src/http/jobsRedSendBack.test.ts src/http/jobsRedAlreadyDone.test.ts src/http/jobsCheckOnlyTask.test.ts, exit 0
+ 30 pass / 0 fail / 210 expect() calls / Ran 30 tests across 8 files. [145.20s]
+
+=== G8b: bun test src/http/jobsRefactor.test.ts src/http/jobsSplitReset.test.ts src/http/jobsStages.test.ts, exit 0
+ 21 pass / 0 fail / 96 expect() calls / Ran 21 tests across 3 files. [105.66s]

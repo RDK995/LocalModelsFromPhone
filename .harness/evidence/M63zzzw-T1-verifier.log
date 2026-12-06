@@ -1,0 +1,30 @@
+=== VERIFY M63zzzw-T1 (attempt 4) ===
+commit: d4811a1e14af26791e5a92b56eaf2f435fb0f150
+date: 2026-11-10T08:30:08Z
+--- command 1: cd server && bun test src/http/jobsDependencyEditSync.test.ts src/http/jobsLockfileSync.test.ts
+bun test v1.4.0 (1381054db)
+
+ 15 pass
+ 0 fail
+ 75 expect() calls
+Ran 15 tests across 2 files. [76.91s]
+exit status: 0
+
+--- command 2: cd server && bun test src/http/jobsPackages.test.ts src/http/jobsReactTsconfig.test.ts
+bun test v1.4.0 (1381054db)
+
+ 12 pass
+ 0 fail
+ 95 expect() calls
+Ran 12 tests across 2 files. [46.28s]
+exit status: 0
+
+--- command 3: cd server && bun run typecheck
+$ tsc --noEmit
+exit status: 0
+
+--- verifier checks (read-only)
+git diff HEAD --name-only -- 'server/**/*.test.ts': 0 files
+untracked in allowed set: server/src/http/jobsDependencyEditSync.test.ts
+modified: server/src/jobs/jobs.ts only
+not verified here: Red-before-change (no revert performed)

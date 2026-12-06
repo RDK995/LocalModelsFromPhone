@@ -1,0 +1,9 @@
+Session hard rules (no exceptions; apply to you):
+- Never push. Never commit, merge, switch branches. Do not commit at all: the orchestrator commits.
+- Never restart com.harness.server (no launchctl); only GET requests to 127.0.0.1:7789. 127.0.0.1:7799 is a test server.
+- Never run git stash, git reset --hard, git checkout -- <path>, git restore, git clean. The tree has others' uncommitted changes (.harness/evidence/e2e/..., reports/, server/fixtures/... untracked, server/scripts/e2e-runner-package.test.ts) — leave them alone.
+- No shell polling loops (no while/until, no sleep-and-check). Run long commands once in the foreground with a timeout; never background test runs.
+- Never copy tokens into any file, log or message.
+- Tests: only the focused tests named in Tests plus `cd server && bun run typecheck`. No full suite.
+- Keep existing tests' assertions unchanged (no changed or removed expect line in any existing test file). If a fix seems to need one, stop and return BLOCKED saying which.
+- Builds may download needed packages from the normal registry.

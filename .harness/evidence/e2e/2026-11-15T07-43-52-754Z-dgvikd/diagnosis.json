@@ -1,0 +1,7 @@
+{
+  "fix_proposed": true,
+  "real_server_busy": false,
+  "fix_kind": "code",
+  "fault_stage": "task",
+  "phone_update": "The second job stopped straight away because a test written in the first job uses a testing library that was never saved in the project's package list. You had approved that library in the earlier run, but when the run picked up where it left off, the reset threw away the record of it and the app did not put it back. The first job still passed only because a leftover copy of the library sat on disk. The fix is for the app to put back already-approved libraries after a resume, and to check before saving that every library the code uses is listed."
+}

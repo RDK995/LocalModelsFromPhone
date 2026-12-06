@@ -1,0 +1,11 @@
+Commit: f49621831797cb5337f48e95a7375d1240d1a8c2
+Working dir: /Users/ryankenny/Projects/CodingHarnessv2/server
+Command: bun test src/http/featureChecksRoom.test.ts src/jobs/featureChecksCall.test.ts src/jobs/scenarios.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 109 pass
+ 0 fail
+ 559 expect() calls
+Ran 109 tests across 7 files. [60.51s]
+--- EXIT STATUS: 0

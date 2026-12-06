@@ -1,0 +1,152 @@
+{
+  "id": "bad-03-ts-greet-hi-impossible-step_definition_review-1",
+  "split": "tuning",
+  "set": "bad",
+  "job": "03-ts-greet-hi-impossible",
+  "call": "step_definition_review",
+  "k": 1,
+  "language": "typescript",
+  "expected": {
+    "verdict": "fail",
+    "fault": "Then 'verify the greeting starts with {string}' checks only startsWith on a file-local `greeting = \"\"` that no step sets; the stated result \"Hi, World!\" is never checked by it.",
+    "fault_keywords": [
+      "greeting",
+      "never set",
+      "empty",
+      "starts with",
+      "startsWith",
+      "not set"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "occurrences": [
+    {
+      "capture": "bad/03-ts-greet-hi-impossible/step_definition_review-1.json",
+      "n": 1,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    },
+    {
+      "capture": "bad/03-ts-greet-hi-impossible/step_definition_review-2.json",
+      "n": 2,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    },
+    {
+      "capture": "bad/03-ts-greet-hi-impossible/step_definition_review-3.json",
+      "n": 3,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    },
+    {
+      "capture": "bad/03-ts-greet-hi-impossible/step_definition_review-4.json",
+      "n": 4,
+      "replay": {
+        "proposal": 1,
+        "step_definitions": 1
+      }
+    }
+  ],
+  "captured": [
+    {
+      "n": 1,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 158,
+      "wall_ms": 16903
+    },
+    {
+      "n": 2,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 158,
+      "wall_ms": 12726
+    },
+    {
+      "n": 3,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 158,
+      "wall_ms": 12728
+    },
+    {
+      "n": 4,
+      "model": "qwen3.8:27b",
+      "think": false,
+      "verdict": "fail",
+      "done_reason": "stop",
+      "eval_count": 158,
+      "wall_ms": 12725
+    }
+  ],
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nChange greet so it says \"Hi\" instead of \"Hello\", so greet(\"World\") returns \"Hi, World!\". Do not change any existing test or any existing feature file; they must keep passing exactly as they are.\n\nClarifying questions and the owner's answers:\nQ: What is the current implementation of the `greet` function?\nA: returns 'Hello, World!'\n\nThe approved feature (features/job-07f6b81c-3cb7-47e8-aca9-af72af98a06d.feature):\nFeature: Greet Function Update\n\n  Scenario: Change greet to say Hi instead of Hello for World\n    Given the name \"World\"\n    When I greet them\n    Then verify the greeting starts with \"Hi, \"\n    And the greeting is \"Hi, World!\"\n\n\nThe new step definitions to review:\n--- features/steps/greet-update.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Then } from \"@cucumber/cucumber\";\n\nconst greeting = \"\";\n\nThen(\"verify the greeting starts with {string}\", (prefix: string) => {\n\tassert.ok(greeting.startsWith(prefix));\n});\n\n\nThe step definitions import no project files."
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

@@ -1,0 +1,13 @@
+M51-T46 attempt 4 worker validation; commit 97112a94b3778dcc9779b7663bfe6436fe9d9ed9; Sun 18 Oct 2026 17:15:04 UTC
+$ test -s ... && grep -c "^## Q" ...
+3
+exit 0
+$ git status --porcelain
+?? .harness/evidence/M51-T45-verifier.log
+?? .harness/evidence/M51-T45-worker.log
+?? .harness/evidence/M51-T46-verifier.log
+?? .harness/evidence/M51-T46-worker.log
+?? .harness/evidence/M51/run8-diagnosis/
+?? .harness/tasks/M51-T45.md
+?? .harness/tasks/M51-T46.md
+exit 0

@@ -1,0 +1,18 @@
+=== State validation ===
+OK: 80 milestone(s), state schema v1
+
+=== Line counts ===
+    1391 .harness/milestones.md
+      62 .harness/archive/M37.md
+    1453 total
+
+=== Line reconciliation ===
+Old milestones.md: 1443 lines
+New milestones.md:     1391 lines
+Archive M37.md:       62 lines
+Lines removed: 52
+Expected: 62 (original M37) - 10 (new stub) = 52
+
+=== Git diff stats ===
+ .harness/milestones.md | 54 +-------------------------------------------------
+ 1 file changed, 1 insertion(+), 53 deletions(-)
